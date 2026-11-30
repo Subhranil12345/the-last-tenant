@@ -23,3 +23,7 @@ desktop.ini
 
 # Office lock files (e.g. while the GDD is open in Word)
 ~$*
+
+# Python bytecode (from Blender/tool scripts)
+__pycache__/
+*.pyc

@@ -44,7 +44,7 @@ mesh = SubResource("BoxMesh_panel")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel"]
 shape = SubResource("BoxShape_panel")
 
-[node name="Handle" type="MeshInstance3D" parent="Hinge/Panel"]
+[node name="Handle" type="MeshInstance3D" parent="Hinge/Panel" groups=["visual_only"]]
 position = Vector3(0, -0.06, -0.38)
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("CylinderMesh_handle")

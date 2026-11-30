@@ -19,9 +19,11 @@ func _ready() -> void:
 	_player = _level.get_node("Player")
 	await _frames(5)
 
+	_test_collision_alignment()
 	await _test_movement()
 	await _test_power_cut()
 	await _test_scream_and_sprint()
+	await _test_stairs_follow_steps()
 	await _test_interactor_ray()
 	await _test_door_breach()
 	await _test_radio_restarts()
@@ -29,6 +31,67 @@ func _ready() -> void:
 
 	print("\n%s - %d failure(s)" % ["PASS" if _failures == 0 else "FAIL", _failures])
 	get_tree().quit(_failures)
+
+
+func _test_collision_alignment() -> void:
+	var problems := CollisionAudit.run(_level)
+	for problem in problems:
+		print("        ", problem)
+	_check(problems.is_empty(), "collision audit: all collision matches the visuals (%d problem(s))" % problems.size())
+
+	# Prove the audit can fail: a 1 m box whose collider is 5 cm too big.
+	var bad := StaticBody3D.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3.ONE * 1.1
+	shape.shape = box_shape
+	bad.add_child(mesh)
+	bad.add_child(shape)
+	add_child(bad)
+	_check(CollisionAudit.run(bad).size() == 1, "collision audit catches a 5 cm misalignment")
+	bad.free()
+
+
+## Walks up the real stairs and measures the feet against the visible steps
+## every physics frame: they must never sink into a step, and never float
+## noticeably above the line over the step corners.
+func _test_stairs_follow_steps() -> void:
+	const RISE := 0.2
+	const RUN := 5.0 / 15.0
+	const FIRST_STEP_Z := -10.0
+	await _teleport(Vector3(0, 0.02, -9.0))
+
+	var lowest_clearance := INF   # feet height above the visible tread
+	var highest_float := -INF     # feet height above the nosing line
+	var frames_on_stairs := 0
+	var frames_on_floor := 0
+	Input.action_press(&"move_forward")
+	var deadline := Time.get_ticks_msec() + 6000
+	while _player.global_position.z > -15.4 and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		var z := _player.global_position.z
+		var feet := _player.global_position.y
+		if z < FIRST_STEP_Z and z > FIRST_STEP_Z - 15.0 * RUN:
+			var step := floori((FIRST_STEP_Z - z) / RUN)
+			var tread := RISE * (step + 1)
+			var nosing_line := RISE * (FIRST_STEP_Z + RUN - z) / RUN
+			lowest_clearance = minf(lowest_clearance, feet - tread)
+			highest_float = maxf(highest_float, feet - nosing_line)
+			frames_on_stairs += 1
+			if _player.is_on_floor():
+				frames_on_floor += 1
+	Input.action_release(&"move_forward")
+
+	_check(_player.global_position.z <= -15.4 and absf(_player.global_position.y - 3.0) < 0.05,
+		"player climbs the stairs onto the upper floor")
+	_check(lowest_clearance >= -0.005,
+		"feet never sink into a step (lowest clearance %.3f m)" % lowest_clearance)
+	_check(highest_float <= 0.08,
+		"feet ride the step corners, not floating (max %.3f m above)" % highest_float)
+	_check(frames_on_stairs > 0 and frames_on_floor >= frames_on_stairs * 0.95,
+		"grounded on the stairs, no bouncing (%d/%d frames)" % [frames_on_floor, frames_on_stairs])
 
 
 func _test_movement() -> void:
@@ -53,10 +116,10 @@ func _test_scream_and_sprint() -> void:
 	await _seconds(0.5)
 	_check(GameState.has_flag(StoryFlags.SPRINT_UNLOCKED), "scream unlocks sprint")
 	_check(GameState.objective == "Get to apartment 307", "scream updates the objective")
-	_check(_player.is_input_locked(), "player is held during the scream lines")
+	_check(_player.is_input_locked(), "player freezes at the scream")
 	await Voice.sequence_finished
 	await _frames(2)
-	_check(not _player.is_input_locked(), "player is released after the lines")
+	_check(not _player.is_input_locked(), "control returns when the scream lines end")
 
 
 func _test_interactor_ray() -> void:

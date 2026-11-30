@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="player"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Wall_1m.glb" id="Wall_1m"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Wall_2m.glb" id="Wall_2m"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Wall_4m.glb" id="Wall_4m"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Wall_Doorway_1m.glb" id="Wall_Doorway_1m"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Wall_Window_2m.glb" id="Wall_Window_2m"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Pillar_Corner.glb" id="Pillar_Corner"]
+[ext_resource type="PackedScene" path="res://assets/models/architecture/Slab_2x2.glb" id="Slab_2x2"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.62, 1)
+ambient_light_energy = 0.08
+tonemap_mode = 3
+ssao_enabled = true
+glow_enabled = true
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.02
+
+[node name="ArchitectureKitTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Kit" type="Node3D" parent="."]
+
+[node name="Floor0" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 0, 0)
+
+[node name="Ceiling0" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 3, 0)
+
+[node name="Floor1" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 0, -2)
+
+[node name="Ceiling1" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 3, -2)
+
+[node name="Floor2" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 0, -4)
+
+[node name="Ceiling2" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(0, 3, -4)
+
+[node name="LandingFloor" parent="Kit" instance=ExtResource("Slab_2x2")]
+position = Vector3(2.2, 0, -2)
+
+[node name="LeftWall_A" parent="Kit" instance=ExtResource("Wall_4m")]
+position = Vector3(0, 0, 0)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="LeftWall_B" parent="Kit" instance=ExtResource("Wall_2m")]
+position = Vector3(0, 0, -4)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="RightWall_A" parent="Kit" instance=ExtResource("Wall_2m")]
+position = Vector3(2, 0, -6)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="RightDoorway" parent="Kit" instance=ExtResource("Wall_Doorway_1m")]
+position = Vector3(2, 0, -4)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="RightWall_B" parent="Kit" instance=ExtResource("Wall_2m")]
+position = Vector3(2, 0, -3)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="RightWall_C" parent="Kit" instance=ExtResource("Wall_1m")]
+position = Vector3(2, 0, -1)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="EndWindow" parent="Kit" instance=ExtResource("Wall_Window_2m")]
+position = Vector3(0, 0, -6)
+
+[node name="StartWall" parent="Kit" instance=ExtResource("Wall_2m")]
+position = Vector3(2, 0, 0)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="CornerNW" parent="Kit" instance=ExtResource("Pillar_Corner")]
+position = Vector3(-0.2, 0, -6)
+
+[node name="CornerNE" parent="Kit" instance=ExtResource("Pillar_Corner")]
+position = Vector3(2, 0, -6)
+
+[node name="CornerSW" parent="Kit" instance=ExtResource("Pillar_Corner")]
+position = Vector3(-0.2, 0, 0.2)
+
+[node name="CornerSE" parent="Kit" instance=ExtResource("Pillar_Corner")]
+position = Vector3(2, 0, 0.2)
+
+[node name="Bulb" type="OmniLight3D" parent="."]
+position = Vector3(1, 2.55, -3.2)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 7.0
+
+[node name="Player" parent="." instance=ExtResource("player")]
+position = Vector3(1, 0, -0.8)

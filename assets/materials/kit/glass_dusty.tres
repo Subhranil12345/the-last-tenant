@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_rough/concrete_rough_albedo.jpg" id="1_dirt"]
+
+[resource]
+resource_name = "glass_dusty"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.55, 0.58, 0.55, 0.28)
+detail_enabled = true
+detail_blend_mode = 3
+detail_albedo = ExtResource("1_dirt")
+metallic_specular = 0.8
+roughness = 0.18
+uv1_scale = Vector3(0.5, 0.5, 0.5)

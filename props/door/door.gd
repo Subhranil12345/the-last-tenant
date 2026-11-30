@@ -17,6 +17,9 @@ signal breached
 ## Negative swings toward +X, positive toward -X (relative to the hinge).
 @export_range(-180.0, 180.0) var open_angle_degrees: float = -100.0
 @export var open_duration: float = 0.9
+## Starts ajar at this angle (0 = closed), e.g. the compound gate in Scene 1.
+## Same sign convention as open_angle_degrees.
+@export_range(-180.0, 180.0) var start_angle_degrees: float = 0.0
 
 @export_group("Breach")
 @export var hits_to_breach: int = 8
@@ -56,6 +59,9 @@ var _tween: Tween
 func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	set_process(false)
+	if not is_zero_approx(start_angle_degrees):
+		hinge.rotation.y = deg_to_rad(start_angle_degrees)
+		is_open = true
 	_refresh_prompt()
 
 

@@ -63,6 +63,7 @@ omni_range = 1.4
 
 [node name="StaticBody3D" type="StaticBody3D" parent="."]
 position = Vector3(0, 0.13, 0)
+metadata/collision_visual = NodePath("../Body/Casing")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
 shape = SubResource("BoxShape_body")

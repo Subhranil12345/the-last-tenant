@@ -1,0 +1,3653 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/greybox_wall.tres" id="1_greybox_wall"]
+[ext_resource type="Material" path="res://assets/materials/greybox_floor.tres" id="2_greybox_floor"]
+[ext_resource type="Material" path="res://assets/materials/greybox_ceiling.tres" id="3_greybox_ceiling"]
+[ext_resource type="Material" path="res://assets/materials/greybox_prop.tres" id="4_greybox_prop"]
+[ext_resource type="Material" path="res://assets/materials/greybox_glass.tres" id="5_greybox_glass"]
+[ext_resource type="Script" path="res://levels/building/building.gd" id="6_building"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://props/door/door.tscn" id="8_door"]
+[ext_resource type="PackedScene" path="res://props/radio/haunted_radio.tscn" id="9_haunted_radio"]
+[ext_resource type="PackedScene" path="res://props/necklace/necklace_pickup.tscn" id="10_necklace_pickup"]
+[ext_resource type="PackedScene" path="res://props/lift/lift_call_button.tscn" id="11_lift_call_button"]
+[ext_resource type="Script" path="res://story/story_trigger.gd" id="12_story_trigger"]
+[ext_resource type="Script" path="res://props/lights/powered_light.gd" id="13_powered_light"]
+[ext_resource type="Script" path="res://story/dialogue_line.gd" id="14_dialogue_line"]
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Basement_A"]
+size = Vector3(1.4, 0.2, 3.11)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Basement_B"]
+size = Vector3(1.4, 0.2, 2.721)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Ground_A"]
+size = Vector3(1.4, 0.2, 3.11)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Ground_B"]
+size = Vector3(1.4, 0.2, 2.721)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor1_A"]
+size = Vector3(1.4, 0.2, 3.11)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor1_B"]
+size = Vector3(1.4, 0.2, 2.721)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor2_A"]
+size = Vector3(1.4, 0.2, 3.11)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor2_B"]
+size = Vector3(1.4, 0.2, 2.721)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor3_A"]
+size = Vector3(1.4, 0.2, 3.11)
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp_Floor3_B"]
+size = Vector3(1.4, 0.2, 2.721)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Arrival"]
+size = Vector3(6, 2.4, 3)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_LobbyHello"]
+size = Vector3(6, 2.4, 2.5)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_PowerCutStairs"]
+size = Vector3(1.4, 2, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Scream"]
+size = Vector3(3, 2.4, 1.4)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_DoorSounds307"]
+size = Vector3(5, 2.4, 1.6)
+
+[sub_resource type="Resource" id="Line_arrive_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Right... this is it."
+duration = 0
+delay_before = 0.6
+
+[sub_resource type="Resource" id="Line_arrive_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Come on, Maya. Please be home."
+duration = 0
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_lobby_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Hello?"
+duration = 0
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_lobby_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Some security..."
+duration = 0
+delay_before = 0.8
+
+[sub_resource type="Resource" id="Line_lift_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "[Nothing happens]"
+duration = 1.6
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_lift_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "[Still nothing. The lift isn't working.]"
+duration = 2.2
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_cut_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "[The lights click off]"
+duration = 1.6
+delay_before = 0.2
+
+[sub_resource type="Resource" id="Line_cut_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Oh, you've got to be kidding me."
+duration = 0
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_cut_2"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Third floor. Great."
+duration = 0
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_scream_0"]
+script = ExtResource("14_dialogue_line")
+speaker = "Puja (distant)"
+text = "HELP!"
+duration = 1.6
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_scream_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Pu... Puja?"
+duration = 0
+delay_before = 0.5
+
+[sub_resource type="Resource" id="Line_scream_2"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "That's Puja! I need to hurry!"
+duration = 0
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_door_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "[Screaming from inside 307. A man is laughing.]"
+duration = 3
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_locked_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "PUJA! OPEN THE DOOR! IT'S ME!"
+duration = 2.2
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_neck_0"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "No way..."
+duration = 0
+delay_before = 0.3
+
+[sub_resource type="Resource" id="Line_neck_1"]
+script = ExtResource("14_dialogue_line")
+speaker = ""
+text = "Why is this here?"
+duration = 0
+delay_before = 0
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.01, 0.012, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.62, 1)
+ambient_light_energy = 0.05
+tonemap_mode = 3
+ssao_enabled = true
+glow_enabled = true
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.015
+
+[node name="Building" type="Node3D"]
+script = ExtResource("6_building")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="Basement" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.4, -3.1, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -3.1, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreFloor" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.5, -3.1, -3.467)
+size = Vector3(3, 0.2, 3.733)
+material = ExtResource("2_greybox_floor")
+
+[node name="HallFloor" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(12.1, -3.1, -2)
+size = Vector3(18.2, 0.2, 8.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-0.1, -1.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-0.1, -0.45, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-0.1, -1.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.5, -1.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(3.1, -1.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="MidWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.5, -1.5, -2.767)
+size = Vector3(0.2, 3, 2.333)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-1.9, -1.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-1.1, -1.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-1.1, -1.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(-0.1, -1.95, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="StepA" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -2.975, -1.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA2" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -2.775, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA3" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -2.575, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA4" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -2.375, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA5" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -2.175, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA6" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -1.975, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA7" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(0.7, -1.775, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="MidLanding" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.5, -1.5, -4.633)
+size = Vector3(3, 0.2, 1.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -1.375, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB2" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -1.175, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB3" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -0.975, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB4" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -0.775, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB5" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -0.575, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB6" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.3, -0.375, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="LandingSouthWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(1.4, -1.5, 0.1)
+size = Vector3(3.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallWestWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(2.9, -1.5, 1.2)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallSouthWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(12, -1.5, 2.1)
+size = Vector3(18.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallNorthWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(12.1, -1.5, -6.1)
+size = Vector3(18.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallEastWall" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(21.1, -1.5, -4.35)
+size = Vector3(0.2, 3, 3.7)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallEastWallAbove" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(21.1, -0.45, -2)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="HallEastWall2" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(21.1, -1.5, 0.35)
+size = Vector3(0.2, 3, 3.7)
+material = ExtResource("1_greybox_wall")
+
+[node name="Pillar" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(9, -1.5, -2)
+size = Vector3(0.4, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="Pillar2" type="CSGBox3D" parent="Geometry/Basement"]
+position = Vector3(15, -1.5, -2)
+size = Vector3(0.4, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="Ground" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(1.4, -0.1, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, -0.1, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="GroundSlabEast" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(15.1, -0.1, 1.1)
+size = Vector3(24.2, 0.2, 14.6)
+material = ExtResource("2_greybox_floor")
+
+[node name="GroundSlabWest" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(1.4, -0.1, 4.3)
+size = Vector3(3.2, 0.2, 8.2)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-0.1, 1.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-0.1, 2.55, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-0.1, 1.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(1.5, 1.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(3.1, 1.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="MidWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(1.5, 1.5, -2.767)
+size = Vector3(0.2, 3, 2.333)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-1.9, 1.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-1.1, 1.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-1.1, 1.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-0.1, 1.05, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="StepA" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 0.025, -1.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 0.225, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 0.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 0.625, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 0.825, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 1.025, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA7" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.7, 1.225, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="MidLanding" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(1.5, 1.5, -4.633)
+size = Vector3(3, 0.2, 1.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 1.625, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 1.825, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 2.025, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 2.225, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 2.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.3, 2.625, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(11, 1.5, 0.1)
+size = Vector3(4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(13.5, 2.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(16.5, 1.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(19.5, 2.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(22.5, 1.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(25.5, 2.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(26.6, 1.5, 0.1)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(5.1, 1.5, -1.7)
+size = Vector3(3.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(7.5, 2.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(10.5, 1.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(13.5, 2.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(16.5, 1.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(19.5, 2.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(22.5, 1.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(25.5, 2.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(26.6, 1.5, -1.7)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 1.5, -1.6)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallBelow" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 0.45, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallAbove" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 2.55, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 1.5, 0)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="EndWindowGlass" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 1.5, -0.8)
+size = Vector3(0.04, 1.2, 1.2)
+material = ExtResource("5_greybox_glass")
+
+[node name="StreetFacade" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(0.725, 1.5, 8.3)
+size = Vector3(1.85, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.25, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.25, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.925, 1.5, 8.3)
+size = Vector3(0.15, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(4, 2.7, 8.3)
+size = Vector3(2, 0.6, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(5.575, 1.5, 8.3)
+size = Vector3(1.15, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.75, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.75, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(8.625, 1.5, 8.3)
+size = Vector3(2.55, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(10.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(10.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(12, 1.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(13.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(13.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(15, 1.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(16.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(16.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade7" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(18, 1.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(19.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove7" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(19.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade8" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(21, 1.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow7" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(22.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove8" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(22.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade9" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(24, 1.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow8" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(25.5, 0.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove9" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(25.5, 2.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade10" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(26.65, 1.5, 8.3)
+size = Vector3(1.1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="WindowGlass" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(2.25, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass2" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.75, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass3" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(10.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass4" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(13.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass5" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(16.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass6" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(19.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass7" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(22.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass8" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(25.5, 1.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WestFacade" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(-0.1, 1.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="EastFacade" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(27.1, 1.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="LobbyEastWall" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(9.1, 1.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="SecurityDesk" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.3, 0.375, 7.05)
+size = Vector3(1.4, 0.75, 0.7)
+material = ExtResource("4_greybox_prop")
+
+[node name="SecurityChairSeat" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.325, 0.225, 6.125)
+size = Vector3(0.45, 0.45, 0.45)
+material = ExtResource("4_greybox_prop")
+
+[node name="SecurityChairBack" type="CSGBox3D" parent="Geometry/Ground"]
+position = Vector3(6.325, 0.7, 5.925)
+size = Vector3(0.45, 0.5, 0.05)
+material = ExtResource("4_greybox_prop")
+
+[node name="Floor1" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(1.4, 2.9, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 2.9, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSlab" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(15.1, 2.9, -0.8)
+size = Vector3(24.2, 0.2, 2)
+material = ExtResource("2_greybox_floor")
+
+[node name="LobbyCeiling" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(4.5, 2.9, 4.3)
+size = Vector3(9.4, 0.2, 8.2)
+material = ExtResource("3_greybox_ceiling")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-0.1, 4.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-0.1, 5.55, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-0.1, 4.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(1.5, 4.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(3.1, 4.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="MidWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(1.5, 4.5, -2.767)
+size = Vector3(0.2, 3, 2.333)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-1.9, 4.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-1.1, 4.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-1.1, 4.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-0.1, 4.05, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="StepA" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 3.025, -1.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 3.225, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 3.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 3.625, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 3.825, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 4.025, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA7" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.7, 4.225, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="MidLanding" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(1.5, 4.5, -4.633)
+size = Vector3(3, 0.2, 1.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 4.625, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 4.825, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 5.025, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 5.225, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 5.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.3, 5.625, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(3.4, 4.5, 0.1)
+size = Vector3(7.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(7.5, 5.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(10.5, 4.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(13.5, 5.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(16.5, 4.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(19.5, 5.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(22.5, 4.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(25.5, 5.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(26.6, 4.5, 0.1)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(5.1, 4.5, -1.7)
+size = Vector3(3.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(7.5, 5.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(10.5, 4.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(13.5, 5.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(16.5, 4.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(19.5, 5.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(22.5, 4.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(25.5, 5.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(26.6, 4.5, -1.7)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 4.5, -1.6)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallBelow" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 3.45, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallAbove" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 5.55, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 4.5, 0)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="EndWindowGlass" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 4.5, -0.8)
+size = Vector3(0.04, 1.2, 1.2)
+material = ExtResource("5_greybox_glass")
+
+[node name="StreetFacade" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(0.725, 4.5, 8.3)
+size = Vector3(1.85, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.25, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.25, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(4.5, 4.5, 8.3)
+size = Vector3(3.3, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(6.75, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(6.75, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(8.625, 4.5, 8.3)
+size = Vector3(2.55, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(10.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(10.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(12, 4.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(13.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(13.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(15, 4.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(16.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(16.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(18, 4.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(19.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(19.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade7" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(21, 4.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow7" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(22.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove7" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(22.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade8" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(24, 4.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow8" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(25.5, 3.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove8" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(25.5, 5.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade9" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(26.65, 4.5, 8.3)
+size = Vector3(1.1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="WindowGlass" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(2.25, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass2" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(6.75, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass3" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(10.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass4" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(13.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass5" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(16.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass6" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(19.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass7" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(22.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass8" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(25.5, 4.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WestFacade" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(-0.1, 4.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="EastFacade" type="CSGBox3D" parent="Geometry/Floor1"]
+position = Vector3(27.1, 4.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="Floor2" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(1.4, 5.9, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 5.9, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSlab" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(15.1, 5.9, -0.8)
+size = Vector3(24.2, 0.2, 2)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-0.1, 7.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-0.1, 8.55, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-0.1, 7.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(1.5, 7.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(3.1, 7.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="MidWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(1.5, 7.5, -2.767)
+size = Vector3(0.2, 3, 2.333)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-1.9, 7.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-1.1, 7.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-1.1, 7.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-0.1, 7.05, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="StepA" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 6.025, -1.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 6.225, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 6.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 6.625, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 6.825, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 7.025, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA7" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.7, 7.225, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="MidLanding" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(1.5, 7.5, -4.633)
+size = Vector3(3, 0.2, 1.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 7.625, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 7.825, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 8.025, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 8.225, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 8.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.3, 8.625, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(3.4, 7.5, 0.1)
+size = Vector3(7.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(7.5, 8.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(10.5, 7.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(13.5, 8.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(16.5, 7.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(19.5, 8.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(22.5, 7.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(25.5, 8.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(26.6, 7.5, 0.1)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(5.1, 7.5, -1.7)
+size = Vector3(3.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(7.5, 8.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(10.5, 7.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(13.5, 8.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(16.5, 7.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(19.5, 8.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(22.5, 7.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(25.5, 8.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(26.6, 7.5, -1.7)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 7.5, -1.6)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallBelow" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 6.45, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallAbove" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 8.55, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 7.5, 0)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="EndWindowGlass" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 7.5, -0.8)
+size = Vector3(0.04, 1.2, 1.2)
+material = ExtResource("5_greybox_glass")
+
+[node name="StreetFacade" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(0.725, 7.5, 8.3)
+size = Vector3(1.85, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.25, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.25, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(4.5, 7.5, 8.3)
+size = Vector3(3.3, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(6.75, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(6.75, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(8.625, 7.5, 8.3)
+size = Vector3(2.55, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(10.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(10.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(12, 7.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(13.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(13.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(15, 7.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(16.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(16.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(18, 7.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(19.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(19.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade7" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(21, 7.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow7" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(22.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove7" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(22.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade8" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(24, 7.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow8" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(25.5, 6.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove8" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(25.5, 8.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade9" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(26.65, 7.5, 8.3)
+size = Vector3(1.1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="WindowGlass" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(2.25, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass2" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(6.75, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass3" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(10.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass4" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(13.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass5" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(16.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass6" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(19.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass7" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(22.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass8" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(25.5, 7.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WestFacade" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(-0.1, 7.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="EastFacade" type="CSGBox3D" parent="Geometry/Floor2"]
+position = Vector3(27.1, 7.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="Floor3" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(1.4, 8.9, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 8.9, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSlab" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(15.1, 8.9, -0.8)
+size = Vector3(24.2, 0.2, 2)
+material = ExtResource("2_greybox_floor")
+
+[node name="Flat307Slab" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(24, 8.9, 4.3)
+size = Vector3(6.4, 0.2, 8.2)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-0.1, 10.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-0.1, 11.55, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-0.1, 10.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(1.5, 10.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(3.1, 10.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="MidWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(1.5, 10.5, -2.767)
+size = Vector3(0.2, 3, 2.333)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1.9, 10.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1.1, 10.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1.1, 10.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-0.1, 10.05, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="LiftCarFloor" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1, 8.95, -0.8)
+size = Vector3(1.6, 0.1, 1.6)
+material = ExtResource("4_greybox_prop")
+
+[node name="LiftCarBack" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1.75, 10.15, -0.8)
+size = Vector3(0.1, 2.3, 1.6)
+material = ExtResource("4_greybox_prop")
+
+[node name="LiftCarRoof" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-1, 11.35, -0.8)
+size = Vector3(1.6, 0.1, 1.6)
+material = ExtResource("4_greybox_prop")
+
+[node name="StepA" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 9.025, -1.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 9.225, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 9.425, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 9.625, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 9.825, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 10.02, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepA7" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 10.23, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="MidLanding" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(1.5, 10.5, -4.633)
+size = Vector3(3, 0.2, 1.4)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 10.62, -3.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 10.82, -3.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 11.02, -3.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 11.23, -2.767)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 11.43, -2.433)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="StepB6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.3, 11.62, -2.1)
+size = Vector3(1.4, 0.35, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(3.4, 10.5, 0.1)
+size = Vector3(7.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(7.5, 11.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(10.5, 10.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(13.5, 11.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(16.5, 10.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(19.5, 11.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 10.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.5, 11.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(26.6, 10.5, 0.1)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(5.1, 10.5, -1.7)
+size = Vector3(3.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(7.5, 11.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(10.5, 10.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(13.5, 11.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(16.5, 10.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(19.5, 11.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 10.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.5, 11.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(26.6, 10.5, -1.7)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 10.5, -1.6)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallBelow" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 9.45, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 11.55, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 10.5, 0)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="EndWindowGlass" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 10.5, -0.8)
+size = Vector3(0.04, 1.2, 1.2)
+material = ExtResource("5_greybox_glass")
+
+[node name="StreetFacade" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.725, 10.5, 8.3)
+size = Vector3(1.85, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.25, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.25, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(4.5, 10.5, 8.3)
+size = Vector3(3.3, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(6.75, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(6.75, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(8.625, 10.5, 8.3)
+size = Vector3(2.55, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(10.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(10.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(12, 10.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(13.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(13.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(15, 10.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(16.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(16.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(18, 10.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(19.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(19.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade7" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(21, 10.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow7" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove7" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade8" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(24, 10.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow8" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.5, 9.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove8" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.5, 11.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade9" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(26.65, 10.5, 8.3)
+size = Vector3(1.1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="WindowGlass" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(2.25, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(6.75, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass3" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(10.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass4" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(13.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass5" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(16.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass6" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(19.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass7" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass8" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.5, 10.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WestFacade" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(-0.1, 10.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="EastFacade" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(27.1, 10.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="Flat307WestWall" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(20.9, 10.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="Flat307Partition" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(21.5, 10.5, 4.3)
+size = Vector3(1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="Flat307PartitionAbove" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(22.5, 11.55, 4.3)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="Flat307Partition2" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25, 10.5, 4.3)
+size = Vector3(4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="Bed307" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.6, 9.25, 6.8)
+size = Vector3(1.5, 0.5, 2.1)
+material = ExtResource("4_greybox_prop")
+
+[node name="Bed307Pillow" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(25.6, 9.56, 7.6)
+size = Vector3(1.3, 0.12, 0.4)
+material = ExtResource("4_greybox_prop")
+
+[node name="UpperGate" type="CSGBox3D" parent="Geometry/Floor3"]
+position = Vector3(0.7, 10.1, -1.6)
+size = Vector3(1.4, 2.2, 0.04)
+material = ExtResource("4_greybox_prop")
+
+[node name="Floor4" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="LandingSlab" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(1.4, 11.9, -0.7)
+size = Vector3(3.2, 0.2, 1.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="LaneBExt" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(2.3, 11.9, -1.767)
+size = Vector3(1.4, 0.2, 0.3333)
+material = ExtResource("2_greybox_floor")
+
+[node name="CorridorSlab" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(15.1, 11.9, -0.8)
+size = Vector3(24.2, 0.2, 2)
+material = ExtResource("2_greybox_floor")
+
+[node name="Flat307Slab" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(24, 11.9, 4.3)
+size = Vector3(6.4, 0.2, 8.2)
+material = ExtResource("2_greybox_floor")
+
+[node name="CoreWestWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-0.1, 13.5, -3.417)
+size = Vector3(0.2, 3, 4.233)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWallAbove" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-0.1, 14.55, -0.8)
+size = Vector3(0.2, 0.9, 1)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreWestWall2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-0.1, 13.5, -0.05)
+size = Vector3(0.2, 3, 0.5)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreNorthWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(1.5, 13.5, -5.433)
+size = Vector3(3.4, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CoreEastWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(3.1, 13.5, -3.567)
+size = Vector3(0.2, 3, 3.933)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftWest" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-1.9, 13.5, -0.8)
+size = Vector3(0.2, 3, 2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftSouth" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-1.1, 13.5, 0.1)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftShaftNorth" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-1.1, 13.5, -1.7)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-0.1, 13.05, -0.8)
+size = Vector3(0.06, 2.1, 1)
+material = ExtResource("4_greybox_prop")
+
+[node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(3.4, 13.5, 0.1)
+size = Vector3(7.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(7.5, 14.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(10.5, 13.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(13.5, 14.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(16.5, 13.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(19.5, 14.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(22.5, 13.5, 0.1)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWallAbove4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(25.5, 14.55, 0.1)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorSouthWall5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(26.6, 13.5, 0.1)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(5.1, 13.5, -1.7)
+size = Vector3(3.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(7.5, 14.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(10.5, 13.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(13.5, 14.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(16.5, 13.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(19.5, 14.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(22.5, 13.5, -1.7)
+size = Vector3(5, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWallAbove4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(25.5, 14.55, -1.7)
+size = Vector3(1, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorNorthWall5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(26.6, 13.5, -1.7)
+size = Vector3(1.2, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 13.5, -1.6)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallBelow" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 12.45, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWallAbove" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 14.55, -0.8)
+size = Vector3(0.2, 0.9, 1.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CorridorEndWall2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 13.5, 0)
+size = Vector3(0.2, 3, 0.4)
+material = ExtResource("1_greybox_wall")
+
+[node name="EndWindowGlass" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 13.5, -0.8)
+size = Vector3(0.04, 1.2, 1.2)
+material = ExtResource("5_greybox_glass")
+
+[node name="StreetFacade" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(0.725, 13.5, 8.3)
+size = Vector3(1.85, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(2.25, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(2.25, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(4.5, 13.5, 8.3)
+size = Vector3(3.3, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(6.75, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(6.75, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(8.625, 13.5, 8.3)
+size = Vector3(2.55, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(10.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(10.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(12, 13.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(13.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(13.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(15, 13.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(16.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(16.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade6" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(18, 13.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow6" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(19.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove6" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(19.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade7" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(21, 13.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow7" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(22.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove7" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(22.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade8" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(24, 13.5, 8.3)
+size = Vector3(1.8, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeBelow8" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(25.5, 12.45, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacadeAbove8" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(25.5, 14.55, 8.3)
+size = Vector3(1.2, 0.9, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetFacade9" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(26.65, 13.5, 8.3)
+size = Vector3(1.1, 3, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="WindowGlass" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(2.25, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass2" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(6.75, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass3" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(10.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass4" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(13.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass5" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(16.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass6" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(19.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass7" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(22.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WindowGlass8" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(25.5, 13.5, 8.3)
+size = Vector3(1.2, 1.2, 0.04)
+material = ExtResource("5_greybox_glass")
+
+[node name="WestFacade" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(-0.1, 13.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="EastFacade" type="CSGBox3D" parent="Geometry/Floor4"]
+position = Vector3(27.1, 13.5, 4.2)
+size = Vector3(0.2, 3, 8)
+material = ExtResource("1_greybox_wall")
+
+[node name="Roof" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="RoofCore" type="CSGBox3D" parent="Geometry/Roof"]
+position = Vector3(0.6, 14.9, -2.667)
+size = Vector3(5.2, 0.2, 5.733)
+material = ExtResource("3_greybox_ceiling")
+
+[node name="RoofCorridor" type="CSGBox3D" parent="Geometry/Roof"]
+position = Vector3(15.2, 14.9, -0.8)
+size = Vector3(24, 0.2, 2)
+material = ExtResource("3_greybox_ceiling")
+
+[node name="RoofStreetFlats" type="CSGBox3D" parent="Geometry/Roof"]
+position = Vector3(13.5, 14.9, 4.3)
+size = Vector3(27.4, 0.2, 8.2)
+material = ExtResource("3_greybox_ceiling")
+
+[node name="Exterior" type="CSGCombiner3D" parent="Geometry"]
+use_collision = true
+
+[node name="Yard" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(13.5, -0.1, 11.3)
+size = Vector3(39, 0.2, 5.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="CompoundWall" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(-1.6, 1, 14.1)
+size = Vector3(9.2, 2, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CompoundWall2" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(18.6, 1, 14.1)
+size = Vector3(29.2, 2, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="CompoundWallWest" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(-6.1, 1, 11.2)
+size = Vector3(0.2, 2, 5.6)
+material = ExtResource("1_greybox_wall")
+
+[node name="CompoundWallEast" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(33.1, 1, 11.2)
+size = Vector3(0.2, 2, 5.6)
+material = ExtResource("1_greybox_wall")
+
+[node name="Street" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(15, -0.1, 20.1)
+size = Vector3(60, 0.2, 11.8)
+material = ExtResource("2_greybox_floor")
+
+[node name="StreetFarWall" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(15, 2, 26.1)
+size = Vector3(60, 4, 0.2)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetEndWest" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(-15.1, 2, 20.1)
+size = Vector3(0.2, 4, 11.8)
+material = ExtResource("1_greybox_wall")
+
+[node name="StreetEndEast" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(45.1, 2, 20.1)
+size = Vector3(0.2, 4, 11.8)
+material = ExtResource("1_greybox_wall")
+
+[node name="LampPost" type="CSGBox3D" parent="Geometry/Exterior"]
+position = Vector3(12, 2.8, 15.3)
+size = Vector3(0.2, 5.6, 0.2)
+material = ExtResource("4_greybox_prop")
+
+[node name="Ramps" type="Node3D" parent="."]
+
+[node name="Ramp_Basement_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(0.7, -2.286, -2.651)
+rotation = Vector3(0.540420, 0, 0)
+metadata/flight = {"lane_x0": 0, "lane_x1": 1.4, "start_z": -1.600000, "dir": -1, "base_y": -3, "risers": 8, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Basement_A"]
+shape = SubResource("Shape_Ramp_Basement_A")
+
+[node name="Ramp_Basement_B" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(2.3, -0.7857, -3.049)
+rotation = Vector3(-0.540420, 0, 0)
+metadata/flight = {"lane_x0": 1.6, "lane_x1": 3, "start_z": -3.933333, "dir": 1, "base_y": -1.4, "risers": 7, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Basement_B"]
+shape = SubResource("Shape_Ramp_Basement_B")
+
+[node name="Ramp_Ground_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(0.7, 0.7143, -2.651)
+rotation = Vector3(0.540420, 0, 0)
+metadata/flight = {"lane_x0": 0, "lane_x1": 1.4, "start_z": -1.600000, "dir": -1, "base_y": 0, "risers": 8, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Ground_A"]
+shape = SubResource("Shape_Ramp_Ground_A")
+
+[node name="Ramp_Ground_B" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(2.3, 2.214, -3.049)
+rotation = Vector3(-0.540420, 0, 0)
+metadata/flight = {"lane_x0": 1.6, "lane_x1": 3, "start_z": -3.933333, "dir": 1, "base_y": 1.6, "risers": 7, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Ground_B"]
+shape = SubResource("Shape_Ramp_Ground_B")
+
+[node name="Ramp_Floor1_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(0.7, 3.714, -2.651)
+rotation = Vector3(0.540420, 0, 0)
+metadata/flight = {"lane_x0": 0, "lane_x1": 1.4, "start_z": -1.600000, "dir": -1, "base_y": 3, "risers": 8, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor1_A"]
+shape = SubResource("Shape_Ramp_Floor1_A")
+
+[node name="Ramp_Floor1_B" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(2.3, 5.214, -3.049)
+rotation = Vector3(-0.540420, 0, 0)
+metadata/flight = {"lane_x0": 1.6, "lane_x1": 3, "start_z": -3.933333, "dir": 1, "base_y": 4.6, "risers": 7, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor1_B"]
+shape = SubResource("Shape_Ramp_Floor1_B")
+
+[node name="Ramp_Floor2_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(0.7, 6.714, -2.651)
+rotation = Vector3(0.540420, 0, 0)
+metadata/flight = {"lane_x0": 0, "lane_x1": 1.4, "start_z": -1.600000, "dir": -1, "base_y": 6, "risers": 8, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor2_A"]
+shape = SubResource("Shape_Ramp_Floor2_A")
+
+[node name="Ramp_Floor2_B" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(2.3, 8.214, -3.049)
+rotation = Vector3(-0.540420, 0, 0)
+metadata/flight = {"lane_x0": 1.6, "lane_x1": 3, "start_z": -3.933333, "dir": 1, "base_y": 7.6, "risers": 7, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor2_B"]
+shape = SubResource("Shape_Ramp_Floor2_B")
+
+[node name="Ramp_Floor3_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(0.7, 9.714, -2.651)
+rotation = Vector3(0.540420, 0, 0)
+metadata/flight = {"lane_x0": 0, "lane_x1": 1.4, "start_z": -1.600000, "dir": -1, "base_y": 9, "risers": 8, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor3_A"]
+shape = SubResource("Shape_Ramp_Floor3_A")
+
+[node name="Ramp_Floor3_B" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
+position = Vector3(2.3, 11.21, -3.049)
+rotation = Vector3(-0.540420, 0, 0)
+metadata/flight = {"lane_x0": 1.6, "lane_x1": 3, "start_z": -3.933333, "dir": 1, "base_y": 10.6, "risers": 7, "run": 0.333333, "rise": 0.2}
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ramps/Ramp_Floor3_B"]
+shape = SubResource("Shape_Ramp_Floor3_B")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door_GeneratorRoom" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(21.1, -3, -1.5)
+rotation = Vector3(0, 0.000000, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_G-3" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 0, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_G-5" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 0, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_G-7" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 0, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_G-2" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 0, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_G-4" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 0, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_G-6" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 0, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_G-8" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 0, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_101" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 3, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_103" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 3, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_105" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 3, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_107" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 3, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_102" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 3, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_104" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 3, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_106" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 3, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_108" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 3, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_201" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 6, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_203" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 6, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_205" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 6, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_207" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 6, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_202" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 6, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_204" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 6, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_206" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 6, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_208" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 6, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_301" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 9, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_303" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 9, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_305" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 9, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_307" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 9, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+breachable = true
+breach_flag = &"door_307_breached"
+first_locked_lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_locked_0")])
+
+[node name="Door_302" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 9, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_304" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 9, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_306" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 9, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_308" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 9, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_401" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 12, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_403" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 12, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_405" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 12, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_407" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 12, 0.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = -100.0
+locked = true
+
+[node name="Door_402" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(7, 12, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_404" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(13, 12, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_406" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(19, 12, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Door_408" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(25, 12, -1.7)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+locked = true
+
+[node name="Gate_Compound" parent="Doors" instance=ExtResource("8_door")]
+position = Vector3(3, 0, 14.1)
+rotation = Vector3(0, -1.570796, 0)
+open_angle_degrees = 100.0
+start_angle_degrees = 35.0
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Sign00" type="Label3D" parent="Signs"]
+position = Vector3(0.01, -0.55, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "B"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign01" type="Label3D" parent="Signs"]
+position = Vector3(20.98, -0.65, -2)
+rotation = Vector3(0, -1.570796, 0)
+pixel_size = 0.004
+text = "GENERATOR ROOM"
+font_size = 48
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign02" type="Label3D" parent="Signs"]
+position = Vector3(0.01, 2.45, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "G"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign03" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 2.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "G-3"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign04" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 2.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "G-5"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign05" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 2.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "G-7"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign06" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 2.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "G-2"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign07" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 2.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "G-4"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign08" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 2.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "G-6"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign09" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 2.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "G-8"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign10" type="Label3D" parent="Signs"]
+position = Vector3(0.01, 5.45, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "1"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign11" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 5.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "101"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign12" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 5.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "103"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign13" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 5.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "105"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign14" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 5.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "107"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign15" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 5.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "102"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign16" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 5.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "104"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign17" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 5.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "106"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign18" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 5.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "108"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign19" type="Label3D" parent="Signs"]
+position = Vector3(0.01, 8.45, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "2"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign20" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 8.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "201"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign21" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 8.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "203"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign22" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 8.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "205"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign23" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 8.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "207"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign24" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 8.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "202"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign25" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 8.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "204"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign26" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 8.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "206"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign27" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 8.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "208"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign28" type="Label3D" parent="Signs"]
+position = Vector3(0.01, 11.45, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "3"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign29" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 11.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "301"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign30" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 11.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "303"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign31" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 11.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "305"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign32" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 11.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "307"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign33" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 11.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "302"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign34" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 11.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "304"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign35" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 11.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "306"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign36" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 11.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "308"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign37" type="Label3D" parent="Signs"]
+position = Vector3(0.01, 14.45, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+pixel_size = 0.004
+text = "4"
+font_size = 96
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign38" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 14.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "401"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign39" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 14.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "403"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign40" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 14.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "405"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign41" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 14.35, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+pixel_size = 0.004
+text = "407"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign42" type="Label3D" parent="Signs"]
+position = Vector3(7.5, 14.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "402"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign43" type="Label3D" parent="Signs"]
+position = Vector3(13.5, 14.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "404"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign44" type="Label3D" parent="Signs"]
+position = Vector3(19.5, 14.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "406"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Sign45" type="Label3D" parent="Signs"]
+position = Vector3(25.5, 14.35, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+pixel_size = 0.004
+text = "408"
+font_size = 64
+modulate = Color(0.85, 0.8, 0.65, 1)
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="LobbyLight" type="OmniLight3D" parent="Lights"]
+position = Vector3(4.5, 2.6, 4.5)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 9.0
+script = ExtResource("13_powered_light")
+flicker = true
+
+[node name="Corridor0_6" type="OmniLight3D" parent="Lights"]
+position = Vector3(6, 2.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor0_12" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 2.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor0_18" type="OmniLight3D" parent="Lights"]
+position = Vector3(18, 2.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor0_24" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 2.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor1_6" type="OmniLight3D" parent="Lights"]
+position = Vector3(6, 5.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor1_12" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 5.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor1_18" type="OmniLight3D" parent="Lights"]
+position = Vector3(18, 5.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor1_24" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 5.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor2_6" type="OmniLight3D" parent="Lights"]
+position = Vector3(6, 8.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor2_12" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 8.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor2_18" type="OmniLight3D" parent="Lights"]
+position = Vector3(18, 8.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor2_24" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 8.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor3_6" type="OmniLight3D" parent="Lights"]
+position = Vector3(6, 11.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor3_12" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 11.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor3_18" type="OmniLight3D" parent="Lights"]
+position = Vector3(18, 11.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor3_24" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 11.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = true
+
+[node name="Corridor4_6" type="OmniLight3D" parent="Lights"]
+position = Vector3(6, 14.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor4_12" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 14.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor4_18" type="OmniLight3D" parent="Lights"]
+position = Vector3(18, 14.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Corridor4_24" type="OmniLight3D" parent="Lights"]
+position = Vector3(24, 14.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.0
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="LandingB1" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, -0.4, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Landing0" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, 2.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Landing1" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, 5.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Landing2" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, 8.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Landing3" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, 11.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="Landing4" type="OmniLight3D" parent="Lights"]
+position = Vector3(1.5, 14.6, -0.8)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 0.9
+shadow_enabled = false
+omni_range = 6.0
+script = ExtResource("13_powered_light")
+flicker = false
+
+[node name="BasementHall" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, -0.4, -2)
+light_color = Color(0.88, 1, 0.86, 1)
+light_energy = 1.2
+shadow_enabled = false
+omni_range = 10.0
+script = ExtResource("13_powered_light")
+flicker = true
+
+[node name="StreetLamp" type="OmniLight3D" parent="Lights"]
+position = Vector3(12, 5.85, 15.3)
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 2.2
+shadow_enabled = true
+omni_range = 22.0
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="LiftCallButton" parent="Props" instance=ExtResource("11_lift_call_button")]
+position = Vector3(0, 1.25, -1.5)
+rotation = Vector3(0, 1.570796, 0)
+press_lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_lift_0"), SubResource("Line_lift_1")])
+lines_after_power_cut = Array[ExtResource("14_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
+tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"
+
+[node name="Radio" parent="Props" instance=ExtResource("9_haunted_radio")]
+position = Vector3(23.4, 9, 2.6)
+rotation = Vector3(0, 2.670354, 0)
+switched_off_flag = &"radio_switched_off"
+
+[node name="Necklace" parent="Props" instance=ExtResource("10_necklace_pickup")]
+position = Vector3(24.55, 9, 6.9)
+rotation = Vector3(0, 0.6, 0)
+lines_after_inspect = Array[ExtResource("14_dialogue_line")]([SubResource("Line_neck_0"), SubResource("Line_neck_1")])
+
+[node name="Triggers" type="Node3D" parent="."]
+
+[node name="Arrival" type="Area3D" parent="Triggers"]
+position = Vector3(3.5, 1.2, 20)
+script = ExtResource("12_story_trigger")
+lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_arrive_0"), SubResource("Line_arrive_1")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Arrival"]
+shape = SubResource("Shape_Trigger_Arrival")
+
+[node name="LobbyHello" type="Area3D" parent="Triggers"]
+position = Vector3(4, 1.2, 6)
+script = ExtResource("12_story_trigger")
+lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_lobby_0"), SubResource("Line_lobby_1")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/LobbyHello"]
+shape = SubResource("Shape_Trigger_LobbyHello")
+
+[node name="PowerCutStairs" type="Area3D" parent="Triggers"]
+position = Vector3(0.7, 1, -2.2)
+script = ExtResource("12_story_trigger")
+set_flags = Array[StringName]([&"power_out"])
+blocking_flags = Array[StringName]([&"power_out"])
+lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
+interrupt_dialogue = true
+tutorial_prompt = "Press {flashlight} for your phone flashlight"
+tutorial_duration = 5.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/PowerCutStairs"]
+shape = SubResource("Shape_Trigger_PowerCutStairs")
+
+[node name="Scream" type="Area3D" parent="Triggers"]
+position = Vector3(1.5, 8.8, -4.633)
+script = ExtResource("12_story_trigger")
+required_flags = Array[StringName]([&"power_out"])
+set_flags = Array[StringName]([&"heard_puja_scream", &"sprint_unlocked"])
+objective = "Get to apartment 307"
+lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_scream_0"), SubResource("Line_scream_1"), SubResource("Line_scream_2")])
+interrupt_dialogue = true
+hold_player_during_lines = true
+tutorial_prompt = "Hold {sprint} to sprint"
+tutorial_duration = 5.0
+delay = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Scream"]
+shape = SubResource("Shape_Trigger_Scream")
+
+[node name="DoorSounds307" type="Area3D" parent="Triggers"]
+position = Vector3(24, 10.2, -0.8)
+script = ExtResource("12_story_trigger")
+required_flags = Array[StringName]([&"heard_puja_scream"])
+blocking_flags = Array[StringName]([&"door_307_breached"])
+lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_door_0")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/DoorSounds307"]
+shape = SubResource("Shape_Trigger_DoorSounds307")
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector3(3.5, 0, 20.8)
+
+[node name="PowerCutAudio" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"

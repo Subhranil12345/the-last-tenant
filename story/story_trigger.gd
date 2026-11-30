@@ -26,8 +26,11 @@ const LAYER_PLAYER := 1 << 1
 @export var objective: String = ""
 @export var lines: Array[DialogueLine] = []
 @export var interrupt_dialogue: bool = false
-## Freeze the player until the lines finish (e.g. "He freezes.").
+## Freeze the player until these lines finish (e.g. "He freezes." at the scream).
 @export var hold_player_during_lines: bool = false
+## Alternative: freeze for a fixed time instead. 0 = off. Ignored when
+## hold_player_during_lines is on.
+@export_range(0.0, 5.0, 0.1) var hold_player_seconds: float = 0.0
 ## Supports {action} placeholders, e.g. "Hold {sprint} to sprint".
 @export_multiline var tutorial_prompt: String = ""
 @export var tutorial_duration: float = 4.0
@@ -66,16 +69,20 @@ func _fire(player: Player) -> void:
 		GameState.set_flag(flag)
 	if not objective.is_empty():
 		GameState.set_objective(objective)
+	fired.emit()
+	if not lines.is_empty():
+		Voice.play(lines, interrupt_dialogue)
+	if player and (hold_player_during_lines and not lines.is_empty() or hold_player_seconds > 0.0):
+		var lock_reason := StringName("story_trigger_%d" % get_instance_id())
+		player.lock_input(lock_reason)
+		if hold_player_during_lines and not lines.is_empty():
+			await Voice.sequence_finished
+		else:
+			await get_tree().create_timer(hold_player_seconds, false).timeout
+		player.unlock_input(lock_reason)
+	# Show the tutorial once the player can actually act on it.
 	if not tutorial_prompt.is_empty():
 		Events.tutorial_prompt_shown.emit(tutorial_prompt, tutorial_duration)
-	fired.emit()
-	if lines.is_empty():
-		return
-	Voice.play(lines, interrupt_dialogue)
-	if hold_player_during_lines and player:
-		player.lock_input(&"story_trigger")
-		await Voice.sequence_finished
-		player.unlock_input(&"story_trigger")
 
 
 func _on_body_entered(body: Node3D) -> void:

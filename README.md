@@ -8,8 +8,10 @@ Mood references: [`art_source/reference/`](art_source/reference/).
 
 ## Running
 
-Open the folder in Godot 4.7 and press **F5**. The main scene is the Phase 0
-sandbox (`levels/sandbox/phase0_sandbox.tscn`).
+Open the folder in Godot 4.7 and press **F5**. The main scene is the Phase 1
+building greybox (`levels/building/building_greybox.tscn`): you start on the
+street outside the compound gate. The Phase 0 test room is still at
+`levels/sandbox/phase0_sandbox.tscn` (open it and press F6).
 
 | Action | Key |
 |---|---|
@@ -19,11 +21,18 @@ sandbox (`levels/sandbox/phase0_sandbox.tscn`).
 | Phone flashlight | F |
 | Pause / settings | Esc |
 
-**Smoke test** (plays through the sandbox beats automatically; exit code = failures):
+**Tests** (headless; exit code = number of failures):
 
 ```sh
 Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/phase0_smoke_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/kit_architecture_test.tscn
+Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/building_test.tscn
 ```
+
+**Art pipeline:** see [`docs/blender_pipeline.md`](docs/blender_pipeline.md),
+[`docs/art_direction.md`](docs/art_direction.md) and
+[`docs/blender_production_brief.md`](docs/blender_production_brief.md).
+`levels/kit_test/architecture_kit_test.tscn` shows the kit assembled.
 
 ## Project layout
 
@@ -42,7 +51,11 @@ assets/          Imported, game-ready assets: models/ (.glb), textures/,
 art_source/      NOT imported by Godot (.gdignore): .blend files, raw audio,
                  reference images
 docs/            NOT imported by Godot: design docs, pipeline notes
-tests/           Headless smoke tests
+tests/           Headless tests (smoke test, kit test, CollisionAudit)
+addons/          kit_import: post-import rules for Blender assets
+tools/           NOT imported by Godot: blender/ (kit build scripts),
+                 textures/ (CC0 fetch + material generation), godot/,
+                 levels/ and greybox/ (level generators)
 ```
 
 ### Autoloads
@@ -69,8 +82,11 @@ tests/           Headless smoke tests
 - [x] **Phase 0 — Core feel.** Controller, flashlight, interaction, inspection,
   subtitles/self-talk, door breach, haunted radio, powered lights, story
   triggers, pause/settings. Sandbox rehearses Part I scenes 2–3.
-- [ ] **Phase 1 — Full greybox flow.** All 12 Part I beats in a blocked-out
-  building; time a full playthrough.
+- [ ] **Phase 1 — Full greybox flow.** *In progress.* The building is blocked
+  out (`tools/greybox/gen_building.py`): ground + 4 floors + basement, dog-leg
+  stairs (1.4 m), 1.6 m corridors with 8 flats per floor (307 last on the street
+  side), lift, lobby, yard, compound gate, street. Scenes 1–3 are playable in it.
+  Remaining: Scenes 4–12 (needs the open story decisions), then time a playthrough.
 - [ ] **Phase 2 — Audio pass.** Footstep direction, radio broadcast, laughter
   approach, deliberate silence.
 - [ ] **Phase 3 — Art pass.** Blender modular kit (see
