@@ -11,3 +11,7 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `concrete_rough` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) |
 | `wood_dark_varnished` | [dark_wood](https://polyhaven.com/a/dark_wood) |
 | `iron_painted_rusty` | [rusty_metal_04](https://polyhaven.com/a/rusty_metal_04) |
+| `road_asphalt` | [asphalt_02](https://polyhaven.com/a/asphalt_02) |
+| `pavement_pavers` | [concrete_pavers](https://polyhaven.com/a/concrete_pavers) |
+| `kerb_paint_yellow` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) (tinted `concrete_rough`) |
+| `kerb_paint_black` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) (tinted `concrete_rough`) |

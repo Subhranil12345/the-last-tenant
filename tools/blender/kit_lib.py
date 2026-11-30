@@ -11,7 +11,9 @@ Conventions (see docs/blender_pipeline.md):
     material on import. Blender materials load the same textures for preview.
   * Collision naming: "Name_COL" (collision from the visible mesh),
     "Name_Collision_COLONLY" (simplified invisible collider for "Name"),
-    "Name_Proxy_COLONLY" (deliberate stand-in such as a stair ramp).
+    "Name_Proxy_COLONLY" (deliberate stand-in such as a stair ramp or kerb ramp),
+    "Name_Detail" (small visual-only detail, no collision: e.g. a manhole cover
+    5 mm proud of the road; tagged visual_only on import so the audit knows).
 """
 import pathlib
 
@@ -174,6 +176,42 @@ def collision_box(name: str, mn, mx, coll: bpy.types.Collection) -> bpy.types.Ob
     obj.data.materials.clear()
     obj.display_type = "WIRE"
     obj.hide_render = True
+    return obj
+
+
+def proxy_hull(name: str, points, coll: bpy.types.Collection) -> bpy.types.Object:
+    """Invisible convex collider through `points` (e.g. a kerb ramp wedge).
+    Name must end in _Proxy_COLONLY: a deliberate stand-in the collision audit
+    skips (it intentionally differs from the visuals)."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    for pt in points:
+        bm.verts.new(Vector(pt))
+    bmesh.ops.convex_hull(bm, input=bm.verts[:])
+    bmesh.ops.dissolve_limit(bm, angle_limit=0.001, verts=bm.verts[:], edges=bm.edges[:])
+    _box_project_uvs(bm)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    coll.objects.link(obj)
+    obj.display_type = "WIRE"
+    obj.hide_render = True
+    return obj
+
+
+def cylinder(name: str, centre_xy, radius: float, z0: float, z1: float, mat: str,
+             coll: bpy.types.Collection, segments: int = 24) -> bpy.types.Object:
+    """Upright cylinder (e.g. a manhole cover) from z0 to z1."""
+    mesh = bpy.data.meshes.new(name)
+    mesh.materials.append(material(mat))
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius, radius2=radius, depth=z1 - z0)
+    bmesh.ops.translate(bm, verts=bm.verts[:], vec=Vector((centre_xy[0], centre_xy[1], (z0 + z1) / 2)))
+    _box_project_uvs(bm)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    coll.objects.link(obj)
     return obj
 
 

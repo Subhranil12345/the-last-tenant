@@ -22,7 +22,8 @@ import time
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 GODOT = os.environ.get("GODOT", r"C:\Users\subhr\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe")
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
-SPEC = "tests/specs/architecture_kit.json"
+SPEC = "tests/specs/architecture_kit.json"            # used for the validator self-test
+SPECS = sorted(f"tests/specs/{p.name}" for p in (ROOT / "tests" / "specs").glob("*.json"))
 REPORTS = ROOT / "test_reports"
 
 
@@ -36,7 +37,7 @@ def blender_audit(spec):
 
 
 CATEGORIES = [
-    ("BLENDER ASSET AUDIT", [("asset audit", blender_audit(SPEC), 300)]),
+    ("BLENDER ASSET AUDIT", [(f"asset audit: {pathlib.Path(s).stem}", blender_audit(s), 300) for s in SPECS]),
     ("GODOT IMPORT", [("project import", [GODOT, "--headless", "--path", str(ROOT), "--editor", "--quit"], 600)]),
     ("GLB IMPORT TESTS", [("glb import", godot_scene("glb_import_test"), 300)]),
     ("COLLISION TESTS", [("kit corridor", godot_scene("kit_architecture_test"), 300),
@@ -102,8 +103,7 @@ def blender_selftest():
                           text=True, encoding="utf-8", errors="replace", timeout=300)
     caught = proc.returncode != 0 and "FAIL  Wall_1m" in proc.stdout
     bad.unlink(missing_ok=True)
-    # Restore the real report (the self-test overwrote it).
-    subprocess.run(blender_audit(SPEC), cwd=ROOT, capture_output=True, timeout=300)
+    (REPORTS / "blender_asset_audit__selftest_spec.md").unlink(missing_ok=True)
     return caught
 
 

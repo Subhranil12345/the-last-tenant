@@ -26,14 +26,17 @@ roads joined by two lanes; both roads carry on out of sight both ways:
   the player can't get there).
 
 Rules applied (greybox-level skill): one root CSG solid for everything the
-player can touch (no z-fight); kerbs = exact visible kerb + invisible wedge
-ramps (collision_proxy) because the controller does not step up ledges; no
-pole between a light and a facade the player looks at; boundaries are
+player can touch (no z-fight); the ground is the Blender street kit, whose
+kerbs are exact visible kerbs + invisible wedge ramps (collision_proxy)
+because the controller does not step up ledges; no pole between a light and a facade the player looks at; boundaries are
 visible geometry only, and gaps in the gates/barricades are far narrower than
 the 0.6 m player.
 """
+import math
 import pathlib
+import re
 import zlib
+from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "levels" / "street" / "street_greybox.tscn"
@@ -41,14 +44,12 @@ OUT = ROOT / "levels" / "street" / "street_greybox.tscn"
 ROAD_Y, PAVE_Y = -0.15, 0.0
 BASE = -0.35                                 # underside of road/pavement slabs
 XW, XE = -42.0, 62.0                         # playable stretch: colony gates / barricades
-XW_G, XE_G = XW - 0.4, XE + 0.4              # playable ground ends here (under the gates / barricades)
 FAR_W, FAR_E = -112.0, 132.0                 # distant T-junctions (crossing roads 8 m wide)
 MAIN = (14.2, 16.2, 23.2, 25.2)              # main road: north facade line, road, road, south facade line
 BACK = (58.2, 59.2, 63.2, 64.2)              # back road
 WL = (-24.0, -23.0, -19.0, -18.0)            # west lane: facade/pavement, road, road/pavement, facade
 EL = (8.0, 9.0, 13.0, 14.0)                  # east lane
 LANES = ((WL[1], WL[2]), (EL[1], EL[2]))     # lane road x ranges (gaps in the pavements)
-KERB_RAMP = 0.3                              # metres of road the kerb ramp reaches out
 STOREY = 3.0
 WIN_W, WIN_H, SILL = 1.2, 1.2, 0.9
 SPAWN = (-5.0, ROAD_Y, 61.2)                 # mid back road, facing west (the stroll starts here)
@@ -56,7 +57,7 @@ SPAWN_YAW = 1.5708
 
 ext, subs, nodes = {}, [], []
 _names = {}
-stats = {"boxes": 0, "windows": 0, "lit": 0, "ramps": 0}
+stats = {"boxes": 0, "windows": 0, "lit": 0}
 
 
 def ext_id(kind, path):
@@ -86,6 +87,11 @@ def quoted_list(items):
 
 MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
        for k in ("wall", "floor", "road", "prop", "glass", "window_lit")}
+# The street kit's own (world-triplanar) materials, so the drawn-only ground
+# beyond the gates/barricades matches the kit tiles seamlessly.
+MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
+            for k, f in (("asphalt", "road_asphalt"), ("pavers", "pavement_pavers"))})
+KIT_DIR = "res://assets/models/street"
 
 
 def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", subtract=False):
@@ -128,23 +134,100 @@ DISTANT = "Geometry/Distant"
 
 
 # --- Ground ----------------------------------------------------------------------------
-def road_ground(parent, name, road, x0, x1, north_gaps=(), south_gaps=()):
-    """Carriageway + both pavements between x0 and x1. Pavements are split
-    where a lane's road joins (north_gaps / south_gaps: x ranges)."""
-    box(parent, f"{name}Road", x0, x1, BASE, ROAD_Y, road[1], road[2], "road")
-    for a, b in split(x0, x1, north_gaps):
-        box(parent, f"{name}PavementNorth", a, b, BASE, PAVE_Y, road[0], road[1], "floor")
-    for a, b in split(x0, x1, south_gaps):
-        box(parent, f"{name}PavementSouth", a, b, BASE, PAVE_Y, road[2], road[3], "floor")
+def road_ground(parent, name, road, x0, x1):
+    """Drawn-only carriageway + both pavements between x0 and x1 (beyond the
+    gates/barricades), in the street kit's materials."""
+    box(parent, f"{name}Road", x0, x1, BASE, ROAD_Y, road[1], road[2], "asphalt")
+    box(parent, f"{name}PavementNorth", x0, x1, BASE, PAVE_Y, road[0], road[1], "pavers")
+    box(parent, f"{name}PavementSouth", x0, x1, BASE, PAVE_Y, road[2], road[3], "pavers")
 
 
-g = combiner("Ground", SOLID)
-road_ground(g, "Main", MAIN, XW_G, XE_G, south_gaps=LANES)
-road_ground(g, "Back", BACK, XW_G, XE_G, north_gaps=LANES)
-for tag, lane in (("West", WL), ("East", EL)):
-    box(g, f"{tag}LaneRoad", lane[1], lane[2], BASE, ROAD_Y, MAIN[2], BACK[1], "road")
-    box(g, f"{tag}LanePavementW", lane[0], lane[1], BASE, PAVE_Y, MAIN[3], BACK[0], "floor")
-    box(g, f"{tag}LanePavementE", lane[2], lane[3], BASE, PAVE_Y, MAIN[3], BACK[0], "floor")
+# --- Ground: the Blender street kit ----------------------------------------------
+# assets/models/street/*.glb (tools/blender/build_street_kit.py) laid on the
+# greybox lines. A piece's pivot is its front-left corner at the pavement
+# datum; it extends +X along and -Z behind; a pavement's kerb is its front
+# edge, with an invisible ramp proxy 0.3 m out over the road.
+FRONT_YAW = {"+z": 0.0, "+x": math.pi / 2, "-z": math.pi, "-x": -math.pi / 2}
+# Corner pieces have kerbs on the front and the local -X side.
+CORNER_YAW = {frozenset(("+z", "-x")): 0.0, frozenset(("+x", "+z")): math.pi / 2,
+              frozenset(("-z", "+x")): math.pi, frozenset(("-x", "-z")): -math.pi / 2}
+kit_nodes = []          # (node name, piece, (x, z), yaw)
+kit_counts = Counter()
+
+
+def place(prefix, piece, x0, x1, z0, z1, yaw):
+    """Puts `piece` (local footprint x 0..L, z -D..0) turned by `yaw` so it
+    covers exactly the world rectangle x0..x1, z0..z1."""
+    length, depth = map(int, re.search(r"(\d+)x(\d+)m", piece).groups())
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    corners = [(x * c + z * s_, -x * s_ + z * c) for x, z in ((0, 0), (length, 0), (0, -depth), (length, -depth))]
+    lo_x, lo_z = min(q[0] for q in corners), min(q[1] for q in corners)
+    hi_x, hi_z = max(q[0] for q in corners), max(q[1] for q in corners)
+    assert abs((hi_x - lo_x) - (x1 - x0)) < 1e-6 and abs((hi_z - lo_z) - (z1 - z0)) < 1e-6, (piece, x0, x1, z0, z1)
+    kit_counts[piece] += 1
+    kit_nodes.append((f"{prefix}{len(kit_nodes):03d}", piece, (x0 - lo_x, z0 - lo_z), yaw))
+
+
+def pavement_tile(prefix, x0, x1, z0, z1, kerbs, drain=False):
+    w, d = round(x1 - x0), round(z1 - z0)
+    if len(kerbs) == 2:
+        place(prefix, f"Pavement_Corner_{w}x{d}m", x0, x1, z0, z1, CORNER_YAW[frozenset(kerbs)])
+        return
+    (kerb,) = kerbs
+    along, depth = (w, d) if kerb in ("+z", "-z") else (d, w)
+    drain = drain and along == 2
+    place(prefix, f"Pavement_{'Drain_' if drain else ''}{along}x{depth}m", x0, x1, z0, z1, FRONT_YAW[kerb])
+
+
+def pavement_strip(prefix, axis, a, b, c0, c1, kerb, start_kerb=None, end_kerb=None, drains=()):
+    """Footpath from a to b along `axis` ("x" or "z"), c0..c1 across, kerb
+    facing `kerb`. start/end_kerb: a second kerb at that end (outer corner at
+    a lane mouth). 2 m tiles, a 1 m filler if the length is odd. `drains`:
+    along-ranges paved with drain-cover slabs instead of pavers."""
+    d = round(c1 - c0)
+    tiles, s0, e0 = [], a, b
+    if start_kerb:
+        tiles.append((s0, s0 + d, start_kerb))
+        s0 += d
+    tail = None
+    if end_kerb:
+        tail = (e0 - d, e0, end_kerb)
+        e0 -= d
+    n = round(e0 - s0)
+    for length in [2] * (n // 2) + [1] * (n % 2):
+        tiles.append((s0, s0 + length, None))
+        s0 += length
+    if tail:
+        tiles.append(tail)
+    for t0, t1, extra in tiles:
+        kerbs = [kerb] + ([extra] if extra else [])
+        drain = not extra and any(lo <= t0 + 1e-6 and t1 <= hi + 1e-6 for lo, hi in drains)
+        rect = (t0, t1, c0, c1) if axis == "x" else (c0, c1, t0, t1)
+        pavement_tile(prefix, *rect, kerbs, drain)
+
+
+# Manholes (tile index): main road x 10..14 (on the route from the east lane),
+# back road x -14..-10, east lane z 43.2..47.2.
+MANHOLES = {("Main", 13), ("Back", 7), ("EastLane", 5)}
+for i, x in enumerate(range(int(XW), int(XE), 4)):
+    place("MainRoad", "Road_4x7m" + ("_Manhole" if ("Main", i) in MANHOLES else ""), x, x + 4, MAIN[1], MAIN[2], 0.0)
+    place("BackRoad", "Road_4x4m" + ("_Manhole" if ("Back", i) in MANHOLES else ""), x, x + 4, BACK[1], BACK[2], 0.0)
+for tag, lane in (("WestLane", WL), ("EastLane", EL)):
+    for i in range(round((BACK[1] - MAIN[2]) / 4)):
+        z = MAIN[2] + 4 * i
+        place(f"{tag}Road", "Road_4x4m" + ("_Manhole" if (tag, i) in MANHOLES else ""), lane[1], lane[2], z, z + 4, 0.0)
+LANE_EDGES_W = {WL[2], EL[2]}      # pavement runs that START at a lane road's east edge
+LANE_EDGES_E = {WL[1], EL[1]}      # ... that END at a lane road's west edge
+# Drain-cover slabs along Maya's compound (by her gate) and part of the back road.
+pavement_strip("MainNorth", "x", XW, XE, MAIN[0], MAIN[1], "+z", drains=[(-6.0, 34.0)])
+pavement_strip("BackSouth", "x", XW, XE, BACK[2], BACK[3], "-z", drains=[(-30.0, -6.0)])
+for a, b in split(XW, XE, LANES):
+    corners = ("-x" if a in LANE_EDGES_W else None, "+x" if b in LANE_EDGES_E else None)
+    pavement_strip("MainSouth", "x", a, b, MAIN[2], MAIN[3], "-z", *corners)
+    pavement_strip("BackNorth", "x", a, b, BACK[0], BACK[1], "+z", *corners)
+for tag, lane in (("WestLane", WL), ("EastLane", EL)):
+    pavement_strip(f"{tag}W", "z", MAIN[3], BACK[0], lane[0], lane[1], "+x")
+    pavement_strip(f"{tag}E", "z", MAIN[3], BACK[0], lane[2], lane[3], "-x")
 
 
 # --- Facade masses with windows ----------------------------------------------------
@@ -239,8 +322,8 @@ facade_mass(SOLID, "NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
 
 # --- Compound walls of the neighbours (continue the line of Maya's wall) ------------
 w = combiner("Walls", SOLID)
-box(w, "NeighbourWallWest", XW_G, -6.2, 0.0, 2.0, 14.0, MAIN[0])
-box(w, "NeighbourWallEast", 33.2, XE_G, 0.0, 2.0, 14.0, MAIN[0])
+box(w, "NeighbourWallWest", XW - 0.4, -6.2, 0.0, 2.0, 14.0, MAIN[0])
+box(w, "NeighbourWallEast", 33.2, XE + 0.4, 0.0, 2.0, 14.0, MAIN[0])
 
 # --- West: the colony's night gates ---------------------------------------------------
 # Pillars at the pavement edges (and mid-road on the wide main road), leaves of
@@ -319,13 +402,13 @@ for z in (34.0, 50.0):
 # --- Beyond the gates and the barricades (no collision) ---------------------------------
 d = combiner("Ground", DISTANT)
 for road, name in ((MAIN, "Main"), (BACK, "Back")):
-    road_ground(d, f"{name}W", road, FAR_W, XW_G)
-    road_ground(d, f"{name}E", road, XE_G, FAR_E)
+    road_ground(d, f"{name}W", road, FAR_W, XW)
+    road_ground(d, f"{name}E", road, XE, FAR_E)
 for x0, x1 in ((FAR_W - 8.0, FAR_W), (FAR_E, FAR_E + 8.0)):       # crossing roads at the T-junctions
-    box(d, "CrossRoad", x0, x1, BASE, ROAD_Y, 0.0, 80.0, "road")
+    box(d, "CrossRoad", x0, x1, BASE, ROAD_Y, 0.0, 80.0, "asphalt")
 # The pipeline trench across both roads (earth under the slab gives it walls
 # and a floor), spoil heap and pipes on the main road.
-TRENCH = (XE_G + 2.0, XE_G + 3.6)
+TRENCH = (XE + 2.4, XE + 4.0)
 for road in (MAIN, BACK):
     box(d, "Earth", TRENCH[0] - 0.5, TRENCH[1] + 0.5, -1.2, BASE, road[1], road[2], "floor")
     box(d, "Trench", TRENCH[0], TRENCH[1], -0.9, 0.5, road[1] + 0.6, road[2] - 0.6, subtract=True)
@@ -334,7 +417,7 @@ box(d, "SpoilTop", TRENCH[1] + 1.4, TRENCH[1] + 3.0, 0.55, 0.95, 18.2, 20.8, "fl
 for y, z in ((0.15, 21.95), (0.15, 22.6), (0.68, 22.27)):
     pipe(d, "Pipe", TRENCH[1] + 4.6, y, z, 0.3, 4.0)
 dw = combiner("Walls", DISTANT)
-for x0, x1 in ((FAR_W, XW_G), (XE_G, FAR_E)):
+for x0, x1 in ((FAR_W, XW - 0.4), (XE + 0.4, FAR_E)):
     box(dw, "CompoundWall", x0, x1, 0.0, 2.0, 14.0, MAIN[0])
 combiner("Blocks", DISTANT)
 for side, (x0, x1) in (("W", (FAR_W, XW)), ("E", (XE, FAR_E))):
@@ -352,43 +435,6 @@ for x in (-56.0, -72.0, -88.0, -104.0, 76.0, 92.0, 108.0, 124.0):
     lights.append((*pole_main(dl, x), False))
 for x in (-64.0, -94.0, 84.0, 114.0):
     lights.append((*pole_back(dl, x), False))
-
-# --- Kerb ramps (invisible, exact wedges) ---------------------------------------------
-ramp_shapes = []
-
-
-def kerb_x(name, x0, x1, z_edge, road_dir):
-    """Kerb along X at z_edge; road lies toward +Z (road_dir=1) or -Z (-1)."""
-    zr = z_edge + road_dir * KERB_RAMP
-    pts = [(x0, PAVE_Y, z_edge), (x1, PAVE_Y, z_edge), (x0, ROAD_Y, zr), (x1, ROAD_Y, zr),
-           (x0, ROAD_Y, z_edge), (x1, ROAD_Y, z_edge)]
-    ramp_shapes.append((name, pts))
-
-
-def kerb_z(name, z0, z1, x_edge, road_dir):
-    """Kerb along Z at x_edge; road lies toward +X (road_dir=1) or -X (-1)."""
-    xr = x_edge + road_dir * KERB_RAMP
-    pts = [(x_edge, PAVE_Y, z0), (x_edge, PAVE_Y, z1), (xr, ROAD_Y, z0), (xr, ROAD_Y, z1),
-           (x_edge, ROAD_Y, z0), (x_edge, ROAD_Y, z1)]
-    ramp_shapes.append((name, pts))
-
-
-kerb_x("MainKerbNorth", XW, XE, MAIN[1], 1)
-for i, (a, b) in enumerate(split(XW, XE, LANES)):
-    kerb_x(f"MainKerbSouth{i}", a, b, MAIN[2], -1)
-    kerb_x(f"BackKerbNorth{i}", a, b, BACK[1], 1)
-kerb_x("BackKerbSouth", XW, XE, BACK[2], -1)
-for tag, lane in (("West", WL), ("East", EL)):
-    kerb_z(f"{tag}LaneKerbW", MAIN[2], BACK[1], lane[1], 1)
-    kerb_z(f"{tag}LaneKerbE", MAIN[2], BACK[1], lane[2], -1)
-
-node("KerbRamps", "StaticBody3D", ".", ["collision_mask = 0"], ' groups=["collision_proxy"]')
-for name, pts in ramp_shapes:
-    sid = f"Shape_{name}"
-    subs.append(f'[sub_resource type="ConvexPolygonShape3D" id="{sid}"]\n'
-                f'points = PackedVector3Array({", ".join(f"{x:g}, {y:g}, {z:g}" for x, y, z in pts)})\n')
-    node(name, "CollisionShape3D", "KerbRamps", [f'shape = SubResource("{sid}")'])
-    stats["ramps"] += 1
 
 # --- Lights (not on the building's power: the street stays lit) ---------------------
 node("Lights", "Node3D", ".")
@@ -457,6 +503,13 @@ for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRem
                            ("RoadworksRemarkBack", XE - 2.0, BACK, "roadworks_back")):
     trigger(name, (x, 1.0, (road[0] + road[3]) / 2), (2.0, 2.4, road[3] - road[0]), [f"lines = {line_array(key)}"])
 
+# --- Kit instances -----------------------------------------------------------------
+node("Ground", "Node3D", ".")
+for name, piece, (x, z), yaw in kit_nodes:
+    props = [f"position = {v3(x, 0, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else [])
+    head = f'[node name="{name}" parent="Ground" instance=ExtResource("{ext_id("PackedScene", f"{KIT_DIR}/{piece}.glb")}")]'
+    nodes.append("\n".join([head, *props, ""]))
+
 # --- Write ---------------------------------------------------------------------------
 out = ["[gd_scene format=3]", ""]
 out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.items()]
@@ -464,4 +517,6 @@ out += [""] + subs + ['[node name="Street" type="Node3D"]', ""] + nodes
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
 print(f"wrote {OUT.relative_to(ROOT)}: {stats['boxes']} boxes, {stats['windows']} windows "
-      f"({stats['lit']} lit), {stats['ramps']} kerb ramps, {len(lights)} streetlights")
+      f"({stats['lit']} lit), {len(lights)} streetlights, {len(kit_nodes)} street kit pieces:")
+for piece, count in sorted(kit_counts.items()):
+    print(f"    {count:4d}  {piece}")

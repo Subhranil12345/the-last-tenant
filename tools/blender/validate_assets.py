@@ -8,7 +8,7 @@ Opens the .blend named in the spec and checks every piece against it:
 naming, dimensions, applied transforms, mesh validity, loose/duplicate
 geometry, materials, UVs, collision presence/naming/fit, unexpected or hidden
 objects, triangle budget. Prints results in the TestSuite format, writes
-test_reports/blender_asset_audit.md, and exits with the number of failures.
+test_reports/blender_asset_audit_<spec>.md, and exits with the number of failures.
 """
 import json
 import pathlib
@@ -166,7 +166,7 @@ def main() -> int:
     else:
         print("  ok    no unexpected objects in the file")
 
-    out = ROOT / "test_reports" / "blender_asset_audit.md"
+    out = ROOT / "test_reports" / f"blender_asset_audit_{spec_path.stem}.md"
     out.parent.mkdir(exist_ok=True)
     lines = [f"# Blender asset audit: {cfg['blend']}", "",
              "| Asset | Status | Dimensions (m) | Triangles | Missing materials | Collision | Failed checks |",

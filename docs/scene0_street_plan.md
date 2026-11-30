@@ -65,7 +65,8 @@ Flags: `message_received`, `message_read`.
    boundaries, connection to the existing gate. Scene restructure (below).
    Built 30 Nov, re-laid 1 Dec (above).
 2. **Phone message system + prologue beat** (built 1 Dec 2026).
-3. **Blender street kit**: road/pavement/kerb/manhole/drain modules.
+3. **Blender street kit**: road/pavement/kerb/manhole/drain modules (batch 1
+   built 1 Dec 2026: 12 pieces, laid as the street's ground; see PROGRESS.md).
 4. **Facade + shopfront kit**: residential bays, balconies, rolling shutters.
 5. **Props + lighting**: streetlights, electric poles + cables, parked
    motorcycles/cars/auto-rickshaw, trees, drains, signage, clutter; lit

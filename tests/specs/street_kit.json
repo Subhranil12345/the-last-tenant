@@ -1,0 +1,303 @@
+{
+	"_comment": "Expected values for every street kit piece (Scene 0 ground), written from the street greybox (tools/greybox/gen_street.py: pavement top 0, road top -0.15, slab base -0.35, 1 m / 2 m pavements, 4 m / 7 m roads), NOT generated from the assets. Bounds are visual meshes only (kerb ramp proxies reach 0.3 m out over the road on purpose), Blender axes (X along, Y behind, Z up), metres.",
+	"blend": "art_source/blender/street/street_kit.blend",
+	"glb_dir": "res://assets/models/street",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.001,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Road_4x7m": {
+			"objects": [
+				"Road_4x7m_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					4,
+					7,
+					-0.15
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"road_asphalt"
+			],
+			"max_tris": 50
+		},
+		"Road_4x4m": {
+			"objects": [
+				"Road_4x4m_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					4,
+					4,
+					-0.15
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"road_asphalt"
+			],
+			"max_tris": 50
+		},
+		"Road_4x7m_Manhole": {
+			"objects": [
+				"Road_4x7m_Manhole_COL",
+				"Road_4x7m_Manhole_Detail"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					4,
+					7,
+					-0.145
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"road_asphalt",
+				"iron_painted_rusty"
+			],
+			"max_tris": 200
+		},
+		"Road_4x4m_Manhole": {
+			"objects": [
+				"Road_4x4m_Manhole_COL",
+				"Road_4x4m_Manhole_Detail"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					4,
+					4,
+					-0.145
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"road_asphalt",
+				"iron_painted_rusty"
+			],
+			"max_tris": 200
+		},
+		"Pavement_2x2m": {
+			"objects": [
+				"Pavement_2x2m_COL",
+				"Pavement_2x2m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					2,
+					2,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"kerb_paint_black",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_1x2m": {
+			"objects": [
+				"Pavement_1x2m_COL",
+				"Pavement_1x2m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					1,
+					2,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_2x1m": {
+			"objects": [
+				"Pavement_2x1m_COL",
+				"Pavement_2x1m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					2,
+					1,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"kerb_paint_black",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_1x1m": {
+			"objects": [
+				"Pavement_1x1m_COL",
+				"Pavement_1x1m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					1,
+					1,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_Corner_2x2m": {
+			"objects": [
+				"Pavement_Corner_2x2m_COL",
+				"Pavement_Corner_2x2m_KerbFront_Proxy_COLONLY",
+				"Pavement_Corner_2x2m_KerbSide_Proxy_COLONLY",
+				"Pavement_Corner_2x2m_KerbCorner_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					2,
+					2,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"kerb_paint_black",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_Corner_1x1m": {
+			"objects": [
+				"Pavement_Corner_1x1m_COL",
+				"Pavement_Corner_1x1m_KerbFront_Proxy_COLONLY",
+				"Pavement_Corner_1x1m_KerbSide_Proxy_COLONLY",
+				"Pavement_Corner_1x1m_KerbCorner_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					1,
+					1,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"pavement_pavers"
+			],
+			"max_tris": 400
+		},
+		"Pavement_Drain_2x2m": {
+			"objects": [
+				"Pavement_Drain_2x2m_COL",
+				"Pavement_Drain_2x2m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					2,
+					2,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"kerb_paint_black",
+				"concrete_rough"
+			],
+			"max_tris": 400
+		},
+		"Pavement_Drain_2x1m": {
+			"objects": [
+				"Pavement_Drain_2x1m_COL",
+				"Pavement_Drain_2x1m_KerbFront_Proxy_COLONLY"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					-0.35
+				],
+				[
+					2,
+					1,
+					0.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"kerb_paint_yellow",
+				"kerb_paint_black",
+				"concrete_rough"
+			],
+			"max_tris": 400
+		}
+	}
+}

@@ -21,11 +21,13 @@ import urllib.request
 
 RESOLUTION = "2k"
 
-# material name -> (Poly Haven id, albedo tint RGB, world-triplanar?)
+# material name -> (Poly Haven id, albedo tint RGB, world-triplanar?[, reuse folder])
 #  - world-triplanar: architecture surfaces; the texture is projected in world
 #    space so it flows across modular pieces with no seams.
 #  - otherwise: the mesh's own UVs (Blender kit UVs are in metres).
 # Texture repeat = the texture's real-world size from Poly Haven (≈2 m each).
+#  - reuse folder: a tinted variant of a set we already have (no download),
+#    e.g. the kerb paint stripes reuse the concrete texture.
 TEXTURES = {
     "plaster_painted": ("painted_plaster_wall", (0.93, 0.89, 0.80), True),   # faded cream distemper
     "plaster_dado_teal": ("blue_plaster_weathered", (1.0, 1.0, 1.0), True),
@@ -34,6 +36,11 @@ TEXTURES = {
     "concrete_rough": ("chipped_concrete", (1.0, 1.0, 1.0), True),
     "wood_dark_varnished": ("dark_wood", (0.85, 0.80, 0.75), False),
     "iron_painted_rusty": ("rusty_metal_04", (1.0, 1.0, 1.0), False),
+    # Street kit (Scene 0)
+    "road_asphalt": ("asphalt_02", (0.92, 0.9, 0.88), True),                # worn, cracked
+    "pavement_pavers": ("concrete_pavers", (0.95, 0.92, 0.88), True),        # I-shaped interlocking "paver blocks"
+    "kerb_paint_yellow": ("chipped_concrete", (1.0, 0.82, 0.35), True, "concrete_rough"),
+    "kerb_paint_black": ("chipped_concrete", (0.25, 0.25, 0.25), True, "concrete_rough"),
 }
 MATERIALS_OUT = pathlib.Path(__file__).resolve().parents[2] / "assets" / "materials" / "kit"
 
@@ -58,10 +65,10 @@ def download(url: str, dest: pathlib.Path) -> None:
         dest.write_bytes(r.read())
 
 
-def write_godot_material(name: str, tint: tuple, triplanar: bool, size_m: float) -> None:
+def write_godot_material(name: str, tint: tuple, triplanar: bool, size_m: float, folder: str) -> None:
     """Writes assets/materials/kit/<name>.tres. The kit import plugin assigns
     it to any imported surface whose Blender material has the same name."""
-    tex = f"res://assets/textures/{name}/{name}"
+    tex = f"res://assets/textures/{folder}/{folder}"
     scale = round(1.0 / size_m, 4)
     lines = [
         '[gd_resource type="ORMMaterial3D" format=3]',
@@ -89,10 +96,13 @@ def main() -> int:
     credits = ["# Texture credits", "", "All textures are CC0 from [Poly Haven](https://polyhaven.com).", "",
                "| Material | Poly Haven asset |", "|---|---|"]
     failures = 0
-    for name, (asset_id, tint, triplanar) in TEXTURES.items():
+    for name, (asset_id, tint, triplanar, *reuse) in TEXTURES.items():
         info = fetch_json(f"https://api.polyhaven.com/info/{asset_id}")
         size_m = (info.get("dimensions") or [2000])[0] / 1000.0
-        write_godot_material(name, tint, triplanar, size_m)
+        write_godot_material(name, tint, triplanar, size_m, reuse[0] if reuse else name)
+        if reuse:
+            credits.append(f"| `{name}` | [{asset_id}](https://polyhaven.com/a/{asset_id}) (tinted `{reuse[0]}`) |")
+            continue
         folder = OUT / name
         folder.mkdir(parents=True, exist_ok=True)
         files = fetch_json(f"https://api.polyhaven.com/files/{asset_id}")

@@ -1,21 +1,25 @@
 extends TestSuite
-## GLB import validation (testing spec B). For every kit piece in the spec:
+## GLB import validation (testing spec B). For every kit piece in every spec
+## in tests/specs/:
 ## the .glb loads, has no missing dependencies, contains the expected nodes,
 ## uses library materials, has collision, and its imported size, position and
 ## orientation match the Blender spec (Blender Z-up -> Godot Y-up).
 ##
 ##   Godot_console.exe --headless --path . res://tests/glb_import_test.tscn
 
-const SPEC_PATH := "res://tests/specs/architecture_kit.json"
+const SPEC_DIR := "res://tests/specs"
 
 
 func _ready() -> void:
-	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SPEC_PATH))
-	var tolerance: float = spec.tolerance_m
-	section("GLB import: %s" % spec.glb_dir)
-	for piece: String in spec.pieces:
-		_validate(piece, spec.pieces[piece], spec.glb_dir, tolerance)
-	_check_no_unexpected_glbs(spec)
+	var files := Array(DirAccess.get_files_at(SPEC_DIR)).filter(func(f: String) -> bool: return f.ends_with(".json"))
+	check(files.size() >= 2, "kit specs found: %s" % [files])
+	for file: String in files:
+		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s" % [SPEC_DIR, file]))
+		var tolerance: float = spec.tolerance_m
+		section("GLB import: %s (%s)" % [spec.glb_dir, file])
+		for piece: String in spec.pieces:
+			_validate(piece, spec.pieces[piece], spec.glb_dir, tolerance)
+		_check_no_unexpected_glbs(spec)
 	finish()
 
 
@@ -69,6 +73,15 @@ func _validate(piece: String, p: Dictionary, dir: String, tolerance: float) -> v
 	var shapes := scene.find_children("*", "CollisionShape3D", true, false).filter(
 		func(s: CollisionShape3D) -> bool: return s.shape != null and s.get_parent() is StaticBody3D)
 	check(not shapes.is_empty(), "%s: collision geometry is present" % piece)
+	# Explicit exceptions must arrive tagged, so the collision audit knows.
+	var untagged := []
+	for node: Node in scene.find_children("*", "", true, false):
+		var n := String(node.name)
+		if n.ends_with("_Detail") and not node.is_in_group(&"visual_only"):
+			untagged.append(n)
+		if n.ends_with("_Proxy") and not node.is_in_group(&"collision_proxy"):
+			untagged.append(n)
+	check(untagged.is_empty(), "%s: _Detail / _Proxy nodes are tagged visual_only / collision_proxy" % piece, str(untagged))
 
 	# Blender (x, y, z) -> Godot (x, z, -y).
 	var lo: Array = p.bounds[0]
@@ -89,4 +102,4 @@ func _check_no_unexpected_glbs(spec: Dictionary) -> void:
 	for file in DirAccess.get_files_at(spec.glb_dir):
 		if file.ends_with(".glb") and not spec.pieces.has(file.get_basename()):
 			unexpected.append(file)
-	check(unexpected.is_empty(), "no .glb files without a spec entry", str(unexpected))
+	check(unexpected.is_empty(), "%s: no .glb files without a spec entry" % spec.glb_dir, str(unexpected))

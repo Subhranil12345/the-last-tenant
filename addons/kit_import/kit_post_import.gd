@@ -13,10 +13,14 @@ extends EditorScenePostImportPlugin
 ##      CollisionAudit compares it with the right mesh.
 ##    - "Name_Proxy_COLONLY"      -> deliberate stand-in (e.g. stair ramp);
 ##      added to group "collision_proxy" so the audit skips it.
+## 3. "Name_Detail" meshes (small floor-level details with no collision of
+##    their own, e.g. a manhole cover 5 mm proud of the road) -> group
+##    "visual_only": an explicit, audited exception.
 
 const MATERIAL_LIBRARY := "res://assets/materials/kit/%s.tres"
 const COLLISION_SUFFIX := "_Collision"
 const PROXY_SUFFIX := "_Proxy"
+const DETAIL_SUFFIX := "_Detail"
 
 
 func _post_process(scene: Node) -> void:
@@ -26,6 +30,8 @@ func _post_process(scene: Node) -> void:
 func _process_node(node: Node) -> void:
 	if node is MeshInstance3D:
 		_assign_library_materials(node as MeshInstance3D)
+		if String(node.name).ends_with(DETAIL_SUFFIX):
+			node.add_to_group(&"visual_only", true)
 	elif node is StaticBody3D:
 		_tag_collision(node as StaticBody3D)
 	for child in node.get_children():

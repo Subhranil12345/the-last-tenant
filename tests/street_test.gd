@@ -78,21 +78,32 @@ func _test_audits() -> void:
 	var samples := {
 		"main road": [Vector3(-10, 2, 19.7), ROAD_Y], "west lane road": [Vector3(-21, 2, 45), ROAD_Y],
 		"east lane road": [Vector3(11, 2, 45), ROAD_Y], "back road": [Vector3(-5, 2, 61.2), ROAD_Y],
-		"north pavement": [Vector3(20, 2, 15.0), 0.0], "south pavement": [Vector3(-10, 2, 24.2), 0.0],
+		"north pavement": [Vector3(20.25, 2, 15.0), 0.0], "south pavement": [Vector3(-10, 2, 24.2), 0.0],
 		"west lane pavement": [Vector3(-23.5, 2, 45), 0.0], "east lane pavement": [Vector3(8.5, 2, 45), 0.0],
 		"back road pavements": [Vector3(-5, 2, 58.7), 0.0], "back road south pavement": [Vector3(-5, 2, 63.7), 0.0],
-		"pavement at the gate": [Vector3(3.5, 2, 14.6), 0.0], "yard behind the gate": [Vector3(3.5, 2, 13.5), 0.0],
+		"pavement at the gate": [Vector3(3.25, 2, 14.6), 0.0], "yard behind the gate": [Vector3(3.5, 2, 13.5), 0.0],
 		"road at the colony gate": [Vector3(-41.5, 2, 18.0), ROAD_Y],
 		"road at the barricades": [Vector3(61.5, 2, 18.0), ROAD_Y],
 		"back road at the colony gate": [Vector3(-41.5, 2, 61.2), ROAD_Y],
 		"back road at the barricades": [Vector3(61.5, 2, 61.2), ROAD_Y],
 	}
 	var bad := []
+	var not_kit := []
+	var ground := _level.get_node("Street/Ground")
 	for name: String in samples:
-		var hit := _ray(samples[name][0], samples[name][0] + Vector3.DOWN * 5)
-		if absf(hit.y - float(samples[name][1])) > 0.005:
-			bad.append("%s at %.3f" % [name, hit.y])
+		var hit := _ray_hit(samples[name][0], samples[name][0] + Vector3.DOWN * 5)
+		var y: float = hit.position.y if hit else -INF
+		if absf(y - float(samples[name][1])) > 0.005:
+			bad.append("%s at %.3f" % [name, y])
+		if not name.contains("yard") and (not hit or not ground.is_ancestor_of(hit.collider as Node)):
+			not_kit.append(name)
 	check(bad.is_empty(), "roads, pavements and the gate threshold are at their drawn heights", str(bad))
+	check(not_kit.is_empty(), "every road and pavement you stand on is a Blender street kit piece", str(not_kit))
+	var pieces := ground.get_child_count()
+	check(pieces > 300, "the street is laid with the kit (%d pieces)" % pieces)
+	var covers := _level.find_children("*_Detail", "MeshInstance3D", true, false)
+	check(covers.size() == 3 and covers.all(func(c: Node) -> bool: return c.is_in_group(&"visual_only")),
+		"manhole covers (%d) are tagged visual-only (5 mm details on the road's collision)" % covers.size())
 	var distant := _level.get_node("Street/Geometry/Distant") as CSGShape3D
 	check(not distant.use_collision and distant.is_in_group(&"no_collision"),
 		"scenery beyond the gates and barricades is drawn only (no collision to bake)")
@@ -194,6 +205,32 @@ func _test_kerbs() -> void:
 	await walk_to(_player, Vector3(-3, 0, 58.7), "back road -> north pavement")
 	await walk_to(_player, Vector3(-3, ROAD_Y, 61.2), "north pavement -> back road")
 	await walk_to(_player, Vector3(-3, 0, 63.7), "back road -> south pavement")
+	# Outer corners at the lane mouths: straight over the corner, diagonally.
+	teleport(_player, Vector3(-20.5, ROAD_Y + 0.02, 21.5), 0.0)
+	await frames(3)
+	await walk_to(_player, Vector3(-24.5, 0, 24.7), "main road -> corner kerb at the west lane mouth (diagonal)")
+	await walk_to(_player, Vector3(-20.5, ROAD_Y, 21.5), "corner kerb -> main road (diagonal)")
+	teleport(_player, Vector3(-21, ROAD_Y + 0.02, 61.2), 0.0)
+	await frames(3)
+	await walk_to(_player, Vector3(-17.5, 0, 58.6), "back road -> corner kerb at the west lane (diagonal)")
+	section("Street kit details")
+	teleport(_player, Vector3(8, ROAD_Y + 0.02, 19.7), -PI / 2.0)
+	await frames(3)
+	var low := INF
+	var high := -INF
+	Input.action_press(&"move_forward")
+	while _player.global_position.x < 16.0:
+		await get_tree().physics_frame
+		_player.rotation.y = -PI / 2.0
+		low = minf(low, _player.global_position.y)
+		high = maxf(high, _player.global_position.y)
+	Input.action_release(&"move_forward")
+	check(absf(low - ROAD_Y) < 0.01 and absf(high - ROAD_Y) < 0.01,
+		"walking over the manhole cover stays on the road surface (y %.3f..%.3f)" % [low, high])
+	teleport(_player, Vector3(-4, 0.02, 15.2), -PI / 2.0)
+	await frames(3)
+	await walk_to(_player, Vector3(30, 0, 15.2), "along the drain-cover slabs by Maya's compound (joints don't snag)")
+	check(absf(_player.global_position.y) < 0.01, "still at pavement height after the drain slabs (y %.3f)" % _player.global_position.y)
 
 
 ## The whole loop with real input: back road -> west lane -> main road past
@@ -227,10 +264,14 @@ func _test_route() -> void:
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:
+	var hit := _ray_hit(from, to)
+	return hit.position if hit else to
+
+
+func _ray_hit(from: Vector3, to: Vector3) -> Dictionary:
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [_player.get_rid()]
-	var hit := _space.intersect_ray(query)
-	return hit.position if hit else to
+	return _space.intersect_ray(query)
 
 
 ## Where the probe's centre stops moving from `from` toward `to`.
