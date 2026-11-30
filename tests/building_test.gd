@@ -4,7 +4,7 @@ extends TestSuite
 ##
 ##   Godot_console.exe --headless --path . res://tests/building_test.tscn
 
-const LEVEL := preload("res://levels/building/building_greybox.tscn")
+const LEVEL := preload("res://levels/part1/part1.tscn")
 
 var _level: Node3D
 var _player: Player
@@ -14,6 +14,7 @@ var _space: PhysicsDirectSpaceState3D
 func _ready() -> void:
 	Engine.time_scale = 3.0
 	_level = LEVEL.instantiate()
+	(_level.get_node("Prologue") as Prologue).autostart = false  # street prologue: own tests
 	add_child(_level)
 	_player = _level.get_node("Player")
 	await frames(5)
@@ -53,7 +54,7 @@ func _test_spawn_is_clear() -> void:
 ## After the story chain forced 307 open: every door's collision (as the
 ## physics engine has it) must still match where the door is drawn.
 func _test_opened_doors_collision() -> void:
-	var problems := CollisionAudit.run(_level.get_node("Doors"))
+	var problems := CollisionAudit.run(_level.get_node("Building/Doors"))
 	check(problems.is_empty(), "doors' collision matches their drawn position after opening", "; ".join(problems))
 
 
@@ -71,7 +72,7 @@ func _test_dimensions() -> void:
 
 
 func _test_door_layout() -> void:
-	var doors := _level.get_node("Doors")
+	var doors := _level.get_node("Building/Doors")
 	var third := doors.get_children().filter(func(d: Node) -> bool: return String(d.name).begins_with("Door_3"))
 	check(third.size() == 8, "8 flat doors on the 3rd floor (%d)" % third.size())
 	var door_307 := doors.get_node("Door_307") as Door
@@ -84,10 +85,10 @@ func _test_door_layout() -> void:
 
 
 func _test_story_chain() -> void:
+	# "Find apartment 307" is set on arrival in the street (street/prologue tests).
 	await seconds(1.2)
-	check(GameState.objective == "Find apartment 307", "objective: find apartment 307")
-	var button := _level.get_node("Props/LiftCallButton") as LiftCallButton
-	var lobby_light := _level.get_node("Lights/LobbyLight") as PoweredLight
+	var button := _level.get_node("Building/Props/LiftCallButton") as LiftCallButton
+	var lobby_light := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
 	check(lobby_light.is_powered, "lobby light is on before the power cut")
 	button.get_node("Interactable").interact(_player)
 	await seconds(0.3)
@@ -107,7 +108,7 @@ func _test_story_chain() -> void:
 	check(not _player.is_input_locked() and GameState.has_flag(StoryFlags.SPRINT_UNLOCKED),
 		"control returns with sprint unlocked")
 
-	var door := _level.get_node("Doors/Door_307") as Door
+	var door := _level.get_node("Building/Doors/Door_307") as Door
 	door.interactable.interact(_player)
 	var taps := 0
 	while door.locked and taps < 20:
@@ -116,7 +117,7 @@ func _test_story_chain() -> void:
 		await frames(6)
 	check(door.is_open, "307 is forced open (%d taps)" % taps)
 
-	var pickup := _level.get_node("Props/Necklace") as PickupItem
+	var pickup := _level.get_node("Building/Props/Necklace") as PickupItem
 	pickup.get_node("Interactable").interact(_player)
 	await frames(2)
 	_player.inspector.close()
@@ -128,7 +129,7 @@ func _test_story_chain() -> void:
 ## Walks up every flight from the basement to the 3rd floor and checks the
 ## feet against the visible steps on every physics frame.
 func _test_every_flight() -> void:
-	for ramp in _level.get_node("Ramps").get_children():
+	for ramp in _level.get_node("Building/Ramps").get_children():
 		var flight: Dictionary = ramp.get_meta(&"flight")
 		if flight.base_y >= 9.0:
 			continue  # above the 3rd floor: behind the locked gate

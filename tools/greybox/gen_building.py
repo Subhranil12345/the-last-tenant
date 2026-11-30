@@ -1,4 +1,6 @@
 """Phase 1 greybox of the Part I building: levels/building/building_greybox.tscn
+(a sub-scene of levels/part1/part1.tscn, which adds the street, player,
+environment and chapter director).
 
     python tools/greybox/gen_building.py
 
@@ -146,8 +148,6 @@ def line_array(*keys):
     return f'Array[ExtResource("{lid}")]([{inner}])'
 
 
-line("arrive_0", "Right... this is it.", delay=0.6)
-line("arrive_1", "Come on, Maya. Please be home.")
 line("lobby_0", "Hello?")
 line("lobby_1", "Some security...", delay=0.8)
 line("lift_0", "[Nothing happens]", duration=1.6)
@@ -310,22 +310,16 @@ box(g, "RoofCore", -2.0, CORE_X1 + T, 15.0 - SLAB, 15.0, 0.2, CORE_N, "ceiling")
 box(g, "RoofCorridor", CORE_X1 + T, END_X + T, 15.0 - SLAB, 15.0, 0.2, CORR_N - T, "ceiling")
 box(g, "RoofStreetFlats", -T, END_X + T, 15.0 - SLAB, 15.0, 0.2, SOUTH_FACADE + T, "ceiling")
 
-# Exterior: yard, compound wall with the pedestrian gate, street.
+# Exterior: yard and compound wall with the pedestrian gate. The street
+# outside is its own scene (tools/greybox/gen_street.py).
 g = combiner("Exterior")
 box(g, "Yard", -6.0, 33.0, -SLAB, 0.0, SOUTH_FACADE + T, 14.2, "floor")  # runs under the gate
 wall_x(g, "CompoundWall", -6.2, 33.2, 0.0, 2.0, 14.0, 14.2, [(3.0, 4.0, 0.0, 2.0)])
 box(g, "CompoundWallWest", -6.2, -6.0, 0.0, 2.0, SOUTH_FACADE + T, 14.0)
 box(g, "CompoundWallEast", 33.0, 33.2, 0.0, 2.0, SOUTH_FACADE + T, 14.0)
-box(g, "Street", -15.0, 45.0, -SLAB, 0.0, 14.2, 26.0, "floor")
-box(g, "StreetFarWall", -15.0, 45.0, 0.0, 4.0, 26.0, 26.2)
-box(g, "StreetEndWest", -15.2, -15.0, 0.0, 4.0, 14.2, 26.0)
-box(g, "StreetEndEast", 45.0, 45.2, 0.0, 4.0, 14.2, 26.0)
-box(g, "LampPost", 11.9, 12.1, 0.0, 5.6, 15.4, 15.2, "prop")
 doors.append(("Gate_Compound", "", (3.0, 0.0, 14.1), -math.pi / 2, 100.0, "gate"))
 
 # --- Assemble the scene ---------------------------------------------------------
-LEVEL_SCRIPT = ext_id("Script", "res://levels/building/building.gd")
-PLAYER = ext_id("PackedScene", "res://player/player.tscn")
 DOOR = ext_id("PackedScene", "res://props/door/door.tscn")
 RADIO = ext_id("PackedScene", "res://props/radio/haunted_radio.tscn")
 NECKLACE = ext_id("PackedScene", "res://props/necklace/necklace_pickup.tscn")
@@ -393,10 +387,6 @@ for name, (x, y, z), rng, energy, flicker, shadows in light_specs:
         f"light_energy = {energy}", f"shadow_enabled = {'true' if shadows else 'false'}",
         f"omni_range = {rng}", f'script = ExtResource("{LIGHT}")',
         f"flicker = {'true' if flicker else 'false'}", ""]))
-tail.append("\n".join([
-    '[node name="StreetLamp" type="OmniLight3D" parent="Lights"]',
-    f"position = {v3(12.0, 5.85, 15.3)}", "light_color = Color(1, 0.62, 0.3, 1)",  # above the post so it does not shadow the facade
-    "light_energy = 2.2", "shadow_enabled = true", "omni_range = 22.0", ""]))
 
 # Props.
 tail.append('[node name="Props" type="Node3D" parent="."]\n')
@@ -424,7 +414,6 @@ def trigger(name, center, size, props):
         f'[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/{name}"]',
         f'shape = SubResource("{sid}")', ""]))
 
-trigger("Arrival", (3.5, 1.2, 20.0), (6, 2.4, 3), [f"lines = {line_array('arrive_0', 'arrive_1')}"])
 trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lobby_0', 'lobby_1')}"])
 trigger("PowerCutStairs", (0.7, 1.0, -2.2), (1.4, 2.0, 1.0), [
     'set_flags = Array[StringName]([&"power_out"])',
@@ -441,10 +430,6 @@ trigger("DoorSounds307", (24.0, 10.2, -0.8), (5.0, 2.4, 1.6), [
     'required_flags = Array[StringName]([&"heard_puja_scream"])',
     'blocking_flags = Array[StringName]([&"door_307_breached"])', f"lines = {line_array('door_0')}"])
 
-tail.append("\n".join([
-    f'[node name="Player" parent="." instance=ExtResource("{PLAYER}")]',
-    f"position = {v3(3.5, 0.0, 20.8)}", "",
-    '[node name="PowerCutAudio" type="AudioStreamPlayer" parent="."]', 'bus = &"SFX"', ""]))
 
 # Dialogue sub-resources.
 for key, (text, speaker, duration, delay) in LINES.items():
@@ -452,19 +437,15 @@ for key, (text, speaker, duration, delay) in LINES.items():
     subs.append("\n".join([f'[sub_resource type="Resource" id="Line_{key}"]', f'script = ExtResource("{LINE}")',
                            f'speaker = "{esc(speaker)}"', f'text = "{esc(text)}"',
                            f"duration = {duration:g}", f"delay_before = {delay:g}", ""]))
-subs.append("\n".join([
-    '[sub_resource type="Environment" id="Env"]', "background_mode = 1", "background_color = Color(0.01, 0.012, 0.02, 1)",
-    "ambient_light_source = 2", "ambient_light_color = Color(0.45, 0.5, 0.62, 1)", "ambient_light_energy = 0.05",
-    "tonemap_mode = 3", "ssao_enabled = true", "glow_enabled = true",
-    "volumetric_fog_enabled = true", "volumetric_fog_density = 0.015", ""]))
 
 out = ["[gd_scene format=3]", ""]
 for path, (kind, i) in ext.items():
     out.append(f'[ext_resource type="{kind}" path="{path}" id="{i}"]')
 out.append("")
 out += subs
-out += ['[node name="Building" type="Node3D"]', f'script = ExtResource("{LEVEL_SCRIPT}")', "",
-        '[node name="WorldEnvironment" type="WorldEnvironment" parent="."]', 'environment = SubResource("Env")', ""]
+# Sub-scene: the player, environment and chapter director live in the Part I
+# root (levels/part1/part1.tscn), which instances this and the street.
+out += ['[node name="Building" type="Node3D"]', ""]
 out += nodes
 out += tail
 OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,174 @@
+class_name Phone
+extends CanvasLayer
+## The protagonist's phone: message notifications and the message thread.
+##
+## Story-agnostic: the story side (levels/part1/prologue.gd) decides when a
+## message arrives (receive()) and what reading it means (`closed`). While the
+## phone is up the player can't move or look: he's reading. {phone} takes it
+## out (once there is a message) and puts it away; {interact} also puts it away.
+
+signal message_received(message: PhoneMessage)
+signal opened
+signal closed
+
+const LOCK_REASON := &"phone"
+const FADE_SECONDS := 0.25
+const BUBBLE_COLOR := Color(0.17, 0.18, 0.2, 1.0)
+const BUBBLE_FONT_SIZE := 23
+
+## Whose controls the phone takes while it's up.
+@export var player: Player
+## Vibration. Empty = a placeholder buzz generated in code (no recording yet).
+@export var buzz_sound: AudioStream
+
+var is_open: bool = false
+## Received messages, oldest first. The screen shows the latest one.
+var messages: Array[PhoneMessage] = []
+var has_unread: bool = false
+
+var _tweens: Dictionary[Control, Tween] = {}
+
+@onready var _buzz: AudioStreamPlayer = $Buzz
+@onready var _banner: Control = $Banner
+@onready var _banner_sender: Label = %BannerSender
+@onready var _banner_preview: Label = %BannerPreview
+@onready var _banner_hint: Label = %BannerHint
+@onready var _screen: Control = $Screen
+@onready var _clock: Label = %Clock
+@onready var _contact: Label = %Contact
+@onready var _thread: VBoxContainer = %Thread
+@onready var _screen_hint: Label = %ScreenHint
+
+
+func _ready() -> void:
+	_buzz.stream = buzz_sound if buzz_sound else _make_buzz()
+	for control: Control in [_banner, _screen]:
+		control.visible = false
+		control.modulate.a = 0.0
+
+
+## A new message: vibrate and show the banner until it's read.
+func receive(message: PhoneMessage) -> void:
+	messages.append(message)
+	has_unread = true
+	_buzz.play()
+	_banner_sender.text = message.sender
+	_banner_preview.text = message.preview()
+	_banner_hint.text = InputHints.format("{phone}  Read")
+	_fade(_banner, true)
+	message_received.emit(message)
+
+
+## Can the phone come out right now? Not while something else (a story
+## freeze, the item inspector) has the player's controls.
+func can_open() -> bool:
+	return not is_open and not messages.is_empty() and player != null and not player.is_input_locked()
+
+
+## Takes the phone out on the latest message. Returns false if it can't.
+func open() -> bool:
+	if not can_open():
+		return false
+	is_open = true
+	has_unread = false
+	player.lock_input(LOCK_REASON)
+	_show_thread(messages.back())
+	_fade(_banner, false)
+	_fade(_screen, true)
+	opened.emit()
+	return true
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	player.unlock_input(LOCK_REASON)
+	_fade(_screen, false)
+	closed.emit()
+
+
+## The text on screen, bubbles separated by blank lines (for tests).
+func displayed_text() -> String:
+	var parts := PackedStringArray()
+	for bubble in _thread.get_children():
+		var label := bubble.get_node_or_null(^"Text") as Label
+		if label:
+			parts.append(label.text)
+	return "\n\n".join(parts)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_open:
+		if event.is_action_pressed(&"phone") or event.is_action_pressed(&"interact"):
+			close()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"phone") and can_open():
+		open()
+		get_viewport().set_input_as_handled()
+
+
+func _show_thread(message: PhoneMessage) -> void:
+	_contact.text = message.sender
+	_clock.text = message.time_text
+	_screen_hint.text = InputHints.format("{phone}  Put away")
+	for child in _thread.get_children():
+		_thread.remove_child(child)
+		child.queue_free()
+	var style := StyleBoxFlat.new()
+	style.bg_color = BUBBLE_COLOR
+	style.set_corner_radius_all(18)
+	style.set_content_margin_all(14)
+	style.content_margin_left = 18
+	style.content_margin_right = 18
+	for text in message.bubbles:
+		var bubble := PanelContainer.new()
+		bubble.add_theme_stylebox_override(&"panel", style)
+		var label := Label.new()
+		label.name = "Text"
+		label.text = text
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override(&"font_size", BUBBLE_FONT_SIZE)
+		bubble.add_child(label)
+		_thread.add_child(bubble)
+	var time := Label.new()
+	time.text = message.time_text
+	time.add_theme_font_size_override(&"font_size", 16)
+	time.add_theme_color_override(&"font_color", Color(0.55, 0.56, 0.6))
+	_thread.add_child(time)
+
+
+func _fade(control: Control, fade_in: bool) -> void:
+	if _tweens.has(control):
+		_tweens[control].kill()
+	if fade_in:
+		control.visible = true
+	var tween := create_tween()
+	tween.tween_property(control, "modulate:a", 1.0 if fade_in else 0.0, FADE_SECONDS)
+	if not fade_in:
+		tween.tween_callback(control.hide)
+	_tweens[control] = tween
+
+
+## Placeholder vibration: two short buzzes (replace with a recording).
+static func _make_buzz() -> AudioStreamWAV:
+	const RATE := 22050
+	const PULSE := 0.32
+	const PERIOD := 0.5
+	var samples := int(RATE * PERIOD * 2.0)
+	var data := PackedByteArray()
+	data.resize(samples * 2)
+	for i in samples:
+		var t := float(i) / RATE
+		var in_pulse := fmod(t, PERIOD)
+		var envelope := 0.0
+		if in_pulse < PULSE:
+			envelope = minf(1.0, in_pulse / 0.02) * minf(1.0, (PULSE - in_pulse) / 0.04)
+		var sample := (sin(TAU * 160.0 * t) + 0.45 * sin(TAU * 320.0 * t)) * 0.4 * envelope
+		data.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = RATE
+	wav.stereo = false
+	wav.data = data
+	return wav

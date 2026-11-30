@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/part1/part1.gd" id="1_director"]
+[ext_resource type="PackedScene" path="res://levels/street/street_greybox.tscn" id="2_street"]
+[ext_resource type="PackedScene" path="res://levels/building/building_greybox.tscn" id="3_building"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://player/phone/phone.tscn" id="5_phone"]
+[ext_resource type="Script" path="res://levels/part1/prologue.gd" id="6_prologue"]
+[ext_resource type="Resource" path="res://story/messages/puja_message.tres" id="7_message"]
+[ext_resource type="Script" path="res://story/dialogue_line.gd" id="8_line"]
+
+[sub_resource type="Resource" id="Line_stroll_0"]
+script = ExtResource("8_line")
+text = "Another night walking around because I can't sleep."
+delay_before = 2.5
+
+[sub_resource type="Resource" id="Line_stroll_1"]
+script = ExtResource("8_line")
+text = "A month. Not one word from her."
+delay_before = 5
+
+[sub_resource type="Resource" id="Line_stroll_2"]
+script = ExtResource("8_line")
+text = "Every night I open her chat... type something... delete it."
+delay_before = 6
+
+[sub_resource type="Resource" id="Line_stroll_3"]
+script = ExtResource("8_line")
+text = "Should've just said sorry. Why is that so hard?"
+delay_before = 6
+
+[sub_resource type="Resource" id="Line_notify_0"]
+script = ExtResource("8_line")
+text = "[Phone buzzes]"
+duration = 1.4
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_notify_1"]
+script = ExtResource("8_line")
+text = "...Puja?"
+delay_before = 0.4
+
+[sub_resource type="Resource" id="Line_read_0"]
+script = ExtResource("8_line")
+text = "Seriously... Maya's place? After a whole fucking month?"
+delay_before = 1
+
+[sub_resource type="Resource" id="Line_read_1"]
+script = ExtResource("8_line")
+text = "Why didn't you just call me? Why send a message like that and disappear again?"
+delay_before = 2.5
+
+[sub_resource type="Resource" id="Line_read_2"]
+script = ExtResource("8_line")
+text = "Don't come looking for me. Yeah. Of course."
+delay_before = 2.5
+
+[sub_resource type="Resource" id="Line_read_3"]
+script = ExtResource("8_line")
+text = "God, we're both so fucking stupid."
+delay_before = 2.5
+
+[sub_resource type="Resource" id="Line_read_4"]
+script = ExtResource("8_line")
+text = "Just let her be okay. That's all."
+delay_before = 3
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.45, 0.5, 0.62, 1)
+ambient_light_energy = 0.05
+tonemap_mode = 3
+ssao_enabled = true
+glow_enabled = true
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+
+[node name="Part1" type="Node3D"]
+script = ExtResource("1_director")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, -0.433013, 0.75, 0, 30, 0)
+light_color = Color(0.55, 0.62, 0.85, 1)
+light_energy = 0.06
+shadow_enabled = true
+
+[node name="Street" parent="." instance=ExtResource("2_street")]
+
+[node name="Building" parent="." instance=ExtResource("3_building")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+
+[node name="PowerCutAudio" type="AudioStreamPlayer" parent="."]
+bus = &"SFX"
+
+[node name="Phone" parent="." node_paths=PackedStringArray("player") instance=ExtResource("5_phone")]
+player = NodePath("../Player")
+
+[node name="Prologue" type="Node" parent="." node_paths=PackedStringArray("phone")]
+script = ExtResource("6_prologue")
+phone = NodePath("../Phone")
+message = ExtResource("7_message")
+stroll_lines = Array[ExtResource("8_line")]([SubResource("Line_stroll_0"), SubResource("Line_stroll_1"), SubResource("Line_stroll_2"), SubResource("Line_stroll_3")])
+notification_lines = Array[ExtResource("8_line")]([SubResource("Line_notify_0"), SubResource("Line_notify_1")])
+after_reading_lines = Array[ExtResource("8_line")]([SubResource("Line_read_0"), SubResource("Line_read_1"), SubResource("Line_read_2"), SubResource("Line_read_3"), SubResource("Line_read_4")])

@@ -1,0 +1,244 @@
+extends TestSuite
+## Scene 0 street (greybox): spawn, boundaries, collision alignment,
+## z-fighting, kerbs, the loop round the block and the walk into the existing
+## building entrance. The prologue (stroll, message) has its own test.
+##
+##   Godot_console.exe --headless --path . res://tests/street_test.tscn
+
+const LEVEL := preload("res://levels/part1/part1.tscn")
+const ROAD_Y := -0.15
+## Intended recesses in a boundary (shop shutters sit 0.25 m back) may take a
+## probe this far past the boundary line; a real gap lets it fly 10+ m.
+const ALCOVE := 0.3
+## Boundary probe: a capsule a little slimmer than the player (0.3 m radius),
+## standing 6 cm above the pavement, so a gap the player could squeeze
+## through (or a barrier low enough to step over) is one the probe finds; the
+## 12 cm gaps between gate bars are not. It must START clear of everything:
+## a cast that starts inside a solid ignores that whole solid.
+const PROBE_RADIUS := 0.25
+const PROBE_HEIGHT := 1.6
+const PROBE_Y := 0.06 + PROBE_HEIGHT / 2.0
+const GATE_X := -42.06       # west side of the colony gates' bars
+const BARRICADE_X := 62.05   # east side of the barricade plates
+
+var _level: Node3D
+var _player: Player
+var _space: PhysicsDirectSpaceState3D
+var _probe := CapsuleShape3D.new()
+
+
+func _ready() -> void:
+	Engine.time_scale = 3.0
+	_probe.radius = PROBE_RADIUS
+	_probe.height = PROBE_HEIGHT
+	_level = LEVEL.instantiate()
+	(_level.get_node("Prologue") as Prologue).autostart = false  # tested in prologue_test
+	add_child(_level)
+	_player = _level.get_node("Player")
+	await frames(6)
+	_space = _level.get_world_3d().direct_space_state
+
+	section("Spawn")
+	_test_spawn()
+	section("Collision and surfaces")
+	_test_audits()
+	section("Boundaries")
+	_test_boundary_scan()
+	await _test_boundary_walks()
+	section("Kerbs")
+	await _test_kerbs()
+	section("Round the block and into the building")
+	await _test_route()
+	finish()
+
+
+func _test_spawn() -> void:
+	var start := _level.get_node("Street/PlayerStart") as Marker3D
+	check(_player.global_position.distance_to(start.global_position) < 0.05,
+		"player spawns at the stroll start on the back road (%s)" % _player.global_position)
+	check(_player.is_on_floor() and absf(_player.global_position.y - ROAD_Y) < 0.02,
+		"player stands on the back road surface (y %.3f)" % _player.global_position.y)
+	var capsule := _player.get_node("CollisionShape3D") as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule.shape
+	query.transform = capsule.global_transform
+	query.exclude = [_player.get_rid()]
+	check(_space.intersect_shape(query, 4).is_empty(), "spawn is clear of all geometry")
+	check(is_equal_approx(_player.rotation.y, start.rotation.y) and absf(_player.rotation.y - PI / 2.0) < 0.01,
+		"player faces west along the back road")
+
+
+func _test_audits() -> void:
+	var problems := CollisionAudit.run(_level.get_node("Street"))
+	check(problems.is_empty(), "collision audit: street collision matches visuals", "; ".join(problems.slice(0, 4)))
+	var fights := ZFightAudit.run(_level)
+	check(fights.is_empty(), "no z-fighting in the street, beyond the gates/barricades, or where it meets the building",
+		"; ".join(fights.slice(0, 4)))
+	# Surfaces where they're drawn: roads -0.15, pavements level with the yard (0).
+	var samples := {
+		"main road": [Vector3(-10, 2, 19.7), ROAD_Y], "west lane road": [Vector3(-21, 2, 45), ROAD_Y],
+		"east lane road": [Vector3(11, 2, 45), ROAD_Y], "back road": [Vector3(-5, 2, 61.2), ROAD_Y],
+		"north pavement": [Vector3(20, 2, 15.0), 0.0], "south pavement": [Vector3(-10, 2, 24.2), 0.0],
+		"west lane pavement": [Vector3(-23.5, 2, 45), 0.0], "east lane pavement": [Vector3(8.5, 2, 45), 0.0],
+		"back road pavements": [Vector3(-5, 2, 58.7), 0.0], "back road south pavement": [Vector3(-5, 2, 63.7), 0.0],
+		"pavement at the gate": [Vector3(3.5, 2, 14.6), 0.0], "yard behind the gate": [Vector3(3.5, 2, 13.5), 0.0],
+		"road at the colony gate": [Vector3(-41.5, 2, 18.0), ROAD_Y],
+		"road at the barricades": [Vector3(61.5, 2, 18.0), ROAD_Y],
+		"back road at the colony gate": [Vector3(-41.5, 2, 61.2), ROAD_Y],
+		"back road at the barricades": [Vector3(61.5, 2, 61.2), ROAD_Y],
+	}
+	var bad := []
+	for name: String in samples:
+		var hit := _ray(samples[name][0], samples[name][0] + Vector3.DOWN * 5)
+		if absf(hit.y - float(samples[name][1])) > 0.005:
+			bad.append("%s at %.3f" % [name, hit.y])
+	check(bad.is_empty(), "roads, pavements and the gate threshold are at their drawn heights", str(bad))
+	var distant := _level.get_node("Street/Geometry/Distant") as CSGShape3D
+	check(not distant.use_collision and distant.is_in_group(&"no_collision"),
+		"scenery beyond the gates and barricades is drawn only (no collision to bake)")
+
+
+## Sweeps a player-sized probe outward from inside the playable area every
+## 0.5 m along every boundary (0.25 m across the gates and barricades): each
+## must stop at a visible boundary. Openings that are meant to be used (Maya's
+## gate, the lane mouths on both roads) are skipped.
+func _test_boundary_scan() -> void:
+	var leaks := []
+	var sweeps := 0
+	var y := PROBE_Y
+	var x := -41.5
+	while x <= 61.5:
+		var lane_mouth := (x > -24.3 and x < -17.7) or (x > 7.7 and x < 14.3)
+		var checks := [
+			["main road, north side", x < 2.5 or x > 4.5, Vector3(x, y, 19.7), Vector3(x, y, 0), 2, 14.0 - ALCOVE, -1],
+			["main road, south side", not lane_mouth, Vector3(x, y, 19.7), Vector3(x, y, 40), 2, 25.2 + ALCOVE, 1],
+			["back road, north side", not lane_mouth, Vector3(x, y, 61.2), Vector3(x, y, 40), 2, 58.2 - ALCOVE, -1],
+			["back road, south side", true, Vector3(x, y, 61.2), Vector3(x, y, 80), 2, 64.2 + ALCOVE, 1],
+		]
+		for c: Array in checks:
+			if c[1]:
+				sweeps += 1
+				if _leaks(c):
+					leaks.append("%s at x %.2f" % [c[0], x])
+		x += 0.5
+	for road: Array in [["main road", 14.5, 24.9], ["back road", 58.5, 63.9]]:
+		var z: float = road[1]
+		while z <= road[2]:
+			sweeps += 2
+			if _sweep(Vector3(-38, y, z), Vector3(-50, y, z)).x < GATE_X - ALCOVE:
+				leaks.append("colony gate, %s, at z %.2f" % [road[0], z])
+			if _sweep(Vector3(58, y, z), Vector3(70, y, z)).x > BARRICADE_X + ALCOVE:
+				leaks.append("barricades, %s, at z %.2f" % [road[0], z])
+			z += 0.25
+	var z := 25.6
+	while z <= 57.9:
+		for c: Array in [["west lane, west side", Vector3(-21, y, z), Vector3(-32, y, z), 0, -24.0 - ALCOVE, -1],
+				["west lane, east side", Vector3(-21, y, z), Vector3(-10, y, z), 0, -18.0 + ALCOVE, 1],
+				["east lane, west side", Vector3(11, y, z), Vector3(0, y, z), 0, 8.0 - ALCOVE, -1],
+				["east lane, east side", Vector3(11, y, z), Vector3(22, y, z), 0, 14.0 + ALCOVE, 1]]:
+			sweeps += 1
+			if _leaks([c[0], true, c[1], c[2], c[3], c[4], c[5]]):
+				leaks.append("%s at z %.2f" % [c[0], z])
+		z += 0.5
+	check(leaks.is_empty(), "boundary is closed: %d player-sized sweeps, none get more than %.1f m past it" % [sweeps, ALCOVE],
+		"leaks: %s" % [leaks.slice(0, 8)])
+
+
+## [label, enabled, from, to, axis, limit, sign]: did the probe get past the limit?
+func _leaks(c: Array) -> bool:
+	var stop := _sweep(c[2], c[3])
+	var axis: int = c[4]
+	var limit: float = c[5]
+	return stop[axis] * float(c[6]) > limit * float(c[6])
+
+
+func _test_boundary_walks() -> void:
+	var cases := [
+		["colony gate (road)", Vector3(-38, ROAD_Y + 0.02, 18.0), PI / 2.0, 0, -42.0 + 0.3, -1],
+		["colony gate (north pavement)", Vector3(-38, 0.02, 15.2), PI / 2.0, 0, -42.0 + 0.3, -1],
+		["roadworks barricades (road)", Vector3(58, ROAD_Y + 0.02, 18.0), -PI / 2.0, 0, 62.0 - 0.3, 1],
+		["roadworks barricades (south pavement)", Vector3(58, 0.02, 24.2), -PI / 2.0, 0, 62.0 - 0.3, 1],
+		["colony gate (back road)", Vector3(-38, ROAD_Y + 0.02, 61.2), PI / 2.0, 0, -42.0 + 0.3, -1],
+		["barricades (back road)", Vector3(58, ROAD_Y + 0.02, 61.6), -PI / 2.0, 0, 62.0 - 0.3, 1],
+		["back road, south facade", Vector3(-18, ROAD_Y + 0.02, 61.2), PI, 2, 64.2 - 0.3, 1],
+		["neighbour's compound wall", Vector3(-15, 0.02, 15.5), 0.0, 2, 14.2 + 0.3, -1],
+	]
+	for c: Array in cases:
+		teleport(_player, c[1], c[2])
+		await frames(3)
+		Input.action_press(&"move_forward")
+		await seconds(2.5)
+		Input.action_release(&"move_forward")
+		await frames(3)
+		var axis: int = c[3]
+		var value := _player.global_position[axis]
+		var limit: float = c[4]
+		var sign: int = c[5]
+		check(value * sign <= limit * sign + 0.02, "%s stops the player (%.2f, limit %.2f)" % [c[0], value, limit])
+
+
+func _test_kerbs() -> void:
+	teleport(_player, Vector3(20, ROAD_Y + 0.02, 19.0), 0.0)
+	await frames(3)
+	await walk_to(_player, Vector3(20, 0, 15.0), "main road -> north pavement (up the kerb)")
+	check(absf(_player.global_position.y) < 0.02, "on the pavement at pavement height (y %.3f)" % _player.global_position.y)
+	await walk_to(_player, Vector3(20, ROAD_Y, 19.0), "north pavement -> main road (down the kerb)")
+	for lane: Array in [["east lane", 11.0, 8.5, 13.5], ["west lane", -21.0, -23.5, -18.5]]:
+		teleport(_player, Vector3(lane[1], ROAD_Y + 0.02, 45), 0.0)
+		await frames(3)
+		await walk_to(_player, Vector3(lane[2], 0, 45), "%s road -> west pavement" % lane[0])
+		await walk_to(_player, Vector3(lane[1], ROAD_Y, 45), "%s west pavement -> road" % lane[0])
+		await walk_to(_player, Vector3(lane[3], 0, 45), "%s road -> east pavement (1 m wide)" % lane[0])
+	teleport(_player, Vector3(-3, ROAD_Y + 0.02, 61.2), 0.0)
+	await frames(3)
+	await walk_to(_player, Vector3(-3, 0, 58.7), "back road -> north pavement")
+	await walk_to(_player, Vector3(-3, ROAD_Y, 61.2), "north pavement -> back road")
+	await walk_to(_player, Vector3(-3, 0, 63.7), "back road -> south pavement")
+
+
+## The whole loop with real input: back road -> west lane -> main road past
+## Maya's building -> east lane -> back road, then through the gate into the
+## lobby. Arrival must wait for the message to be read.
+func _test_route() -> void:
+	var arrival := _level.get_node("Street/Triggers/Arrival") as StoryTrigger
+	var fired_at: Array[Vector3] = []
+	arrival.fired.connect(func() -> void: fired_at.append(_player.global_position))
+	teleport(_player, Vector3(11, ROAD_Y + 0.02, 19.7), 0.0)
+	await frames(6)
+	check(not arrival.has_fired, "arrival does not fire before Puja's message is read")
+	var start := (_level.get_node("Street/PlayerStart") as Marker3D)
+	teleport(_player, start.global_position + Vector3(0, 0.02, 0), start.rotation.y)
+	await frames(3)
+	GameState.set_flag(StoryFlags.MESSAGE_READ)
+	await walk_to(_player, Vector3(-21, ROAD_Y, 61.2), "west along the back road")
+	await walk_to(_player, Vector3(-21, ROAD_Y, 27.0), "north up the west lane")
+	await walk_to(_player, Vector3(-21, ROAD_Y, 19.7), "out onto the main road")
+	await walk_to(_player, Vector3(11, ROAD_Y, 19.7), "east along the main road, past Maya's building")
+	check(fired_at.size() == 1 and fired_at[0].x > -6.5 and fired_at[0].x < 33.5,
+		"arrival lines fire once, in front of Maya's building (%s)" % [fired_at])
+	check(GameState.objective == "Find apartment 307", "arrival sets the objective: find apartment 307")
+	await walk_to(_player, Vector3(11, ROAD_Y, 61.2), "south down the east lane to the back road")
+	await walk_to(_player, Vector3(-5, ROAD_Y, 61.2), "back to the start: the block is a loop")
+	await walk_to(_player, Vector3(11, ROAD_Y, 61.2), "back along the back road")
+	await walk_to(_player, Vector3(11, ROAD_Y, 20.5), "up the east lane")
+	await walk_to(_player, Vector3(4.5, 0, 15.0), "cross the road to the north pavement")
+	await walk_to(_player, Vector3(3.5, 0, 12.5), "through the compound gate into the existing yard")
+	await walk_to(_player, Vector3(4.0, 0, 7.0), "into the lobby (existing building)")
+
+
+func _ray(from: Vector3, to: Vector3) -> Vector3:
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = [_player.get_rid()]
+	var hit := _space.intersect_ray(query)
+	return hit.position if hit else to
+
+
+## Where the probe's centre stops moving from `from` toward `to`.
+func _sweep(from: Vector3, to: Vector3) -> Vector3:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _probe
+	query.transform = Transform3D(Basis.IDENTITY, from)
+	query.motion = to - from
+	query.exclude = [_player.get_rid()]
+	var fractions := _space.cast_motion(query)
+	return from + (to - from) * fractions[0]

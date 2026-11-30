@@ -1,0 +1,467 @@
+"""Scene 0 street greybox: levels/street/street_greybox.tscn
+
+    python tools/greybox/gen_street.py
+
+Plan: docs/scene0_street_plan.md. WARNING: regenerating overwrites editor
+edits to the scene; change the layout here.
+
+Godot axes: +X east, +Z south. Maya's building, yard, compound wall and gate
+(x 3..4, z 14..14.2) are NOT part of this scene and are not touched.
+
+A piece of a real neighbourhood, not a sealed box (revised 1 Dec 2026 after
+playtest: "no city would be built with every road blocked"). Two parallel
+roads joined by two lanes; both roads carry on out of sight both ways:
+
+  main road   z 16.2..23.2 (y -0.15), pavements z 14.2..16.2 / 23.2..25.2 (y 0)
+  back road   z 59.2..63.2 (y -0.15), pavements z 58.2..59.2 / 63.2..64.2 (y 0)
+  west lane   x -24..-18 (road -23..-19)  } main road <-> back road
+  east lane   x   8..14  (road   9..13)   }
+
+  The playable stretch x -42..62 ends where real streets end at night:
+    west x -42  the colony's boundary: its night gates are shut on both roads
+    east x  62  a pipeline trench dug across both roads, behind barricades
+  Facades on every frontage; the blocks between the roads are closed on all
+  sides. Beyond the gates and barricades the roads, pavements, houses and
+  streetlights continue to T-junctions (`Distant`, drawn only, no collision:
+  the player can't get there).
+
+Rules applied (greybox-level skill): one root CSG solid for everything the
+player can touch (no z-fight); kerbs = exact visible kerb + invisible wedge
+ramps (collision_proxy) because the controller does not step up ledges; no
+pole between a light and a facade the player looks at; boundaries are
+visible geometry only, and gaps in the gates/barricades are far narrower than
+the 0.6 m player.
+"""
+import pathlib
+import zlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "levels" / "street" / "street_greybox.tscn"
+
+ROAD_Y, PAVE_Y = -0.15, 0.0
+BASE = -0.35                                 # underside of road/pavement slabs
+XW, XE = -42.0, 62.0                         # playable stretch: colony gates / barricades
+XW_G, XE_G = XW - 0.4, XE + 0.4              # playable ground ends here (under the gates / barricades)
+FAR_W, FAR_E = -112.0, 132.0                 # distant T-junctions (crossing roads 8 m wide)
+MAIN = (14.2, 16.2, 23.2, 25.2)              # main road: north facade line, road, road, south facade line
+BACK = (58.2, 59.2, 63.2, 64.2)              # back road
+WL = (-24.0, -23.0, -19.0, -18.0)            # west lane: facade/pavement, road, road/pavement, facade
+EL = (8.0, 9.0, 13.0, 14.0)                  # east lane
+LANES = ((WL[1], WL[2]), (EL[1], EL[2]))     # lane road x ranges (gaps in the pavements)
+KERB_RAMP = 0.3                              # metres of road the kerb ramp reaches out
+STOREY = 3.0
+WIN_W, WIN_H, SILL = 1.2, 1.2, 0.9
+SPAWN = (-5.0, ROAD_Y, 61.2)                 # mid back road, facing west (the stroll starts here)
+SPAWN_YAW = 1.5708
+
+ext, subs, nodes = {}, [], []
+_names = {}
+stats = {"boxes": 0, "windows": 0, "lit": 0, "ramps": 0}
+
+
+def ext_id(kind, path):
+    if path not in ext:
+        ext[path] = (kind, f"{len(ext) + 1}_{pathlib.Path(path).stem}")
+    return ext[path][1]
+
+
+def v3(x, y, z):
+    return f"Vector3({x:.4g}, {y:.4g}, {z:.4g})"
+
+
+def node(name, type_, parent, props=(), extra=""):
+    head = f'[node name="{name}" type="{type_}" parent="{parent}"{extra}]'
+    nodes.append("\n".join([head, *props, ""]))
+
+
+def uniq(parent, base):
+    key = (parent, base)
+    _names[key] = _names.get(key, 0) + 1
+    return base if _names[key] == 1 else f"{base}{_names[key]}"
+
+
+def quoted_list(items):
+    return ", ".join(f'"{i}"' for i in items)
+
+
+MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
+       for k in ("wall", "floor", "road", "prop", "glass", "window_lit")}
+
+
+def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", subtract=False):
+    xa, xb = sorted((x0, x1)); ya, yb = sorted((y0, y1)); za, zb = sorted((z0, z1))
+    if min(xb - xa, yb - ya, zb - za) < 1e-4:
+        return
+    props = [f"position = {v3((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2)}",
+             f"size = {v3(xb - xa, yb - ya, zb - za)}"]
+    props.append("operation = 2" if subtract else f'material = ExtResource("{MAT[mat]}")')
+    node(uniq(parent, name), "CSGBox3D", parent, props)
+    stats["boxes"] += 1
+
+
+def pipe(parent, name, x, y, z, radius, length):
+    """Cylinder lying along Z."""
+    node(uniq(parent, name), "CSGCylinder3D", parent, [
+        f"transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, {x:.4g}, {y:.4g}, {z:.4g})",
+        f"radius = {radius:g}", f"height = {length:g}", "sides = 12", f'material = ExtResource("{MAT["prop"]}")'])
+
+
+def combiner(name, parent):
+    node(name, "CSGCombiner3D", parent)
+    return f"{parent}/{name}"
+
+
+def split(x0, x1, gaps):
+    """[x0, x1] minus the gap ranges, as (a, b) pieces."""
+    edges = [x0] + [v for gap in gaps for v in gap] + [x1]
+    return list(zip(edges[0::2], edges[1::2]))
+
+
+# --- Roots -----------------------------------------------------------------------
+node("Geometry", "Node3D", ".")
+node("StreetSolid", "CSGCombiner3D", "Geometry", ["use_collision = true"])
+SOLID = "Geometry/StreetSolid"
+# Out of reach behind the gates / barricades: drawn, never touched, so no
+# collision (saves the physics bake). Meets StreetSolid only edge to edge.
+node("Distant", "CSGCombiner3D", "Geometry", ["use_collision = false"], ' groups=["no_collision"]')
+DISTANT = "Geometry/Distant"
+
+
+# --- Ground ----------------------------------------------------------------------------
+def road_ground(parent, name, road, x0, x1, north_gaps=(), south_gaps=()):
+    """Carriageway + both pavements between x0 and x1. Pavements are split
+    where a lane's road joins (north_gaps / south_gaps: x ranges)."""
+    box(parent, f"{name}Road", x0, x1, BASE, ROAD_Y, road[1], road[2], "road")
+    for a, b in split(x0, x1, north_gaps):
+        box(parent, f"{name}PavementNorth", a, b, BASE, PAVE_Y, road[0], road[1], "floor")
+    for a, b in split(x0, x1, south_gaps):
+        box(parent, f"{name}PavementSouth", a, b, BASE, PAVE_Y, road[2], road[3], "floor")
+
+
+g = combiner("Ground", SOLID)
+road_ground(g, "Main", MAIN, XW_G, XE_G, south_gaps=LANES)
+road_ground(g, "Back", BACK, XW_G, XE_G, north_gaps=LANES)
+for tag, lane in (("West", WL), ("East", EL)):
+    box(g, f"{tag}LaneRoad", lane[1], lane[2], BASE, ROAD_Y, MAIN[2], BACK[1], "road")
+    box(g, f"{tag}LanePavementW", lane[0], lane[1], BASE, PAVE_Y, MAIN[3], BACK[0], "floor")
+    box(g, f"{tag}LanePavementE", lane[2], lane[3], BASE, PAVE_Y, MAIN[3], BACK[0], "floor")
+
+
+# --- Facade masses with windows ----------------------------------------------------
+def lit(*key) -> bool:
+    return zlib.crc32(repr(key).encode()) % 100 < 32  # ~a third of windows lit
+
+
+def facade_mass(root, name, x0, x1, z0, z1, height, faces, shop_face=None, recess=True):
+    """A building block. `faces`: which sides face a street ("n", "s", "e", "w")
+    and get windows. `shop_face`: ground floor gets closed rolling shutters.
+    recess=False (distant blocks): panes stand 3 cm proud instead of being cut
+    in - cheaper, and nobody gets close enough to tell."""
+    m = combiner(name, f"{root}/Blocks")
+    box(m, "Mass", x0, x1, 0.0, height, z0, z1)
+    storeys = int(height // STOREY)
+    for face in faces:
+        horizontal = face in ("n", "s")
+        a0, a1 = (x0, x1) if horizontal else (z0, z1)
+        plane = {"n": z0, "s": z1, "w": x0, "e": x1}[face]
+        inward = {"n": 1, "s": -1, "w": 1, "e": -1}[face]
+        bays = int((a1 - a0) // 3.0)
+        offset = a0 + ((a1 - a0) - bays * 3.0) / 2
+        for s in range(storeys):
+            for b in range(bays):
+                c = offset + 1.5 + 3.0 * b
+                if s == 0 and face == shop_face:
+                    if b % 2 == 0:  # shutters on alternate bays
+                        _opening(m, horizontal, plane, inward, c - 1.3, c + 1.3, 0.0, 2.7, 0.25, "prop", recess)
+                    continue
+                if s == 0 and b % 3 == 1:
+                    continue  # blank bays at street level (doors/gates come with the kit)
+                y = s * STOREY + SILL
+                mat = "window_lit" if lit(name, face, s, b) else "glass"
+                _opening(m, horizontal, plane, inward, c - WIN_W / 2, c + WIN_W / 2, y, y + WIN_H, 0.15, mat, recess)
+                stats["windows"] += 1
+                stats["lit"] += mat == "window_lit"
+
+
+def _opening(m, horizontal, plane, inward, a0, a1, y0, y1, depth, pane_mat, recess):
+    """Recess cut into the facade with a pane at its back, or (recess=False) a
+    pane standing 3 cm proud of the wall."""
+    if recess:
+        p1 = plane + inward * depth
+        cut, pane = (plane - inward * 0.01, p1), (p1, p1 + inward * 0.04)
+    else:
+        cut, pane = None, (plane - inward * 0.03, plane + inward * 0.01)
+    if horizontal:
+        if cut:
+            box(m, "Recess", a0, a1, y0, y1, *cut, subtract=True)
+        box(m, "Pane", a0, a1, y0, y1, *pane, pane_mat)
+    else:
+        if cut:
+            box(m, "Recess", *cut, y0, y1, a0, a1, subtract=True)
+        box(m, "Pane", *pane, y0, y1, a0, a1, pane_mat)
+
+
+combiner("Blocks", SOLID)
+# West block (x -42..-24): main road, west lane, back road.
+facade_mass(SOLID, "WestBlock0", XW, -33.0, MAIN[3], 36.0, 10.5, ["n"], "n")
+facade_mass(SOLID, "WestBlock1", -33.0, WL[0], MAIN[3], 36.0, 12.5, ["n", "e"])
+facade_mass(SOLID, "WestBlock2", XW, WL[0], 36.0, 48.0, 9.5, ["e"])
+facade_mass(SOLID, "WestBlock3", XW, WL[0], 48.0, BACK[0], 11.0, ["e", "s"], "s")
+# Inner block (x -18..8), between the lanes: frontage on all four streets.
+facade_mass(SOLID, "InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, 13.5, ["n", "w"], "n")
+facade_mass(SOLID, "InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, 9.5, ["n"])
+facade_mass(SOLID, "InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, 12.5, ["n", "e"], "n")
+facade_mass(SOLID, "InnerWest0", WL[3], -10.0, 33.0, 45.0, 11.0, ["w"], "w")
+facade_mass(SOLID, "InnerWest1", WL[3], -10.0, 45.0, BACK[0], 9.5, ["w", "s"])
+facade_mass(SOLID, "InnerSouth", -10.0, 0.0, 46.0, BACK[0], 12.0, ["s"], "s")
+facade_mass(SOLID, "InnerEast0", 0.0, EL[0], 33.0, 42.0, 12.0, ["e"], "e")
+facade_mass(SOLID, "InnerEast1", 0.0, EL[0], 42.0, BACK[0], 9.5, ["e", "s"])
+# East block (x 14..62).
+for i, (xa, xb, h, shop) in enumerate([(14, 23, 11.0, True), (23, 31, 9.5, False), (31, 40, 13.0, True),
+                                       (40, 50, 10.0, False), (50, XE, 12.0, True)]):
+    facade_mass(SOLID, f"EastBlockNorth{i}", xa, xb, MAIN[3], 33.0, h, ["n"] + (["w"] if xa == 14 else []),
+                "n" if shop else None)
+facade_mass(SOLID, "EastBlockLane0", EL[3], 22.0, 33.0, 44.0, 10.0, ["w"])
+facade_mass(SOLID, "EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], 12.5, ["w", "s"])
+for i, (xa, xb, h, shop) in enumerate([(22, 34, 9.0, True), (34, 48, 11.5, False), (48, XE, 10.0, True)]):
+    facade_mass(SOLID, f"EastBlockSouth{i}", xa, xb, 33.0, BACK[0], h, ["s"], "s" if shop else None)
+# South side of the back road.
+for i, (xa, xb) in enumerate([(XW, -30), (-30, -18), (-18, -6), (-6, 4), (4, 16), (16, 28), (28, 40),
+                              (40, 52), (52, XE)]):
+    facade_mass(SOLID, f"BackSouth{i}", xa, xb, BACK[3], 72.0, (10.0, 12.5, 9.5, 11.0, 13.0)[i % 5], ["n"],
+                "n" if i % 2 else None)
+# North side of the main road: neighbours behind their own compound walls
+# (Maya's compound is x -6.2..33.2).
+facade_mass(SOLID, "NorthWest0", XW, -24.0, 2.0, 12.0, 9.5, ["s"])
+facade_mass(SOLID, "NorthWest1", -24.0, -8.0, 2.0, 12.0, 12.0, ["s"])
+facade_mass(SOLID, "NorthEast0", 35.0, 48.0, 2.0, 12.0, 14.0, ["s"])
+facade_mass(SOLID, "NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
+
+# --- Compound walls of the neighbours (continue the line of Maya's wall) ------------
+w = combiner("Walls", SOLID)
+box(w, "NeighbourWallWest", XW_G, -6.2, 0.0, 2.0, 14.0, MAIN[0])
+box(w, "NeighbourWallEast", 33.2, XE_G, 0.0, 2.0, 14.0, MAIN[0])
+
+# --- West: the colony's night gates ---------------------------------------------------
+# Pillars at the pavement edges (and mid-road on the wide main road), leaves of
+# vertical bars: 3 cm bars, 12 cm gaps - you see the road carry on, you can't
+# get through. Bars stand 0.2 m clear of the road: far too low to pass under.
+GATE_X0, GATE_X1 = XW - 0.06, XW                 # plane of the bars
+
+
+def colony_gate(parent, name, road, pillar_zs):
+    gt = combiner(name, parent)
+    for za, zb in pillar_zs:
+        on_road = road[1] < za < road[2]
+        box(gt, "Pillar", XW - 0.4, XW + 0.1, ROAD_Y if on_road else PAVE_Y, 2.8, za, zb)
+    for (_, za), (zb, _) in zip(pillar_zs, pillar_zs[1:]):
+        for y0, y1 in ((0.05, 0.11), (1.15, 1.21), (2.25, 2.31)):
+            box(gt, "Rail", GATE_X0, GATE_X1, y0, y1, za, zb, "prop")
+        z = za + 0.09
+        while z < zb - 0.05:
+            box(gt, "Bar", GATE_X0, GATE_X1, 0.05, 2.45, z - 0.015, z + 0.015, "prop")
+            z += 0.15
+    return gt
+
+
+gate_main = colony_gate(SOLID, "ColonyGateMain", MAIN, [(MAIN[0], MAIN[0] + 0.5), (19.45, 19.95), (MAIN[3] - 0.5, MAIN[3])])
+box(gate_main, "SignBoard", GATE_X1, GATE_X1 + 0.03, 1.45, 2.05, 16.0, 18.6)    # on the left leaf, clear of the pillar
+gate_back = colony_gate(SOLID, "ColonyGateBack", BACK, [(BACK[0], BACK[0] + 0.5), (BACK[3] - 0.5, BACK[3])])
+box(gate_back, "SignBoard", GATE_X1, GATE_X1 + 0.03, 1.45, 2.05, 60.0, 62.4)
+
+# --- East: the pipeline trench, behind barricades -------------------------------------
+# A continuous line of plate barricades across each road (no gaps).
+bw = combiner("Barricades", SOLID)
+BAR_X0, BAR_X1 = XE, XE + 0.05
+for road in (MAIN, BACK):
+    for za, zb, y in ((road[0], road[1], PAVE_Y), (road[1], road[2], ROAD_Y), (road[2], road[3], PAVE_Y)):
+        n = max(1, round((zb - za) / 1.8))
+        for k in range(n):
+            a, b = za + (zb - za) * k / n, za + (zb - za) * (k + 1) / n
+            box(bw, "Plate", BAR_X0, BAR_X1, y + 0.12, y + 1.05, a, b, "prop")
+            box(bw, "Leg", BAR_X0 - 0.03, BAR_X1 + 0.03, y, y + 1.1, a, a + 0.06, "prop")
+            box(bw, "Leg", BAR_X0 - 0.03, BAR_X1 + 0.03, y, y + 1.1, b - 0.06, b, "prop")
+
+# --- Street furniture (greybox) ---------------------------------------------------
+f = combiner("Furniture", SOLID)
+lights = []   # (x, y, z, shadow)
+
+
+def pole_main(parent, x):
+    """Streetlight on the main road's north pavement, arm out over the road."""
+    box(parent, "StreetlightPole", x - 0.1, x + 0.1, PAVE_Y, 7.0, 15.7, 15.9, "prop")
+    box(parent, "StreetlightArm", x - 0.06, x + 0.06, 6.6, 6.75, 15.9, 17.6, "prop")
+    return (x, 6.45, 17.5)
+
+
+def pole_back(parent, x):
+    """Streetlight against the back road's south facade (1 m pavement stays passable)."""
+    box(parent, "StreetlightPole", x - 0.1, x + 0.1, PAVE_Y, 6.0, BACK[3] - 0.2, BACK[3], "prop")
+    box(parent, "StreetlightArm", x - 0.06, x + 0.06, 5.6, 5.75, BACK[2] - 0.6, BACK[3] - 0.2, "prop")
+    return (x, 5.45, BACK[2] - 0.5)
+
+
+# No pole in the sightline from the lane mouth to Maya's building (x ~4..27).
+for x in (-36.0, -22.0, -7.0, 15.5, 28.0, 42.0, 55.0):
+    lights.append((*pole_main(f, x), False))
+for x in (-36.0, -21.0, -6.0, 11.0, 26.0, 41.0, 56.0):     # shadows only at the stroll start
+    lights.append((*pole_back(f, x), x == -6.0))
+# Lane poles tight against the facade so the 1 m pavement stays passable.
+for z, shadow in ((32.0, True), (48.0, False)):
+    box(f, "StreetlightPole", EL[3] - 0.2, EL[3], PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
+    box(f, "StreetlightArm", EL[2] - 0.6, EL[3] - 0.2, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
+    lights.append((EL[2] - 0.5, 5.45, z, shadow))
+for z in (34.0, 50.0):
+    box(f, "StreetlightPole", WL[0], WL[0] + 0.2, PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
+    box(f, "StreetlightArm", WL[0] + 0.2, WL[1] + 0.6, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
+    lights.append((WL[1] + 0.5, 5.45, z, False))
+
+# --- Beyond the gates and the barricades (no collision) ---------------------------------
+d = combiner("Ground", DISTANT)
+for road, name in ((MAIN, "Main"), (BACK, "Back")):
+    road_ground(d, f"{name}W", road, FAR_W, XW_G)
+    road_ground(d, f"{name}E", road, XE_G, FAR_E)
+for x0, x1 in ((FAR_W - 8.0, FAR_W), (FAR_E, FAR_E + 8.0)):       # crossing roads at the T-junctions
+    box(d, "CrossRoad", x0, x1, BASE, ROAD_Y, 0.0, 80.0, "road")
+# The pipeline trench across both roads (earth under the slab gives it walls
+# and a floor), spoil heap and pipes on the main road.
+TRENCH = (XE_G + 2.0, XE_G + 3.6)
+for road in (MAIN, BACK):
+    box(d, "Earth", TRENCH[0] - 0.5, TRENCH[1] + 0.5, -1.2, BASE, road[1], road[2], "floor")
+    box(d, "Trench", TRENCH[0], TRENCH[1], -0.9, 0.5, road[1] + 0.6, road[2] - 0.6, subtract=True)
+box(d, "Spoil", TRENCH[1] + 0.8, TRENCH[1] + 3.6, ROAD_Y, 0.55, 17.4, 21.6, "floor")
+box(d, "SpoilTop", TRENCH[1] + 1.4, TRENCH[1] + 3.0, 0.55, 0.95, 18.2, 20.8, "floor")
+for y, z in ((0.15, 21.95), (0.15, 22.6), (0.68, 22.27)):
+    pipe(d, "Pipe", TRENCH[1] + 4.6, y, z, 0.3, 4.0)
+dw = combiner("Walls", DISTANT)
+for x0, x1 in ((FAR_W, XW_G), (XE_G, FAR_E)):
+    box(dw, "CompoundWall", x0, x1, 0.0, 2.0, 14.0, MAIN[0])
+combiner("Blocks", DISTANT)
+for side, (x0, x1) in (("W", (FAR_W, XW)), ("E", (XE, FAR_E))):
+    xs = [x0 + (x1 - x0) * k / 5 for k in range(6)]
+    for k in range(5):
+        h = (9.5, 12.0, 10.5, 13.5, 9.0)[(k + (side == "E")) % 5]
+        facade_mass(DISTANT, f"North{side}{k}", xs[k], xs[k + 1], 2.0, 12.0, h, ["s"], recess=False)
+        facade_mass(DISTANT, f"Middle{side}{k}", xs[k], xs[k + 1], MAIN[3], BACK[0], h + 1.0, ["n", "s"],
+                    "n" if k % 2 else None, recess=False)
+        facade_mass(DISTANT, f"South{side}{k}", xs[k], xs[k + 1], BACK[3], 72.0, h - 0.5, ["n"], recess=False)
+facade_mass(DISTANT, "TJunctionWest", FAR_W - 16.0, FAR_W - 8.0, 0.0, 80.0, 12.0, ["e"], recess=False)
+facade_mass(DISTANT, "TJunctionEast", FAR_E + 8.0, FAR_E + 16.0, 0.0, 80.0, 10.5, ["w"], recess=False)
+dl = combiner("Furniture", DISTANT)
+for x in (-56.0, -72.0, -88.0, -104.0, 76.0, 92.0, 108.0, 124.0):
+    lights.append((*pole_main(dl, x), False))
+for x in (-64.0, -94.0, 84.0, 114.0):
+    lights.append((*pole_back(dl, x), False))
+
+# --- Kerb ramps (invisible, exact wedges) ---------------------------------------------
+ramp_shapes = []
+
+
+def kerb_x(name, x0, x1, z_edge, road_dir):
+    """Kerb along X at z_edge; road lies toward +Z (road_dir=1) or -Z (-1)."""
+    zr = z_edge + road_dir * KERB_RAMP
+    pts = [(x0, PAVE_Y, z_edge), (x1, PAVE_Y, z_edge), (x0, ROAD_Y, zr), (x1, ROAD_Y, zr),
+           (x0, ROAD_Y, z_edge), (x1, ROAD_Y, z_edge)]
+    ramp_shapes.append((name, pts))
+
+
+def kerb_z(name, z0, z1, x_edge, road_dir):
+    """Kerb along Z at x_edge; road lies toward +X (road_dir=1) or -X (-1)."""
+    xr = x_edge + road_dir * KERB_RAMP
+    pts = [(x_edge, PAVE_Y, z0), (x_edge, PAVE_Y, z1), (xr, ROAD_Y, z0), (xr, ROAD_Y, z1),
+           (x_edge, ROAD_Y, z0), (x_edge, ROAD_Y, z1)]
+    ramp_shapes.append((name, pts))
+
+
+kerb_x("MainKerbNorth", XW, XE, MAIN[1], 1)
+for i, (a, b) in enumerate(split(XW, XE, LANES)):
+    kerb_x(f"MainKerbSouth{i}", a, b, MAIN[2], -1)
+    kerb_x(f"BackKerbNorth{i}", a, b, BACK[1], 1)
+kerb_x("BackKerbSouth", XW, XE, BACK[2], -1)
+for tag, lane in (("West", WL), ("East", EL)):
+    kerb_z(f"{tag}LaneKerbW", MAIN[2], BACK[1], lane[1], 1)
+    kerb_z(f"{tag}LaneKerbE", MAIN[2], BACK[1], lane[2], -1)
+
+node("KerbRamps", "StaticBody3D", ".", ["collision_mask = 0"], ' groups=["collision_proxy"]')
+for name, pts in ramp_shapes:
+    sid = f"Shape_{name}"
+    subs.append(f'[sub_resource type="ConvexPolygonShape3D" id="{sid}"]\n'
+                f'points = PackedVector3Array({", ".join(f"{x:g}, {y:g}, {z:g}" for x, y, z in pts)})\n')
+    node(name, "CollisionShape3D", "KerbRamps", [f'shape = SubResource("{sid}")'])
+    stats["ramps"] += 1
+
+# --- Lights (not on the building's power: the street stays lit) ---------------------
+node("Lights", "Node3D", ".")
+for i, (x, y, z, shadow) in enumerate(lights):
+    node(f"Streetlight{i}", "OmniLight3D", "Lights", [
+        f"position = {v3(x, y, z)}", "light_color = Color(1, 0.6, 0.28, 1)", "light_energy = 2.6",
+        # Shadows only where a pole stands against a facade, never between a
+        # light and a facade the player looks at.
+        f"shadow_enabled = {'true' if shadow else 'false'}", "omni_range = 17.0"])
+for road, name in ((MAIN, "RoadworksLampMain"), (BACK, "RoadworksLampBack")):  # amber warning lamps
+    node(name, "OmniLight3D", "Lights", [f"position = {v3(XE + 0.3, 1.3, (road[1] + road[2]) / 2)}",
+         "light_color = Color(1, 0.55, 0.1, 1)", "light_energy = 1.2", "omni_range = 5.0"])
+
+# --- Signs (greybox text; real signage comes with the props pass) ------------------------
+# Each label sits on a plain panel, in front of the legs/pillars around it.
+node("Signs", "Node3D", ".")
+SIGNS = [("ColonyGateMain", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 17.3), 1.5708),
+         ("ColonyGateBack", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 61.2), 1.5708),
+         ("RoadClosedMain", "ROAD CLOSED\\nWORK IN PROGRESS", (XE - 0.05, 0.6, 18.825), -1.5708),
+         ("RoadClosedBack", "ROAD CLOSED", (XE - 0.05, 0.6, 60.2), -1.5708)]
+for name, text, pos, yaw in SIGNS:
+    node(name, "Label3D", "Signs", [f"position = {v3(*pos)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
+                                     "pixel_size = 0.004", "font_size = 72", "modulate = Color(0.95, 0.9, 0.75, 1)"])
+
+# --- Spawn and story ------------------------------------------------------------------
+node("PlayerStart", "Marker3D", ".", [f"position = {v3(*SPAWN)}", f"rotation = {v3(0, SPAWN_YAW, 0)}"])
+
+LINE = ext_id("Script", "res://story/dialogue_line.gd")
+TRIGGER = ext_id("Script", "res://story/story_trigger.gd")
+LINES = {
+    "arrive_0": ("Right... this is it.", 0.6), "arrive_1": ("Come on, Maya. Please be home.", 0.0),
+    # DRAFT (not in the story script): reactions at the edges of the area.
+    "gate": ("Colony gate's shut for the night.", 0.0), "gate_back": ("Locked this side too.", 0.0),
+    "roadworks": ("Dug up again. Of course.", 0.0), "roadworks_back": ("This one as well.", 0.0),
+}
+for key, (text, delay) in LINES.items():
+    subs.append("\n".join([f'[sub_resource type="Resource" id="Line_{key}"]', f'script = ExtResource("{LINE}")',
+                           f'text = "{text}"', f"delay_before = {delay:g}", ""]))
+
+
+def line_array(*keys):
+    return f'Array[ExtResource("{LINE}")]([{", ".join(f"SubResource({chr(34)}Line_{k}{chr(34)})" for k in keys)}])'
+
+
+def trigger(name, centre, size, props, groups=()):
+    sid = f"Shape_Trigger_{name}"
+    subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = {v3(*size)}\n')
+    extra = f" groups=[{quoted_list(groups)}]" if groups else ""
+    node(name, "Area3D", "Triggers", [f"position = {v3(*centre)}", f'script = ExtResource("{TRIGGER}")', *props], extra)
+    node("CollisionShape3D", "CollisionShape3D", f"Triggers/{name}", [f'shape = SubResource("{sid}")'])
+
+
+node("Triggers", "Node3D", ".")
+# Puja's message arrives here at the latest, if the player heads for the main
+# road before the stroll lines have finished (levels/part1/prologue.gd).
+for name, lane in (("MessageWestLane", WL), ("MessageEastLane", EL)):
+    trigger(name, ((lane[0] + lane[3]) / 2, 1.0, 31.0), (lane[3] - lane[0], 2.4, 2.0),
+            ['blocking_flags = Array[StringName]([&"message_received"])'], ["prologue_message_now"])
+# The whole frontage of Maya's building (reached from either lane), once the
+# message has been read.
+trigger("Arrival", (13.5, 1.0, (MAIN[0] + MAIN[3]) / 2), (39.0, 2.4, MAIN[3] - MAIN[0]),
+        ['required_flags = Array[StringName]([&"message_read"])', 'objective = "Find apartment 307"',
+         f"lines = {line_array('arrive_0', 'arrive_1')}"])
+for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRemarkBack", XW + 2.0, BACK, "gate_back"),
+                           ("RoadworksRemarkMain", XE - 2.0, MAIN, "roadworks"),
+                           ("RoadworksRemarkBack", XE - 2.0, BACK, "roadworks_back")):
+    trigger(name, (x, 1.0, (road[0] + road[3]) / 2), (2.0, 2.4, road[3] - road[0]), [f"lines = {line_array(key)}"])
+
+# --- Write ---------------------------------------------------------------------------
+out = ["[gd_scene format=3]", ""]
+out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.items()]
+out += [""] + subs + ['[node name="Street" type="Node3D"]', ""] + nodes
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
+print(f"wrote {OUT.relative_to(ROOT)}: {stats['boxes']} boxes, {stats['windows']} windows "
+      f"({stats['lit']} lit), {stats['ramps']} kerb ramps, {len(lights)} streetlights")

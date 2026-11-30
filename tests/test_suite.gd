@@ -47,6 +47,36 @@ func seconds(duration: float) -> void:
 	await get_tree().create_timer(duration).timeout
 
 
+## Walks like a player: real move_forward input, steering toward `target`
+## every physics frame. Story freezes don't count as stuck; no progress for
+## `stuck_seconds` while in control does. Records ok/FAIL with the exact spot.
+func walk_to(player: Player, target: Vector3, label: String, reached: float = 0.35,
+		stuck_seconds: float = 2.0) -> bool:
+	var best := INF
+	var last_progress := Time.get_ticks_msec()
+	var deadline := Time.get_ticks_msec() + 30000
+	Input.action_press(&"move_forward")
+	while Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		var to_target := target - player.global_position
+		var flat := Vector2(to_target.x, to_target.z)
+		if flat.length() < reached and absf(to_target.y) < 0.6:
+			Input.action_release(&"move_forward")
+			return check(true, label)
+		player.rotation.y = atan2(-flat.x, -flat.y)
+		if player.is_input_locked():
+			last_progress = Time.get_ticks_msec()
+			continue
+		if flat.length() < best - 0.02:
+			best = flat.length()
+			last_progress = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - last_progress > stuck_seconds * 1000.0 / Engine.time_scale:
+			break
+	Input.action_release(&"move_forward")
+	var p := player.global_position
+	return check(false, "%s - STUCK at (%.2f, %.2f, %.2f), %.2f m short of %s" % [label, p.x, p.y, p.z, best, target])
+
+
 static func teleport(player: Player, position: Vector3, yaw: float = 0.0) -> void:
 	player.global_position = position
 	player.rotation.y = yaw

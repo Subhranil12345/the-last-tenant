@@ -40,8 +40,10 @@ CATEGORIES = [
     ("GODOT IMPORT", [("project import", [GODOT, "--headless", "--path", str(ROOT), "--editor", "--quit"], 600)]),
     ("GLB IMPORT TESTS", [("glb import", godot_scene("glb_import_test"), 300)]),
     ("COLLISION TESTS", [("kit corridor", godot_scene("kit_architecture_test"), 300),
-                         ("building", godot_scene("building_test"), 600)]),
-    ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600)]),
+                         ("building", godot_scene("building_test"), 600),
+                         ("street (Scene 0)", godot_scene("street_test"), 600)]),
+    ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
+                             ("phone + prologue (Scene 0)", godot_scene("prologue_test"), 600)]),
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
                           ("building playthrough", godot_scene("building_playthrough_test"), 600)]),
 ]

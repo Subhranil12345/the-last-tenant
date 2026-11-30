@@ -6,6 +6,10 @@ extends RefCounted
 ## Inspector fields (StoryTrigger.required_flags etc.) take the plain string
 ## values, so keep this list in sync when you add a flag there.
 
+# Part I - prologue (Scene 0, the street)
+const MESSAGE_RECEIVED := &"message_received"
+const MESSAGE_READ := &"message_read"
+
 # Part I - building state
 const POWER_OUT := &"power_out"
 

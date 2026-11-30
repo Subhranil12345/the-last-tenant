@@ -5,15 +5,13 @@
 [ext_resource type="Material" path="res://assets/materials/greybox_ceiling.tres" id="3_greybox_ceiling"]
 [ext_resource type="Material" path="res://assets/materials/greybox_prop.tres" id="4_greybox_prop"]
 [ext_resource type="Material" path="res://assets/materials/greybox_glass.tres" id="5_greybox_glass"]
-[ext_resource type="Script" path="res://levels/building/building.gd" id="6_building"]
-[ext_resource type="PackedScene" path="res://player/player.tscn" id="7_player"]
-[ext_resource type="PackedScene" path="res://props/door/door.tscn" id="8_door"]
-[ext_resource type="PackedScene" path="res://props/radio/haunted_radio.tscn" id="9_haunted_radio"]
-[ext_resource type="PackedScene" path="res://props/necklace/necklace_pickup.tscn" id="10_necklace_pickup"]
-[ext_resource type="PackedScene" path="res://props/lift/lift_call_button.tscn" id="11_lift_call_button"]
-[ext_resource type="Script" path="res://story/story_trigger.gd" id="12_story_trigger"]
-[ext_resource type="Script" path="res://props/lights/powered_light.gd" id="13_powered_light"]
-[ext_resource type="Script" path="res://story/dialogue_line.gd" id="14_dialogue_line"]
+[ext_resource type="PackedScene" path="res://props/door/door.tscn" id="6_door"]
+[ext_resource type="PackedScene" path="res://props/radio/haunted_radio.tscn" id="7_haunted_radio"]
+[ext_resource type="PackedScene" path="res://props/necklace/necklace_pickup.tscn" id="8_necklace_pickup"]
+[ext_resource type="PackedScene" path="res://props/lift/lift_call_button.tscn" id="9_lift_call_button"]
+[ext_resource type="Script" path="res://story/story_trigger.gd" id="10_story_trigger"]
+[ext_resource type="Script" path="res://props/lights/powered_light.gd" id="11_powered_light"]
+[ext_resource type="Script" path="res://story/dialogue_line.gd" id="12_dialogue_line"]
 
 [sub_resource type="BoxShape3D" id="Shape_Ramp_Basement_A"]
 size = Vector3(1.4, 0.2, 3.11)
@@ -45,9 +43,6 @@ size = Vector3(1.4, 0.2, 3.11)
 [sub_resource type="BoxShape3D" id="Shape_Ramp_Floor3_B"]
 size = Vector3(1.4, 0.2, 2.721)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_Arrival"]
-size = Vector3(6, 2.4, 3)
-
 [sub_resource type="BoxShape3D" id="Shape_Trigger_LobbyHello"]
 size = Vector3(6, 2.4, 2.5)
 
@@ -60,135 +55,105 @@ size = Vector3(3, 2.4, 1.4)
 [sub_resource type="BoxShape3D" id="Shape_Trigger_DoorSounds307"]
 size = Vector3(5, 2.4, 1.6)
 
-[sub_resource type="Resource" id="Line_arrive_0"]
-script = ExtResource("14_dialogue_line")
-speaker = ""
-text = "Right... this is it."
-duration = 0
-delay_before = 0.6
-
-[sub_resource type="Resource" id="Line_arrive_1"]
-script = ExtResource("14_dialogue_line")
-speaker = ""
-text = "Come on, Maya. Please be home."
-duration = 0
-delay_before = 0
-
 [sub_resource type="Resource" id="Line_lobby_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Hello?"
 duration = 0
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_lobby_1"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Some security..."
 duration = 0
 delay_before = 0.8
 
 [sub_resource type="Resource" id="Line_lift_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "[Nothing happens]"
 duration = 1.6
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_lift_1"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "[Still nothing. The lift isn't working.]"
 duration = 2.2
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_cut_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "[The lights click off]"
 duration = 1.6
 delay_before = 0.2
 
 [sub_resource type="Resource" id="Line_cut_1"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Oh, you've got to be kidding me."
 duration = 0
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_cut_2"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Third floor. Great."
 duration = 0
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_scream_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = "Puja (distant)"
 text = "HELP!"
 duration = 1.6
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_scream_1"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Pu... Puja?"
 duration = 0
 delay_before = 0.5
 
 [sub_resource type="Resource" id="Line_scream_2"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "That's Puja! I need to hurry!"
 duration = 0
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_door_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "[Screaming from inside 307. A man is laughing.]"
 duration = 3
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_locked_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "PUJA! OPEN THE DOOR! IT'S ME!"
 duration = 2.2
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_neck_0"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "No way..."
 duration = 0
 delay_before = 0.3
 
 [sub_resource type="Resource" id="Line_neck_1"]
-script = ExtResource("14_dialogue_line")
+script = ExtResource("12_dialogue_line")
 speaker = ""
 text = "Why is this here?"
 duration = 0
 delay_before = 0
 
-[sub_resource type="Environment" id="Env"]
-background_mode = 1
-background_color = Color(0.01, 0.012, 0.02, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.5, 0.62, 1)
-ambient_light_energy = 0.05
-tonemap_mode = 3
-ssao_enabled = true
-glow_enabled = true
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.015
-
 [node name="Building" type="Node3D"]
-script = ExtResource("6_building")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Env")
 
 [node name="Geometry" type="Node3D" parent="."]
 
@@ -2576,31 +2541,6 @@ position = Vector3(33.1, 1, 11.2)
 size = Vector3(0.2, 2, 5.6)
 material = ExtResource("1_greybox_wall")
 
-[node name="Street" type="CSGBox3D" parent="Geometry/Building/Exterior"]
-position = Vector3(15, -0.1, 20.1)
-size = Vector3(60, 0.2, 11.8)
-material = ExtResource("2_greybox_floor")
-
-[node name="StreetFarWall" type="CSGBox3D" parent="Geometry/Building/Exterior"]
-position = Vector3(15, 2, 26.1)
-size = Vector3(60, 4, 0.2)
-material = ExtResource("1_greybox_wall")
-
-[node name="StreetEndWest" type="CSGBox3D" parent="Geometry/Building/Exterior"]
-position = Vector3(-15.1, 2, 20.1)
-size = Vector3(0.2, 4, 11.8)
-material = ExtResource("1_greybox_wall")
-
-[node name="StreetEndEast" type="CSGBox3D" parent="Geometry/Building/Exterior"]
-position = Vector3(45.1, 2, 20.1)
-size = Vector3(0.2, 4, 11.8)
-material = ExtResource("1_greybox_wall")
-
-[node name="LampPost" type="CSGBox3D" parent="Geometry/Building/Exterior"]
-position = Vector3(12, 2.8, 15.3)
-size = Vector3(0.2, 5.6, 0.2)
-material = ExtResource("4_greybox_prop")
-
 [node name="Ramps" type="Node3D" parent="."]
 
 [node name="Ramp_Basement_A" type="StaticBody3D" parent="Ramps" groups=["collision_proxy"]]
@@ -2685,250 +2625,250 @@ shape = SubResource("Shape_Ramp_Floor3_B")
 
 [node name="Doors" type="Node3D" parent="."]
 
-[node name="Door_GeneratorRoom" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_GeneratorRoom" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(21.1, -3, -1.5)
 rotation = Vector3(0, 0.000000, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_G-3" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-3" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 0, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_G-5" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-5" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 0, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_G-7" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-7" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 0, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_G-2" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-2" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 0, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_G-4" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-4" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 0, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_G-6" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-6" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 0, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_G-8" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_G-8" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 0, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_101" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_101" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 3, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_103" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_103" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 3, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_105" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_105" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 3, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_107" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_107" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 3, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_102" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_102" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 3, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_104" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_104" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 3, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_106" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_106" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 3, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_108" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_108" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 3, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_201" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_201" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 6, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_203" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_203" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 6, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_205" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_205" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 6, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_207" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_207" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 6, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_202" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_202" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 6, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_204" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_204" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 6, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_206" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_206" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 6, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_208" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_208" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 6, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_301" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_301" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_303" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_303" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_305" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_305" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_307" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_307" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 breachable = true
 breach_flag = &"door_307_breached"
-first_locked_lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_locked_0")])
+first_locked_lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_locked_0")])
 
-[node name="Door_302" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_302" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 9, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_304" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_304" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 9, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_306" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_306" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 9, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_308" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_308" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 9, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_401" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_401" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 12, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_403" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_403" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 12, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_405" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_405" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 12, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_407" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_407" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 12, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 locked = true
 
-[node name="Door_402" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_402" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(7, 12, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_404" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_404" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(13, 12, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_406" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_406" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(19, 12, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Door_408" parent="Doors" instance=ExtResource("8_door")]
+[node name="Door_408" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(25, 12, -1.7)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
 locked = true
 
-[node name="Gate_Compound" parent="Doors" instance=ExtResource("8_door")]
+[node name="Gate_Compound" parent="Doors" instance=ExtResource("6_door")]
 position = Vector3(3, 0, 14.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = 100.0
@@ -3313,7 +3253,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.6
 shadow_enabled = true
 omni_range = 9.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = true
 
 [node name="Corridor0_6" type="OmniLight3D" parent="Lights"]
@@ -3322,7 +3262,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor0_12" type="OmniLight3D" parent="Lights"]
@@ -3331,7 +3271,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor0_18" type="OmniLight3D" parent="Lights"]
@@ -3340,7 +3280,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor0_24" type="OmniLight3D" parent="Lights"]
@@ -3349,7 +3289,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor1_6" type="OmniLight3D" parent="Lights"]
@@ -3358,7 +3298,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor1_12" type="OmniLight3D" parent="Lights"]
@@ -3367,7 +3307,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor1_18" type="OmniLight3D" parent="Lights"]
@@ -3376,7 +3316,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor1_24" type="OmniLight3D" parent="Lights"]
@@ -3385,7 +3325,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor2_6" type="OmniLight3D" parent="Lights"]
@@ -3394,7 +3334,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor2_12" type="OmniLight3D" parent="Lights"]
@@ -3403,7 +3343,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor2_18" type="OmniLight3D" parent="Lights"]
@@ -3412,7 +3352,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor2_24" type="OmniLight3D" parent="Lights"]
@@ -3421,7 +3361,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor3_6" type="OmniLight3D" parent="Lights"]
@@ -3430,7 +3370,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor3_12" type="OmniLight3D" parent="Lights"]
@@ -3439,7 +3379,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor3_18" type="OmniLight3D" parent="Lights"]
@@ -3448,7 +3388,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor3_24" type="OmniLight3D" parent="Lights"]
@@ -3457,7 +3397,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = true
 
 [node name="Corridor4_6" type="OmniLight3D" parent="Lights"]
@@ -3466,7 +3406,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor4_12" type="OmniLight3D" parent="Lights"]
@@ -3475,7 +3415,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor4_18" type="OmniLight3D" parent="Lights"]
@@ -3484,7 +3424,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Corridor4_24" type="OmniLight3D" parent="Lights"]
@@ -3493,7 +3433,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.0
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="LandingB1" type="OmniLight3D" parent="Lights"]
@@ -3502,7 +3442,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Landing0" type="OmniLight3D" parent="Lights"]
@@ -3511,7 +3451,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Landing1" type="OmniLight3D" parent="Lights"]
@@ -3520,7 +3460,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Landing2" type="OmniLight3D" parent="Lights"]
@@ -3529,7 +3469,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Landing3" type="OmniLight3D" parent="Lights"]
@@ -3538,7 +3478,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="Landing4" type="OmniLight3D" parent="Lights"]
@@ -3547,7 +3487,7 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 0.9
 shadow_enabled = false
 omni_range = 6.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = false
 
 [node name="BasementHall" type="OmniLight3D" parent="Lights"]
@@ -3556,59 +3496,44 @@ light_color = Color(0.88, 1, 0.86, 1)
 light_energy = 1.2
 shadow_enabled = false
 omni_range = 10.0
-script = ExtResource("13_powered_light")
+script = ExtResource("11_powered_light")
 flicker = true
-
-[node name="StreetLamp" type="OmniLight3D" parent="Lights"]
-position = Vector3(12, 5.85, 15.3)
-light_color = Color(1, 0.62, 0.3, 1)
-light_energy = 2.2
-shadow_enabled = true
-omni_range = 22.0
 
 [node name="Props" type="Node3D" parent="."]
 
-[node name="LiftCallButton" parent="Props" instance=ExtResource("11_lift_call_button")]
+[node name="LiftCallButton" parent="Props" instance=ExtResource("9_lift_call_button")]
 position = Vector3(0, 1.25, -1.5)
 rotation = Vector3(0, 1.570796, 0)
-press_lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_lift_0"), SubResource("Line_lift_1")])
-lines_after_power_cut = Array[ExtResource("14_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
+press_lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_lift_0"), SubResource("Line_lift_1")])
+lines_after_power_cut = Array[ExtResource("12_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
 tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"
 
-[node name="Radio" parent="Props" instance=ExtResource("9_haunted_radio")]
+[node name="Radio" parent="Props" instance=ExtResource("7_haunted_radio")]
 position = Vector3(26.3, 9, 3.2)
 rotation = Vector3(0, -2.88, 0)
 switched_off_flag = &"radio_switched_off"
 
-[node name="Necklace" parent="Props" instance=ExtResource("10_necklace_pickup")]
+[node name="Necklace" parent="Props" instance=ExtResource("8_necklace_pickup")]
 position = Vector3(24.55, 9, 6.9)
 rotation = Vector3(0, 0.6, 0)
-lines_after_inspect = Array[ExtResource("14_dialogue_line")]([SubResource("Line_neck_0"), SubResource("Line_neck_1")])
+lines_after_inspect = Array[ExtResource("12_dialogue_line")]([SubResource("Line_neck_0"), SubResource("Line_neck_1")])
 
 [node name="Triggers" type="Node3D" parent="."]
 
-[node name="Arrival" type="Area3D" parent="Triggers"]
-position = Vector3(3.5, 1.2, 20)
-script = ExtResource("12_story_trigger")
-lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_arrive_0"), SubResource("Line_arrive_1")])
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Arrival"]
-shape = SubResource("Shape_Trigger_Arrival")
-
 [node name="LobbyHello" type="Area3D" parent="Triggers"]
 position = Vector3(4, 1.2, 6)
-script = ExtResource("12_story_trigger")
-lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_lobby_0"), SubResource("Line_lobby_1")])
+script = ExtResource("10_story_trigger")
+lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_lobby_0"), SubResource("Line_lobby_1")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/LobbyHello"]
 shape = SubResource("Shape_Trigger_LobbyHello")
 
 [node name="PowerCutStairs" type="Area3D" parent="Triggers"]
 position = Vector3(0.7, 1, -2.2)
-script = ExtResource("12_story_trigger")
+script = ExtResource("10_story_trigger")
 set_flags = Array[StringName]([&"power_out"])
 blocking_flags = Array[StringName]([&"power_out"])
-lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
+lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
 interrupt_dialogue = true
 tutorial_prompt = "Press {flashlight} for your phone flashlight"
 tutorial_duration = 5.0
@@ -3618,11 +3543,11 @@ shape = SubResource("Shape_Trigger_PowerCutStairs")
 
 [node name="Scream" type="Area3D" parent="Triggers"]
 position = Vector3(1.5, 8.8, -4.633)
-script = ExtResource("12_story_trigger")
+script = ExtResource("10_story_trigger")
 required_flags = Array[StringName]([&"power_out"])
 set_flags = Array[StringName]([&"heard_puja_scream", &"sprint_unlocked"])
 objective = "Get to apartment 307"
-lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_scream_0"), SubResource("Line_scream_1"), SubResource("Line_scream_2")])
+lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_scream_0"), SubResource("Line_scream_1"), SubResource("Line_scream_2")])
 interrupt_dialogue = true
 hold_player_during_lines = true
 tutorial_prompt = "Hold {sprint} to sprint"
@@ -3634,16 +3559,10 @@ shape = SubResource("Shape_Trigger_Scream")
 
 [node name="DoorSounds307" type="Area3D" parent="Triggers"]
 position = Vector3(24, 10.2, -0.8)
-script = ExtResource("12_story_trigger")
+script = ExtResource("10_story_trigger")
 required_flags = Array[StringName]([&"heard_puja_scream"])
 blocking_flags = Array[StringName]([&"door_307_breached"])
-lines = Array[ExtResource("14_dialogue_line")]([SubResource("Line_door_0")])
+lines = Array[ExtResource("12_dialogue_line")]([SubResource("Line_door_0")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/DoorSounds307"]
 shape = SubResource("Shape_Trigger_DoorSounds307")
-
-[node name="Player" parent="." instance=ExtResource("7_player")]
-position = Vector3(3.5, 0, 20.8)
-
-[node name="PowerCutAudio" type="AudioStreamPlayer" parent="."]
-bus = &"SFX"

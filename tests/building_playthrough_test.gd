@@ -6,13 +6,22 @@ extends TestSuite
 ##
 ##   Godot_console.exe --headless --path . res://tests/building_playthrough_test.tscn
 
-const LEVEL := preload("res://levels/building/building_greybox.tscn")
+const LEVEL := preload("res://levels/part1/part1.tscn")
 const REACHED := 0.35          # metres, horizontal
 const STUCK_SECONDS := 2.0     # no progress for this long (while in control) = stuck
 
-# What the script (Scenes 1-3) says should happen, in order, when the player
-# walks the route and takes the stairs (the stairs trigger cuts the power).
+# What the script (Prologue, Scenes 1-3) says should happen, in order, when
+# the player strolls, reads Puja's message, walks the route and takes the
+# stairs (the stairs trigger cuts the power). Stroll lines are DRAFT (not in
+# the script).
 const EXPECTED_LINES: Array[String] = [
+	"Another night walking around because I can't sleep.", "A month. Not one word from her.",
+	"Every night I open her chat... type something... delete it.", "Should've just said sorry. Why is that so hard?",
+	"[Phone buzzes]", "...Puja?",
+	"Seriously... Maya's place? After a whole fucking month?",
+	"Why didn't you just call me? Why send a message like that and disappear again?",
+	"Don't come looking for me. Yeah. Of course.", "God, we're both so fucking stupid.",
+	"Just let her be okay. That's all.",
 	"Right... this is it.", "Come on, Maya. Please be home.",
 	"Hello?", "Some security...",
 	"[The lights click off]", "Oh, you've got to be kidding me.", "Third floor. Great.",
@@ -22,10 +31,10 @@ const EXPECTED_LINES: Array[String] = [
 	"No way...", "Why is this here?",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Find apartment 307", "Get to apartment 307", "Find a way to restore the power",
+	"Go to Maya's building", "Find apartment 307", "Get to apartment 307", "Find a way to restore the power",
 ]
 const EXPECTED_FLAGS: Array[StringName] = [
-	&"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
+	&"message_received", &"message_read", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
 ]
 
 # Each entry: [label, waypoint] or [label, Callable action].
@@ -52,7 +61,7 @@ func _ready() -> void:
 	await frames(5)
 	_build_route()
 
-	section("Critical path (Scenes 1-3), walked with real input")
+	section("Critical path (Prologue, Scenes 1-3), walked with real input")
 	for step: Array in _route:
 		var label: String = step[0]
 		if step[1] is Callable:
@@ -78,7 +87,11 @@ func _ready() -> void:
 
 func _build_route() -> void:
 	_route = [
-		["street, in front of the gate", Vector3(3.5, 0, 16.0)],
+		["Scene 0: stroll, then read Puja's message", _read_message],
+		["Scene 0: east along the back road", Vector3(11, -0.15, 61.2)],
+		["Scene 0: up the east lane", Vector3(11, -0.15, 40.0)],
+		["Scene 0: out of the lane onto the main road", Vector3(11, -0.15, 20.5)],
+		["Scene 0: across the road, up the kerb to the gate", Vector3(3.5, 0, 15.2)],
 		["through the compound gate", Vector3(3.5, 0, 12.5)],
 		["yard, at the building entrance", Vector3(4.0, 0, 9.2)],
 		["inside the lobby", Vector3(4.0, 0, 5.0)],
@@ -132,8 +145,27 @@ func _walk_to(target: Vector3, label: String) -> bool:
 	return false
 
 
+## Stands at the start while he talks to himself, waits for the message and
+## the phone coming out, reads for a moment, puts it away with the phone key.
+func _read_message() -> void:
+	var phone := _level.get_node("Phone") as Phone
+	var deadline := Time.get_ticks_msec() + 60000.0 / Engine.time_scale
+	while not phone.is_open and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if not check(phone.is_open, "Puja's message arrives and he takes the phone out"):
+		return
+	await seconds(1.5)
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"phone"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await frames(2)
+	check(not phone.is_open and not _player.is_input_locked(), "phone put away with the phone key")
+
+
 func _breach_307() -> void:
-	var door := _level.get_node("Doors/Door_307") as Door
+	var door := _level.get_node("Building/Doors/Door_307") as Door
 	_player.rotation.y = -PI  # face the door (south)
 	await frames(3)
 	var taps := 0
@@ -147,7 +179,7 @@ func _breach_307() -> void:
 
 
 func _pick_up_necklace() -> void:
-	var pickup := _level.get_node("Props/Necklace") as Node3D
+	var pickup := _level.get_node("Building/Props/Necklace") as Node3D
 	var look := pickup.global_position - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
 	_player.head.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())

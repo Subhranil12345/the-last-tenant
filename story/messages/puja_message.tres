@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PhoneMessage" format=3]
+
+[ext_resource type="Script" path="res://player/phone/phone_message.gd" id="1_msg"]
+
+[resource]
+script = ExtResource("1_msg")
+sender = "Puja"
+time_text = "11:47 PM"
+bubbles = PackedStringArray("Hey. I've been staying at Maya's place for a while.", "Things haven't been easy and I didn't know who else to reach out to. I know we're both still angry, but I thought I could at least talk to you.", "I'm okay. Or trying to be.", "Please don't come looking for me.")

@@ -67,7 +67,14 @@ static func run(root: Node) -> PackedStringArray:
 static func _compare(a: Array, b: Array, key: String, reported: Dictionary, problems: PackedStringArray) -> void:
 	var ri: Rect2 = a[2]
 	var rj: Rect2 = b[2]
-	if not ri.grow(-0.001).intersects(rj.grow(-0.001)):
+	# Quick reject on bounding rects shrunk by 1 mm (touching edges don't
+	# count). Slivers thinner than 2 mm can't be shrunk: test them as they are.
+	var gi := ri.grow(-0.001)
+	var gj := rj.grow(-0.001)
+	if gi.size.x > 0.0 and gi.size.y > 0.0 and gj.size.x > 0.0 and gj.size.y > 0.0:
+		if not gi.intersects(gj):
+			return
+	elif not ri.intersects(rj):
 		return
 	var area := 0.0
 	for piece in Geometry2D.intersect_polygons(a[1], b[1]):
