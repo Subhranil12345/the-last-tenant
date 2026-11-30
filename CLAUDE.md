@@ -19,6 +19,16 @@ Godot console binary: `C:\Users\subhr\Downloads\Godot_v4.7.2-stable_win64.exe\Go
 - New textures: `python tools/textures/fetch_polyhaven.py`, import once, `python tools/godot/set_texture_imports.py`, import again
 - Visual check: `<godot> --path . --resolution 1280x720 --write-movie <dir>/f.png --fixed-fps 30 --quit-after 60 [scene]`
 
+## Definition of done (non-negotiable)
+
+Follow `docs/testing_requirements.md`. A task is done only when
+`python tools/run_tests.py` reports every category PASS, and the new work has
+its own tests (asset → spec entry; feature → unit test; story beat → added to
+the playthrough's expected lines/flags/objectives). Never report a pass you did
+not run. Failures: name the asset/system, expected vs actual, proposed fix,
+rerun. Collision first: every space must be **walkable** as drawn, not just
+audited: if the player is meant to pass through it, the playthrough walks it.
+
 ## Code conventions
 
 - GDScript style guide: tabs, snake_case, static typing everywhere
@@ -51,6 +61,10 @@ collision aligned to what the player sees, verified before moving on:
 - Every level's test runs `CollisionAudit.run(level)` and walks its stairs/slopes
   (see `_test_stairs_follow_steps`). New level = new walk test.
 - Visual spot check: in the editor, Debug > Visible Collision Shapes, then run.
+- No z-fighting: never let two visible surfaces share a plane. Greybox levels use
+  ONE root CSGCombiner3D (storeys as nested combiners) so everything is unioned;
+  separate root solids that touch will flicker. `ZFightAudit.run(level)` runs in
+  every level test.
 
 ## Art pipeline
 

@@ -21,13 +21,16 @@ street outside the compound gate. The Phase 0 test room is still at
 | Phone flashlight | F |
 | Pause / settings | Esc |
 
-**Tests** (headless; exit code = number of failures):
+**Tests:** one command runs everything (Blender asset audit, GLB import,
+collision, gameplay unit tests, story regression) and prints the report:
 
 ```sh
-Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/phase0_smoke_test.tscn
-Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/kit_architecture_test.tscn
-Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/building_test.tscn
+python tools/run_tests.py          # full report also in test_reports/latest.md
 ```
+
+See [`docs/testing_requirements.md`](docs/testing_requirements.md) for what is
+tested and why. Individual suites live in `tests/` and run headless with
+`Godot_console.exe --headless --path . res://tests/<suite>.tscn`.
 
 **Art pipeline:** see [`docs/blender_pipeline.md`](docs/blender_pipeline.md),
 [`docs/art_direction.md`](docs/art_direction.md) and

@@ -27,3 +27,6 @@ desktop.ini
 # Python bytecode (from Blender/tool scripts)
 __pycache__/
 *.pyc
+
+# Generated test reports (python tools/run_tests.py)
+test_reports/

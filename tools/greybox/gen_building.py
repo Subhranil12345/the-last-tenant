@@ -116,8 +116,18 @@ def wall_z(parent, name, z0, z1, y0, y1, x0, x1, openings=(), mat="wall"):
     box(parent, name, x0, x1, y0, y1, cursor, hi, mat)
 
 
-def combiner(name, parent="Geometry"):
-    node(name, "CSGCombiner3D", parent, ["use_collision = true"])
+node("Geometry", "Node3D", ".")
+
+# ONE root solid for the whole building. Separate root solids are not merged,
+# so wherever two of them touch (a basement wall top in the ground-floor
+# surface, a storey's walls in the slab above) both surfaces get drawn in the
+# same plane and z-fight. Storeys are nested combiners inside the root: they
+# keep the editor tree organised but are unioned into one mesh/collider.
+node("Building", "CSGCombiner3D", "Geometry", ["use_collision = true"])
+
+
+def combiner(name, parent="Geometry/Building"):
+    node(name, "CSGCombiner3D", parent)
     return f"{parent}/{name}"
 
 
@@ -154,7 +164,6 @@ line("neck_0", "No way...", delay=0.3)
 line("neck_1", "Why is this here?")
 
 # --- Building -------------------------------------------------------------------
-node("Geometry", "Node3D", ".")
 
 def flat_door_x(flat):
     return flat[1] - DOOR_OFFSET_FROM_EAST, flat[1] - DOOR_OFFSET_FROM_EAST + DOOR_W
@@ -352,7 +361,7 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
     props = [f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
              f"open_angle_degrees = {angle}"]
     if kind == "gate":
-        props += ["start_angle_degrees = 35.0"]
+        props += ["start_angle_degrees = 35.0", "push_open_on_contact = true"]
     elif name == "Door_307":
         props += ["locked = true", "breachable = true", 'breach_flag = &"door_307_breached"',
                   f"first_locked_lines = {line_array('locked_0')}"]
@@ -398,7 +407,7 @@ tail.append("\n".join([
     f"lines_after_power_cut = {line_array('cut_0', 'cut_1', 'cut_2')}",
     'tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"', "",
     f'[node name="Radio" parent="Props" instance=ExtResource("{RADIO}")]',
-    f"position = {v3(23.4, 9.0, 2.6)}", f"rotation = Vector3(0, {math.pi * 0.85:.6f}, 0)",
+    f"position = {v3(26.3, 9.0, 3.2)}", "rotation = Vector3(0, -2.88, 0)",  # by the east wall, facing the door, clear of the walk to the bedroom
     'switched_off_flag = &"radio_switched_off"', "",
     f'[node name="Necklace" parent="Props" instance=ExtResource("{NECKLACE}")]',
     f"position = {v3(24.55, 9.0, 6.9)}", "rotation = Vector3(0, 0.6, 0)",

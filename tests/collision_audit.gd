@@ -58,14 +58,21 @@ static func _audit_body(body: PhysicsBody3D, root: Node) -> String:
 	return ""
 
 
+## Where the collision REALLY is: the body's transform is read from the
+## physics server, not the scene tree. They can disagree (e.g. an
+## AnimatableBody3D with sync_to_physics on whose parent rotates: the door
+## looks open but its collider is still closed). Only the physics transform
+## is what blocks the player.
 static func _collision_aabb(body: PhysicsBody3D) -> AABB:
+	var physics_xform: Transform3D = PhysicsServer3D.body_get_state(body.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM)
+	var node_to_physics := physics_xform * body.global_transform.affine_inverse()
 	var box := AABB()
 	var first := true
 	for child in body.get_children():
 		var shape_node := child as CollisionShape3D
 		if shape_node == null or shape_node.shape == null or shape_node.disabled:
 			continue
-		var shape_box := shape_node.global_transform * shape_node.shape.get_debug_mesh().get_aabb()
+		var shape_box := node_to_physics * shape_node.global_transform * shape_node.shape.get_debug_mesh().get_aabb()
 		box = shape_box if first else box.merge(shape_box)
 		first = false
 	return box

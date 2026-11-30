@@ -28,6 +28,9 @@ height = 0.16
 [sub_resource type="BoxShape3D" id="BoxShape_interact"]
 size = Vector3(0.35, 2.08, 0.98)
 
+[sub_resource type="BoxShape3D" id="BoxShape_push"]
+size = Vector3(0.7, 2.0, 0.98)
+
 [node name="Door" type="Node3D"]
 script = ExtResource("1_door")
 
@@ -37,6 +40,7 @@ script = ExtResource("1_door")
 position = Vector3(0, 1.04, -0.5)
 collision_layer = 1
 collision_mask = 0
+sync_to_physics = false
 
 [node name="Mesh" type="MeshInstance3D" parent="Hinge/Panel"]
 mesh = SubResource("BoxMesh_panel")
@@ -55,6 +59,14 @@ prompt = "Open"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/Interactable"]
 shape = SubResource("BoxShape_interact")
+
+[node name="PushZone" type="Area3D" parent="Hinge/Panel"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/PushZone"]
+shape = SubResource("BoxShape_push")
 
 [node name="Audio" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 1.2, -0.5)

@@ -1,0 +1,188 @@
+"""Blender asset validation (testing spec A). Read-only: it never fixes anything.
+
+Run from the project root:
+  "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup \
+      --python tools/blender/validate_assets.py -- tests/specs/architecture_kit.json
+
+Opens the .blend named in the spec and checks every piece against it:
+naming, dimensions, applied transforms, mesh validity, loose/duplicate
+geometry, materials, UVs, collision presence/naming/fit, unexpected or hidden
+objects, triangle budget. Prints results in the TestSuite format, writes
+test_reports/blender_asset_audit.md, and exits with the number of failures.
+"""
+import json
+import pathlib
+import re
+import sys
+
+import bmesh
+import bpy
+from mathutils import Vector
+from mathutils.kdtree import KDTree
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+NAME_RE = re.compile(r"^[A-Z][A-Za-z0-9]*(_[A-Za-z0-9]+)*$")
+COLLISION_SUFFIXES = ("_COL", "_Collision_COLONLY", "_Proxy_COLONLY")
+
+
+def bounds(objs) -> tuple[Vector, Vector]:
+    """Union of local-space bounds (pieces are offset only by location for
+    display; transforms must otherwise be identity, which is checked)."""
+    lo = Vector((1e9, 1e9, 1e9))
+    hi = Vector((-1e9, -1e9, -1e9))
+    for o in objs:
+        for v in o.data.vertices:
+            lo = Vector(map(min, lo, v.co))
+            hi = Vector(map(max, hi, v.co))
+    return lo, hi
+
+
+def tris(obj) -> int:
+    obj.data.calc_loop_triangles()
+    return len(obj.data.loop_triangles)
+
+
+def geometry_problems(obj) -> list[str]:
+    problems = []
+    mesh = obj.data
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    loose_verts = sum(1 for v in bm.verts if not v.link_edges)
+    loose_edges = sum(1 for e in bm.edges if not e.link_faces)
+    degenerate = sum(1 for f in bm.faces if f.calc_area() < 1e-8)
+    kd = KDTree(len(bm.verts))
+    for v in bm.verts:
+        kd.insert(v.co, v.index)
+    kd.balance()
+    duplicates = sum(1 for v in bm.verts if len(kd.find_range(v.co, 1e-5)) > 1) // 2
+    bm.free()
+    copy = mesh.copy()  # validate a copy so nothing in the file is changed
+    invalid = copy.validate(verbose=False)
+    bpy.data.meshes.remove(copy)
+    if invalid:
+        problems.append("mesh.validate() reports corrupt data")
+    if loose_verts or loose_edges:
+        problems.append(f"loose geometry: {loose_verts} verts, {loose_edges} edges")
+    if degenerate:
+        problems.append(f"{degenerate} zero-area faces")
+    if duplicates:
+        problems.append(f"{duplicates} duplicate vertices")
+    return problems
+
+
+def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
+    fails = []
+    objs = {n: bpy.data.objects.get(n) for n in spec["objects"]}
+    missing = [n for n, o in objs.items() if o is None]
+    if missing:
+        return [f"missing objects: {missing}"]
+    objs = list(objs.values())
+    visual = [o for o in objs if not o.name.endswith(("_COLONLY",))]
+    collision = [o for o in objs if o.name.endswith(COLLISION_SUFFIXES)]
+
+    for o in objs:
+        if not NAME_RE.match(o.name) or re.search(r"\.\d{3}$", o.name):
+            fails.append(f"bad name '{o.name}'")
+        if o.type != "MESH":
+            fails.append(f"{o.name} is a {o.type}, expected MESH")
+            continue
+        if (o.scale - Vector((1, 1, 1))).length > 1e-6 or Vector(o.rotation_euler).length > 1e-6:
+            fails.append(f"{o.name}: transforms not applied (scale {tuple(o.scale)}, rot {tuple(o.rotation_euler)})")
+        fails += [f"{o.name}: {p}" for p in geometry_problems(o)]
+        if o.hide_get() or o.hide_viewport:
+            fails.append(f"{o.name} is hidden")
+
+    lo, hi = bounds(visual)
+    want_lo, want_hi = Vector(spec["bounds"][0]), Vector(spec["bounds"][1])
+    err = max(max(abs(a - b) for a, b in zip(lo, want_lo)), max(abs(a - b) for a, b in zip(hi, want_hi)))
+    if err > cfg["tolerance_m"]:
+        fails.append(f"dimensions {tuple(round(x, 4) for x in hi - lo)} at {tuple(round(x, 4) for x in lo)}, "
+                     f"expected {tuple(want_hi - want_lo)} at {tuple(want_lo)} (off by {err:.4f} m)")
+
+    library = ROOT / cfg["material_library"]
+    used, missing_mats = set(), []
+    for o in visual:
+        if not o.data.uv_layers:
+            fails.append(f"{o.name}: no UV map")
+        slots = [s.material for s in o.material_slots]
+        if not slots or any(m is None for m in slots):
+            fails.append(f"{o.name}: empty material slot")
+        for m in slots:
+            if m:
+                used.add(m.name)
+                if not (library / f"{m.name}.tres").exists():
+                    missing_mats.append(m.name)
+    if missing_mats:
+        fails.append(f"materials not in the Godot library: {sorted(set(missing_mats))}")
+    if used != set(spec["materials"]):
+        fails.append(f"materials {sorted(used)}, expected {sorted(spec['materials'])}")
+
+    collision_status = "missing"
+    if not collision:
+        fails.append("no collision object (needs _COL or _Collision_COLONLY)")
+    elif spec["collision"] == "COL":
+        collision_status = "exact (generated from the visible mesh)"
+    else:
+        clo, chi = bounds([o for o in collision if o.name.endswith("_COLONLY")])
+        cerr = max(max(abs(a - b) for a, b in zip(clo, lo)), max(abs(a - b) for a, b in zip(chi, hi)))
+        collision_status = f"separate collider, off by {cerr * 100:.2f} cm"
+        if cerr > cfg["collision_tolerance_m"]:
+            fails.append(f"collision differs from visuals by {cerr * 100:.2f} cm (max 1 cm)")
+
+    tri_count = sum(tris(o) for o in visual)
+    if tri_count > spec["max_tris"]:
+        fails.append(f"{tri_count} triangles, budget {spec['max_tris']}")
+    report.update(dims=tuple(round(x, 4) for x in hi - lo), tris=tri_count,
+                  missing=sorted(set(missing_mats)), collision=collision_status)
+    return fails
+
+
+def main() -> int:
+    spec_path = ROOT / sys.argv[sys.argv.index("--") + 1]
+    cfg = json.loads(spec_path.read_text(encoding="utf-8"))
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT / cfg["blend"]))
+    print(f"\n[Blender asset audit: {cfg['blend']}]")
+
+    failures = 0
+    rows = []
+    for name, spec in cfg["pieces"].items():
+        info: dict = {}
+        fails = validate_piece(name, spec, cfg, info)
+        status = "PASS" if not fails else "FAIL"
+        rows.append((name, status, fails, info))
+        if fails:
+            failures += 1
+            print(f"  FAIL  {name}")
+            for f in fails:
+                print(f"        {f}")
+        else:
+            print(f"  ok    {name}: {info['dims']} m, {info['tris']} tris, collision {info['collision']}")
+
+    known = {o for p in cfg["pieces"].values() for o in p["objects"]}
+    unexpected = sorted(o.name for o in bpy.data.objects if o.name not in known)
+    if unexpected:
+        failures += 1
+        print(f"  FAIL  unexpected objects in the file: {unexpected}")
+    else:
+        print("  ok    no unexpected objects in the file")
+
+    out = ROOT / "test_reports" / "blender_asset_audit.md"
+    out.parent.mkdir(exist_ok=True)
+    lines = [f"# Blender asset audit: {cfg['blend']}", "",
+             "| Asset | Status | Dimensions (m) | Triangles | Missing materials | Collision | Failed checks |",
+             "|---|---|---|---|---|---|---|"]
+    for name, status, fails, info in rows:
+        lines.append(f"| {name} | {status} | {info.get('dims', '-')} | {info.get('tris', '-')} | "
+                     f"{', '.join(info.get('missing', [])) or '-'} | {info.get('collision', '-')} | "
+                     f"{'<br>'.join(fails) or '-'} |")
+    if unexpected:
+        lines += ["", f"Unexpected objects: {unexpected}"]
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print(f"\n{'PASS' if failures == 0 else 'FAIL'} - {failures} failure(s)")
+    return failures
+
+
+if __name__ == "__main__":
+    code = main()
+    sys.stdout.flush()
+    sys.exit(code)

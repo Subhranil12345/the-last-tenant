@@ -18,8 +18,11 @@ signal breached
 @export_range(-180.0, 180.0) var open_angle_degrees: float = -100.0
 @export var open_duration: float = 0.9
 ## Starts ajar at this angle (0 = closed), e.g. the compound gate in Scene 1.
-## Same sign convention as open_angle_degrees.
+## Same sign convention as open_angle_degrees. An ajar door never blocks the
+## way: interacting or walking into it pushes it fully open.
 @export_range(-180.0, 180.0) var start_angle_degrees: float = 0.0
+## Walking into the door (while unlocked and closed or ajar) pushes it open.
+@export var push_open_on_contact: bool = false
 
 @export_group("Breach")
 @export var hits_to_breach: int = 8
@@ -33,6 +36,7 @@ signal breached
 @export var close_prompt: String = "Close"
 @export var locked_prompt: String = "Locked"
 @export var breach_prompt: String = "Force the door (tap repeatedly)"
+@export var push_prompt: String = "Push open"
 
 @export_group("Dialogue")
 ## Played the first time the player finds it locked.
@@ -47,6 +51,8 @@ signal breached
 @export var breach_sound: AudioStream
 
 var is_open: bool = false
+## Open, but only partway (start_angle_degrees) - not yet passable.
+var is_ajar: bool = false
 var breach_progress: float = 0.0
 var _has_tried_locked: bool = false
 var _tween: Tween
@@ -54,14 +60,17 @@ var _tween: Tween
 @onready var hinge: Node3D = $Hinge
 @onready var interactable: Interactable = $Hinge/Panel/Interactable
 @onready var _audio: AudioStreamPlayer3D = $Audio
+@onready var _push_zone: Area3D = $Hinge/Panel/PushZone
 
 
 func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
+	_push_zone.body_entered.connect(_on_push_zone_body_entered)
 	set_process(false)
 	if not is_zero_approx(start_angle_degrees):
 		hinge.rotation.y = deg_to_rad(start_angle_degrees)
 		is_open = true
+		is_ajar = true
 	_refresh_prompt()
 
 
@@ -73,9 +82,10 @@ func _process(delta: float) -> void:
 
 
 func open() -> void:
-	if locked or is_open:
+	if locked or (is_open and not is_ajar):
 		return
 	is_open = true
+	is_ajar = false
 	_swing_to(open_angle_degrees, open_duration)
 	_play(open_sound)
 	_refresh_prompt()
@@ -86,6 +96,7 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	is_ajar = false
 	_swing_to(0.0, open_duration)
 	_play(close_sound)
 	_refresh_prompt()
@@ -95,6 +106,7 @@ func close() -> void:
 ## Story use: the door bangs shut behind the player and (optionally) locks.
 func slam_shut(lock_it: bool = true) -> void:
 	is_open = false
+	is_ajar = false
 	locked = lock_it
 	breachable = false
 	_has_tried_locked = true
@@ -107,10 +119,10 @@ func slam_shut(lock_it: bool = true) -> void:
 
 func _on_interacted(_by: Node3D) -> void:
 	if not locked:
-		if is_open:
+		if is_open and not is_ajar:
 			close()
 		else:
-			open()
+			open()  # Closed, or ajar: push it all the way.
 		return
 
 	if not _has_tried_locked:
@@ -125,6 +137,11 @@ func _on_interacted(_by: Node3D) -> void:
 		_hit()
 	else:
 		_rattle()
+
+
+func _on_push_zone_body_entered(body: Node3D) -> void:
+	if push_open_on_contact and not locked and (is_ajar or not is_open) and body is Player:
+		open()
 
 
 func _hit() -> void:
@@ -184,7 +201,10 @@ func _kill_tween() -> void:
 
 func _refresh_prompt() -> void:
 	if not locked:
-		interactable.prompt = close_prompt if is_open else open_prompt
+		if is_ajar:
+			interactable.prompt = push_prompt
+		else:
+			interactable.prompt = close_prompt if is_open else open_prompt
 	elif not _has_tried_locked:
 		interactable.prompt = open_prompt  # The player doesn't know yet.
 	else:

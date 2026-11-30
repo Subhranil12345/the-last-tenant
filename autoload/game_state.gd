@@ -58,6 +58,12 @@ func has_item(item_id: StringName) -> bool:
 	return item_id in _items
 
 
+## Read-only copy of all progress (tests compare these; a save system will
+## serialise it).
+func snapshot() -> Dictionary:
+	return {"flags": _flags.duplicate(), "items": _items.duplicate(), "objective": objective}
+
+
 ## Clears all progress. Called when a level/chapter starts fresh.
 func reset() -> void:
 	_flags.clear()

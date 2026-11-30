@@ -1,0 +1,73 @@
+{
+	"_comment": "Expected values for every architecture kit piece, written from the locked greybox dimensions (docs/art_direction.md), NOT generated from the assets. Bounds are in Blender axes (X width, Y depth/behind, Z up), metres. Used by tools/blender/validate_assets.py (Blender) and tests/glb_import_test.gd (Godot).",
+	"blend": "art_source/blender/architecture/architecture_kit.blend",
+	"glb_dir": "res://assets/models/architecture",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.001,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Wall_1m": {
+			"objects": ["Wall_1m_COL"],
+			"bounds": [[0, 0, 0], [1.0, 0.2, 3.0]],
+			"collision": "COL",
+			"materials": ["floor_tiles_beige", "plaster_dado_teal", "wood_dark_varnished", "plaster_painted"],
+			"max_tris": 300
+		},
+		"Wall_2m": {
+			"objects": ["Wall_2m_COL"],
+			"bounds": [[0, 0, 0], [2.0, 0.2, 3.0]],
+			"collision": "COL",
+			"materials": ["floor_tiles_beige", "plaster_dado_teal", "wood_dark_varnished", "plaster_painted"],
+			"max_tris": 300
+		},
+		"Wall_4m": {
+			"objects": ["Wall_4m_COL"],
+			"bounds": [[0, 0, 0], [4.0, 0.2, 3.0]],
+			"collision": "COL",
+			"materials": ["floor_tiles_beige", "plaster_dado_teal", "wood_dark_varnished", "plaster_painted"],
+			"max_tris": 300
+		},
+		"Wall_Doorway_1m": {
+			"objects": ["Wall_Doorway_1m_COL"],
+			"bounds": [[0, 0, 0], [1.0, 0.2, 3.0]],
+			"collision": "COL",
+			"materials": ["plaster_painted", "wood_dark_varnished"],
+			"max_tris": 300
+		},
+		"Wall_Window_2m": {
+			"objects": ["Wall_Window_2m", "Wall_Window_2m_Glass", "Wall_Window_2m_Grill", "Wall_Window_2m_Collision_COLONLY"],
+			"bounds": [[0, 0, 0], [2.0, 0.2, 3.0]],
+			"collision": "COLONLY",
+			"materials": ["floor_tiles_beige", "plaster_dado_teal", "wood_dark_varnished", "plaster_painted", "glass_dusty", "iron_painted_rusty"],
+			"max_tris": 1500
+		},
+		"Pillar_Corner": {
+			"objects": ["Pillar_Corner_COL"],
+			"bounds": [[0, 0, 0], [0.2, 0.2, 3.0]],
+			"collision": "COL",
+			"materials": ["floor_tiles_beige", "plaster_dado_teal", "wood_dark_varnished", "plaster_painted"],
+			"max_tris": 300
+		},
+		"Slab_1x1": {
+			"objects": ["Slab_1x1_COL"],
+			"bounds": [[0, 0, -0.2], [1.0, 1.0, 0]],
+			"collision": "COL",
+			"materials": ["concrete_rough", "floor_tiles_beige", "ceiling_plaster"],
+			"max_tris": 100
+		},
+		"Slab_2x2": {
+			"objects": ["Slab_2x2_COL"],
+			"bounds": [[0, 0, -0.2], [2.0, 2.0, 0]],
+			"collision": "COL",
+			"materials": ["concrete_rough", "floor_tiles_beige", "ceiling_plaster"],
+			"max_tris": 100
+		},
+		"Slab_4x4": {
+			"objects": ["Slab_4x4_COL"],
+			"bounds": [[0, 0, -0.2], [4.0, 4.0, 0]],
+			"collision": "COL",
+			"materials": ["concrete_rough", "floor_tiles_beige", "ceiling_plaster"],
+			"max_tris": 100
+		}
+	}
+}
