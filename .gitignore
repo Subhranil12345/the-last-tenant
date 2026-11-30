@@ -30,3 +30,8 @@ __pycache__/
 
 # Generated test reports (python tools/run_tests.py)
 test_reports/
+
+# Local Claude Code files: instructions, skills, progress note (not shared)
+CLAUDE.md
+.claude/
+PROGRESS.md
