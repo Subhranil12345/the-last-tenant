@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for every props kit piece, written from real-world sizes (a generic smartphone: 75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump with 0.4 mm lens/flash), NOT generated from the assets. Blender axes (X width, Y depth, Z up), metres. Hand-held props never collide: collision NONE.",
+	"_comment": "Expected values for every props kit piece, written from real-world sizes, NOT generated from the assets: a generic smartphone (75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump); a commuter motorcycle (wheels r 0.29 at +-0.68, bars 0.7 wide, mirror 1.08 high); a small hatchback (3.72 x 1.62 x 1.5); an auto-rickshaw (2.62 x 1.34 x 1.75); a neem tree (trunk r 0.24, canopy ~5.2 m across, 6.5 m tall: organic, so a 15 cm tolerance); a 9 m concrete pole with a 1.7 m crossarm; a sodium lamp head 0.56 x 0.24; a 1000 L rooftop tank on a 1.2 m platform. Blender axes (X length, Y width, Z up), metres. Pivot: centre of the footprint on the ground. Hand-held, overhead and rooftop props never collide (collision NONE); parked vehicles collide as their exact bounding box (COLONLY).",
 	"blend": "art_source/blender/props/props_kit.blend",
 	"glb_dir": "res://assets/models/props",
 	"material_library": "assets/materials/kit",
@@ -32,6 +32,185 @@
 				"phone_flash"
 			],
 			"max_tris": 600
+		},
+		"Motorcycle_Commuter": {
+			"objects": [
+				"Motorcycle_Commuter",
+				"Motorcycle_Commuter_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.97,
+					-0.35,
+					0
+				],
+				[
+					0.97,
+					0.35,
+					1.08
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"tyre_rubber",
+				"chrome",
+				"vehicle_black_matte",
+				"vehicle_paint_red",
+				"lamp_off_glass"
+			],
+			"max_tris": 2000
+		},
+		"Car_Hatchback": {
+			"objects": [
+				"Car_Hatchback",
+				"Car_Hatchback_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-1.86,
+					-0.81,
+					0
+				],
+				[
+					1.86,
+					0.81,
+					1.5
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"tyre_rubber",
+				"chrome",
+				"vehicle_paint_white",
+				"vehicle_black_matte",
+				"glass_vehicle",
+				"lamp_off_glass",
+				"lamp_tail_red"
+			],
+			"max_tris": 2000
+		},
+		"Auto_Rickshaw": {
+			"objects": [
+				"Auto_Rickshaw",
+				"Auto_Rickshaw_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-1.32,
+					-0.67,
+					0
+				],
+				[
+					1.3,
+					0.67,
+					1.75
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"tyre_rubber",
+				"chrome",
+				"vehicle_paint_yellow",
+				"vehicle_black_matte",
+				"glass_vehicle",
+				"lamp_off_glass"
+			],
+			"max_tris": 2000
+		},
+		"Tree_Neem": {
+			"objects": [
+				"Tree_Neem_COL",
+				"Tree_Neem_Canopy_Detail"
+			],
+			"bounds": [
+				[
+					-2.6,
+					-2.4,
+					0
+				],
+				[
+					2.6,
+					2.3,
+					6.46
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"tree_bark",
+				"tree_leaves"
+			],
+			"max_tris": 3000,
+			"tolerance_m": 0.15
+		},
+		"Electric_Pole": {
+			"objects": [
+				"Electric_Pole_COL"
+			],
+			"bounds": [
+				[
+					-0.15,
+					-0.85,
+					0
+				],
+				[
+					0.15,
+					0.85,
+					9.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"concrete_rough",
+				"iron_painted_rusty",
+				"insulator_ceramic"
+			],
+			"max_tris": 300
+		},
+		"Streetlight_Lamp": {
+			"objects": [
+				"Streetlight_Lamp"
+			],
+			"bounds": [
+				[
+					-0.28,
+					-0.12,
+					-0.02
+				],
+				[
+					0.28,
+					0.12,
+					0.12
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"lamp_housing_grey",
+				"lamp_sodium_lens"
+			],
+			"max_tris": 50
+		},
+		"Water_Tank": {
+			"objects": [
+				"Water_Tank"
+			],
+			"bounds": [
+				[
+					-0.6,
+					-0.6,
+					0
+				],
+				[
+					0.6,
+					0.6,
+					1.65
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"concrete_rough",
+				"tank_plastic_black"
+			],
+			"max_tris": 800
 		}
 	}
 }

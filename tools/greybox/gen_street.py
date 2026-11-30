@@ -306,6 +306,11 @@ facade_counts = Counter()
 # positions. Poles against a facade stand on a joint: every projection
 # (sunshade, hood, balcony, signboard) keeps >= 0.2 m clear of a bay's edge.
 bay_joints = {}
+street_props = []          # (node name, props-kit piece, (x, y, z), yaw)
+SHOP_NAMES = ["SHARMA GENERAL STORE", "NEW STAR TAILORS", "MOBILE REPAIRING", "GUPTA MEDICAL", "LAXMI SWEETS",
+              "XEROX & PRINTING", "BALAJI HARDWARE", "FRESH DAIRY", "OM ELECTRICALS", "DEEPAK FOOTWEAR",
+              "ROYAL HAIR CUTTING", "KRISHNA KIRANA"]
+shop_signs = []            # (name, text, (x, y, z), yaw)
 
 
 def snap_to_joint(axis, plane, along):
@@ -328,6 +333,9 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     colour = colour_of(name)
     m = combiner(name, f"{SOLID}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
+    if zlib.crc32(f"{name}tank".encode()) % 2 == 0:                      # a black water tank on the roof
+        tx = x0 + 1.2 + (zlib.crc32(name.encode()) % 100) / 100 * max(0.0, x1 - x0 - 2.4)
+        street_props.append((f"{name}_Tank", "Water_Tank", (tx, height, (z0 + z1) / 2), 0.0))
     storeys = int(height // STOREY)
     for face in faces:
         horizontal = face in ("n", "s")
@@ -354,6 +362,15 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
                 pivot = {"s": (lo, plane), "n": (hi, plane), "e": (plane, hi), "w": (plane, lo)}[face]
                 x, z = pivot
                 facade_counts[piece] += 1
+                if piece.endswith("_Shop"):                                # name on the signboard
+                    import math as _m
+                    yaw = FACE_YAW[face]
+                    # Signboard front: local (1.5, 2.79, +0.06) of the bay (front = +Z after the yaw).
+                    lx, lz = 1.5, 0.06
+                    wx = pivot[0] + lx * _m.cos(yaw) + lz * _m.sin(yaw)
+                    wz = pivot[1] - lx * _m.sin(yaw) + lz * _m.cos(yaw)
+                    shop_signs.append((f"{name}_{face}{st}_{b}_Sign", SHOP_NAMES[len(shop_signs) % len(SHOP_NAMES)],
+                                       (wx, st * STOREY + 2.79, wz), yaw))
                 stats["windows"] += "Window" in piece
                 stats["lit"] += piece.endswith("_Lit")
                 facade_nodes.append((f"{name}_{face}{st}_{b}", piece, (x, st * STOREY, z), FACE_YAW[face]))
@@ -399,6 +416,17 @@ facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
 w = combiner("Walls", SOLID)
 box(w, "NeighbourWallWest", XW - 0.4, -6.2, 0.0, 2.0, 14.0, MAIN[0])
 box(w, "NeighbourWallEast", 33.2, XE + 0.4, 0.0, 2.0, 14.0, MAIN[0])
+# Maya's yard (building scene: x -6..33, z 8.4..14.2) has side strips beside
+# the building with nothing beyond them (playtest: "an empty space just after
+# entering"). Close each with a wall from the compound wall to the building's
+# side face (measured: x -0.2 and 27.2), on the line of its street facade.
+MAYA_FACADE = (8.2, 8.4)
+box(w, "MayaYardWallWest", -6.2, -0.2, 0.0, 2.0, *MAYA_FACADE)
+box(w, "MayaYardWallEast", 27.2, 33.2, 0.0, 2.0, *MAYA_FACADE)
+# Name board on the street face of Maya's compound wall, right of the gate
+# (owner, 1 Dec 2026: "Shanti Niwas Apartments", matching Puja's location pin).
+NAME_BOARD = (4.5, 7.5, 1.05, 1.75, MAIN[0], MAIN[0] + 0.04)
+box(w, "NameBoardShantiNiwas", *NAME_BOARD, "prop")
 
 # --- West: the colony's night gates ---------------------------------------------------
 # Pillars at the pavement edges (and mid-road on the wide main road), leaves of
@@ -515,6 +543,36 @@ for x in (-56.0, -72.0, -88.0, -104.0, 76.0, 92.0, 108.0, 124.0):
 for x in (-64.0, -94.0, 84.0, 114.0):
     lights.append((*pole_back(dl, x), False))
 
+# --- Street props (props kit, tools/blender/build_props_kit.py) ----------------------
+PROPS_DIR = "res://assets/models/props"
+LANE_LIGHT_X = {EL[2] - 0.5, WL[1] + 0.5}
+for i, (x, y, z, _shadow) in enumerate(lights):
+    # Sodium lamp head just above the light, along its arm (lane arms run along X).
+    yaw = 0.0 if any(abs(x - lx) < 1e-6 for lx in LANE_LIGHT_X) else 1.5708
+    street_props.append((f"Lamp{i}", "Streetlight_Lamp", (x, y + 0.04, z), yaw))
+# Concrete electric poles at the back of the main road's north pavement (the
+# crossarm spans across the street); the line carries on beyond the gate and
+# the barricades to the distant poles.
+POLE_Z = MAIN[0] + 0.2
+ELECTRIC_POLES = [-90.0, -58.0, -29.0, -14.5, 0.5, 34.0, 48.5, 61.0, 76.0, 108.0]
+cable_points = []
+for i, x in enumerate(ELECTRIC_POLES):
+    street_props.append((f"ElectricPole{i}", "Electric_Pole", (x, 0.0, POLE_Z), 0.0))
+    cable_points += [(x, 8.69, POLE_Z + dz) for dz in (-0.75, 0.0, 0.75)]
+# Parked vehicles: at the kerb, leaving every walking route >= 2.2 m clear.
+street_props += [
+    ("ParkedCar0", "Car_Hatchback", (-30.0, ROAD_Y, 22.1), 0.0),
+    ("ParkedCar1", "Car_Hatchback", (40.0, ROAD_Y, 17.3), 3.14159),
+    ("ParkedCar2", "Car_Hatchback", (32.0, ROAD_Y, 62.2), 0.0),
+    ("ParkedAuto0", "Auto_Rickshaw", (-16.0, ROAD_Y, 17.0), 0.0),
+    ("ParkedBike0", "Motorcycle_Commuter", (-14.0, ROAD_Y, 62.75), 0.25),
+    ("ParkedBike1", "Motorcycle_Commuter", (12.5, ROAD_Y, 40.0), 1.5708),
+    ("ParkedBike2", "Motorcycle_Commuter", (-22.4, ROAD_Y, 51.0), -1.5708),
+    # Neem trees in Maya's yard, either side of her building (clear of 307's window).
+    ("MayaYardTreeWest", "Tree_Neem", (-3.6, 0.0, 12.0), 0.6),
+    ("MayaYardTreeEast", "Tree_Neem", (30.2, 0.0, 12.0), 2.1),
+]
+
 # --- Lights (not on the building's power: the street stays lit) ---------------------
 node("Lights", "Node3D", ".")
 for i, (x, y, z, shadow) in enumerate(lights):
@@ -533,10 +591,23 @@ node("Signs", "Node3D", ".")
 SIGNS = [("ColonyGateMain", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 17.3), 1.5708),
          ("ColonyGateBack", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 61.2), 1.5708),
          ("RoadClosedMain", "ROAD CLOSED\\nWORK IN PROGRESS", (XE - 0.05, 0.6, 18.825), -1.5708),
-         ("RoadClosedBack", "ROAD CLOSED", (XE - 0.05, 0.6, 60.2), -1.5708)]
+         ("RoadClosedBack", "ROAD CLOSED", (XE - 0.05, 0.6, 60.2), -1.5708),
+         ("MayaNameBoard", "SHANTI NIWAS\\nAPARTMENTS", ((NAME_BOARD[0] + NAME_BOARD[1]) / 2, 1.4, NAME_BOARD[5] + 0.01), 0.0)]
 for name, text, pos, yaw in SIGNS:
     node(name, "Label3D", "Signs", [f"position = {v3(*pos)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
                                      "pixel_size = 0.004", "font_size = 72", "modulate = Color(0.95, 0.9, 0.75, 1)"])
+
+# --- Crickets you can locate (night ambience, see levels/part1/night_ambience.gd) -------
+# Single crickets at the foot of walls, kerbs and the yard; each slightly
+# detuned so they never chirp in step.
+CRICKET = ext_id("AudioStream", "res://assets/audio/ambience/cricket_single_loop.wav")
+node("Crickets", "Node3D", ".")
+for i, (x, z) in enumerate([(-6.0, 13.0), (30.0, 13.6), (-40.5, 24.8), (13.7, 36.0), (-23.6, 41.0),
+                            (13.6, 52.0), (-15.0, 64.0), (50.0, 58.5), (-30.0, 14.6)]):
+    node(f"Cricket{i}", "AudioStreamPlayer3D", "Crickets", [
+        f"position = {v3(x, 0.15, z)}", f'stream = ExtResource("{CRICKET}")', "volume_db = -6.0",
+        "unit_size = 2.5", "max_distance = 28.0", f"pitch_scale = {0.9 + 0.04 * (i % 6):.2f}",
+        "autoplay = true", 'bus = &"Ambience"'], ' groups=["ambience_emitter"]')
 
 # --- Spawn and story ------------------------------------------------------------------
 node("PlayerStart", "Marker3D", ".", [f"position = {v3(*SPAWN)}", f"rotation = {v3(0, SPAWN_YAW, 0)}"])
@@ -582,6 +653,19 @@ for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRem
                            ("RoadworksRemarkBack", XE - 2.0, BACK, "roadworks_back")):
     trigger(name, (x, 1.0, (road[0] + road[3]) / 2), (2.0, 2.4, road[3] - road[0]), [f"lines = {line_array(key)}"])
 
+# --- Props, signs and cables -----------------------------------------------------------
+node("Props", "Node3D", ".")
+for name, piece, (x, y, z), yaw in street_props:
+    head = f'[node name="{name}" parent="Props" instance=ExtResource("{ext_id("PackedScene", f"{PROPS_DIR}/{piece}.glb")}")]'
+    nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
+for name, text, (x, y, z), yaw in shop_signs:
+    node(name, "Label3D", "Signs", [f"position = {v3(x, y, z)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
+                                     "pixel_size = 0.0022", "font_size = 48", "outline_size = 0",
+                                     "modulate = Color(1, 0.93, 0.7, 1)"])
+CABLES = ext_id("Script", "res://levels/street/overhead_cables.gd")
+node("OverheadCables", "MeshInstance3D", ".", [f'script = ExtResource("{CABLES}")',
+     "attach_points = PackedVector3Array(" + ", ".join(f"{x:.7g}, {y:.7g}, {z:.7g}" for x, y, z in cable_points) + ")"])
+
 # --- Kit instances -----------------------------------------------------------------
 node("Ground", "Node3D", ".")
 for name, piece, (x, z), yaw in kit_nodes:
@@ -605,5 +689,6 @@ print(f"wrote {OUT.relative_to(ROOT)}: {stats['boxes']} boxes, {stats['windows']
       f"({stats['lit']} lit), {len(lights)} streetlights, {len(kit_nodes)} street kit pieces:")
 for piece, count in sorted(kit_counts.items()):
     print(f"    {count:4d}  {piece}")
+print(f"  {len(street_props)} props ({dict(Counter(pc for _, pc, _, _ in street_props))}), {len(shop_signs)} shop signs")
 kinds = Counter(p.split("_", 2)[2] for p in facade_counts.elements())
 print(f"  {len(facade_nodes)} facade kit bays: " + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))

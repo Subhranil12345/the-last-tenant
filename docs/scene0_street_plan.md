@@ -57,6 +57,11 @@ sad, when his phone rings and he receives the message."
 6. In front of Maya's building (either lane): "Right... this is it. Come on,
    Maya. Please be home." Objective "Find apartment 307". Gate -> Scene 1.
 
+Owner decision 1 Dec 2026: Maya's building is **Shanti Niwas Apartments**.
+Puja's message carries a shared-location card with that name; the objective
+after reading is "Go to Shanti Niwas Apartments"; a name board hangs on the
+compound wall beside the gate.
+
 Flags: `message_received`, `message_read`.
 
 ## Stages (each ends with tests + render + PROGRESS.md update)
@@ -69,7 +74,7 @@ Flags: `message_received`, `message_read`.
    built 1 Dec 2026: 12 pieces, laid as the street's ground; see PROGRESS.md).
 4. **Facade + shopfront kit**: residential bays, balconies, rolling shutters
    (built 1 Dec 2026: 24 bays, 435 placed; plus the 3D phone in hand).
-5. **Props + lighting**: streetlights, electric poles + cables, parked
+5. **Props + lighting** (built 1 Dec 2026, plus night sky + ambience; see PROGRESS.md): streetlights, electric poles + cables, parked
    motorcycles/cars/auto-rickshaw, trees, drains, signage, clutter; lit
    windows; night lighting pass.
 

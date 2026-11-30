@@ -18,7 +18,7 @@ const EARLY_TRIGGER_GROUP := &"prologue_message_now"
 @export var message: PhoneMessage
 ## part1.gd starts the prologue on load. Tests of other areas turn it off.
 @export var autostart: bool = true
-@export var objective_after_reading: String = "Go to Maya's building"
+@export var objective_after_reading: String = "Go to Shanti Niwas Apartments"
 
 @export_group("Lines")
 @export var stroll_lines: Array[DialogueLine] = []

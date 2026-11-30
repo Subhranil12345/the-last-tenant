@@ -102,6 +102,12 @@ func _test_reading() -> void:
 		"shown: %s" % _phone.displayed_text().c_escape())
 	check((_phone.get_node("%Contact") as Label).text == "Puja" and (_phone.get_node("%Clock") as Label).text == "11:47 PM",
 		"the thread is from Puja, 11:47 PM")
+	var display := _phone.get_node("ScreenViewport/Display") as Control
+	var screen_px := (_phone.get_node("ScreenViewport") as SubViewport).size
+	check(display.get_combined_minimum_size().y <= screen_px.y,
+		"the whole thread fits on the phone screen (%d of %d px)" % [display.get_combined_minimum_size().y, screen_px.y])
+	check(_phone.displayed_location() == "Shanti Niwas Apartments",
+		"her message comes with a shared location: Shanti Niwas Apartments (%s)" % _phone.displayed_location())
 	check(_player.is_input_locked(), "the player is paused while reading")
 	var held := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
 	await _wait_until(held.is_settled, 2.0)
@@ -137,7 +143,7 @@ func _test_put_away() -> void:
 	await _wait_until(func() -> bool: return not held.visible, 2.0)
 	check(held.pose == HeldPhone.Pose.POCKET and not held.visible, "the phone goes back in his pocket")
 	check(GameState.has_flag(StoryFlags.MESSAGE_READ), "flag message_read is set")
-	check(GameState.objective == "Go to Maya's building", "objective: go to Maya's building (%s)" % GameState.objective)
+	check(GameState.objective == "Go to Shanti Niwas Apartments", "objective names Maya's building from the pin (%s)" % GameState.objective)
 	await _wait_until(func() -> bool: return not Voice.is_playing and _lines.size() > lines_before, 60.0)
 	if Voice.is_playing:
 		await Voice.sequence_finished
@@ -160,7 +166,7 @@ func _test_reread() -> void:
 	check(_phone.displayed_text() == APPROVED_MESSAGE, "the same message is still there")
 	await _press(&"interact")
 	check(not _phone.is_open and not _player.is_input_locked(), "the interact key also puts it away")
-	check(_flags.count(StoryFlags.MESSAGE_READ) == 1 and GameState.objective == "Go to Maya's building",
+	check(_flags.count(StoryFlags.MESSAGE_READ) == 1 and GameState.objective == "Go to Shanti Niwas Apartments",
 		"re-reading changes no flags or objective")
 	var before := _player.global_position
 	Input.action_press(&"move_forward")

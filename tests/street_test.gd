@@ -47,8 +47,14 @@ func _ready() -> void:
 	await _test_boundary_walks()
 	section("Kerbs")
 	await _test_kerbs()
+	section("Night sky and sounds")
+	await _test_sky_and_ambience()
+	section("Props and lighting")
+	await _test_props()
 	section("Round the block and into the building")
 	await _test_route()
+	section("Maya's windows")
+	_test_maya_windows()
 	finish()
 
 
@@ -101,7 +107,7 @@ func _test_audits() -> void:
 	check(not_kit.is_empty(), "every road and pavement you stand on is a Blender street kit piece", str(not_kit))
 	var pieces := ground.get_child_count()
 	check(pieces > 300, "the street is laid with the kit (%d pieces)" % pieces)
-	var covers := _level.find_children("*_Detail", "MeshInstance3D", true, false)
+	var covers := _level.find_children("*Manhole_Detail", "MeshInstance3D", true, false)
 	check(covers.size() == 3 and covers.all(func(c: Node) -> bool: return c.is_in_group(&"visual_only")),
 		"manhole covers (%d) are tagged visual-only (5 mm details on the road's collision)" % covers.size())
 	var distant := _level.get_node("Street/Geometry/Distant") as CSGShape3D
@@ -141,6 +147,14 @@ func _test_boundary_scan() -> void:
 			if _sweep(Vector3(58, y, z), Vector3(70, y, z)).x > BARRICADE_X + ALCOVE:
 				leaks.append("barricades, %s, at z %.2f" % [road[0], z])
 			z += 0.25
+	# Maya's yard: the strips beside her building must be closed too.
+	for side: Array in [["west", -5.65, -0.55], ["east", 27.55, 32.65]]:
+		var yx: float = side[1]
+		while yx <= float(side[2]) + 0.001:
+			sweeps += 1
+			if _sweep(Vector3(yx, y, 11.0), Vector3(yx, y, -10.0)).z < 8.4 - ALCOVE:
+				leaks.append("Maya's yard, %s side at x %.2f" % [side[0], yx])
+			yx += 0.5
 	var z := 25.6
 	while z <= 57.9:
 		for c: Array in [["west lane, west side", Vector3(-21, y, z), Vector3(-32, y, z), 0, -24.0 - ALCOVE, -1],
@@ -231,6 +245,11 @@ func _test_kerbs() -> void:
 	await frames(3)
 	await walk_to(_player, Vector3(30, 0, 15.2), "along the drain-cover slabs by Maya's compound (joints don't snag)")
 	check(absf(_player.global_position.y) < 0.01, "still at pavement height after the drain slabs (y %.3f)" % _player.global_position.y)
+	var board := _level.get_node("Street/Signs/MayaNameBoard") as Label3D
+	check(board.text.replace("
+", " ") == "SHANTI NIWAS APARTMENTS"
+		and board.global_position.distance_to(Vector3(3.5, 1.4, 14.2)) < 4.0,
+		"Maya's building is named on a board beside its gate, matching Puja's location pin")
 	section("Facade kit")
 	var facades := _level.get_node("Street/Facades")
 	var kinds := {}
@@ -280,6 +299,86 @@ func _test_route() -> void:
 	await walk_to(_player, Vector3(4.5, 0, 15.0), "cross the road to the north pavement")
 	await walk_to(_player, Vector3(3.5, 0, 12.5), "through the compound gate into the existing yard")
 	await walk_to(_player, Vector3(4.0, 0, 7.0), "into the lobby (existing building)")
+
+
+func _test_sky_and_ambience() -> void:
+	var env := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var sky_shader := ((env.sky.sky_material as ShaderMaterial).shader if env.sky and env.sky.sky_material is ShaderMaterial else null)
+	check(env.background_mode == Environment.BG_SKY and sky_shader and sky_shader.resource_path.ends_with("night_sky.gdshader"),
+		"the sky is the night sky (full moon, stars, thin clouds)")
+	var moon := (_level.get_node("Moonlight") as DirectionalLight3D).global_basis.z    # direction to the moon
+	var elevation := rad_to_deg(asin(moon.y))
+	check(moon.z < -0.8 and elevation > 25.0 and elevation < 35.0,
+		"the moon is in the north, %.0f degrees up (where its light comes from)" % elevation)
+	var from := Vector3(11, 1.6, 44)
+	check(_ray_hit(from, from + moon * 300.0).is_empty(), "looking up the east lane, the moon is in view above Maya's building")
+
+	var ambience := _level.get_node("NightAmbience") as NightAmbience
+	var bed := ambience.get_node("Bed") as AudioStreamPlayer
+	check(bed.playing and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD and bed.bus == &"Ambience",
+		"the night bed (crickets, insects, city hum) plays as a seamless loop")
+	var crickets := _level.get_node("Street/Crickets").get_children().filter(
+		func(c: Node) -> bool: return c is AudioStreamPlayer3D and (c as AudioStreamPlayer3D).playing)
+	check(crickets.size() >= 8, "%d crickets you can locate are chirping around the street" % crickets.size())
+	ambience.play_horn()
+	await frames(2)
+	check((ambience.get_node("Horn") as AudioStreamPlayer).playing, "a distant car horn sounds now and then")
+	var lowpass := AudioServer.get_bus_effect(AudioServer.get_bus_index(&"Ambience"), 0) as AudioEffectLowPassFilter
+	teleport(_player, Vector3(4.0, 0.02, 5.0), 0.0)                  # Maya's lobby
+	await seconds(2.0)
+	check(ambience.is_indoors and lowpass.cutoff_hz < 1000.0 and bed.volume_db < ambience.outdoor_volume_db - 8.0,
+		"inside Maya's building the night outside is quieter and muffled (%.0f Hz, %.1f dB)" % [lowpass.cutoff_hz, bed.volume_db])
+	teleport(_player, Vector3(4.0, 0.02, 12.0), 0.0)                 # back out in the yard
+	await seconds(2.0)
+	check(not ambience.is_indoors and lowpass.cutoff_hz > 19000.0, "back outside it opens up again")
+
+
+func _test_props() -> void:
+	var kinds := {}
+	for prop in _level.get_node("Street/Props").get_children():
+		var kind := prop.scene_file_path.get_file().get_basename()
+		kinds[kind] = int(kinds.get(kind, 0)) + 1
+	var street_lights := _level.get_node("Street/Lights").get_children().filter(
+		func(l: Node) -> bool: return String(l.name).begins_with("Streetlight"))
+	check(kinds.get("Streetlight_Lamp", 0) == street_lights.size(),
+		"every streetlight has a sodium lamp head (%d)" % street_lights.size())
+	var vehicles: int = kinds.get("Car_Hatchback", 0) + kinds.get("Auto_Rickshaw", 0) + kinds.get("Motorcycle_Commuter", 0)
+	check(vehicles >= 6 and kinds.get("Auto_Rickshaw", 0) >= 1, "parked cars, an auto-rickshaw and motorcycles line the kerbs (%s)" % [kinds])
+	check(kinds.get("Electric_Pole", 0) >= 8 and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Neem", 0) == 2,
+		"electric poles, rooftop water tanks and the neem trees in Maya's yard are placed")
+	var canopies := _level.find_children("*_Canopy_Detail", "MeshInstance3D", true, false)
+	check(canopies.size() == 2 and canopies.all(func(c: Node) -> bool: return c.is_in_group(&"visual_only")),
+		"tree canopies are overhead details (no collision); trunks collide")
+	var cables := _level.get_node("Street/OverheadCables") as OverheadCables
+	check(cables.mesh != null and cables.span_count() == 27 and cables.is_in_group(&"visual_only"),
+		"overhead cables strung between the poles (%d spans, visual only)" % cables.span_count())
+	var shops := _level.get_node("Street/Facades").get_children().filter(
+		func(b: Node) -> bool: return b.scene_file_path.ends_with("_Shop.glb")).size()
+	var signs := _level.get_node("Street/Signs").get_children().filter(
+		func(l: Node) -> bool: return String(l.name).ends_with("_Sign")).size()
+	check(signs == shops, "every shop's signboard has a name (%d shops)" % shops)
+	# A parked car blocks you at its side, exactly where it's drawn (z 21.29..22.91).
+	teleport(_player, Vector3(-30.0, ROAD_Y + 0.02, 19.5), PI)
+	await frames(3)
+	Input.action_press(&"move_forward")
+	await seconds(2.0)
+	Input.action_release(&"move_forward")
+	var z := _player.global_position.z
+	check(z < 21.29 - 0.28 and z > 20.9, "walking into a parked car stops you at its side (z %.3f, car side 21.29)" % z)
+
+
+func _test_maya_windows() -> void:
+	var lights := _level.get_node("MayaWindowLights").get_children().filter(func(l: Node) -> bool: return l is PoweredLight)
+	var curtains: Array[StandardMaterial3D] = []
+	for light: PoweredLight in lights:
+		curtains.append(light.lit_mesh.material_override as StandardMaterial3D)
+	check(lights.size() == 4 and lights.all(func(l: Node) -> bool: return (l as PoweredLight).is_powered)
+		and curtains.all(func(m: StandardMaterial3D) -> bool: return m.emission_energy_multiplier > 0.5),
+		"four of Maya's flats (incl. 307) glow behind their curtains when you arrive")
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	check(lights.all(func(l: Node) -> bool: return not (l as PoweredLight).is_powered and is_zero_approx((l as Light3D).light_energy))
+		and curtains.all(func(m: StandardMaterial3D) -> bool: return is_zero_approx(m.emission_energy_multiplier)),
+		"the power cut turns her windows dark")
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:

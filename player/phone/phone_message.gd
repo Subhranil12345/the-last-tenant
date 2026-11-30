@@ -9,6 +9,10 @@ extends Resource
 @export var time_text: String = ""
 ## One entry per chat bubble, in order.
 @export var bubbles: PackedStringArray = []
+## Optional shared-location card after the bubbles (empty = none).
+@export var location_name: String = ""
+## Small text under the location name.
+@export var location_detail: String = ""
 
 
 ## First bubble, for the notification banner.

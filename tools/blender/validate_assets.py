@@ -95,7 +95,7 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
     lo, hi = bounds(visual)
     want_lo, want_hi = Vector(spec["bounds"][0]), Vector(spec["bounds"][1])
     err = max(max(abs(a - b) for a, b in zip(lo, want_lo)), max(abs(a - b) for a, b in zip(hi, want_hi)))
-    if err > cfg["tolerance_m"]:
+    if err > spec.get("tolerance_m", cfg["tolerance_m"]):      # organic pieces may set their own
         fails.append(f"dimensions {tuple(round(x, 4) for x in hi - lo)} at {tuple(round(x, 4) for x in lo)}, "
                      f"expected {tuple(want_hi - want_lo)} at {tuple(want_lo)} (off by {err:.4f} m)")
 
@@ -119,9 +119,9 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
 
     collision_status = "missing"
     if spec["collision"] == "NONE":     # hand-held props: must NOT collide
-        collision_status = "none (hand-held, never collides)"
+        collision_status = "none (hand-held / overhead, never collides)"
         if collision:
-            fails.append(f"hand-held prop has collision objects: {[o.name for o in collision]}")
+            fails.append(f"a no-collision prop has collision objects: {[o.name for o in collision]}")
     elif not collision:
         fails.append("no collision object (needs _COL or _Collision_COLONLY)")
     elif spec["collision"] == "COL":

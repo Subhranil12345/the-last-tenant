@@ -31,7 +31,7 @@ const EXPECTED_LINES: Array[String] = [
 	"No way...", "Why is this here?",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Go to Maya's building", "Find apartment 307", "Get to apartment 307", "Find a way to restore the power",
+	"Go to Shanti Niwas Apartments", "Find apartment 307", "Get to apartment 307", "Find a way to restore the power",
 ]
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"message_received", &"message_read", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",

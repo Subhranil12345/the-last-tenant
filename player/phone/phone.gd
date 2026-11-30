@@ -18,7 +18,7 @@ signal closed
 const LOCK_REASON := &"phone"
 const FADE_SECONDS := 0.25
 const BUBBLE_COLOR := Color(0.17, 0.18, 0.2, 1.0)
-const BUBBLE_FONT_SIZE := 34
+const BUBBLE_FONT_SIZE := 28
 
 ## Whose controls the phone takes while it's up.
 @export var player: Player
@@ -142,11 +142,66 @@ func _show_thread(message: PhoneMessage) -> void:
 		label.add_theme_font_size_override(&"font_size", BUBBLE_FONT_SIZE)
 		bubble.add_child(label)
 		_thread.add_child(bubble)
+	if not message.location_name.is_empty():
+		_thread.add_child(_location_card(message))
 	var time := Label.new()
 	time.text = message.time_text
 	time.add_theme_font_size_override(&"font_size", 24)
 	time.add_theme_color_override(&"font_color", Color(0.55, 0.56, 0.6))
 	_thread.add_child(time)
+
+
+## A shared-location card: a little map with a pin, the place's name below.
+func _location_card(message: PhoneMessage) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.name = "LocationCard"
+	var style := StyleBoxFlat.new()
+	style.bg_color = BUBBLE_COLOR
+	style.set_corner_radius_all(26)
+	style.set_content_margin_all(14)
+	card.add_theme_stylebox_override(&"panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 10)
+	card.add_child(box)
+	var map := ColorRect.new()                     # stylised map: blocks, roads, the pin
+	map.custom_minimum_size = Vector2(0, 130)
+	map.color = Color(0.2, 0.23, 0.21)
+	map.clip_contents = true
+	box.add_child(map)
+	for road: Rect2 in [Rect2(0, 52, 600, 22), Rect2(0, 108, 600, 14), Rect2(120, 0, 14, 130), Rect2(300, 0, 20, 130)]:
+		var strip := ColorRect.new()
+		strip.color = Color(0.42, 0.44, 0.46)
+		strip.position = road.position
+		strip.size = road.size
+		map.add_child(strip)
+	var pin := Panel.new()
+	var pin_style := StyleBoxFlat.new()
+	pin_style.bg_color = Color(0.86, 0.22, 0.2)
+	pin_style.set_corner_radius_all(18)
+	pin_style.border_color = Color(1, 1, 1)
+	pin_style.set_border_width_all(4)
+	pin.add_theme_stylebox_override(&"panel", pin_style)
+	pin.position = Vector2(196, 20)
+	pin.size = Vector2(36, 36)
+	map.add_child(pin)
+	var title := Label.new()
+	title.name = "LocationName"
+	title.text = message.location_name
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override(&"font_size", BUBBLE_FONT_SIZE)
+	box.add_child(title)
+	var detail := Label.new()
+	detail.text = message.location_detail
+	detail.add_theme_font_size_override(&"font_size", 24)
+	detail.add_theme_color_override(&"font_color", Color(0.6, 0.62, 0.66))
+	box.add_child(detail)
+	return card
+
+
+## The shared location on screen, if any (for tests).
+func displayed_location() -> String:
+	var title := _thread.find_child("LocationName", true, false) as Label
+	return title.text if title else ""
 
 
 func _fade(control: Control, fade_in: bool) -> void:

@@ -18,7 +18,8 @@ func _ready() -> void:
 		var tolerance: float = spec.tolerance_m
 		section("GLB import: %s (%s)" % [spec.glb_dir, file])
 		for piece: String in spec.pieces:
-			_validate(piece, spec.pieces[piece], spec.glb_dir, tolerance)
+			var p: Dictionary = spec.pieces[piece]
+			_validate(piece, p, spec.glb_dir, float(p.get("tolerance_m", tolerance)))
 		_check_no_unexpected_glbs(spec)
 	finish()
 
@@ -73,7 +74,7 @@ func _validate(piece: String, p: Dictionary, dir: String, tolerance: float) -> v
 	var shapes := scene.find_children("*", "CollisionShape3D", true, false).filter(
 		func(s: CollisionShape3D) -> bool: return s.shape != null and s.get_parent() is StaticBody3D)
 	if p.collision == "NONE":
-		check(shapes.is_empty(), "%s: hand-held prop has no collision" % piece)
+		check(shapes.is_empty(), "%s: no-collision prop (hand-held / overhead) has no collision" % piece)
 	else:
 		check(not shapes.is_empty(), "%s: collision geometry is present" % piece)
 	# Explicit exceptions must arrive tagged, so the collision audit knows.
