@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/necklace/necklace_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"necklace"
+display_name = "Puja's necklace"
+description = "The anniversary necklace you gave her. She wore it almost every day.
+A small engraving on the back. [Engraving text: TBD]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.0
+inspect_rotation_degrees = Vector3(80, 0, 0)

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_gold"]
+albedo_color = Color(0.86, 0.68, 0.36, 1)
+metallic = 1.0
+roughness = 0.28
+
+[sub_resource type="TorusMesh" id="TorusMesh_chain"]
+material = SubResource("Mat_gold")
+inner_radius = 0.094
+outer_radius = 0.1
+rings = 48
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_pendant"]
+material = SubResource("Mat_gold")
+radius = 0.016
+height = 0.032
+
+[node name="NecklaceModel" type="Node3D"]
+
+[node name="Chain" type="MeshInstance3D" parent="."]
+mesh = SubResource("TorusMesh_chain")
+
+[node name="Pendant" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, 0, 0.112)
+mesh = SubResource("SphereMesh_pendant")

@@ -1,0 +1,25 @@
+# Godot 4 cache / generated
+.godot/
+/android/
+*.translation
+
+# Builds
+/builds/
+*.exe
+*.pck
+*.zip
+
+# Blender autosaves and backups (keep only the real .blend)
+*.blend1
+*.blend2
+*.blend@
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+*.tmp
+
+# Office lock files (e.g. while the GDD is open in Word)
+~$*

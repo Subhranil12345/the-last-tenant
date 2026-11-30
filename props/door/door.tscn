@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/door/door.gd" id="1_door"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="2_interactable"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_wood"]
+albedo_color = Color(0.32, 0.2, 0.13, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_brass"]
+albedo_color = Color(0.7, 0.55, 0.3, 1)
+metallic = 1.0
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+material = SubResource("Mat_wood")
+size = Vector3(0.05, 2.08, 0.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape_panel"]
+size = Vector3(0.05, 2.08, 0.98)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_handle"]
+material = SubResource("Mat_brass")
+top_radius = 0.025
+bottom_radius = 0.025
+height = 0.16
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.35, 2.08, 0.98)
+
+[node name="Door" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Hinge" type="Node3D" parent="."]
+
+[node name="Panel" type="AnimatableBody3D" parent="Hinge"]
+position = Vector3(0, 1.04, -0.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Hinge/Panel"]
+mesh = SubResource("BoxMesh_panel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel"]
+shape = SubResource("BoxShape_panel")
+
+[node name="Handle" type="MeshInstance3D" parent="Hinge/Panel"]
+position = Vector3(0, -0.06, -0.38)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_handle")
+
+[node name="Interactable" type="Area3D" parent="Hinge/Panel"]
+script = ExtResource("2_interactable")
+prompt = "Open"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/Interactable"]
+shape = SubResource("BoxShape_interact")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.2, -0.5)
+bus = &"SFX"

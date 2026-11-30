@@ -1,0 +1,185 @@
+class_name Player
+extends CharacterBody3D
+## First-person controller: walk/sprint, mouse look, head bob, footsteps and
+## camera shake, plus lock_input()/unlock_input() so story events, the item
+## inspector and cutscenes can take control away without fighting each other.
+##
+## Stairs: CharacterBody3D doesn't step up ledges, so give stairs an invisible
+## ramp collider (see the sandbox stairwell). That is smoother anyway.
+
+signal footstep(sprinting: bool)
+
+@export_group("Movement")
+@export var walk_speed: float = 2.2
+@export var sprint_speed: float = 4.4
+## How quickly the player reaches target speed (higher = snappier).
+@export var acceleration: float = 9.0
+@export var friction: float = 12.0
+## If set, sprint only works once this story flag is true (the scream tutorial).
+@export var sprint_unlock_flag: StringName = &""
+
+@export_group("Look")
+## Radians per pixel of mouse motion, before the player's sensitivity setting.
+@export var base_look_sensitivity: float = 0.0025
+@export_range(10.0, 89.0) var max_pitch_degrees: float = 85.0
+
+@export_group("Head bob")
+@export var bob_amplitude: float = 0.035
+## Metres per full bob cycle (two footsteps).
+@export var stride_length: float = 1.5
+@export var sprint_bob_multiplier: float = 1.6
+
+@export_group("Footsteps")
+## Random pick per step. Leave empty until real recordings exist.
+@export var footstep_sounds: Array[AudioStream] = []
+
+@export_group("Camera shake")
+@export var shake_max_degrees: float = 3.5
+## Trauma lost per second.
+@export var shake_decay: float = 1.6
+
+var is_sprinting: bool = false
+
+var _input_locks: Dictionary[StringName, bool] = {}
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _bob_distance: float = 0.0
+var _trauma: float = 0.0
+var _shake_time: float = 0.0
+var _shake_noise := FastNoiseLite.new()
+var _camera_rest_position: Vector3
+
+@onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera3D
+@onready var interactor: Interactor = $Head/Camera3D/Interactor
+@onready var flashlight: PhoneFlashlight = $Head/Camera3D/PhoneFlashlight
+@onready var inspector: ItemInspector = $Head/Camera3D/ItemInspector
+@onready var _footstep_player: AudioStreamPlayer3D = $FootstepPlayer
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	_camera_rest_position = camera.position
+	_shake_noise.frequency = 0.5
+	Events.camera_shake_requested.connect(add_trauma)
+	footstep.connect(_play_footstep)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Clicking back into the window recaptures the mouse.
+	if event is InputEventMouseButton and event.is_pressed() \
+			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not get_tree().paused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+		return
+	if is_input_locked():
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_look((event as InputEventMouseMotion).screen_relative)
+	elif event.is_action_pressed(&"interact"):
+		if interactor.try_interact(self):
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"flashlight"):
+		flashlight.toggle()
+		get_viewport().set_input_as_handled()
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+
+	var input_dir := Vector2.ZERO
+	if not is_input_locked():
+		input_dir = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+
+	# Sprint only while moving forward, so it can't be used to strafe-dash.
+	is_sprinting = _can_sprint() and input_dir.y < -0.1 and Input.is_action_pressed(&"sprint")
+	var speed := sprint_speed if is_sprinting else walk_speed
+	var target := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)) * speed
+
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var rate := acceleration if input_dir != Vector2.ZERO else friction
+	horizontal = horizontal.lerp(target, 1.0 - exp(-rate * delta))
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+	move_and_slide()
+
+
+func _process(delta: float) -> void:
+	_update_head_bob(delta)
+	_update_shake(delta)
+
+
+# --- Control locking -------------------------------------------------------
+
+## Takes movement/look/interaction away. Each system uses its own reason so
+## overlapping locks (inspector + story beat) release correctly.
+func lock_input(reason: StringName) -> void:
+	_input_locks[reason] = true
+	interactor.enabled = false
+
+
+func unlock_input(reason: StringName) -> void:
+	_input_locks.erase(reason)
+	interactor.enabled = not is_input_locked()
+
+
+func is_input_locked() -> bool:
+	return not _input_locks.is_empty()
+
+
+# --- Camera ----------------------------------------------------------------
+
+## Adds camera shake. 0.2 = door hit, 0.6 = slam, 1.0 = entity attack.
+func add_trauma(amount: float) -> void:
+	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+
+
+func _look(relative: Vector2) -> void:
+	var sensitivity := base_look_sensitivity * Settings.mouse_sensitivity
+	var pitch_sign := 1.0 if Settings.invert_y else -1.0
+	rotate_y(-relative.x * sensitivity)
+	var max_pitch := deg_to_rad(max_pitch_degrees)
+	head.rotation.x = clampf(head.rotation.x + relative.y * sensitivity * pitch_sign, -max_pitch, max_pitch)
+
+
+func _update_head_bob(delta: float) -> void:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var offset := Vector3.ZERO
+	if is_on_floor() and speed > 0.2:
+		# A footstep lands at each low point of the bob (two per stride).
+		var half_stride := stride_length * 0.5
+		var previous_step := floori(_bob_distance / half_stride - 0.75)
+		_bob_distance += speed * delta
+		if floori(_bob_distance / half_stride - 0.75) != previous_step:
+			footstep.emit(is_sprinting)
+		var phase := _bob_distance / stride_length * TAU
+		var amplitude := bob_amplitude * (sprint_bob_multiplier if is_sprinting else 1.0)
+		offset = Vector3(cos(phase) * amplitude * 0.5, sin(phase * 2.0) * amplitude, 0.0)
+	camera.position = camera.position.lerp(_camera_rest_position + offset, 1.0 - exp(-12.0 * delta))
+
+
+func _update_shake(delta: float) -> void:
+	_trauma = maxf(_trauma - shake_decay * delta, 0.0)
+	_shake_time += delta * 40.0
+	var strength := _trauma * _trauma * deg_to_rad(shake_max_degrees)
+	camera.rotation = Vector3(
+		_shake_noise.get_noise_2d(0.0, _shake_time),
+		_shake_noise.get_noise_2d(100.0, _shake_time),
+		_shake_noise.get_noise_2d(200.0, _shake_time) * 0.5
+	) * strength
+
+
+# --- Helpers ---------------------------------------------------------------
+
+func _can_sprint() -> bool:
+	return sprint_unlock_flag.is_empty() or GameState.has_flag(sprint_unlock_flag)
+
+
+func _play_footstep(sprinting: bool) -> void:
+	if footstep_sounds.is_empty():
+		return
+	_footstep_player.stream = footstep_sounds.pick_random()
+	_footstep_player.pitch_scale = randf_range(0.92, 1.08)
+	_footstep_player.volume_db = 0.0 if sprinting else -4.0
+	_footstep_player.play()

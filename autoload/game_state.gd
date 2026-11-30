@@ -1,0 +1,65 @@
+extends Node
+## Story progress for the current playthrough: flags, objective and items.
+##
+## Anything that decides "what happens next" reads from here, so a save system
+## later only has to serialise this node. Use StoryFlags constants for flag
+## names in code.
+
+signal flag_changed(flag: StringName, value: bool)
+signal objective_changed(text: String)
+signal item_added(item_id: StringName)
+
+var objective: String = ""
+
+var _flags: Dictionary[StringName, bool] = {}
+var _items: Array[StringName] = []
+
+
+func set_flag(flag: StringName, value: bool = true) -> void:
+	if has_flag(flag) == value:
+		return
+	_flags[flag] = value
+	flag_changed.emit(flag, value)
+
+
+func has_flag(flag: StringName) -> bool:
+	return _flags.get(flag, false)
+
+
+func has_all_flags(flags: Array[StringName]) -> bool:
+	for flag in flags:
+		if not has_flag(flag):
+			return false
+	return true
+
+
+func has_any_flag(flags: Array[StringName]) -> bool:
+	for flag in flags:
+		if has_flag(flag):
+			return true
+	return false
+
+
+func set_objective(text: String) -> void:
+	if text == objective:
+		return
+	objective = text
+	objective_changed.emit(text)
+
+
+func add_item(item_id: StringName) -> void:
+	if item_id in _items:
+		return
+	_items.append(item_id)
+	item_added.emit(item_id)
+
+
+func has_item(item_id: StringName) -> bool:
+	return item_id in _items
+
+
+## Clears all progress. Called when a level/chapter starts fresh.
+func reset() -> void:
+	_flags.clear()
+	_items.clear()
+	set_objective("")
