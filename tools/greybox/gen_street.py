@@ -52,6 +52,7 @@ EL = (8.0, 9.0, 13.0, 14.0)                  # east lane
 LANES = ((WL[1], WL[2]), (EL[1], EL[2]))     # lane road x ranges (gaps in the pavements)
 STOREY = 3.0
 WIN_W, WIN_H, SILL = 1.2, 1.2, 0.9
+BAY_W = 3.0
 SPAWN = (-5.0, ROAD_Y, 61.2)                 # mid back road, facing west (the stroll starts here)
 SPAWN_YAW = 1.5708
 
@@ -67,7 +68,7 @@ def ext_id(kind, path):
 
 
 def v3(x, y, z):
-    return f"Vector3({x:.4g}, {y:.4g}, {z:.4g})"
+    return f"Vector3({x:.7g}, {y:.7g}, {z:.7g})"   # 7 digits: mm-exact at 100+ m
 
 
 def node(name, type_, parent, props=(), extra=""):
@@ -92,6 +93,14 @@ MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
 MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
             for k, f in (("asphalt", "road_asphalt"), ("pavers", "pavement_pavers"))})
 KIT_DIR = "res://assets/models/street"
+FACADE_DIR = "res://assets/models/facade"
+COLOURS = ("Cream", "Pink", "Blue", "Mint")          # exterior plaster, one per building
+MAT.update({f"plaster_{c.lower()}": ext_id("Material", f"res://assets/materials/kit/plaster_ext_{c.lower()}.tres")
+            for c in COLOURS})
+
+
+def colour_of(name: str) -> str:
+    return COLOURS[zlib.crc32(name.encode()) % len(COLOURS)]
 
 
 def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", subtract=False):
@@ -108,7 +117,7 @@ def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", subtract=False):
 def pipe(parent, name, x, y, z, radius, length):
     """Cylinder lying along Z."""
     node(uniq(parent, name), "CSGCylinder3D", parent, [
-        f"transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, {x:.4g}, {y:.4g}, {z:.4g})",
+        f"transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, {x:.7g}, {y:.7g}, {z:.7g})",
         f"radius = {radius:g}", f"height = {length:g}", "sides = 12", f'material = ExtResource("{MAT["prop"]}")'])
 
 
@@ -241,7 +250,7 @@ def facade_mass(root, name, x0, x1, z0, z1, height, faces, shop_face=None, reces
     recess=False (distant blocks): panes stand 3 cm proud instead of being cut
     in - cheaper, and nobody gets close enough to tell."""
     m = combiner(name, f"{root}/Blocks")
-    box(m, "Mass", x0, x1, 0.0, height, z0, z1)
+    box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour_of(name).lower()}")
     storeys = int(height // STOREY)
     for face in faces:
         horizontal = face in ("n", "s")
@@ -284,41 +293,107 @@ def _opening(m, horizontal, plane, inward, a0, a1, y0, y1, depth, pane_mat, rece
         box(m, "Pane", *pane, y0, y1, a0, a1, pane_mat)
 
 
+# --- Facades: the Blender facade kit ----------------------------------------------
+# Each building is a solid block (exact collision, plaster colour) with a slot
+# 0.3 m deep cut into each street face where the bays go; facade kit bays
+# (assets/models/facade, 3 x 3 m) fill the slots exactly. Bays stop 0.3 m
+# short of each corner so bays on two faces of a block never overlap.
+SLOT = 0.3
+FACE_YAW = {"s": 0.0, "e": math.pi / 2, "n": math.pi, "w": -math.pi / 2}   # turns the bay's front outward
+facade_nodes = []          # (node name, piece, (x, y, z), yaw)
+facade_counts = Counter()
+# Joints between bays, per facade plane: ("x" or "z", plane coordinate) -> along
+# positions. Poles against a facade stand on a joint: every projection
+# (sunshade, hood, balcony, signboard) keeps >= 0.2 m clear of a bay's edge.
+bay_joints = {}
+
+
+def snap_to_joint(axis, plane, along):
+    joints = bay_joints[(axis, round(plane, 3))]
+    return min(joints, key=lambda j: abs(j - along))
+
+
+def bay_kind(name, face, storey, bay, shop):
+    if storey == 0 and shop:
+        return "Shop" if bay % 2 == 0 else "Plain"
+    if storey == 0 and bay % 3 == 1:
+        return "Door"
+    if storey > 0 and zlib.crc32(repr((name, face, storey, bay, "balcony")).encode()) % 5 == 0:
+        return "Balcony"
+    return "Window_Lit" if lit(name, face, storey, bay) else "Window"
+
+
+def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
+    """A building block on a street frontage, faced with the facade kit."""
+    colour = colour_of(name)
+    m = combiner(name, f"{SOLID}/Blocks")
+    box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
+    storeys = int(height // STOREY)
+    for face in faces:
+        horizontal = face in ("n", "s")
+        a0, a1 = (x0, x1) if horizontal else (z0, z1)
+        plane = {"n": z0, "s": z1, "w": x0, "e": x1}[face]
+        inward = {"n": 1, "s": -1, "w": 1, "e": -1}[face]
+        bays = int((a1 - a0 - 2 * SLOT) // BAY_W + 1e-6)
+        if bays < 1 or storeys < 1:
+            continue
+        start = a0 + ((a1 - a0) - bays * BAY_W) / 2
+        end = start + bays * BAY_W
+        bay_joints.setdefault(("z" if horizontal else "x", round(plane, 3)), set()).update(
+            start + BAY_W * k for k in range(bays + 1))
+        slot = (plane - inward * 0.01, plane + inward * SLOT)
+        if horizontal:
+            box(m, "Slot", start, end, -0.01, storeys * STOREY, *slot, subtract=True)
+        else:
+            box(m, "Slot", *slot, -0.01, storeys * STOREY, start, end, subtract=True)
+        for st in range(storeys):
+            for b in range(bays):
+                piece = f"Facade_{colour}_{bay_kind(name, face, st, b, face == shop_face)}"
+                lo, hi = start + BAY_W * b, start + BAY_W * (b + 1)
+                # Pivot = the bay's left end (seen from the street) on the facade plane.
+                pivot = {"s": (lo, plane), "n": (hi, plane), "e": (plane, hi), "w": (plane, lo)}[face]
+                x, z = pivot
+                facade_counts[piece] += 1
+                stats["windows"] += "Window" in piece
+                stats["lit"] += piece.endswith("_Lit")
+                facade_nodes.append((f"{name}_{face}{st}_{b}", piece, (x, st * STOREY, z), FACE_YAW[face]))
+
+
 combiner("Blocks", SOLID)
 # West block (x -42..-24): main road, west lane, back road.
-facade_mass(SOLID, "WestBlock0", XW, -33.0, MAIN[3], 36.0, 10.5, ["n"], "n")
-facade_mass(SOLID, "WestBlock1", -33.0, WL[0], MAIN[3], 36.0, 12.5, ["n", "e"])
-facade_mass(SOLID, "WestBlock2", XW, WL[0], 36.0, 48.0, 9.5, ["e"])
-facade_mass(SOLID, "WestBlock3", XW, WL[0], 48.0, BACK[0], 11.0, ["e", "s"], "s")
+facade_kit_mass("WestBlock0", XW, -33.0, MAIN[3], 36.0, 10.5, ["n"], "n")
+facade_kit_mass("WestBlock1", -33.0, WL[0], MAIN[3], 36.0, 12.5, ["n", "e"])
+facade_kit_mass("WestBlock2", XW, WL[0], 36.0, 48.0, 9.5, ["e"])
+facade_kit_mass("WestBlock3", XW, WL[0], 48.0, BACK[0], 11.0, ["e", "s"], "s")
 # Inner block (x -18..8), between the lanes: frontage on all four streets.
-facade_mass(SOLID, "InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, 13.5, ["n", "w"], "n")
-facade_mass(SOLID, "InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, 9.5, ["n"])
-facade_mass(SOLID, "InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, 12.5, ["n", "e"], "n")
-facade_mass(SOLID, "InnerWest0", WL[3], -10.0, 33.0, 45.0, 11.0, ["w"], "w")
-facade_mass(SOLID, "InnerWest1", WL[3], -10.0, 45.0, BACK[0], 9.5, ["w", "s"])
-facade_mass(SOLID, "InnerSouth", -10.0, 0.0, 46.0, BACK[0], 12.0, ["s"], "s")
-facade_mass(SOLID, "InnerEast0", 0.0, EL[0], 33.0, 42.0, 12.0, ["e"], "e")
-facade_mass(SOLID, "InnerEast1", 0.0, EL[0], 42.0, BACK[0], 9.5, ["e", "s"])
+facade_kit_mass("InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, 13.5, ["n", "w"], "n")
+facade_kit_mass("InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, 9.5, ["n"])
+facade_kit_mass("InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, 12.5, ["n", "e"], "n")
+facade_kit_mass("InnerWest0", WL[3], -10.0, 33.0, 45.0, 11.0, ["w"], "w")
+facade_kit_mass("InnerWest1", WL[3], -10.0, 45.0, BACK[0], 9.5, ["w", "s"])
+facade_kit_mass("InnerSouth", -10.0, 0.0, 46.0, BACK[0], 12.0, ["s"], "s")
+facade_kit_mass("InnerEast0", 0.0, EL[0], 33.0, 42.0, 12.0, ["e"], "e")
+facade_kit_mass("InnerEast1", 0.0, EL[0], 42.0, BACK[0], 9.5, ["e", "s"])
 # East block (x 14..62).
 for i, (xa, xb, h, shop) in enumerate([(14, 23, 11.0, True), (23, 31, 9.5, False), (31, 40, 13.0, True),
                                        (40, 50, 10.0, False), (50, XE, 12.0, True)]):
-    facade_mass(SOLID, f"EastBlockNorth{i}", xa, xb, MAIN[3], 33.0, h, ["n"] + (["w"] if xa == 14 else []),
+    facade_kit_mass(f"EastBlockNorth{i}", xa, xb, MAIN[3], 33.0, h, ["n"] + (["w"] if xa == 14 else []),
                 "n" if shop else None)
-facade_mass(SOLID, "EastBlockLane0", EL[3], 22.0, 33.0, 44.0, 10.0, ["w"])
-facade_mass(SOLID, "EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], 12.5, ["w", "s"])
+facade_kit_mass("EastBlockLane0", EL[3], 22.0, 33.0, 44.0, 10.0, ["w"])
+facade_kit_mass("EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], 12.5, ["w", "s"])
 for i, (xa, xb, h, shop) in enumerate([(22, 34, 9.0, True), (34, 48, 11.5, False), (48, XE, 10.0, True)]):
-    facade_mass(SOLID, f"EastBlockSouth{i}", xa, xb, 33.0, BACK[0], h, ["s"], "s" if shop else None)
+    facade_kit_mass(f"EastBlockSouth{i}", xa, xb, 33.0, BACK[0], h, ["s"], "s" if shop else None)
 # South side of the back road.
 for i, (xa, xb) in enumerate([(XW, -30), (-30, -18), (-18, -6), (-6, 4), (4, 16), (16, 28), (28, 40),
                               (40, 52), (52, XE)]):
-    facade_mass(SOLID, f"BackSouth{i}", xa, xb, BACK[3], 72.0, (10.0, 12.5, 9.5, 11.0, 13.0)[i % 5], ["n"],
+    facade_kit_mass(f"BackSouth{i}", xa, xb, BACK[3], 72.0, (10.0, 12.5, 9.5, 11.0, 13.0)[i % 5], ["n"],
                 "n" if i % 2 else None)
 # North side of the main road: neighbours behind their own compound walls
 # (Maya's compound is x -6.2..33.2).
-facade_mass(SOLID, "NorthWest0", XW, -24.0, 2.0, 12.0, 9.5, ["s"])
-facade_mass(SOLID, "NorthWest1", -24.0, -8.0, 2.0, 12.0, 12.0, ["s"])
-facade_mass(SOLID, "NorthEast0", 35.0, 48.0, 2.0, 12.0, 14.0, ["s"])
-facade_mass(SOLID, "NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
+facade_kit_mass("NorthWest0", XW, -24.0, 2.0, 12.0, 9.5, ["s"])
+facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, 12.0, ["s"])
+facade_kit_mass("NorthEast0", 35.0, 48.0, 2.0, 12.0, 14.0, ["s"])
+facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
 
 # --- Compound walls of the neighbours (continue the line of Maya's wall) ------------
 w = combiner("Walls", SOLID)
@@ -387,14 +462,18 @@ def pole_back(parent, x):
 # No pole in the sightline from the lane mouth to Maya's building (x ~4..27).
 for x in (-36.0, -22.0, -7.0, 15.5, 28.0, 42.0, 55.0):
     lights.append((*pole_main(f, x), False))
+# Poles against facades stand on a joint between bays (never through a balcony,
+# sunshade or signboard).
 for x in (-36.0, -21.0, -6.0, 11.0, 26.0, 41.0, 56.0):     # shadows only at the stroll start
-    lights.append((*pole_back(f, x), x == -6.0))
+    lights.append((*pole_back(f, snap_to_joint("z", BACK[3], x)), x == -6.0))
 # Lane poles tight against the facade so the 1 m pavement stays passable.
 for z, shadow in ((32.0, True), (48.0, False)):
+    z = snap_to_joint("x", EL[3], z)
     box(f, "StreetlightPole", EL[3] - 0.2, EL[3], PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
     box(f, "StreetlightArm", EL[2] - 0.6, EL[3] - 0.2, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
     lights.append((EL[2] - 0.5, 5.45, z, shadow))
 for z in (34.0, 50.0):
+    z = snap_to_joint("x", WL[0], z)
     box(f, "StreetlightPole", WL[0], WL[0] + 0.2, PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
     box(f, "StreetlightArm", WL[0] + 0.2, WL[1] + 0.6, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
     lights.append((WL[1] + 0.5, 5.45, z, False))
@@ -510,6 +589,12 @@ for name, piece, (x, z), yaw in kit_nodes:
     head = f'[node name="{name}" parent="Ground" instance=ExtResource("{ext_id("PackedScene", f"{KIT_DIR}/{piece}.glb")}")]'
     nodes.append("\n".join([head, *props, ""]))
 
+node("Facades", "Node3D", ".")
+for name, piece, (x, y, z), yaw in facade_nodes:
+    head = f'[node name="{name}" parent="Facades" instance=ExtResource("{ext_id("PackedScene", f"{FACADE_DIR}/{piece}.glb")}")]'
+    props = [f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else [])
+    nodes.append("\n".join([head, *props, ""]))
+
 # --- Write ---------------------------------------------------------------------------
 out = ["[gd_scene format=3]", ""]
 out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.items()]
@@ -520,3 +605,5 @@ print(f"wrote {OUT.relative_to(ROOT)}: {stats['boxes']} boxes, {stats['windows']
       f"({stats['lit']} lit), {len(lights)} streetlights, {len(kit_nodes)} street kit pieces:")
 for piece, count in sorted(kit_counts.items()):
     print(f"    {count:4d}  {piece}")
+kinds = Counter(p.split("_", 2)[2] for p in facade_counts.elements())
+print(f"  {len(facade_nodes)} facade kit bays: " + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))

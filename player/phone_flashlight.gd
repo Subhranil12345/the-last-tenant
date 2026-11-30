@@ -3,12 +3,16 @@ extends SpotLight3D
 ## The phone's torch. It's held in a hand, not bolted to the eyes, so it
 ## trails the camera slightly. Story events can flicker or kill it.
 ##
-## Uses top_level so it can lag behind its parent (the camera); `hand_offset`
-## positions it relative to the camera instead of the node's own transform.
+## Uses top_level so it can lag behind its parent (the camera). With `mount`
+## set (the LED on the 3D phone in hand, HeldPhone) it simply sits on the
+## mount, which does the lagging; otherwise `hand_offset` places it relative
+## to the camera.
 
 signal switched(is_on: bool)
 
 @export var on_energy: float = 2.4
+## Where the light comes from: the LED on the held phone. Empty = hand_offset.
+@export var mount: Node3D
 ## Higher = tighter follow, lower = more lag.
 @export var follow_sharpness: float = 16.0
 ## Where the phone is held, in camera space.
@@ -27,11 +31,16 @@ var _is_flickering: bool = false
 func _ready() -> void:
 	_follow_target = get_parent() as Node3D
 	top_level = true
+	if mount:
+		process_priority = mount.process_priority + 1   # after the phone has moved
 	_snap_to_target()
 	set_on(start_on, false)
 
 
 func _process(delta: float) -> void:
+	if mount:
+		global_transform = mount.global_transform
+		return
 	var target := _follow_target.global_transform
 	global_position = target * hand_offset
 	var weight := 1.0 - exp(-follow_sharpness * delta)
@@ -67,4 +76,7 @@ func flicker(duration: float = 0.8) -> void:
 
 
 func _snap_to_target() -> void:
+	if mount:
+		global_transform = mount.global_transform
+		return
 	global_transform = Transform3D(_follow_target.global_basis, _follow_target.global_transform * hand_offset)

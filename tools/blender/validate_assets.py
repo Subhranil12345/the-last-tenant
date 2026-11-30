@@ -118,7 +118,11 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
         fails.append(f"materials {sorted(used)}, expected {sorted(spec['materials'])}")
 
     collision_status = "missing"
-    if not collision:
+    if spec["collision"] == "NONE":     # hand-held props: must NOT collide
+        collision_status = "none (hand-held, never collides)"
+        if collision:
+            fails.append(f"hand-held prop has collision objects: {[o.name for o in collision]}")
+    elif not collision:
         fails.append("no collision object (needs _COL or _Collision_COLONLY)")
     elif spec["collision"] == "COL":
         collision_status = "exact (generated from the visible mesh)"

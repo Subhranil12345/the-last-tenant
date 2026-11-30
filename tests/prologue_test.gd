@@ -103,6 +103,22 @@ func _test_reading() -> void:
 	check((_phone.get_node("%Contact") as Label).text == "Puja" and (_phone.get_node("%Clock") as Label).text == "11:47 PM",
 		"the thread is from Puja, 11:47 PM")
 	check(_player.is_input_locked(), "the player is paused while reading")
+	var held := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
+	await _wait_until(held.is_settled, 2.0)
+	check(held.visible and held.pose == HeldPhone.Pose.READING and held.is_settled(),
+		"he raises the 3D phone in front of his eyes")
+	var screen := held.find_child("Phone_Smartphone_Screen", true, false) as MeshInstance3D
+	var screen_mat := screen.material_override as StandardMaterial3D
+	check(screen_mat != null and screen_mat.albedo_texture is ViewportTexture,
+		"the message is rendered onto the 3D phone's screen")
+	var box := screen.global_transform * screen.get_aabb()
+	var cam := _player.camera
+	var top := cam.unproject_position(box.get_center() + Vector3(0, box.size.y / 2.0, 0))
+	var bottom := cam.unproject_position(box.get_center() - Vector3(0, box.size.y / 2.0, 0))
+	var view := get_viewport().get_visible_rect().size
+	var share := (bottom.y - top.y) / view.y
+	check(share > 0.55 and top.y > 0.0 and bottom.y < view.y,
+		"the screen fills %d%% of the view height and is fully in view (readable)" % roundi(share * 100.0))
 	var before := _player.global_position
 	var yaw := _player.rotation.y
 	Input.action_press(&"move_forward")
@@ -117,6 +133,9 @@ func _test_put_away() -> void:
 	var lines_before := _lines.size()
 	await _press(&"phone")
 	check(not _phone.is_open and not _player.is_input_locked(), "the phone key puts it away and gives control back")
+	var held := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
+	await _wait_until(func() -> bool: return not held.visible, 2.0)
+	check(held.pose == HeldPhone.Pose.POCKET and not held.visible, "the phone goes back in his pocket")
 	check(GameState.has_flag(StoryFlags.MESSAGE_READ), "flag message_read is set")
 	check(GameState.objective == "Go to Maya's building", "objective: go to Maya's building (%s)" % GameState.objective)
 	await _wait_until(func() -> bool: return not Voice.is_playing and _lines.size() > lines_before, 60.0)

@@ -1,0 +1,37 @@
+{
+	"_comment": "Expected values for every props kit piece, written from real-world sizes (a generic smartphone: 75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump with 0.4 mm lens/flash), NOT generated from the assets. Blender axes (X width, Y depth, Z up), metres. Hand-held props never collide: collision NONE.",
+	"blend": "art_source/blender/props/props_kit.blend",
+	"glb_dir": "res://assets/models/props",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Phone_Smartphone": {
+			"objects": [
+				"Phone_Smartphone",
+				"Phone_Smartphone_Screen",
+				"Phone_Smartphone_Camera"
+			],
+			"bounds": [
+				[
+					-0.0375,
+					-0.0052,
+					-0.08
+				],
+				[
+					0.0375,
+					0.0059,
+					0.08
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"phone_body",
+				"phone_screen",
+				"phone_lens",
+				"phone_flash"
+			],
+			"max_tris": 600
+		}
+	}
+}

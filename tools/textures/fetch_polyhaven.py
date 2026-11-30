@@ -41,6 +41,12 @@ TEXTURES = {
     "pavement_pavers": ("concrete_pavers", (0.95, 0.92, 0.88), True),        # I-shaped interlocking "paver blocks"
     "kerb_paint_yellow": ("chipped_concrete", (1.0, 0.82, 0.35), True, "concrete_rough"),
     "kerb_paint_black": ("chipped_concrete", (0.25, 0.25, 0.25), True, "concrete_rough"),
+    # Facade kit: exterior cement plaster in the pastel colours of Indian
+    # residential streets (tinted reuse of the painted plaster set).
+    "plaster_ext_cream": ("painted_plaster_wall", (0.95, 0.86, 0.66), True, "plaster_painted"),
+    "plaster_ext_pink": ("painted_plaster_wall", (0.93, 0.72, 0.66), True, "plaster_painted"),
+    "plaster_ext_blue": ("painted_plaster_wall", (0.68, 0.80, 0.88), True, "plaster_painted"),
+    "plaster_ext_mint": ("painted_plaster_wall", (0.74, 0.87, 0.74), True, "plaster_painted"),
 }
 MATERIALS_OUT = pathlib.Path(__file__).resolve().parents[2] / "assets" / "materials" / "kit"
 

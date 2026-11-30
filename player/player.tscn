@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://interaction/interactor.gd" id="2_interactor"]
 [ext_resource type="Script" path="res://player/phone_flashlight.gd" id="3_flashlight"]
 [ext_resource type="Script" path="res://player/item_inspector.gd" id="4_inspector"]
+[ext_resource type="PackedScene" path="res://player/phone/held_phone.tscn" id="5_held_phone"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.3
@@ -32,7 +33,10 @@ near = 0.03
 target_position = Vector3(0, 0, -2.2)
 script = ExtResource("2_interactor")
 
-[node name="PhoneFlashlight" type="SpotLight3D" parent="Head/Camera3D"]
+[node name="HeldPhone" parent="Head/Camera3D" node_paths=PackedStringArray("flashlight") instance=ExtResource("5_held_phone")]
+flashlight = NodePath("../PhoneFlashlight")
+
+[node name="PhoneFlashlight" type="SpotLight3D" parent="Head/Camera3D" node_paths=PackedStringArray("mount")]
 light_color = Color(0.93, 0.95, 1, 1)
 light_energy = 2.4
 light_volumetric_fog_energy = 0.6
@@ -42,6 +46,7 @@ spot_attenuation = 1.1
 spot_angle = 30.0
 spot_angle_attenuation = 2.0
 script = ExtResource("3_flashlight")
+mount = NodePath("../HeldPhone/LED")
 
 [node name="ClickSound" type="AudioStreamPlayer" parent="Head/Camera3D/PhoneFlashlight"]
 bus = &"SFX"

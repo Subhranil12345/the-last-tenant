@@ -15,3 +15,7 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `pavement_pavers` | [concrete_pavers](https://polyhaven.com/a/concrete_pavers) |
 | `kerb_paint_yellow` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) (tinted `concrete_rough`) |
 | `kerb_paint_black` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) (tinted `concrete_rough`) |
+| `plaster_ext_cream` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
+| `plaster_ext_pink` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
+| `plaster_ext_blue` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
+| `plaster_ext_mint` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |

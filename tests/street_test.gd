@@ -231,6 +231,25 @@ func _test_kerbs() -> void:
 	await frames(3)
 	await walk_to(_player, Vector3(30, 0, 15.2), "along the drain-cover slabs by Maya's compound (joints don't snag)")
 	check(absf(_player.global_position.y) < 0.01, "still at pavement height after the drain slabs (y %.3f)" % _player.global_position.y)
+	section("Facade kit")
+	var facades := _level.get_node("Street/Facades")
+	var kinds := {}
+	for bay in facades.get_children():
+		var scene_file := bay.scene_file_path.get_file().get_basename()        # Facade_<Colour>_<Kind>
+		var kind := scene_file.split("_", true, 2)[2] if scene_file.begins_with("Facade_") else "?"
+		kinds[kind] = int(kinds.get(kind, 0)) + 1
+	check(facades.get_child_count() > 400 and kinds.has_all(["Window", "Window_Lit", "Balcony", "Door", "Shop", "Plain"]),
+		"street frontages are faced with the Blender facade kit (%d bays: %s)" % [facades.get_child_count(), kinds])
+	# A ground-floor window: the grill at the front of the recess stops you, not the glass behind it.
+	var window := facades.get_node("WestBlock1_n0_0") as Node3D
+	var centre := window.global_transform * Vector3(1.5, 0, 0)
+	teleport(_player, Vector3(centre.x, 0.02, 24.0), PI)
+	await frames(3)
+	Input.action_press(&"move_forward")
+	await seconds(2.0)
+	Input.action_release(&"move_forward")
+	check(_player.global_position.z < 25.2 - 0.25 and _player.global_position.z > 24.8,
+		"walking into a ground-floor window stops at its grill (z %.3f; facade 25.2, glass 25.34)" % _player.global_position.z)
 
 
 ## The whole loop with real input: back road -> west lane -> main road past

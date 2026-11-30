@@ -1,0 +1,606 @@
+{
+	"_comment": "Expected values for every facade kit piece, written from the street greybox (storey 3 m, bay 3 m, facade slot 0.3 m deep; windows 1.2 x 1.2 at 0.9 sill; shop shutters 2.6 x 2.7) and the brief's Indian details (sunshade 0.45 m, balcony 0.9 m deep with 0.12 m slab, door hood 0.6 m, signboard 0.05 m), NOT generated from the assets. Blender axes (X along the facade, Y behind = into the building, Z up), metres.",
+	"blend": "art_source/blender/facade/facade_kit.blend",
+	"glb_dir": "res://assets/models/facade",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.001,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Facade_Cream_Window": {
+			"objects": [
+				"Facade_Cream_Window_COL",
+				"Facade_Cream_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Window_Lit": {
+			"objects": [
+				"Facade_Cream_Window_Lit_COL",
+				"Facade_Cream_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Balcony": {
+			"objects": [
+				"Facade_Cream_Balcony_COL",
+				"Facade_Cream_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Door": {
+			"objects": [
+				"Facade_Cream_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Shop": {
+			"objects": [
+				"Facade_Cream_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Plain": {
+			"objects": [
+				"Facade_Cream_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		},
+		"Facade_Pink_Window": {
+			"objects": [
+				"Facade_Pink_Window_COL",
+				"Facade_Pink_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Window_Lit": {
+			"objects": [
+				"Facade_Pink_Window_Lit_COL",
+				"Facade_Pink_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Balcony": {
+			"objects": [
+				"Facade_Pink_Balcony_COL",
+				"Facade_Pink_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Door": {
+			"objects": [
+				"Facade_Pink_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Shop": {
+			"objects": [
+				"Facade_Pink_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Plain": {
+			"objects": [
+				"Facade_Pink_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		},
+		"Facade_Blue_Window": {
+			"objects": [
+				"Facade_Blue_Window_COL",
+				"Facade_Blue_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Window_Lit": {
+			"objects": [
+				"Facade_Blue_Window_Lit_COL",
+				"Facade_Blue_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Balcony": {
+			"objects": [
+				"Facade_Blue_Balcony_COL",
+				"Facade_Blue_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Door": {
+			"objects": [
+				"Facade_Blue_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Shop": {
+			"objects": [
+				"Facade_Blue_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Plain": {
+			"objects": [
+				"Facade_Blue_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		},
+		"Facade_Mint_Window": {
+			"objects": [
+				"Facade_Mint_Window_COL",
+				"Facade_Mint_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Window_Lit": {
+			"objects": [
+				"Facade_Mint_Window_Lit_COL",
+				"Facade_Mint_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Balcony": {
+			"objects": [
+				"Facade_Mint_Balcony_COL",
+				"Facade_Mint_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Door": {
+			"objects": [
+				"Facade_Mint_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Shop": {
+			"objects": [
+				"Facade_Mint_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Plain": {
+			"objects": [
+				"Facade_Mint_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		}
+	}
+}

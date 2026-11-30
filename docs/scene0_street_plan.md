@@ -67,7 +67,8 @@ Flags: `message_received`, `message_read`.
 2. **Phone message system + prologue beat** (built 1 Dec 2026).
 3. **Blender street kit**: road/pavement/kerb/manhole/drain modules (batch 1
    built 1 Dec 2026: 12 pieces, laid as the street's ground; see PROGRESS.md).
-4. **Facade + shopfront kit**: residential bays, balconies, rolling shutters.
+4. **Facade + shopfront kit**: residential bays, balconies, rolling shutters
+   (built 1 Dec 2026: 24 bays, 435 placed; plus the 3D phone in hand).
 5. **Props + lighting**: streetlights, electric poles + cables, parked
    motorcycles/cars/auto-rickshaw, trees, drains, signage, clutter; lit
    windows; night lighting pass.

@@ -12,7 +12,7 @@ const SPEC_DIR := "res://tests/specs"
 
 func _ready() -> void:
 	var files := Array(DirAccess.get_files_at(SPEC_DIR)).filter(func(f: String) -> bool: return f.ends_with(".json"))
-	check(files.size() >= 2, "kit specs found: %s" % [files])
+	check(files.size() >= 3, "kit specs found: %s" % [files])
 	for file: String in files:
 		var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s" % [SPEC_DIR, file]))
 		var tolerance: float = spec.tolerance_m
@@ -72,7 +72,10 @@ func _validate(piece: String, p: Dictionary, dir: String, tolerance: float) -> v
 
 	var shapes := scene.find_children("*", "CollisionShape3D", true, false).filter(
 		func(s: CollisionShape3D) -> bool: return s.shape != null and s.get_parent() is StaticBody3D)
-	check(not shapes.is_empty(), "%s: collision geometry is present" % piece)
+	if p.collision == "NONE":
+		check(shapes.is_empty(), "%s: hand-held prop has no collision" % piece)
+	else:
+		check(not shapes.is_empty(), "%s: collision geometry is present" % piece)
 	# Explicit exceptions must arrive tagged, so the collision audit knows.
 	var untagged := []
 	for node: Node in scene.find_children("*", "", true, false):

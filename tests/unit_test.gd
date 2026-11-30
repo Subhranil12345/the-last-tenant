@@ -91,6 +91,20 @@ func _player_tests() -> void:
 	check(light.is_on != was_on and light.visible == light.is_on, "flashlight key toggles the light")
 	if not light.is_on:
 		await _press(&"flashlight")
+	var held := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
+	await seconds(0.6)
+	check(held.visible and held.pose == HeldPhone.Pose.TORCH and held.is_settled(),
+		"flashlight on: the 3D phone is out, held low on the right (torch pose)")
+	check(light.global_position.distance_to(held.led.global_position) < 0.001
+		and light.global_basis.z.dot(held.led.global_basis.z) > 0.9999,
+		"the light comes from the LED on the phone's back, pointing where the phone points")
+	var reach := 0.0
+	for mesh: MeshInstance3D in held.find_children("*", "MeshInstance3D", true, false):
+		var box := mesh.global_transform * mesh.get_aabb()
+		for i in 8:
+			var corner := box.get_endpoint(i) - _player.camera.global_position
+			reach = maxf(reach, Vector2(corner.x, corner.z).length())
+	check(reach < 0.29, "the held phone stays inside the player's 0.3 m capsule (farthest corner %.3f m), so it never pokes into walls" % reach)
 	var energies: Array[float] = []
 	light.flicker(0.6)
 	for i in 20:
@@ -102,6 +116,11 @@ func _player_tests() -> void:
 	light.player_can_toggle = false
 	await _press(&"flashlight")
 	check(light.is_on, "story can stop the player toggling the flashlight")
+	light.player_can_toggle = true
+	await _press(&"flashlight")
+	await seconds(0.8)
+	check(not light.is_on and held.pose == HeldPhone.Pose.POCKET and not held.visible,
+		"flashlight off: the phone goes back in the pocket (out of view)")
 
 
 # --- Interaction -------------------------------------------------------------

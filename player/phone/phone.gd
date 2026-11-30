@@ -6,6 +6,10 @@ extends CanvasLayer
 ## message arrives (receive()) and what reading it means (`closed`). While the
 ## phone is up the player can't move or look: he's reading. {phone} takes it
 ## out (once there is a message) and puts it away; {interact} also puts it away.
+##
+## The thread is a UI rendered offscreen (ScreenViewport) onto the screen of
+## the 3D phone in his hand (HeldPhone), raised in front of his eyes. The
+## notification banner and the key hint stay flat on the HUD.
 
 signal message_received(message: PhoneMessage)
 signal opened
@@ -14,10 +18,12 @@ signal closed
 const LOCK_REASON := &"phone"
 const FADE_SECONDS := 0.25
 const BUBBLE_COLOR := Color(0.17, 0.18, 0.2, 1.0)
-const BUBBLE_FONT_SIZE := 23
+const BUBBLE_FONT_SIZE := 34
 
 ## Whose controls the phone takes while it's up.
 @export var player: Player
+## The 3D phone in his hand that shows the screen.
+@export var held_phone: HeldPhone
 ## Vibration. Empty = a placeholder buzz generated in code (no recording yet).
 @export var buzz_sound: AudioStream
 
@@ -33,18 +39,19 @@ var _tweens: Dictionary[Control, Tween] = {}
 @onready var _banner_sender: Label = %BannerSender
 @onready var _banner_preview: Label = %BannerPreview
 @onready var _banner_hint: Label = %BannerHint
-@onready var _screen: Control = $Screen
+@onready var _viewport: SubViewport = $ScreenViewport
+@onready var _read_hint: Label = %ReadHint
 @onready var _clock: Label = %Clock
 @onready var _contact: Label = %Contact
 @onready var _thread: VBoxContainer = %Thread
-@onready var _screen_hint: Label = %ScreenHint
 
 
 func _ready() -> void:
 	_buzz.stream = buzz_sound if buzz_sound else _make_buzz()
-	for control: Control in [_banner, _screen]:
+	for control: Control in [_banner, _read_hint]:
 		control.visible = false
 		control.modulate.a = 0.0
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 ## A new message: vibrate and show the banner until it's read.
@@ -73,8 +80,11 @@ func open() -> bool:
 	has_unread = false
 	player.lock_input(LOCK_REASON)
 	_show_thread(messages.back())
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	held_phone.set_reading(true, _viewport.get_texture())
+	_read_hint.text = InputHints.format("{phone}  Put away")
 	_fade(_banner, false)
-	_fade(_screen, true)
+	_fade(_read_hint, true)
 	opened.emit()
 	return true
 
@@ -84,7 +94,9 @@ func close() -> void:
 		return
 	is_open = false
 	player.unlock_input(LOCK_REASON)
-	_fade(_screen, false)
+	held_phone.set_reading(false)
+	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_fade(_read_hint, false)
 	closed.emit()
 
 
@@ -111,16 +123,15 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_thread(message: PhoneMessage) -> void:
 	_contact.text = message.sender
 	_clock.text = message.time_text
-	_screen_hint.text = InputHints.format("{phone}  Put away")
 	for child in _thread.get_children():
 		_thread.remove_child(child)
 		child.queue_free()
 	var style := StyleBoxFlat.new()
 	style.bg_color = BUBBLE_COLOR
-	style.set_corner_radius_all(18)
-	style.set_content_margin_all(14)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
+	style.set_corner_radius_all(26)
+	style.set_content_margin_all(20)
+	style.content_margin_left = 24
+	style.content_margin_right = 24
 	for text in message.bubbles:
 		var bubble := PanelContainer.new()
 		bubble.add_theme_stylebox_override(&"panel", style)
@@ -133,7 +144,7 @@ func _show_thread(message: PhoneMessage) -> void:
 		_thread.add_child(bubble)
 	var time := Label.new()
 	time.text = message.time_text
-	time.add_theme_font_size_override(&"font_size", 16)
+	time.add_theme_font_size_override(&"font_size", 24)
 	time.add_theme_color_override(&"font_color", Color(0.55, 0.56, 0.6))
 	_thread.add_child(time)
 
