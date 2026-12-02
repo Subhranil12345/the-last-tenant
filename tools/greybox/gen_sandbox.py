@@ -23,7 +23,7 @@ ext = [
     ("Script", "res://levels/sandbox/sandbox.gd", "1_level"),
     ("PackedScene", "res://player/player.tscn", "2_player"),
     ("PackedScene", "res://props/door/door.tscn", "3_door"),
-    ("PackedScene", "res://props/radio/haunted_radio.tscn", "4_radio"),
+    ("PackedScene", "res://props/tv/haunted_tv.tscn", "4_tv"),
     ("PackedScene", "res://props/necklace/necklace_pickup.tscn", "5_necklace"),
     ("Script", "res://story/story_trigger.gd", "6_trigger"),
     ("Script", "res://story/dialogue_line.gd", "7_line"),
@@ -233,10 +233,10 @@ w('text = "307"')
 w("font_size = 64")
 w("modulate = Color(0.8, 0.75, 0.6, 1)")
 w("")
-w('[node name="Radio" parent="." instance=ExtResource("4_radio")]')
+w('[node name="TV" parent="." instance=ExtResource("4_tv")]')
 w(f"position = {v3(3.4, 3, -19.2)}")
 w(f"rotation = {v3(0, -2.08, 0)}")
-w('switched_off_flag = &"radio_switched_off"')
+w('switched_off_flag = &"tv_switched_off"')
 w("")
 w('[node name="Necklace" parent="." instance=ExtResource("5_necklace")]')
 w(f"position = {v3(4.75, 3, -22.9)}")

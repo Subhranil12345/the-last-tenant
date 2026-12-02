@@ -85,9 +85,9 @@ Flags: `message_received`, `message_read`.
 | Ground | Road_7x4m, Road_Junction_T, Lane_6x4m, Pavement_2x2m (with kerb), Pavement_Corner, Kerb_Ramp (crossing), Manhole_Cover, Drain_Cover_Slab | exact (`_COL`) + kerb proxies |
 | Facades | Facade_Bay_3m (plain), Facade_Bay_Window (grill + chajja sunshade), Facade_Bay_Balcony (railing), Facade_Parapet, Facade_Corner, Compound_Wall_2m, Compound_Gate (closed) | exact / box |
 | Shops | Shopfront_Shutter_3m (rolling shutter, closed), Shop_Signboard (generic, no real brands) | box |
-| Lighting | Streetlight_Pole (sodium), Window_Lit (emissive insert) | trunk cylinder |
-| Utilities | Electric_Pole (concrete, crossarm), Electric_Pole_Transformer, Cable_Span (generated catenary) | pole cylinder; cables `visual_only` (overhead) |
-| Vehicles | Motorcycle_A/B, Car_Hatchback, Auto_Rickshaw (all generic, unbranded) | simplified convex boxes |
+| Lighting | Streetlight_Lamp (sodium head on the pole arms and wall brackets), Window_Lit (emissive insert) | none (overhead) |
+| Utilities | Electric_Pole_Light (tapered concrete, crossarm, sodium lamp arm), Streetlight_Bracket (wall-mounted, back road/lanes), junction/switch boxes + utility cabinets (Poly Haven), overhead cables (generated: power lines, loose bundles, service drops) | pole `_COL`; cabinets box; cables `visual_only` (overhead, all above 4 m) |
+| Vehicles | Car_Covered (Poly Haven, under a dust cover), Motorcycle_Commuter, Scooter_Commuter, Auto_Rickshaw (all generic, unbranded) | simplified convex boxes |
 | Vegetation | Tree_Neem (trunk + canopy), Tree_Guard (iron), Potted_Plants | trunk/guard; canopy `visual_only` |
 | Clutter | Dustbin, No_Parking_Sign, Street_Name_Board, Water_Tank (roof), AC_Unit, Dish_Antenna, Laundry_Line | box / `visual_only` if overhead |
 

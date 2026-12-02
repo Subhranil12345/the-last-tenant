@@ -601,6 +601,453 @@
 				"iron_painted_rusty"
 			],
 			"max_tris": 300
+		},
+		"Facade_Ochre_Window": {
+			"objects": [
+				"Facade_Ochre_Window_COL",
+				"Facade_Ochre_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Window": {
+			"objects": [
+				"Facade_Cement_Window_COL",
+				"Facade_Cement_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Window": {
+			"objects": [
+				"Facade_Brick_Window_COL",
+				"Facade_Brick_Window_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Window_Lit": {
+			"objects": [
+				"Facade_Ochre_Window_Lit_COL",
+				"Facade_Ochre_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Window_Lit": {
+			"objects": [
+				"Facade_Cement_Window_Lit_COL",
+				"Facade_Cement_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Window_Lit": {
+			"objects": [
+				"Facade_Brick_Window_Lit_COL",
+				"Facade_Brick_Window_Lit_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_lit_warm"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Balcony": {
+			"objects": [
+				"Facade_Ochre_Balcony_COL",
+				"Facade_Ochre_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Balcony": {
+			"objects": [
+				"Facade_Cement_Balcony_COL",
+				"Facade_Cement_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Balcony": {
+			"objects": [
+				"Facade_Brick_Balcony_COL",
+				"Facade_Brick_Balcony_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.9,
+					-0.12
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Door": {
+			"objects": [
+				"Facade_Ochre_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Door": {
+			"objects": [
+				"Facade_Cement_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Door": {
+			"objects": [
+				"Facade_Brick_Door_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.6,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Shop": {
+			"objects": [
+				"Facade_Ochre_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Shop": {
+			"objects": [
+				"Facade_Cement_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Shop": {
+			"objects": [
+				"Facade_Brick_Shop_COL"
+			],
+			"bounds": [
+				[
+					0,
+					-0.05,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"iron_painted_rusty",
+				"signboard_paint"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Plain": {
+			"objects": [
+				"Facade_Ochre_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		},
+		"Facade_Cement_Plain": {
+			"objects": [
+				"Facade_Cement_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
+		},
+		"Facade_Brick_Plain": {
+			"objects": [
+				"Facade_Brick_Plain_COL"
+			],
+			"bounds": [
+				[
+					0,
+					0,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"iron_painted_rusty"
+			],
+			"max_tris": 300
 		}
 	}
 }

@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interaction/examine_item.gd" id="1_examine"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://props/decor/job_sheet_model.tscn" id="3_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_body"]
+size = Vector3(0.2286, 0.042, 0.3366)
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.29, 0.1, 0.4)
+
+[node name="JobSheet" type="Node3D" node_paths=PackedStringArray("held_visual")]
+script = ExtResource("1_examine")
+held_visual = NodePath("Body/Model")
+metadata/_doc = "A clipboard with a job sheet on it, lying on a table or a shelf (household kit Clipboard plus a sheet of paper), which can be picked up, looked at and put back (ExamineItem: set `item`). Origin = middle of the board's underside on the surface; the clip is at -Z, so the sheet reads upright from +Z. [Placeholder paper: tools/textures/make_placeholder_papers.py. What the sheet says is the owner's decision.]"
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Model" parent="Body" instance=ExtResource("3_model")]
+position = Vector3(0, 0.0025, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.021, 0)
+shape = SubResource("BoxShape_body")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.025, 0)
+script = ExtResource("2_interactable")
+prompt = "Look at"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape_interact")

@@ -1,0 +1,15 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/plastic_crate_02/plastic_crate_02_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/plastic_crate_02/plastic_crate_02_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/plastic_crate_02/plastic_crate_02_normal.jpg" id="3_normal"]
+
+[resource]
+resource_name = "plastic_crate_02"
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_color = Color(1, 0.408163, 0, 1)
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("2_orm")
+normal_enabled = true
+normal_texture = ExtResource("3_normal")

@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_enamel"]
+resource_name = "tube_batten_enamel"
+albedo_color = Color(0.82, 0.8, 0.74, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_tube"]
+resource_name = "tube_glow"
+albedo_color = Color(0.9, 0.95, 0.92, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.86, 1, 0.9, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_end"]
+resource_name = "tube_end_blackened"
+albedo_color = Color(0.16, 0.15, 0.14, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="Mesh_batten"]
+material = SubResource("Mat_enamel")
+size = Vector3(1.22, 0.032, 0.045)
+
+[sub_resource type="BoxMesh" id="Mesh_cap"]
+material = SubResource("Mat_enamel")
+size = Vector3(0.03, 0.03, 0.038)
+
+[sub_resource type="CylinderMesh" id="Mesh_tube"]
+top_radius = 0.013
+bottom_radius = 0.013
+height = 1.15
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_end"]
+material = SubResource("Mat_end")
+top_radius = 0.0145
+bottom_radius = 0.0145
+height = 0.034
+radial_segments = 12
+rings = 1
+
+[node name="TubeLight" type="Node3D"]
+metadata/_edit_group_ = true
+metadata/_doc = "Ceiling tube-light batten (bare T8 tube, blackened ends). Origin = ceiling surface; the tube runs along X. Visual only: the light is a PoweredLight whose lit_mesh is Tube."
+
+[node name="Batten" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.019, 0)
+mesh = SubResource("Mesh_batten")
+
+[node name="CapL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.59, -0.05, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="CapR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.59, -0.05, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="Tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.052, 0)
+mesh = SubResource("Mesh_tube")
+material_override = SubResource("Mat_tube")
+cast_shadow = 0
+
+[node name="EndL" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.555, -0.052, 0)
+mesh = SubResource("Mesh_end")
+cast_shadow = 0
+
+[node name="EndR" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.555, -0.052, 0)
+mesh = SubResource("Mesh_end")
+cast_shadow = 0

@@ -26,7 +26,7 @@ func _ready() -> void:
 	await _test_stairs_follow_steps()
 	await _test_interactor_ray()
 	await _test_door_breach()
-	await _test_radio_restarts()
+	await _test_tv_restarts()
 	await _test_necklace_pickup()
 
 	finish()
@@ -94,11 +94,16 @@ func _test_stairs_follow_steps() -> void:
 
 
 func _test_movement() -> void:
+	# One second of game time, counted in physics ticks: a timer would also
+	# count the frame the audits above just spent, and he'd get nowhere in it.
+	# The distance is judged against his walk speed (it includes speeding up).
 	var start := _player.global_position
 	Input.action_press(&"move_forward")
-	await seconds(1.0)
+	await frames(roundi(Engine.physics_ticks_per_second / Engine.time_scale))
 	Input.action_release(&"move_forward")
-	check(_player.global_position.z < start.z - 1.0, "player walks forward (-Z)")
+	var moved := start.z - _player.global_position.z
+	check(moved > 0.7 * _player.walk_speed and moved < 1.05 * _player.walk_speed,
+		"player walks forward (-Z): %.2f m in a second at walk speed %.2f m/s" % [moved, _player.walk_speed])
 	check(not _player.is_sprinting, "sprint is locked before the scream")
 
 
@@ -145,14 +150,14 @@ func _test_door_breach() -> void:
 	check(GameState.has_flag(StoryFlags.DOOR_307_BREACHED), "breach sets door_307_breached")
 
 
-func _test_radio_restarts() -> void:
-	var radio: HauntedRadio = _level.get_node("Radio")
-	check(radio.is_on, "radio starts on")
-	radio.get_node("Interactable").interact(_player)
-	check(not radio.is_on, "player can switch the radio off")
-	check(GameState.has_flag(StoryFlags.RADIO_SWITCHED_OFF), "switching off sets radio_switched_off")
-	await seconds(radio.restart_delay.y + 0.5)
-	check(radio.is_on, "radio switches itself back on")
+func _test_tv_restarts() -> void:
+	var tv: HauntedTV = _level.get_node("TV")
+	check(tv.is_on, "TV starts on")
+	tv.get_node("Interactable").interact(_player)
+	check(not tv.is_on, "player can switch the TV off")
+	check(GameState.has_flag(StoryFlags.TV_SWITCHED_OFF), "switching off sets tv_switched_off")
+	await seconds(tv.restart_delay.y + 0.5)
+	check(tv.is_on, "TV switches itself back on")
 
 
 func _test_necklace_pickup() -> void:

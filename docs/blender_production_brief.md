@@ -34,7 +34,7 @@ Realistic, slightly neglected Indian residential architecture: aged painted plas
 ### 3. Modeling workflow (collections)
 - Architecture/: Walls, Floors, Ceilings, Doors, Windows, Pillars, Staircases, Railings
 - Environment/: Lobby, Corridor, Apartment_307, Basement, Generator_Room
-- Props/: Security_Desk, Security_Chair, Radio, Necklace, Generator_Key, Bed, Wardrobe, Electrical_Panel, Generator
+- Props/: Security_Desk, Security_Chair, TV (CRT, haunted), Necklace, Generator_Key, Bed, Wardrobe, Electrical_Panel, Generator
 
 ### 4. Collision requirements
 Every visible asset must have collision geometry, matching the visible geometry within 1 cm. Simplified collision meshes where appropriate, provided the silhouette remains accurate. Name collision objects with the suffix _COL. No gaps, floating surfaces or invisible obstacles. The staircase keeps the approved smooth-ramp collision approach.

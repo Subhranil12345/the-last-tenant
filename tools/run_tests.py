@@ -10,6 +10,9 @@ Rules (from docs/testing_requirements.md):
   * A crash, hang (timeout), non-zero exit or any "SCRIPT ERROR" is a FAIL,
     even if the individual checks printed "ok".
   * SKIP lines (features not built yet) are listed, never counted as passes.
+
+Every suite's full output is kept in test_reports/raw/<suite>.log (overwritten
+by the next run), so a crash that prints nothing in the report can be read.
 """
 import json
 import os
@@ -88,6 +91,11 @@ def run(label, cmd, timeout):
         result["error"] = "script errors: " + " | ".join(script_errors[:3])
     if code not in (0, None) and not result["error"] and result["fail"] == 0:
         result["error"] = f"exited with code {code} but reported no failures"
+    raw = REPORTS / "raw" / (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") + ".log")
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    raw.write_text(f"exit code: {code}\n{out}", encoding="utf-8", newline="\n")
+    if result["error"]:
+        result["error"] += f" (output kept in {raw.relative_to(ROOT).as_posix()})"
     return result
 
 

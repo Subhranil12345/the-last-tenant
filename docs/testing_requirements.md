@@ -19,7 +19,7 @@ After GLB export, run automated tests in Godot. Validate: every exported GLB can
 Player: walking and sprinting; sprint locked before the scream event; sprint unlocked after the scream event; flashlight toggle and flicker.
 Interaction: works within the allowed range; fails when looking away; objects cannot be picked up twice; invalid interactions do not change story state.
 Story: flags are set correctly; objectives update in the correct order; optional encounters do not block progression.
-Props: radio switches off and turns back on; necklace can be inspected and collected; generator key unlocks the correct door; door-breaking requires sufficient rapid input.
+Props: the TV switches off and turns back on (the haunted object in 307; it replaced the GDD radio); necklace can be inspected and collected; generator key unlocks the correct door; door-breaking requires sufficient rapid input.
 
 ### D. Collision and Navigation Tests
 Automated collision checks for all environment assets: visible floors must have matching collision; staircase collision must use the approved smooth ramp; no unintended gaps between modular wall sections; no collision geometry floating above or below the visible surface; doorways must remain traversable; player must not become trapped in walls or props. Maintain the existing 1 cm collision tolerance. Automated checks must be supplemented by an actual in-game walk test.

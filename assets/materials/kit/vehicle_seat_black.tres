@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_rexine/fabric_rexine_albedo.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_rexine/fabric_rexine_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/fabric_rexine/fabric_rexine_normal.jpg" id="3_normal"]
+
+[resource]
+resource_name = "vehicle_seat_black"
+albedo_color = Color(0.16, 0.15, 0.15, 1)
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("2_orm")
+normal_enabled = true
+normal_texture = ExtResource("3_normal")
+uv1_scale = Vector3(2.0, 2.0, 2.0)

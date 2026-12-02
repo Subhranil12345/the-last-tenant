@@ -44,9 +44,10 @@ Feature-based: each scene lives next to its script.
 ```
 autoload/        Global services (see below)
 player/          Player controller, phone flashlight, item inspector
-interaction/     Interactable, Interactor (camera ray), PickupItem
+interaction/     Interactable, Interactor (camera ray), PickupItem (taken),
+                 ExamineItem (looked at and put back)
 story/           DialogueLine, ItemData, StoryFlags, StoryTrigger; items/*.tres
-props/           Reusable world objects: door/, radio/, necklace/, lights/
+props/           Reusable world objects: door/, tv/, necklace/, lights/, decor/
 levels/          One folder per level; sandbox/ is the Phase 0 test level
 ui/              HUD, pause menu, input hints (game_ui.tscn is an autoload)
 assets/          Imported, game-ready assets: models/ (.glb), textures/,
@@ -57,8 +58,11 @@ docs/            NOT imported by Godot: design docs, pipeline notes
 tests/           Headless tests (smoke test, kit test, CollisionAudit)
 addons/          kit_import: post-import rules for Blender assets
 tools/           NOT imported by Godot: blender/ (kit build scripts),
-                 textures/ (CC0 fetch + material generation), godot/,
-                 levels/ and greybox/ (level generators)
+                 textures/ (CC0 fetch + material generation), models/
+                 (CC0 Poly Haven furniture fetch), godot/,
+                 levels/ and greybox/ (level generators), debug/ (runs
+                 Godot under a small debugger when it crashes or hangs
+                 without a word)
 ```
 
 ### Autoloads
@@ -83,14 +87,16 @@ tools/           NOT imported by Godot: blender/ (kit build scripts),
 ## Roadmap
 
 - [x] **Phase 0 — Core feel.** Controller, flashlight, interaction, inspection,
-  subtitles/self-talk, door breach, haunted radio, powered lights, story
+  subtitles/self-talk, door breach, haunted TV, powered lights, story
   triggers, pause/settings. Sandbox rehearses Part I scenes 2–3.
 - [ ] **Phase 1 — Full greybox flow.** *In progress.* The building is blocked
   out (`tools/greybox/gen_building.py`): ground + 4 floors + basement, dog-leg
   stairs (1.4 m), 1.6 m corridors with 8 flats per floor (307 last on the street
   side), lift, lobby, yard, compound gate, street. Scenes 1–3 are playable in it.
+  Four more flats can be walked into (103, 203, 303, 305) and every floor has its
+  own walls and lamps: [`docs/interior_expansion_plan.md`](docs/interior_expansion_plan.md).
   Remaining: Scenes 4–12 (needs the open story decisions), then time a playthrough.
-- [ ] **Phase 2 — Audio pass.** Footstep direction, radio broadcast, laughter
+- [ ] **Phase 2 — Audio pass.** Footstep direction, TV broadcast, laughter
   approach, deliberate silence.
 - [ ] **Phase 3 — Art pass.** Blender modular kit (see
   [`docs/blender_pipeline.md`](docs/blender_pipeline.md)), lighting.

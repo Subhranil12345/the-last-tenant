@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://levels/sandbox/sandbox.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://props/door/door.tscn" id="3_door"]
-[ext_resource type="PackedScene" path="res://props/radio/haunted_radio.tscn" id="4_radio"]
+[ext_resource type="PackedScene" path="res://props/tv/haunted_tv.tscn" id="4_tv"]
 [ext_resource type="PackedScene" path="res://props/necklace/necklace_pickup.tscn" id="5_necklace"]
 [ext_resource type="Script" path="res://story/story_trigger.gd" id="6_trigger"]
 [ext_resource type="Script" path="res://story/dialogue_line.gd" id="7_line"]
@@ -389,10 +389,10 @@ text = "307"
 font_size = 64
 modulate = Color(0.8, 0.75, 0.6, 1)
 
-[node name="Radio" parent="." instance=ExtResource("4_radio")]
+[node name="TV" parent="." instance=ExtResource("4_tv")]
 position = Vector3(3.4, 3, -19.2)
 rotation = Vector3(0, -2.08, 0)
-switched_off_flag = &"radio_switched_off"
+switched_off_flag = &"tv_switched_off"
 
 [node name="Necklace" parent="." instance=ExtResource("5_necklace")]
 position = Vector3(4.75, 3, -22.9)

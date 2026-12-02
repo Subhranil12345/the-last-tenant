@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interaction/examine_item.gd" id="1_examine"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Frame_Standing.glb" id="3_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_body"]
+size = Vector3(0.2008, 0.2497, 0.1003)
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.26, 0.31, 0.16)
+
+[node name="StandingPhoto" type="Node3D" node_paths=PackedStringArray("held_visual")]
+script = ExtResource("1_examine")
+held_visual = NodePath("Body/Model")
+metadata/_doc = "A framed photograph standing on a table or a shelf (household kit Frame_Standing), which can be picked up, looked at and put back (ExamineItem: set `item`). Origin = middle of its foot on the surface; it faces +Z. [Placeholder print: tools/textures/make_placeholder_photos.py. Whose photograph it is is the owner's decision.]"
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Model" parent="Body" instance=ExtResource("3_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+position = Vector3(0, 0.12485, 0)
+shape = SubResource("BoxShape_body")
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, 0.125, 0)
+script = ExtResource("2_interactable")
+prompt = "Look at"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape_interact")

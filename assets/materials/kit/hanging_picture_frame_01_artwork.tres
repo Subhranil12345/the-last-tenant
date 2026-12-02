@@ -1,0 +1,11 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/hanging_picture_frame_01_artwork/hanging_picture_frame_01_artwork_albedo.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/hanging_picture_frame_01_artwork/hanging_picture_frame_01_artwork_orm.jpg" id="2_orm"]
+
+[resource]
+resource_name = "hanging_picture_frame_01_artwork"
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("2_orm")

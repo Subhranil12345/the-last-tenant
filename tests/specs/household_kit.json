@@ -1,0 +1,725 @@
+{
+ "_comment": "Expected values for every household kit piece. The meshes are CC0 Poly Haven models (assets/models/household/CREDITS.md). Written by tools/models/write_kit_spec.py from the SOURCE glTF files (vertex positions through the node transforms, source triangle counts, the fetch script's material names), NOT read from the built assets. Blender axes (X width, Y depth, Z up), metres. Pivot: floor pieces = centre of the footprint on the ground (a piece in the build script's LIFTS stands that much clear of it); wall pieces = centre of the back, on the wall plane (they stand out toward -Y = Godot +Z). Colliders are convex hulls (of the parts, or one around a small piece) or the exact bounding box (COLONLY), so the collider's bounds match the visuals.",
+ "blend": "art_source/blender/household/household_kit.blend",
+ "glb_dir": "res://assets/models/household",
+ "material_library": "assets/materials/kit",
+ "tolerance_m": 0.0005,
+ "collision_tolerance_m": 0.01,
+ "pieces": {
+  "Daybed_Cane": {
+   "objects": [
+    "Daybed_Cane",
+    "Daybed_Cane_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.98628,
+     -0.42739,
+     0.0
+    ],
+    [
+     0.98628,
+     0.42739,
+     1.12735
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "vintage_day_bed"
+   ],
+   "max_tris": 2800
+  },
+  "Sofa_Painted": {
+   "objects": [
+    "Sofa_Painted",
+    "Sofa_Painted_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -1.22586,
+     -0.39366,
+     0.0
+    ],
+    [
+     1.22586,
+     0.39366,
+     1.28103
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_sofa"
+   ],
+   "max_tris": 5900
+  },
+  "Chair_Rocking": {
+   "objects": [
+    "Chair_Rocking",
+    "Chair_Rocking_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.35406,
+     -0.41674,
+     0.0
+    ],
+    [
+     0.35406,
+     0.41674,
+     0.99493
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "rockingchair_01"
+   ],
+   "max_tris": 11900
+  },
+  "Bookshelf_Worn": {
+   "objects": [
+    "Bookshelf_Worn",
+    "Bookshelf_Worn_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.68698,
+     -0.29065,
+     0.0
+    ],
+    [
+     0.68698,
+     0.29065,
+     2.06344
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_bookshelf_worn"
+   ],
+   "max_tris": 10200
+  },
+  "Suitcase_Plain": {
+   "objects": [
+    "Suitcase_Plain",
+    "Suitcase_Plain_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.34689,
+     -0.11959,
+     0.0
+    ],
+    [
+     0.34689,
+     0.11959,
+     0.56791
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "vintage_suitcase_01"
+   ],
+   "max_tris": 8300
+  },
+  "Frame_Standing": {
+   "objects": [
+    "Frame_Standing"
+   ],
+   "bounds": [
+    [
+     -0.1004,
+     -0.05014,
+     0.0
+    ],
+    [
+     0.1004,
+     0.05014,
+     0.24966
+    ]
+   ],
+   "collision": "NONE",
+   "materials": [
+    "standing_picture_frame_01_glass",
+    "standing_picture_frame_01_artwork",
+    "standing_picture_frame_01"
+   ],
+   "max_tris": 1700
+  },
+  "Clock_Alarm": {
+   "objects": [
+    "Clock_Alarm",
+    "Clock_Alarm_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.06583,
+     -0.03337,
+     0.0
+    ],
+    [
+     0.06583,
+     0.03337,
+     0.17416
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "alarm_clock_01",
+    "alarm_clock_01_glass"
+   ],
+   "max_tris": 9000
+  },
+  "Kettle_Old": {
+   "objects": [
+    "Kettle_Old",
+    "Kettle_Old_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.16045,
+     -0.12428,
+     0.0
+    ],
+    [
+     0.16045,
+     0.12428,
+     0.30474
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "vintage_electric_kettle",
+    "vintage_electric_kettle_glass"
+   ],
+   "max_tris": 14900
+  },
+  "Pot_Brass_Lidded": {
+   "objects": [
+    "Pot_Brass_Lidded",
+    "Pot_Brass_Lidded_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.15097,
+     -0.15085,
+     0.0
+    ],
+    [
+     0.15097,
+     0.15085,
+     0.29095
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "brass_pot_01"
+   ],
+   "max_tris": 3800
+  },
+  "Pot_Brass_Open": {
+   "objects": [
+    "Pot_Brass_Open",
+    "Pot_Brass_Open_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.18333,
+     -0.15115,
+     0.0
+    ],
+    [
+     0.18333,
+     0.15115,
+     0.10855
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "brass_pot_02"
+   ],
+   "max_tris": 3400
+  },
+  "Pan_Brass": {
+   "objects": [
+    "Pan_Brass",
+    "Pan_Brass_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.09564,
+     -0.22483,
+     0.0
+    ],
+    [
+     0.09564,
+     0.22483,
+     0.05251
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "brass_pan_01"
+   ],
+   "max_tris": 4400
+  },
+  "Bottle_Gallon": {
+   "objects": [
+    "Bottle_Gallon",
+    "Bottle_Gallon_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.08314,
+     -0.06318,
+     0.0
+    ],
+    [
+     0.08314,
+     0.06318,
+     0.27449
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "plastic_bottle_gallon"
+   ],
+   "max_tris": 13800
+  },
+  "Basket_Wicker": {
+   "objects": [
+    "Basket_Wicker",
+    "Basket_Wicker_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.19161,
+     -0.14751,
+     0.0
+    ],
+    [
+     0.19161,
+     0.14751,
+     0.11742
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wicker_basket_01"
+   ],
+   "max_tris": 22300
+  },
+  "Board_Cutting": {
+   "objects": [
+    "Board_Cutting",
+    "Board_Cutting_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.22494,
+     -0.12333,
+     0.0
+    ],
+    [
+     0.22494,
+     0.12333,
+     0.04125
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_cutting_board"
+   ],
+   "max_tris": 3600
+  },
+  "Toolbox_Metal": {
+   "objects": [
+    "Toolbox_Metal",
+    "Toolbox_Metal_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.2,
+     -0.13527,
+     0.0005
+    ],
+    [
+     0.2,
+     0.13527,
+     0.30522
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "metal_toolbox"
+   ],
+   "max_tris": 14300
+  },
+  "Wrench_Pipe": {
+   "objects": [
+    "Wrench_Pipe",
+    "Wrench_Pipe_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.04199,
+     -0.20233,
+     0.0
+    ],
+    [
+     0.04199,
+     0.20233,
+     0.03434
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "pipe_wrench"
+   ],
+   "max_tris": 10800
+  },
+  "Bottle_Bleach": {
+   "objects": [
+    "Bottle_Bleach",
+    "Bottle_Bleach_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.0442,
+     -0.03061,
+     0.0
+    ],
+    [
+     0.0442,
+     0.03061,
+     0.29374
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "bleach_bottle"
+   ],
+   "max_tris": 4100
+  },
+  "Dustpan": {
+   "objects": [
+    "Dustpan",
+    "Dustpan_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.16605,
+     -0.18399,
+     0.0
+    ],
+    [
+     0.16605,
+     0.18399,
+     0.10031
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "dustpan"
+   ],
+   "max_tris": 4400
+  },
+  "Boots_Rubber": {
+   "objects": [
+    "Boots_Rubber",
+    "Boots_Rubber_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.14533,
+     -0.1331,
+     0.0
+    ],
+    [
+     0.14533,
+     0.1331,
+     0.37277
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "rubber_boots_dirty"
+   ],
+   "max_tris": 28100
+  },
+  "Shelves_Steel": {
+   "objects": [
+    "Shelves_Steel",
+    "Shelves_Steel_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.54871,
+     -0.25106,
+     0.0
+    ],
+    [
+     0.54871,
+     0.25106,
+     2.1405
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "steel_frame_shelves_01"
+   ],
+   "max_tris": 4400
+  },
+  "Clipboard": {
+   "objects": [
+    "Clipboard"
+   ],
+   "bounds": [
+    [
+     -0.1143,
+     -0.16828,
+     0.0
+    ],
+    [
+     0.1143,
+     0.16828,
+     0.04199
+    ]
+   ],
+   "collision": "NONE",
+   "materials": [
+    "clipboard"
+   ],
+   "max_tris": 6200
+  },
+  "Desk_Metal": {
+   "objects": [
+    "Desk_Metal",
+    "Desk_Metal_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -1.0,
+     -0.47361,
+     0.0
+    ],
+    [
+     1.0,
+     0.47361,
+     0.7875
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "metal_office_desk"
+   ],
+   "max_tris": 6900
+  },
+  "Notebook_Closed": {
+   "objects": [
+    "Notebook_Closed"
+   ],
+   "bounds": [
+    [
+     -0.08532,
+     -0.09998,
+     0.0
+    ],
+    [
+     0.08532,
+     0.09998,
+     0.02529
+    ]
+   ],
+   "collision": "NONE",
+   "materials": [
+    "binder_notebook"
+   ],
+   "max_tris": 9100
+  },
+  "Lantern_Kerosene": {
+   "objects": [
+    "Lantern_Kerosene",
+    "Lantern_Kerosene_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.06104,
+     -0.04859,
+     0.0
+    ],
+    [
+     0.06104,
+     0.04859,
+     0.29425
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "lantern_01_brass",
+    "lantern_01_glass"
+   ],
+   "max_tris": 34000
+  },
+  "Thermos_Plastic": {
+   "objects": [
+    "Thermos_Plastic",
+    "Thermos_Plastic_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.07028,
+     -0.05465,
+     0.0
+    ],
+    [
+     0.07028,
+     0.05465,
+     0.32041
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "plastic_thermos"
+   ],
+   "max_tris": 5600
+  },
+  "Chair_Painted_Tall": {
+   "objects": [
+    "Chair_Painted_Tall",
+    "Chair_Painted_Tall_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.31969,
+     -0.33105,
+     0.0
+    ],
+    [
+     0.31969,
+     0.33105,
+     1.26377
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_chair_02"
+   ],
+   "max_tris": 1300
+  },
+  "Chair_School": {
+   "objects": [
+    "Chair_School",
+    "Chair_School_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.28293,
+     -0.33763,
+     0.0
+    ],
+    [
+     0.28293,
+     0.33763,
+     1.00604
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "schoolchair_01"
+   ],
+   "max_tris": 5100
+  },
+  "Stool_Workshop": {
+   "objects": [
+    "Stool_Workshop",
+    "Stool_Workshop_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.22405,
+     -0.23655,
+     0.0
+    ],
+    [
+     0.22405,
+     0.23655,
+     0.45812
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "metal_stool_02"
+   ],
+   "max_tris": 6600
+  },
+  "Stool_Wooden": {
+   "objects": [
+    "Stool_Wooden",
+    "Stool_Wooden_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.21268,
+     -0.22118,
+     0.0
+    ],
+    [
+     0.21268,
+     0.22118,
+     0.43735
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_stool_01"
+   ],
+   "max_tris": 11000
+  },
+  "Player_Cassette": {
+   "objects": [
+    "Player_Cassette"
+   ],
+   "bounds": [
+    [
+     -0.04914,
+     -0.06515,
+     0.0
+    ],
+    [
+     0.04914,
+     0.06515,
+     0.03967
+    ]
+   ],
+   "collision": "NONE",
+   "materials": [
+    "portable_cassette_player",
+    "portable_cassette_player_glass"
+   ],
+   "max_tris": 11100
+  },
+  "Sofa_Painted_Upended": {
+   "objects": [
+    "Sofa_Painted_Upended",
+    "Sofa_Painted_Upended_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.64052,
+     -0.39366,
+     0.0
+    ],
+    [
+     0.64052,
+     0.39366,
+     2.45171
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_sofa"
+   ],
+   "max_tris": 5900
+  }
+ }
+}

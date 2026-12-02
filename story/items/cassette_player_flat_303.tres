@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/cassette_player_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"cassette_player_flat_303"
+display_name = "Cassette player"
+description = "A pocket cassette player, set on a stool in flat 303 with every chair in the place turned to face it.
+[What it was playing: TBD]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.6
+inspect_rotation_degrees = Vector3(80, 0, 0)

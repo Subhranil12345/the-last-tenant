@@ -2,7 +2,7 @@ extends Node
 ## Plays non-positional dialogue (protagonist self-talk, phone calls) one line
 ## at a time and drives the subtitles.
 ##
-## Positional sounds (the radio, footsteps upstairs, the laughter) belong to
+## Positional sounds (the TV, footsteps upstairs, the laughter) belong to
 ## objects in the world, not here.
 
 signal line_started(line: DialogueLine)

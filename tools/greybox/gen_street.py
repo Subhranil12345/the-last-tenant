@@ -87,20 +87,54 @@ def quoted_list(items):
 
 
 MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
-       for k in ("wall", "floor", "road", "prop", "glass", "window_lit")}
+       for k in ("floor", "road", "prop", "glass", "window_lit")}
+# Compound walls and gate pillars: monsoon-weathered plaster (rain streaks
+# from the coping, damp and moss at the foot; tools/textures/fetch_polyhaven.py).
+MAT["wall"] = ext_id("Material", "res://assets/materials/kit/compound_wall.tres")
 # The street kit's own (world-triplanar) materials, so the drawn-only ground
 # beyond the gates/barricades matches the kit tiles seamlessly.
 MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
             for k, f in (("asphalt", "road_asphalt"), ("pavers", "pavement_pavers"))})
 KIT_DIR = "res://assets/models/street"
 FACADE_DIR = "res://assets/models/facade"
-COLOURS = ("Cream", "Pink", "Blue", "Mint")          # exterior plaster, one per building
+# Wall finish, one per building (facade kit Facade_<Finish>_*, material
+# plaster_ext_<finish>): pastel paint on four different plasters, yellow lime
+# plaster, raw cement, exposed brick. Handed out in a fixed rotation in the
+# order buildings are generated (roughly along each frontage), so next-door
+# neighbours never share a finish.
+COLOURS = ("Cream", "Pink", "Blue", "Mint", "Ochre", "Cement", "Brick")
+FINISH_ROTATION = ("Pink", "Brick", "Cream", "Cement", "Blue", "Ochre", "Mint")
 MAT.update({f"plaster_{c.lower()}": ext_id("Material", f"res://assets/materials/kit/plaster_ext_{c.lower()}.tres")
             for c in COLOURS})
+_finishes = {}
 
 
 def colour_of(name: str) -> str:
-    return COLOURS[zlib.crc32(name.encode()) % len(COLOURS)]
+    if name not in _finishes:
+        _finishes[name] = FINISH_ROTATION[len(_finishes) % len(FINISH_ROTATION)]
+    return _finishes[name]
+
+
+def ht(storeys: int, parapet: float = 0.9) -> float:
+    """Building height: whole storeys plus the parapet band above the top floor."""
+    return storeys * STOREY + parapet
+
+
+def stair_head(m, name, x0, x1, z0, z1, height, mat, tank_x=None):
+    """The roof-top stair room (mumty) most Indian flat roofs have, on some
+    buildings: breaks up the skyline. At one end of the roof, 1 m in from the
+    edge, clear of the water tank (>= 1.5 m from its centre)."""
+    if zlib.crc32(f"{name}mumty".encode()) % 3 == 0 or min(x1 - x0, z1 - z0) < 6.0:
+        return
+    w, d = 3.2, 3.0
+    ends = [x0 + 1.0, x1 - 1.0 - w]
+    if zlib.crc32(f"{name}mx".encode()) % 2:
+        ends.reverse()
+    for cx in ends:
+        if tank_x is None or tank_x < cx - 1.5 or tank_x > cx + w + 1.5:
+            cz = (z0 + z1) / 2 - d / 2
+            box(m, "StairHead", cx, cx + w, height - 0.01, height + 2.6, cz, cz + d, mat)
+            return
 
 
 def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", subtract=False):
@@ -333,9 +367,11 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     colour = colour_of(name)
     m = combiner(name, f"{SOLID}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
+    tx = None
     if zlib.crc32(f"{name}tank".encode()) % 2 == 0:                      # a black water tank on the roof
         tx = x0 + 1.2 + (zlib.crc32(name.encode()) % 100) / 100 * max(0.0, x1 - x0 - 2.4)
         street_props.append((f"{name}_Tank", "Water_Tank", (tx, height, (z0 + z1) / 2), 0.0))
+    stair_head(m, name, x0, x1, z0, z1, height, f"plaster_{colour.lower()}", tx)
     storeys = int(height // STOREY)
     for face in faces:
         horizontal = face in ("n", "s")
@@ -378,39 +414,42 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
 
 combiner("Blocks", SOLID)
 # West block (x -42..-24): main road, west lane, back road.
-facade_kit_mass("WestBlock0", XW, -33.0, MAIN[3], 36.0, 10.5, ["n"], "n")
-facade_kit_mass("WestBlock1", -33.0, WL[0], MAIN[3], 36.0, 12.5, ["n", "e"])
-facade_kit_mass("WestBlock2", XW, WL[0], 36.0, 48.0, 9.5, ["e"])
-facade_kit_mass("WestBlock3", XW, WL[0], 48.0, BACK[0], 11.0, ["e", "s"], "s")
+# Heights: ground + 1 to ground + 5 (Maya's is ground + 4), parapets 0.3-1.2 m,
+# so the skyline steps up and down instead of one even line.
+facade_kit_mass("WestBlock0", XW, -33.0, MAIN[3], 36.0, ht(2, 0.6), ["n"], "n")
+facade_kit_mass("WestBlock1", -33.0, WL[0], MAIN[3], 36.0, ht(5), ["n", "e"])
+facade_kit_mass("WestBlock2", XW, WL[0], 36.0, 48.0, ht(3, 0.3), ["e"])
+facade_kit_mass("WestBlock3", XW, WL[0], 48.0, BACK[0], ht(4, 1.2), ["e", "s"], "s")
 # Inner block (x -18..8), between the lanes: frontage on all four streets.
-facade_kit_mass("InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, 13.5, ["n", "w"], "n")
-facade_kit_mass("InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, 9.5, ["n"])
-facade_kit_mass("InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, 12.5, ["n", "e"], "n")
-facade_kit_mass("InnerWest0", WL[3], -10.0, 33.0, 45.0, 11.0, ["w"], "w")
-facade_kit_mass("InnerWest1", WL[3], -10.0, 45.0, BACK[0], 9.5, ["w", "s"])
-facade_kit_mass("InnerSouth", -10.0, 0.0, 46.0, BACK[0], 12.0, ["s"], "s")
-facade_kit_mass("InnerEast0", 0.0, EL[0], 33.0, 42.0, 12.0, ["e"], "e")
-facade_kit_mass("InnerEast1", 0.0, EL[0], 42.0, BACK[0], 9.5, ["e", "s"])
+facade_kit_mass("InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, ht(6, 0.6), ["n", "w"], "n")
+facade_kit_mass("InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, ht(2, 1.2), ["n"])
+facade_kit_mass("InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, ht(4), ["n", "e"], "n")
+facade_kit_mass("InnerWest0", WL[3], -10.0, 33.0, 45.0, ht(3), ["w"], "w")
+facade_kit_mass("InnerWest1", WL[3], -10.0, 45.0, BACK[0], ht(5, 0.3), ["w", "s"])
+facade_kit_mass("InnerSouth", -10.0, 0.0, 46.0, BACK[0], ht(2, 0.6), ["s"], "s")
+facade_kit_mass("InnerEast0", 0.0, EL[0], 33.0, 42.0, ht(4, 0.6), ["e"], "e")
+facade_kit_mass("InnerEast1", 0.0, EL[0], 42.0, BACK[0], ht(3, 1.2), ["e", "s"])
 # East block (x 14..62).
-for i, (xa, xb, h, shop) in enumerate([(14, 23, 11.0, True), (23, 31, 9.5, False), (31, 40, 13.0, True),
-                                       (40, 50, 10.0, False), (50, XE, 12.0, True)]):
+for i, (xa, xb, h, shop) in enumerate([(14, 23, ht(3), True), (23, 31, ht(5, 0.6), False), (31, 40, ht(2, 1.2), True),
+                                       (40, 50, ht(6, 0.3), False), (50, XE, ht(4), True)]):
     facade_kit_mass(f"EastBlockNorth{i}", xa, xb, MAIN[3], 33.0, h, ["n"] + (["w"] if xa == 14 else []),
                 "n" if shop else None)
-facade_kit_mass("EastBlockLane0", EL[3], 22.0, 33.0, 44.0, 10.0, ["w"])
-facade_kit_mass("EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], 12.5, ["w", "s"])
-for i, (xa, xb, h, shop) in enumerate([(22, 34, 9.0, True), (34, 48, 11.5, False), (48, XE, 10.0, True)]):
+facade_kit_mass("EastBlockLane0", EL[3], 22.0, 33.0, 44.0, ht(2, 0.9), ["w"])
+facade_kit_mass("EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], ht(4, 0.3), ["w", "s"])
+for i, (xa, xb, h, shop) in enumerate([(22, 34, ht(3, 0.6), True), (34, 48, ht(5), False), (48, XE, ht(2, 0.6), True)]):
     facade_kit_mass(f"EastBlockSouth{i}", xa, xb, 33.0, BACK[0], h, ["s"], "s" if shop else None)
 # South side of the back road.
+BACK_SOUTH_STOREYS = (3, 5, 2, 4, 6, 3, 2, 5, 4)
 for i, (xa, xb) in enumerate([(XW, -30), (-30, -18), (-18, -6), (-6, 4), (4, 16), (16, 28), (28, 40),
                               (40, 52), (52, XE)]):
-    facade_kit_mass(f"BackSouth{i}", xa, xb, BACK[3], 72.0, (10.0, 12.5, 9.5, 11.0, 13.0)[i % 5], ["n"],
-                "n" if i % 2 else None)
+    facade_kit_mass(f"BackSouth{i}", xa, xb, BACK[3], 72.0, ht(BACK_SOUTH_STOREYS[i], (0.9, 0.3, 1.2, 0.6)[i % 4]),
+                ["n"], "n" if i % 2 else None)
 # North side of the main road: neighbours behind their own compound walls
 # (Maya's compound is x -6.2..33.2).
-facade_kit_mass("NorthWest0", XW, -24.0, 2.0, 12.0, 9.5, ["s"])
-facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, 12.0, ["s"])
-facade_kit_mass("NorthEast0", 35.0, 48.0, 2.0, 12.0, 14.0, ["s"])
-facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, 10.5, ["s"])
+facade_kit_mass("NorthWest0", XW, -24.0, 2.0, 12.0, ht(3, 0.6), ["s"])
+facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, ht(5), ["s"])
+facade_kit_mass("NorthEast0", 35.0, 48.0, 2.0, 12.0, ht(4, 1.2), ["s"])
+facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, ht(2, 0.6), ["s"])
 
 # --- Compound walls of the neighbours (continue the line of Maya's wall) ------------
 w = combiner("Walls", SOLID)
@@ -468,43 +507,66 @@ for road in (MAIN, BACK):
             box(bw, "Leg", BAR_X0 - 0.03, BAR_X1 + 0.03, y, y + 1.1, a, a + 0.06, "prop")
             box(bw, "Leg", BAR_X0 - 0.03, BAR_X1 + 0.03, y, y + 1.1, b - 0.06, b, "prop")
 
-# --- Street furniture (greybox) ---------------------------------------------------
-f = combiner("Furniture", SOLID)
-lights = []   # (x, y, z, shadow)
+# --- Streetlights ---------------------------------------------------------------
+# Indian style: sodium lamps on bent bracket arms. On the main road the arm
+# is clamped to the concrete poles that carry the power lines (props kit
+# Electric_Pole_Light, at the back of the north pavement); on the narrow back
+# road and lanes (1 m pavements, no room for a pole) it is bolted to a facade
+# (Streetlight_Bracket). The lamp head (Streetlight_Lamp) hangs under the
+# arm's end and the light sits just under the lamp. Arm ends: POLE_ARM_END /
+# BRACKET_ARM_END in tools/blender/build_props_kit.py.
+lights = []        # (x, y, z, shadow)
+lamp_heads = []    # (x, y, z, yaw)
+POLE_Z = MAIN[0] + 0.2
+POLE_ARM = (1.95, 7.3 - 0.03)          # arm reach over the road (+Z); underside of its end
+BRACKET_Y = 5.6                        # wall bracket plate centre
+BRACKET_ARM = (1.5, 0.3 - 0.025)       # arm reach from the wall; underside of its end above the plate
+LAMP_TOP = 0.12                        # lamp head's top above its pivot
+LIGHT_BELOW_LAMP = 0.04
 
 
-def pole_main(parent, x):
-    """Streetlight on the main road's north pavement, arm out over the road."""
-    box(parent, "StreetlightPole", x - 0.1, x + 0.1, PAVE_Y, 7.0, 15.7, 15.9, "prop")
-    box(parent, "StreetlightArm", x - 0.06, x + 0.06, 6.6, 6.75, 15.9, 17.6, "prop")
-    return (x, 6.45, 17.5)
+def pole_radius(y):
+    """Half-diagonal of the tapered square concrete pole at height y."""
+    return 0.15 - 0.06 * y / 9.0
 
 
-def pole_back(parent, x):
-    """Streetlight against the back road's south facade (1 m pavement stays passable)."""
-    box(parent, "StreetlightPole", x - 0.1, x + 0.1, PAVE_Y, 6.0, BACK[3] - 0.2, BACK[3], "prop")
-    box(parent, "StreetlightArm", x - 0.06, x + 0.06, 5.6, 5.75, BACK[2] - 0.6, BACK[3] - 0.2, "prop")
-    return (x, 5.45, BACK[2] - 0.5)
+def light_at(x, arm_y, z, lamp_yaw, shadow):
+    lamp_y = arm_y - LAMP_TOP
+    lamp_heads.append((x, lamp_y, z, lamp_yaw))
+    lights.append((x, lamp_y - LIGHT_BELOW_LAMP, z, shadow))
 
 
-# No pole in the sightline from the lane mouth to Maya's building (x ~4..27).
-for x in (-36.0, -22.0, -7.0, 15.5, 28.0, 42.0, 55.0):
-    lights.append((*pole_main(f, x), False))
-# Poles against facades stand on a joint between bays (never through a balcony,
-# sunshade or signboard).
-for x in (-36.0, -21.0, -6.0, 11.0, 26.0, 41.0, 56.0):     # shadows only at the stroll start
-    lights.append((*pole_back(f, snap_to_joint("z", BACK[3], x)), x == -6.0))
-# Lane poles tight against the facade so the 1 m pavement stays passable.
+def pole_light(name, x):
+    """Lit concrete pole at the back of the main road's north pavement."""
+    street_props.append((name, "Electric_Pole_Light", (x, 0.0, POLE_Z), 0.0))
+    light_at(x, POLE_ARM[1], POLE_Z + POLE_ARM[0], 1.5708, False)   # lamp along the arm (Z)
+
+
+def wall_light(name, x, z, yaw, shadow=False):
+    """Bracket on a facade at (x, z); the arm points along kit yaw `yaw`
+    (0 = +Z, pi/2 = +X, -pi/2 = -X, pi = -Z)."""
+    street_props.append((name, "Streetlight_Bracket", (x, BRACKET_Y, z), yaw))
+    dx, dz = round(math.sin(yaw), 6), round(math.cos(yaw), 6)
+    light_at(x + dx * BRACKET_ARM[0], BRACKET_Y + BRACKET_ARM[1], z + dz * BRACKET_ARM[0],
+             0.0 if abs(dx) > 0.5 else 1.5708, shadow)
+
+
+# Main road: the lit poles ARE the electric line (no pole in the sightline from
+# the lane mouth to Maya's gate, x ~4..14). The line carries on past the gate
+# and the barricades (MAIN_POLES_DISTANT, added with the distant scenery).
+MAIN_POLES = (-36.0, -22.0, -7.0, 15.5, 28.0, 42.0, 55.0)
+MAIN_POLES_DISTANT = (-104.0, -88.0, -72.0, -56.0, 76.0, 92.0, 108.0, 124.0)
+for x in MAIN_POLES:
+    pole_light(f"LightPole{x:+.0f}".replace("+", "E").replace("-", "W"), x)
+# Wall brackets stand on a joint between bays (never through a balcony,
+# sunshade or signboard); shadows only at the stroll start and up the east lane.
+for x in (-36.0, -21.0, -6.0, 11.0, 26.0, 41.0, 56.0):
+    xs = snap_to_joint("z", BACK[3], x)
+    wall_light(f"WallLampBack{len(lamp_heads)}", xs, BACK[3], math.pi, x == -6.0)
 for z, shadow in ((32.0, True), (48.0, False)):
-    z = snap_to_joint("x", EL[3], z)
-    box(f, "StreetlightPole", EL[3] - 0.2, EL[3], PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
-    box(f, "StreetlightArm", EL[2] - 0.6, EL[3] - 0.2, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
-    lights.append((EL[2] - 0.5, 5.45, z, shadow))
+    wall_light(f"WallLampEastLane{len(lamp_heads)}", EL[3], snap_to_joint("x", EL[3], z), -math.pi / 2, shadow)
 for z in (34.0, 50.0):
-    z = snap_to_joint("x", WL[0], z)
-    box(f, "StreetlightPole", WL[0], WL[0] + 0.2, PAVE_Y, 6.0, z - 0.1, z + 0.1, "prop")
-    box(f, "StreetlightArm", WL[0] + 0.2, WL[1] + 0.6, 5.6, 5.75, z - 0.06, z + 0.06, "prop")
-    lights.append((WL[1] + 0.5, 5.45, z, False))
+    wall_light(f"WallLampWestLane{len(lamp_heads)}", WL[0], snap_to_joint("x", WL[0], z), math.pi / 2)
 
 # --- Beyond the gates and the barricades (no collision) ---------------------------------
 d = combiner("Ground", DISTANT)
@@ -530,44 +592,109 @@ combiner("Blocks", DISTANT)
 for side, (x0, x1) in (("W", (FAR_W, XW)), ("E", (XE, FAR_E))):
     xs = [x0 + (x1 - x0) * k / 5 for k in range(6)]
     for k in range(5):
-        h = (9.5, 12.0, 10.5, 13.5, 9.0)[(k + (side == "E")) % 5]
-        facade_mass(DISTANT, f"North{side}{k}", xs[k], xs[k + 1], 2.0, 12.0, h, ["s"], recess=False)
-        facade_mass(DISTANT, f"Middle{side}{k}", xs[k], xs[k + 1], MAIN[3], BACK[0], h + 1.0, ["n", "s"],
-                    "n" if k % 2 else None, recess=False)
-        facade_mass(DISTANT, f"South{side}{k}", xs[k], xs[k + 1], BACK[3], 72.0, h - 0.5, ["n"], recess=False)
+        st = (3, 5, 2, 4, 6)[(k + (side == "E")) % 5]
+        facade_mass(DISTANT, f"North{side}{k}", xs[k], xs[k + 1], 2.0, 12.0, ht(st, 0.6), ["s"], recess=False)
+        facade_mass(DISTANT, f"Middle{side}{k}", xs[k], xs[k + 1], MAIN[3], BACK[0], ht((st + 2) % 5 + 2),
+                    ["n", "s"], "n" if k % 2 else None, recess=False)
+        facade_mass(DISTANT, f"South{side}{k}", xs[k], xs[k + 1], BACK[3], 72.0, ht((st + 3) % 5 + 2, 1.2), ["n"],
+                    recess=False)
 facade_mass(DISTANT, "TJunctionWest", FAR_W - 16.0, FAR_W - 8.0, 0.0, 80.0, 12.0, ["e"], recess=False)
 facade_mass(DISTANT, "TJunctionEast", FAR_E + 8.0, FAR_E + 16.0, 0.0, 80.0, 10.5, ["w"], recess=False)
-dl = combiner("Furniture", DISTANT)
-for x in (-56.0, -72.0, -88.0, -104.0, 76.0, 92.0, 108.0, 124.0):
-    lights.append((*pole_main(dl, x), False))
-for x in (-64.0, -94.0, 84.0, 114.0):
-    lights.append((*pole_back(dl, x), False))
+for x in MAIN_POLES_DISTANT:
+    pole_light(f"LightPole{x:+.0f}".replace("+", "E").replace("-", "W"), x)
+for x in (-64.0, -94.0, 84.0, 114.0):      # distant blocks: no bays, brackets between storeys
+    wall_light(f"WallLampBack{len(lamp_heads)}", x, BACK[3], math.pi)
 
-# --- Street props (props kit, tools/blender/build_props_kit.py) ----------------------
+# --- Street props (props kit, tools/blender/build_props_kit.py; urban kit,
+# tools/blender/build_interior_kit.py -- urban) -------------------------------------
 PROPS_DIR = "res://assets/models/props"
-LANE_LIGHT_X = {EL[2] - 0.5, WL[1] + 0.5}
-for i, (x, y, z, _shadow) in enumerate(lights):
-    # Sodium lamp head just above the light, along its arm (lane arms run along X).
-    yaw = 0.0 if any(abs(x - lx) < 1e-6 for lx in LANE_LIGHT_X) else 1.5708
-    street_props.append((f"Lamp{i}", "Streetlight_Lamp", (x, y + 0.04, z), yaw))
-# Concrete electric poles at the back of the main road's north pavement (the
-# crossarm spans across the street); the line carries on beyond the gate and
-# the barricades to the distant poles.
-POLE_Z = MAIN[0] + 0.2
-ELECTRIC_POLES = [-90.0, -58.0, -29.0, -14.5, 0.5, 34.0, 48.5, 61.0, 76.0, 108.0]
+URBAN_DIR = "res://assets/models/urban"
+URBAN_PIECES = {"Car_Covered", "Utility_Box_Single", "Utility_Box_Double", "Junction_Box", "Switch_Box"}
+for i, (x, y, z, yaw) in enumerate(lamp_heads):
+    street_props.append((f"Lamp{i}", "Streetlight_Lamp", (x, y, z), yaw))
+
+# Pole fittings at the feet of a few main-road poles: grey "DANGER" utility
+# boxes against the compound walls beside the pole (the pavement keeps 1.5 m
+# clear), a switch box and a junction box on the pole's road side above head
+# height. All CC0 Poly Haven (urban kit).
+UTILITY_BOXES = {-22.0: ("Utility_Box_Double", 0.46), 15.5: ("Utility_Box_Single", 0.26),
+                 42.0: ("Utility_Box_Double", 0.46)}
+BOX_DEPTH = 0.432
+for x, (piece, half_width) in UTILITY_BOXES.items():
+    street_props.append((f"UtilityBox{x:+.0f}".replace("+", "E").replace("-", "W"), piece,
+                         (x + 0.15 + 0.06 + half_width, 0.0, MAIN[0] + BOX_DEPTH / 2 + 0.006), 0.0))
+    street_props.append((f"SwitchBox{x:+.0f}".replace("+", "E").replace("-", "W"), "Switch_Box",
+                         (x, 2.6, POLE_Z + pole_radius(2.6)), 0.0))
+for x in (-36.0, -22.0, -7.0, 15.5, 28.0, 42.0, 55.0):
+    street_props.append((f"JunctionBox{x:+.0f}".replace("+", "E").replace("-", "W"), "Junction_Box",
+                         (x, 3.3, POLE_Z + pole_radius(3.3)), 0.0))
+
+# --- Overhead wiring (levels/street/overhead_cables.gd) -----------------------------
+# Power lines: one per insulator along the main road's pole line (crossarm
+# 8.35..8.47, insulator tops 8.69). Under them, the tangle every Indian street
+# has: cable-TV, phone and LT bundles slung pole to pole with their own sag,
+# service drops from the poles to the houses across the road and to Maya's
+# building, and wires strung across the back road and the lanes between
+# facades (at bay joints, clear of balconies and sunshades). Seeded, so the
+# tangle is the same every build. Nothing hangs below 4 m.
+import random  # noqa: E402
+
+rng = random.Random(307)
+line = sorted(MAIN_POLES + MAIN_POLES_DISTANT)
 cable_points = []
-for i, x in enumerate(ELECTRIC_POLES):
-    street_props.append((f"ElectricPole{i}", "Electric_Pole", (x, 0.0, POLE_Z), 0.0))
+for x in line:
     cable_points += [(x, 8.69, POLE_Z + dz) for dz in (-0.75, 0.0, 0.75)]
+loose = []     # (a, b, sag, radius)
+THIN = (0.004, 0.005, 0.006, 0.008, 0.01, 0.013, 0.016)
+
+
+def on_pole(x, y):
+    return (x + rng.uniform(-0.05, 0.05), y, POLE_Z + rng.uniform(-0.1, 0.1))
+
+
+for a, b in zip(line, line[1:]):
+    span = b - a
+    for _ in range(rng.randint(4, 6)):
+        loose.append((on_pole(a, rng.uniform(5.9, 6.6)), on_pole(b, rng.uniform(5.9, 6.6)),
+                      rng.uniform(0.02, 0.06) * span, rng.choice(THIN)))
+# Service drops to the houses across the main road (south facades, at joints).
+for x in MAIN_POLES:
+    for _ in range(rng.randint(1, 2)):
+        jx = snap_to_joint("z", MAIN[3], x + rng.uniform(-6.0, 6.0))
+        loose.append((on_pole(x, rng.uniform(6.0, 6.5)), (jx, rng.uniform(4.3, 4.7), MAIN[3]),
+                      rng.uniform(0.15, 0.3), rng.choice(THIN[:4])))
+# ... and to Maya's building over its yard (between the second-floor windows).
+for x, wall_x in ((15.5, 18.0), (28.0, 24.0)):
+    loose.append((on_pole(x, 6.3), (wall_x, 6.4, 8.42), 0.35, 0.007))
+# Across the back road (north facades to south facades) and the lanes.
+for x in (-38.0, -30.0, -16.0, -1.0, 7.0, 19.0, 33.0, 47.0):
+    for _ in range(rng.randint(1, 3)):
+        a = (snap_to_joint("z", BACK[0], x + rng.uniform(-1.5, 1.5)), rng.uniform(4.5, 6.2), BACK[0])
+        b = (snap_to_joint("z", BACK[3], x + rng.uniform(-2.0, 2.0)), rng.uniform(4.5, 6.2), BACK[3])
+        loose.append((a, b, rng.uniform(0.15, 0.4), rng.choice(THIN[:5])))
+for (west, east), zs in (((EL[0], EL[3]), (29.0, 37.0, 44.0, 53.0)), ((WL[0], WL[3]), (30.0, 39.0, 46.0, 54.0))):
+    for z in zs:
+        a = (west, rng.uniform(4.5, 6.0), snap_to_joint("x", west, z + rng.uniform(-1.0, 1.0)))
+        b = (east, rng.uniform(4.5, 6.0), snap_to_joint("x", east, z + rng.uniform(-1.0, 1.0)))
+        loose.append((a, b, rng.uniform(0.1, 0.3), rng.choice(THIN[:5])))
+# The back road's lamp feeder, bracket to bracket over the kerb.
+back_lamps = sorted((x, y, z) for x, y, z, _ in lamp_heads if abs(z - (BACK[3] - BRACKET_ARM[0])) < 1e-6 and XW < x < XE)
+for (xa, ya, za), (xb, yb, zb) in zip(back_lamps, back_lamps[1:]):
+    loose.append(((xa, ya + LAMP_TOP + 0.05, za), (xb, yb + LAMP_TOP + 0.05, zb), 0.5, 0.008))
+
 # Parked vehicles: at the kerb, leaving every walking route >= 2.2 m clear.
+# The car is Poly Haven's covered car (its length runs along its Z: yaw
+# +-pi/2 parks it along the road).
 street_props += [
-    ("ParkedCar0", "Car_Hatchback", (-30.0, ROAD_Y, 22.1), 0.0),
-    ("ParkedCar1", "Car_Hatchback", (40.0, ROAD_Y, 17.3), 3.14159),
-    ("ParkedCar2", "Car_Hatchback", (32.0, ROAD_Y, 62.2), 0.0),
+    ("ParkedCar0", "Car_Covered", (-30.0, ROAD_Y, 22.1), 1.5708),
+    ("ParkedCar1", "Car_Covered", (40.0, ROAD_Y, 17.3), -1.5708),
+    ("ParkedCar2", "Car_Covered", (32.0, ROAD_Y, 62.3), 1.5708),
     ("ParkedAuto0", "Auto_Rickshaw", (-16.0, ROAD_Y, 17.0), 0.0),
-    ("ParkedBike0", "Motorcycle_Commuter", (-14.0, ROAD_Y, 62.75), 0.25),
+    ("ParkedBike0", "Motorcycle_Commuter", (-14.0, ROAD_Y, 62.7), 0.25),
     ("ParkedBike1", "Motorcycle_Commuter", (12.5, ROAD_Y, 40.0), 1.5708),
     ("ParkedBike2", "Motorcycle_Commuter", (-22.4, ROAD_Y, 51.0), -1.5708),
+    ("ParkedScooter0", "Scooter_Commuter", (1.0, ROAD_Y, 59.75), 3.0),
+    ("ParkedScooter1", "Scooter_Commuter", (-9.5, ROAD_Y, 22.75), 0.1),
     # Neem trees in Maya's yard, either side of her building (clear of 307's window).
     ("MayaYardTreeWest", "Tree_Neem", (-3.6, 0.0, 12.0), 0.6),
     ("MayaYardTreeEast", "Tree_Neem", (30.2, 0.0, 12.0), 2.1),
@@ -656,7 +783,8 @@ for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRem
 # --- Props, signs and cables -----------------------------------------------------------
 node("Props", "Node3D", ".")
 for name, piece, (x, y, z), yaw in street_props:
-    head = f'[node name="{name}" parent="Props" instance=ExtResource("{ext_id("PackedScene", f"{PROPS_DIR}/{piece}.glb")}")]'
+    kit_dir = URBAN_DIR if piece in URBAN_PIECES else PROPS_DIR
+    head = f'[node name="{name}" parent="Props" instance=ExtResource("{ext_id("PackedScene", f"{kit_dir}/{piece}.glb")}")]'
     nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
 for name, text, (x, y, z), yaw in shop_signs:
     node(name, "Label3D", "Signs", [f"position = {v3(x, y, z)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
@@ -664,7 +792,11 @@ for name, text, (x, y, z), yaw in shop_signs:
                                      "modulate = Color(1, 0.93, 0.7, 1)"])
 CABLES = ext_id("Script", "res://levels/street/overhead_cables.gd")
 node("OverheadCables", "MeshInstance3D", ".", [f'script = ExtResource("{CABLES}")',
-     "attach_points = PackedVector3Array(" + ", ".join(f"{x:.7g}, {y:.7g}, {z:.7g}" for x, y, z in cable_points) + ")"])
+     "attach_points = PackedVector3Array(" + ", ".join(f"{x:.7g}, {y:.7g}, {z:.7g}" for x, y, z in cable_points) + ")",
+     "span_ends = PackedVector3Array(" + ", ".join(f"{x:.5f}, {y:.5f}, {z:.5f}" for a, b, _, _ in loose
+                                                   for x, y, z in (a, b)) + ")",
+     "span_sags = PackedFloat32Array(" + ", ".join(f"{sag:.4f}" for _, _, sag, _ in loose) + ")",
+     "span_radii = PackedFloat32Array(" + ", ".join(f"{r:.4f}" for _, _, _, r in loose) + ")"])
 
 # --- Kit instances -----------------------------------------------------------------
 node("Ground", "Node3D", ".")

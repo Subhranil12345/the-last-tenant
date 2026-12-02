@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/notebook_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"notebook_flat_305"
+display_name = "Notebook"
+description = "A notebook in a worn leather binder, left shut on the desk in flat 305.
+[Whose it is and what is written in it: TBD]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.2
+inspect_rotation_degrees = Vector3(78, 0, 0)

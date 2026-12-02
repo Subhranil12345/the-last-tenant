@@ -37,7 +37,10 @@ import kit_lib as kit  # noqa: E402
 
 BAY = 3.0
 DEPTH = 0.3
-COLOURS = ("Cream", "Pink", "Blue", "Mint")
+# Wall finishes (material plaster_ext_<finish>): pastel paints on different
+# plasters, yellow lime plaster, raw cement, exposed brick (see
+# tools/textures/fetch_polyhaven.py WEATHERED).
+COLOURS = ("Cream", "Pink", "Blue", "Mint", "Ochre", "Cement", "Brick")
 WOOD, IRON = "wood_dark_varnished", "iron_painted_rusty"
 
 OUT = kit.ROOT / "assets" / "models" / "facade"

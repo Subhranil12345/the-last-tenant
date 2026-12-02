@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/lights/tube_light.tscn" id="1_tube"]
+
+[node name="TubeLightEmpty" instance=ExtResource("1_tube")]
+metadata/_doc = "A tube light with its tube taken out: the bare batten and its two holders, no tube and no light behind it. It stays dark whether the building has power or not."
+
+[node name="Tube" parent="." index="3"]
+visible = false
+
+[node name="EndL" parent="." index="4"]
+visible = false
+
+[node name="EndR" parent="." index="5"]
+visible = false

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "number_plate_blank"
+albedo_color = Color(0.82, 0.8, 0.74, 1)
+metallic = 0.0
+roughness = 0.6

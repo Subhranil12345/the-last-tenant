@@ -3,7 +3,7 @@ extends Resource
 ## One spoken line or sound caption.
 ##
 ## Leave `speaker` empty for the protagonist's self-talk. Write sound captions
-## in square brackets, e.g. "[The radio crackles back on]".
+## in square brackets, e.g. "[The TV crackles back on]".
 
 const SECONDS_PER_CHARACTER := 0.065
 const MIN_DURATION := 1.4

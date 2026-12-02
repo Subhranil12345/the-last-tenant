@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/household/Frame_Standing.glb" id="1_model"]
+
+[node name="StandingPhotoModel" type="Node3D"]
+metadata/_doc = "The standing photo frame as the item inspector shows it: no collision, and turned about its middle instead of its foot."
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+position = Vector3(0, -0.125, 0)

@@ -1,0 +1,45 @@
+{
+	"_comment": "Expected values for every urban kit piece (the Scene 0 street). The meshes are CC0 Poly Haven models (assets/models/urban/CREDITS.md). Car and utility boxes: bounds are Poly Haven's PUBLISHED real-world dimensions (api.polyhaven.com/assets 'dimensions', mm); the junction box and switch box are two nodes cut from the modular cable set, so their bounds are those nodes' glTF POSITION min/max (the set's published size is the whole kit). NOT read from the built assets. Blender axes (X width, Y depth, Z up), metres. Pivot: car and utility boxes = centre of the footprint on the ground (the car's length runs along Y, its nose toward -Y); junction and switch boxes = centre of the back, on the pole/wall plane (they stand out toward -Y = Godot +Z). The car and the utility boxes collide as their exact bounding box (COLONLY, like the props kit's parked vehicles); the junction and switch boxes are mounted above head height (collision NONE). Triangle budgets are the source models' counts.",
+	"blend": "art_source/blender/urban/urban_kit.blend",
+	"glb_dir": "res://assets/models/urban",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Car_Covered": {
+			"objects": ["Car_Covered", "Car_Covered_Collision_COLONLY"],
+			"bounds": [[-0.89448, -2.19013, 0.0], [0.89448, 2.19013, 1.41111]],
+			"collision": "COLONLY",
+			"materials": ["covered_car"],
+			"max_tris": 12600
+		},
+		"Utility_Box_Single": {
+			"objects": ["Utility_Box_Single", "Utility_Box_Single_Collision_COLONLY"],
+			"bounds": [[-0.26, -0.216, 0.0], [0.26, 0.216, 1.12033]],
+			"collision": "COLONLY",
+			"materials": ["utility_box_01"],
+			"max_tris": 4410
+		},
+		"Utility_Box_Double": {
+			"objects": ["Utility_Box_Double", "Utility_Box_Double_Collision_COLONLY"],
+			"bounds": [[-0.46, -0.216, 0.0], [0.46, 0.216, 1.12033]],
+			"collision": "COLONLY",
+			"materials": ["utility_box_02"],
+			"max_tris": 6270
+		},
+		"Junction_Box": {
+			"objects": ["Junction_Box"],
+			"bounds": [[-0.1, -0.03685, -0.1], [0.1, 0.0, 0.1]],
+			"collision": "NONE",
+			"materials": ["modular_electric_cables_boxes"],
+			"max_tris": 1800
+		},
+		"Switch_Box": {
+			"objects": ["Switch_Box"],
+			"bounds": [[-0.07345, -0.05219, -0.18941], [0.07345, 0.0, 0.18941]],
+			"collision": "NONE",
+			"materials": ["modular_electric_cables_boxes"],
+			"max_tris": 3350
+		}
+	}
+}

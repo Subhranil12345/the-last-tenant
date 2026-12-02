@@ -246,8 +246,7 @@ func _test_kerbs() -> void:
 	await walk_to(_player, Vector3(30, 0, 15.2), "along the drain-cover slabs by Maya's compound (joints don't snag)")
 	check(absf(_player.global_position.y) < 0.01, "still at pavement height after the drain slabs (y %.3f)" % _player.global_position.y)
 	var board := _level.get_node("Street/Signs/MayaNameBoard") as Label3D
-	check(board.text.replace("
-", " ") == "SHANTI NIWAS APARTMENTS"
+	check(board.text.replace("\n", " ") == "SHANTI NIWAS APARTMENTS"
 		and board.global_position.distance_to(Vector3(3.5, 1.4, 14.2)) < 4.0,
 		"Maya's building is named on a board beside its gate, matching Puja's location pin")
 	section("Facade kit")
@@ -342,29 +341,42 @@ func _test_props() -> void:
 		func(l: Node) -> bool: return String(l.name).begins_with("Streetlight"))
 	check(kinds.get("Streetlight_Lamp", 0) == street_lights.size(),
 		"every streetlight has a sodium lamp head (%d)" % street_lights.size())
-	var vehicles: int = kinds.get("Car_Hatchback", 0) + kinds.get("Auto_Rickshaw", 0) + kinds.get("Motorcycle_Commuter", 0)
-	check(vehicles >= 6 and kinds.get("Auto_Rickshaw", 0) >= 1, "parked cars, an auto-rickshaw and motorcycles line the kerbs (%s)" % [kinds])
-	check(kinds.get("Electric_Pole", 0) >= 8 and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Neem", 0) == 2,
-		"electric poles, rooftop water tanks and the neem trees in Maya's yard are placed")
+	var vehicles: int = 0
+	for kind: String in ["Car_Covered", "Auto_Rickshaw", "Motorcycle_Commuter", "Scooter_Commuter"]:
+		vehicles += int(kinds.get(kind, 0))
+	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and kinds.get("Auto_Rickshaw", 0) >= 1
+		and kinds.get("Scooter_Commuter", 0) >= 1, "covered cars, an auto-rickshaw, motorcycles and scooters line the kerbs (%s)" % [kinds])
+	var urban := _level.get_node("Street/Props").get_children().filter(
+		func(p: Node) -> bool: return p.scene_file_path.begins_with("res://assets/models/urban/"))
+	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)
+		+ kinds.get("Junction_Box", 0) + kinds.get("Switch_Box", 0), "Poly Haven street pieces come from the urban kit (%d)" % urban.size())
+	check(kinds.get("Electric_Pole_Light", 0) >= 7 and kinds.get("Streetlight_Bracket", 0) >= 8
+		and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Neem", 0) == 2,
+		"concrete poles with lamp arms, wall brackets on the narrow roads, rooftop water tanks and the yard's neem trees are placed")
+	check(kinds.get("Junction_Box", 0) >= 7 and kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0) >= 3
+		and kinds.get("Switch_Box", 0) >= 3, "junction boxes on the poles, switch boxes and utility cabinets at their feet")
 	var canopies := _level.find_children("*_Canopy_Detail", "MeshInstance3D", true, false)
 	check(canopies.size() == 2 and canopies.all(func(c: Node) -> bool: return c.is_in_group(&"visual_only")),
 		"tree canopies are overhead details (no collision); trunks collide")
 	var cables := _level.get_node("Street/OverheadCables") as OverheadCables
-	check(cables.mesh != null and cables.span_count() == 27 and cables.is_in_group(&"visual_only"),
-		"overhead cables strung between the poles (%d spans, visual only)" % cables.span_count())
+	check(cables.mesh != null and cables.span_count() == 42 and cables.is_in_group(&"visual_only"),
+		"power lines strung between the poles (%d spans, visual only)" % cables.span_count())
+	check(cables.loose_span_count() >= 40 and cables.lowest_point() >= 4.0,
+		"a tangle of loose cables, service drops and lane crossings, all above a truck's height (%d, lowest %.2f m)"
+		% [cables.loose_span_count(), cables.lowest_point()])
 	var shops := _level.get_node("Street/Facades").get_children().filter(
 		func(b: Node) -> bool: return b.scene_file_path.ends_with("_Shop.glb")).size()
 	var signs := _level.get_node("Street/Signs").get_children().filter(
 		func(l: Node) -> bool: return String(l.name).ends_with("_Sign")).size()
 	check(signs == shops, "every shop's signboard has a name (%d shops)" % shops)
-	# A parked car blocks you at its side, exactly where it's drawn (z 21.29..22.91).
+	# A parked car blocks you at its side, exactly where it's drawn (z 21.21..22.99).
 	teleport(_player, Vector3(-30.0, ROAD_Y + 0.02, 19.5), PI)
 	await frames(3)
 	Input.action_press(&"move_forward")
 	await seconds(2.0)
 	Input.action_release(&"move_forward")
 	var z := _player.global_position.z
-	check(z < 21.29 - 0.28 and z > 20.9, "walking into a parked car stops you at its side (z %.3f, car side 21.29)" % z)
+	check(z < 21.206 - 0.28 and z > 20.82, "walking into a parked car stops you at its side (z %.3f, car side 21.206)" % z)
 
 
 func _test_maya_windows() -> void:
@@ -379,6 +391,17 @@ func _test_maya_windows() -> void:
 	check(lights.all(func(l: Node) -> bool: return not (l as PoweredLight).is_powered and is_zero_approx((l as Light3D).light_energy))
 		and curtains.all(func(m: StandardMaterial3D) -> bool: return is_zero_approx(m.emission_energy_multiplier)),
 		"the power cut turns her windows dark")
+	# What is still drawn once the glow is gone. An unshaded material shows its
+	# albedo whatever its emission is: the curtains were as bright after the
+	# power cut as before it (found in renders, 2 Dec 2026). The glow has to
+	# come from the emission alone, over a dark cloth.
+	var still_bright: PackedStringArray = []
+	for light: PoweredLight in lights:
+		var cloth := light.lit_mesh.material_override as StandardMaterial3D
+		if cloth.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or cloth.albedo_color.get_luminance() > 0.15:
+			still_bright.append(String(light.name))
+	check(still_bright.is_empty(), "a curtain without power has nothing bright left to show (dark cloth, lit only by its glow)",
+		", ".join(still_bright))
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:

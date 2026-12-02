@@ -111,7 +111,7 @@ func _build_route() -> void:
 		["into 307", Vector3(25.5, 9, 1.4)],
 		["to the bedroom doorway", Vector3(22.5, 9, 3.2)],
 		["into the bedroom", Vector3(22.5, 9, 5.2)],
-		["to the necklace", Vector3(24.0, 9, 6.4)],
+		["to the necklace", Vector3(25.2, 9, 6.5)],   # it lies half under the cot by the east wall
 		["pick up the necklace", _pick_up_necklace],
 	]
 

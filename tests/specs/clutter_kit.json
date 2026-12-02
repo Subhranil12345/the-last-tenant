@@ -1,0 +1,381 @@
+{
+ "_comment": "Expected values for every clutter kit piece. The meshes are CC0 Poly Haven models (assets/models/clutter/CREDITS.md). Written by tools/models/write_kit_spec.py from the SOURCE glTF files (vertex positions through the node transforms, source triangle counts, the fetch script's material names), NOT read from the built assets. Blender axes (X width, Y depth, Z up), metres. Pivot: floor pieces = centre of the footprint on the ground (a piece in the build script's LIFTS stands that much clear of it); wall pieces = centre of the back, on the wall plane (they stand out toward -Y = Godot +Z). Colliders are convex hulls (of the parts, or one around a small piece) or the exact bounding box (COLONLY), so the collider's bounds match the visuals.",
+ "blend": "art_source/blender/clutter/clutter_kit.blend",
+ "glb_dir": "res://assets/models/clutter",
+ "material_library": "assets/materials/kit",
+ "tolerance_m": 0.0005,
+ "collision_tolerance_m": 0.01,
+ "pieces": {
+  "Wheelchair_Old": {
+   "objects": [
+    "Wheelchair_Old",
+    "Wheelchair_Old_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.41205,
+     -0.54543,
+     0.0
+    ],
+    [
+     0.41205,
+     0.54543,
+     1.1035
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wheelchair_01"
+   ],
+   "max_tris": 40300
+  },
+  "Crutches": {
+   "objects": [
+    "Crutches",
+    "Crutches_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.19189,
+     -0.10179,
+     0.0
+    ],
+    [
+     0.19189,
+     0.10179,
+     1.60495
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "vintage_crutches_01"
+   ],
+   "max_tris": 10700
+  },
+  "LPG_Cylinder": {
+   "objects": [
+    "LPG_Cylinder",
+    "LPG_Cylinder_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.20501,
+     -0.2046,
+     0.0
+    ],
+    [
+     0.20501,
+     0.2046,
+     0.64197
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "small_lpg_tank"
+   ],
+   "max_tris": 15100
+  },
+  "Carton": {
+   "objects": [
+    "Carton",
+    "Carton_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.19351,
+     -0.25794,
+     0.0
+    ],
+    [
+     0.19351,
+     0.25794,
+     0.3418
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "cardboard_box_01"
+   ],
+   "max_tris": 17000
+  },
+  "Crate_Plastic": {
+   "objects": [
+    "Crate_Plastic",
+    "Crate_Plastic_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.25275,
+     -0.20275,
+     0.0
+    ],
+    [
+     0.25275,
+     0.20275,
+     0.25409
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "plastic_crate_02"
+   ],
+   "max_tris": 5900
+  },
+  "Trashbag": {
+   "objects": [
+    "Trashbag",
+    "Trashbag_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.26404,
+     -0.23145,
+     0.0
+    ],
+    [
+     0.26404,
+     0.23145,
+     0.575
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "trashbag"
+   ],
+   "max_tris": 4500
+  },
+  "Broom": {
+   "objects": [
+    "Broom",
+    "Broom_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.24512,
+     -0.05626,
+     0.0
+    ],
+    [
+     0.24512,
+     0.05626,
+     1.45357
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_broom_bristles",
+    "wooden_broom"
+   ],
+   "max_tris": 14300
+  },
+  "Ladder_Wooden": {
+   "objects": [
+    "Ladder_Wooden",
+    "Ladder_Wooden_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.47959,
+     -0.25,
+     0.0
+    ],
+    [
+     0.47959,
+     0.25,
+     1.33492
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_ladder"
+   ],
+   "max_tris": 8500
+  },
+  "Frame_Photo": {
+   "objects": [
+    "Frame_Photo",
+    "Frame_Photo_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.297,
+     -0.01575,
+     -0.4205
+    ],
+    [
+     0.297,
+     0.0,
+     0.4205
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "hanging_picture_frame_01_glass",
+    "hanging_picture_frame_01_artwork",
+    "hanging_picture_frame_01"
+   ],
+   "max_tris": 2600
+  },
+  "Shoe_Rack": {
+   "objects": [
+    "Shoe_Rack",
+    "Shoe_Rack_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.25556,
+     -0.18355,
+     0.0
+    ],
+    [
+     0.25556,
+     0.18355,
+     1.12507
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_shelves"
+   ],
+   "max_tris": 600
+  },
+  "Pot_Clay": {
+   "objects": [
+    "Pot_Clay",
+    "Pot_Clay_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.133,
+     -0.13173,
+     0.0
+    ],
+    [
+     0.133,
+     0.13173,
+     0.22187
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "planter_pot_clay"
+   ],
+   "max_tris": 3100
+  },
+  "Stool_Painted": {
+   "objects": [
+    "Stool_Painted",
+    "Stool_Painted_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.19242,
+     -0.20304,
+     0.0
+    ],
+    [
+     0.19242,
+     0.20304,
+     0.57892
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_stool"
+   ],
+   "max_tris": 700
+  },
+  "Water_Can": {
+   "objects": [
+    "Water_Can",
+    "Water_Can_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.13401,
+     -0.17045,
+     0.0
+    ],
+    [
+     0.13401,
+     0.17045,
+     0.31843
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "plastic_jerrycan"
+   ],
+   "max_tris": 7400
+  },
+  "Cement_Bag": {
+   "objects": [
+    "Cement_Bag",
+    "Cement_Bag_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.23124,
+     -0.34979,
+     0.0
+    ],
+    [
+     0.23124,
+     0.34979,
+     0.17991
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "cement_bag"
+   ],
+   "max_tris": 900
+  },
+  "Chair_Wooden": {
+   "objects": [
+    "Chair_Wooden",
+    "Chair_Wooden_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.21588,
+     -0.26991,
+     0.0
+    ],
+    [
+     0.21588,
+     0.26991,
+     0.95648
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_chair_01"
+   ],
+   "max_tris": 800
+  },
+  "Chair_Wooden_Fallen": {
+   "objects": [
+    "Chair_Wooden_Fallen",
+    "Chair_Wooden_Fallen_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.21588,
+     -0.47824,
+     0.0
+    ],
+    [
+     0.21588,
+     0.47824,
+     0.53982
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "painted_wooden_chair_01"
+   ],
+   "max_tris": 800
+  }
+ }
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/standing_photo_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"photo_flat_103"
+display_name = "Framed photograph"
+description = "An old studio portrait from flat 103. The faces have faded away.
+[Who they are, and what is written on the back: TBD]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.0
+inspect_rotation_degrees = Vector3(11, 0, 0)

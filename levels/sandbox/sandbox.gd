@@ -1,6 +1,6 @@
 extends Node3D
 ## Phase 0 sandbox: rehearses Part I scenes 2-3 (power cut, Puja's scream,
-## sprint tutorial, forcing 307, the radio, the necklace) to prove the core
+## sprint tutorial, forcing 307, the TV, the necklace) to prove the core
 ## systems before the full building is blocked out.
 ##
 ## This script is the "chapter director": generic beats live in StoryTriggers

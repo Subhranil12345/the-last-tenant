@@ -1,0 +1,10 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/wall_clock_glass/wall_clock_glass_orm.jpg" id="2_orm"]
+
+[resource]
+resource_name = "wall_clock_glass"
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.8, 0.8, 0.8, 0.4)
+orm_texture = ExtResource("2_orm")

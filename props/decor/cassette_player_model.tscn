@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/household/Player_Cassette.glb" id="1_model"]
+
+[node name="CassettePlayerModel" type="Node3D"]
+metadata/_doc = "The cassette player as the item inspector shows it: no collision, and turned about its middle instead of its underside."
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+position = Vector3(0, -0.01985, 0)

@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/weathered_plaster.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/cement_scuffed/cement_scuffed_albedo.jpg" id="2_plaster_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/cement_scuffed/cement_scuffed_orm.jpg" id="3_plaster_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/cement_scuffed/cement_scuffed_normal.jpg" id="4_plaster_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_damaged/plaster_damaged_albedo.jpg" id="5_under_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_damaged/plaster_damaged_normal.jpg" id="6_under_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_concrete/moss_concrete_albedo.jpg" id="7_moss_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_concrete/moss_concrete_normal.jpg" id="8_moss_normal"]
+
+[resource]
+resource_name = "plaster_ext_cement"
+shader = ExtResource("1_shader")
+shader_parameter/plaster_albedo = ExtResource("2_plaster_albedo")
+shader_parameter/plaster_orm = ExtResource("3_plaster_orm")
+shader_parameter/plaster_normal = ExtResource("4_plaster_normal")
+shader_parameter/plaster_size_m = 1.62
+shader_parameter/under_albedo = ExtResource("5_under_albedo")
+shader_parameter/under_normal = ExtResource("6_under_normal")
+shader_parameter/under_size_m = 1.85
+shader_parameter/moss_albedo = ExtResource("7_moss_albedo")
+shader_parameter/moss_normal = ExtResource("8_moss_normal")
+shader_parameter/moss_size_m = 3
+shader_parameter/paint_color = Color(0.8, 0.8, 0.78, 1)
+shader_parameter/all_exterior = true
+shader_parameter/peel_amount = 0
+shader_parameter/streak_strength = 1
+shader_parameter/grime_strength = 0.45

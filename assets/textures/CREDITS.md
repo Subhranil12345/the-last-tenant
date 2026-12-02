@@ -19,3 +19,23 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `plaster_ext_pink` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
 | `plaster_ext_blue` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
 | `plaster_ext_mint` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) (tinted `plaster_painted`) |
+| `plaster_smooth` | [plaster_grey_04](https://polyhaven.com/a/plaster_grey_04) |
+| `plaster_stucco` | [white_stucco_02](https://polyhaven.com/a/white_stucco_02) |
+| `plaster_rough` | [white_plaster_rough_01](https://polyhaven.com/a/white_plaster_rough_01) |
+| `plaster_yellow` | [yellow_plaster](https://polyhaven.com/a/yellow_plaster) |
+| `cement_scuffed` | [scuffed_cement](https://polyhaven.com/a/scuffed_cement) |
+| `brick_red` | [red_brick](https://polyhaven.com/a/red_brick) |
+| `plaster_cement_raw` | [grey_plaster_02](https://polyhaven.com/a/grey_plaster_02) |
+| `stone_kota` | [granite_tile](https://polyhaven.com/a/granite_tile) |
+| `floor_mosaic` | [marble_mosaic_tiles](https://polyhaven.com/a/marble_mosaic_tiles) |
+| `floor_tiles_grey` | [granite_tile_03](https://polyhaven.com/a/granite_tile_03) |
+| `floor_red_oxide` | [smooth_concrete_floor](https://polyhaven.com/a/smooth_concrete_floor) |
+| `concrete_floor_worn` | [concrete_floor_worn_001](https://polyhaven.com/a/concrete_floor_worn_001) |
+| `plaster_damaged` | [damaged_plaster](https://polyhaven.com/a/damaged_plaster) |
+| `moss_concrete` | [concrete_moss](https://polyhaven.com/a/concrete_moss) |
+| `metal_paint_worn` | [green_metal_rust](https://polyhaven.com/a/green_metal_rust) |
+| `fabric_rexine` | [fabric_leather_02](https://polyhaven.com/a/fabric_leather_02) |
+
+Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `canopy_rexine_yellow` (fabric_rexine).
+
+Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`.

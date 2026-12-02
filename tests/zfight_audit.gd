@@ -9,14 +9,30 @@ extends RefCounted
 ## instances (kit pieces, props, doors). Faces in the same plane but facing
 ## opposite ways (back to back inside a solid) are not reported: one of them is
 ## always culled.
+##
+## "The same plane" is decided where the two surfaces overlap: less than
+## PLANE_EPSILON apart there, measured across them. Triangles are first sorted
+## by the way they face (to 0.001, about 0.03 degrees) and by height along that
+## shared direction in cells of PLANE_EPSILON; a triangle is entered in every
+## cell it reaches and in the next one, so two that come within PLANE_EPSILON
+## of each other always meet in a cell. All of a group is measured along the
+## group's one direction, never along each triangle's own normal: a face that
+## leans by a hundredth of a degree would otherwise be judged by where its
+## plane passes the world origin, which may be many metres away.
 
-const PLANE_EPSILON := 0.001      # metres: "same plane"
+const PLANE_EPSILON := 0.001      # metres: closer than this is "the same plane"
 const MIN_OVERLAP_M2 := 0.0001    # 1 cm² of overlap counts
+const FACING_STEPS := 1000.0      # triangles are grouped by normal, to three decimals
+const FLOAT_SLACK := 0.00002      # surfaces built exactly PLANE_EPSILON apart are apart (32-bit coordinates, 100 m out)
+
+# One triangle: [owner, its corners in the group's plane, their bounds, its
+# normal, its plane offset (normal . corner), the first cell it is entered in].
+enum {OWNER, POLY, RECT, NORMAL, OFFSET, FIRST_CELL}
 
 
 ## Returns one line per overlapping pair (grouped by plane); empty = clean.
 static func run(root: Node) -> PackedStringArray:
-	var buckets := {}   # plane key -> Array of [owner_name, PackedVector2Array, Rect2]
+	var cells := {}   # "nx,ny,nz,cell" -> Array of triangles
 	for entry in _collect_meshes(root):
 		var xform: Transform3D = entry[0]
 		var mesh: Mesh = entry[1]
@@ -34,39 +50,50 @@ static func run(root: Node) -> PackedStringArray:
 				if n.length_squared() < 1e-12:
 					continue
 				n = n.normalized()
-				var key := "%d,%d,%d,%d" % [roundi(n.x * 1000), roundi(n.y * 1000), roundi(n.z * 1000),
-					roundi(n.dot(a) / PLANE_EPSILON)]
-				var poly := _project([a, b, c], n)
+				var rounded := Vector3(roundf(n.x * FACING_STEPS), roundf(n.y * FACING_STEPS), roundf(n.z * FACING_STEPS))
+				var facing := "%d,%d,%d" % [int(rounded.x), int(rounded.y), int(rounded.z)]
+				var along := rounded.normalized()
+				var heights: Array[float] = [along.dot(a), along.dot(b), along.dot(c)]
+				var first := floori((heights.min() as float) / PLANE_EPSILON)
+				var last := floori((heights.max() as float) / PLANE_EPSILON) + 1
+				var poly := _project([a, b, c], along)
 				var rect := Rect2(poly[0], Vector2.ZERO).expand(poly[1]).expand(poly[2])
-				if not buckets.has(key):
-					buckets[key] = []
-				buckets[key].append([owner_name, poly, rect])
+				var triangle := [owner_name, poly, rect, n, n.dot(a), first]
+				for cell in range(first, last + 1):
+					var key := "%s,%d" % [facing, cell]
+					if not cells.has(key):
+						cells[key] = []
+					cells[key].append(triangle)
 
 	# A single mesh can't z-fight with itself here (CSG roots are unions; kit
 	# pieces are checked for duplicate geometry in Blender), so only triangles
-	# from DIFFERENT meshes in the same plane are compared.
+	# from DIFFERENT meshes are compared.
 	var problems := PackedStringArray()
-	for key: String in buckets:
+	var reported := {}
+	for key: String in cells:
 		var by_owner := {}
-		for tri: Array in buckets[key]:
-			if not by_owner.has(tri[0]):
-				by_owner[tri[0]] = []
-			by_owner[tri[0]].append(tri)
+		for triangle: Array in cells[key]:
+			if not by_owner.has(triangle[OWNER]):
+				by_owner[triangle[OWNER]] = []
+			by_owner[triangle[OWNER]].append(triangle)
 		if by_owner.size() < 2:
 			continue
+		var cell := int(key.get_slice(",", 3))
+		var along := _direction(key)
 		var owners := by_owner.keys()
-		var reported := {}
 		for oi in owners.size():
 			for oj in range(oi + 1, owners.size()):
 				for ti: Array in by_owner[owners[oi]]:
 					for tj: Array in by_owner[owners[oj]]:
-						_compare(ti, tj, key, reported, problems)
+						# Two triangles may share several cells: they are compared in the first.
+						if maxi(ti[FIRST_CELL], tj[FIRST_CELL]) == cell:
+							_compare(ti, tj, key, along, reported, problems)
 	return problems
 
 
-static func _compare(a: Array, b: Array, key: String, reported: Dictionary, problems: PackedStringArray) -> void:
-	var ri: Rect2 = a[2]
-	var rj: Rect2 = b[2]
+static func _compare(a: Array, b: Array, key: String, along: Vector3, reported: Dictionary, problems: PackedStringArray) -> void:
+	var ri: Rect2 = a[RECT]
+	var rj: Rect2 = b[RECT]
 	# Quick reject on bounding rects shrunk by 1 mm (touching edges don't
 	# count). Slivers thinner than 2 mm can't be shrunk: test them as they are.
 	var gi := ri.grow(-0.001)
@@ -77,15 +104,49 @@ static func _compare(a: Array, b: Array, key: String, reported: Dictionary, prob
 	elif not ri.intersects(rj):
 		return
 	var area := 0.0
-	for piece in Geometry2D.intersect_polygons(a[1], b[1]):
-		area += absf(_area(piece))
+	var largest := 0.0
+	var centre := Vector2.ZERO
+	for piece in Geometry2D.intersect_polygons(a[POLY], b[POLY]):
+		var piece_area := absf(_area(piece))
+		area += piece_area
+		if piece_area > largest:
+			largest = piece_area
+			centre = Vector2.ZERO
+			for corner: Vector2 in piece:
+				centre += corner / piece.size()
 	if area < MIN_OVERLAP_M2:
 		return
-	var pair := "%s <-> %s" % [a[0], b[0]]
-	if not reported.has(pair):
-		reported[pair] = true
-		var centre: Vector2 = ri.intersection(rj).get_center()
-		problems.append("z-fight on plane [%s]: %s (around %s in plane coords)" % [key, pair, centre])
+	# How far apart the two surfaces are in the middle of where they overlap.
+	var basis := _basis(along)
+	var foot: Vector3 = basis[0] * centre.x + basis[1] * centre.y
+	var height_a := _height_over(a, foot, along)
+	var height_b := _height_over(b, foot, along)
+	var apart := absf(height_a - height_b)
+	if apart >= PLANE_EPSILON - FLOAT_SLACK:
+		return
+	var names: Array[String] = [a[OWNER], b[OWNER]]
+	names.sort()
+	var pair := "%s <-> %s" % names
+	# Once per pair of meshes and plane (planes a centimetre apart are different planes).
+	var seen := "%s|%s|%d" % [pair, key.get_slice(",", 0) + key.get_slice(",", 1) + key.get_slice(",", 2), roundi(height_a * 100.0)]
+	if not reported.has(seen):
+		reported[seen] = true
+		var where := foot + along * height_a
+		problems.append("z-fight on plane [%s]: %s (around (%.2f, %.2f, %.2f), %.2f mm apart)"
+			% [key, pair, where.x, where.y, where.z, apart * 1000.0])
+
+
+## Where the plane of `triangle` passes over `foot` (a point of the group's
+## plane through the origin), as a height along the group's direction.
+static func _height_over(triangle: Array, foot: Vector3, along: Vector3) -> float:
+	var n: Vector3 = triangle[NORMAL]
+	return (float(triangle[OFFSET]) - n.dot(foot)) / n.dot(along)
+
+
+## The one direction a group of triangles is measured along: its rounded
+## normal, from the first three numbers of a cell's key.
+static func _direction(key: String) -> Vector3:
+	return Vector3(float(key.get_slice(",", 0)), float(key.get_slice(",", 1)), float(key.get_slice(",", 2))).normalized()
 
 
 static func _collect_meshes(root: Node) -> Array:
@@ -107,12 +168,17 @@ static func _collect_meshes(root: Node) -> Array:
 	return out
 
 
-static func _project(points: Array, n: Vector3) -> PackedVector2Array:
+## Two directions that span the plane square to `n`.
+static func _basis(n: Vector3) -> Array[Vector3]:
 	var u := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
-	var v := n.cross(u)
+	return [u, n.cross(u)]
+
+
+static func _project(points: Array, n: Vector3) -> PackedVector2Array:
+	var basis := _basis(n)
 	var out := PackedVector2Array()
 	for p: Vector3 in points:
-		out.append(Vector2(p.dot(u), p.dot(v)))
+		out.append(Vector2(p.dot(basis[0]), p.dot(basis[1])))
 	return out
 
 

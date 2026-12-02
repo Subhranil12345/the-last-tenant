@@ -2,7 +2,8 @@ class_name Door
 extends Node3D
 ## A hinged door. It can be opened/closed by the player, locked, forced open
 ## by rapid tapping (apartment 307), or slammed shut by a story event
-## (Scene 8).
+## (Scene 8). A door that never opens can show it: `padlocked`. One that the
+## story opens later waits for a flag: `unlock_flag`.
 ##
 ## The hinge is this node's origin; the panel extends along local -Z.
 
@@ -10,6 +11,21 @@ signal opened
 signal closed
 signal locked_attempted
 signal breached
+
+## The bolt with its padlock (props kit), by the side of the panel it goes on:
+## +1 = the panel's +X face, -1 = its -X face. Its rod must point at the latch
+## edge from either side, so there is a right-hand and a left-hand one.
+const PADLOCK_BOLTS: Dictionary[int, PackedScene] = {
+	1: preload("res://assets/models/props/Door_Bolt_Right.glb"),
+	-1: preload("res://assets/models/props/Door_Bolt_Left.glb"),
+}
+## The bolt's height above the floor.
+const PADLOCK_HEIGHT := 1.25
+## From the panel's latch edge to the bolt's pivot: the plate ends 2 cm short
+## of the edge and the rod runs 4 cm past it, into the frame.
+const PADLOCK_INSET := 0.065
+## Seconds a door takes to come ajar when its unlock_flag is set.
+const RELEASE_DURATION := 1.6
 
 @export var locked: bool = false
 ## When locked, rapid interaction forces it open instead of just rattling.
@@ -23,6 +39,16 @@ signal breached
 @export_range(-180.0, 180.0) var start_angle_degrees: float = 0.0
 ## Walking into the door (while unlocked and closed or ajar) pushes it open.
 @export var push_open_on_contact: bool = false
+## Bolted and padlocked from outside: it never opens (locked, not breachable),
+## and it shows. The bolt hangs on the face the door does not swing toward
+## and its prompt says so before the player has tried it. In the game only:
+## the editor shows the bare door.
+@export var padlocked: bool = false
+## Story: locked until this flag is set (GameState). From then on it is
+## unlocked and, if start_angle_degrees is set, found standing ajar at that
+## angle: it turns there by itself, without a sound. A door that enters the
+## level after the flag was set starts that way. A padlock overrules it.
+@export var unlock_flag: StringName = &""
 
 @export_group("Breach")
 @export var hits_to_breach: int = 8
@@ -35,6 +61,7 @@ signal breached
 @export var open_prompt: String = "Open"
 @export var close_prompt: String = "Close"
 @export var locked_prompt: String = "Locked"
+@export var padlocked_prompt: String = "Padlocked"
 @export var breach_prompt: String = "Force the door (tap repeatedly)"
 @export var push_prompt: String = "Push open"
 
@@ -58,6 +85,7 @@ var _has_tried_locked: bool = false
 var _tween: Tween
 
 @onready var hinge: Node3D = $Hinge
+@onready var panel: AnimatableBody3D = $Hinge/Panel
 @onready var interactable: Interactable = $Hinge/Panel/Interactable
 @onready var _audio: AudioStreamPlayer3D = $Audio
 @onready var _push_zone: Area3D = $Hinge/Panel/PushZone
@@ -67,7 +95,17 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	_push_zone.body_entered.connect(_on_push_zone_body_entered)
 	set_process(false)
-	if not is_zero_approx(start_angle_degrees):
+	if padlocked:
+		locked = true
+		breachable = false
+		_fit_padlock()
+	elif not unlock_flag.is_empty():
+		# The story decides: shut until the flag, as it will be found after it.
+		locked = not GameState.has_flag(unlock_flag)
+		if locked:
+			breachable = false
+			GameState.flag_changed.connect(_on_flag_changed)
+	if not locked and not is_zero_approx(start_angle_degrees):
 		hinge.rotation.y = deg_to_rad(start_angle_degrees)
 		is_open = true
 		is_ajar = true
@@ -144,6 +182,23 @@ func _on_push_zone_body_entered(body: Node3D) -> void:
 		open()
 
 
+## The story has set unlock_flag: the door is no longer locked, and it comes to
+## stand ajar if it has an angle for that. Slowly and without a sound: nobody
+## is meant to be watching.
+func _on_flag_changed(flag: StringName, value: bool) -> void:
+	if flag != unlock_flag or not value or not locked:
+		return
+	GameState.flag_changed.disconnect(_on_flag_changed)
+	locked = false
+	breach_progress = 0.0
+	set_process(false)
+	if not is_zero_approx(start_angle_degrees):
+		is_open = true
+		is_ajar = true
+		_swing_to(start_angle_degrees, RELEASE_DURATION)
+	_refresh_prompt()
+
+
 func _hit() -> void:
 	breach_progress += 1.0
 	set_process(true)
@@ -199,12 +254,26 @@ func _kill_tween() -> void:
 		_tween.kill()
 
 
+## Hangs the bolt and padlock on the panel's outside face (a child of the
+## panel named "Padlock", so it rattles with the door).
+func _fit_padlock() -> void:
+	var outside := 1 if open_angle_degrees > 0.0 else -1
+	var size := (($Hinge/Panel/Mesh as MeshInstance3D).mesh as BoxMesh).size
+	var bolt := PADLOCK_BOLTS[outside].instantiate() as Node3D
+	bolt.name = &"Padlock"
+	bolt.position = Vector3(outside * size.x / 2.0, PADLOCK_HEIGHT - panel.position.y, PADLOCK_INSET - size.z / 2.0)
+	bolt.rotation.y = outside * PI / 2.0
+	panel.add_child(bolt)
+
+
 func _refresh_prompt() -> void:
 	if not locked:
 		if is_ajar:
 			interactable.prompt = push_prompt
 		else:
 			interactable.prompt = close_prompt if is_open else open_prompt
+	elif padlocked:
+		interactable.prompt = padlocked_prompt  # It can be seen.
 	elif not _has_tried_locked:
 		interactable.prompt = open_prompt  # The player doesn't know yet.
 	else:

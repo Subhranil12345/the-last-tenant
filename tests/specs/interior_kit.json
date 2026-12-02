@@ -1,0 +1,220 @@
+{
+  "_comment": "Expected values for every interior kit piece (flat 307). The meshes are CC0 Poly Haven models (assets/models/interior/CREDITS.md); bounds are Poly Haven's PUBLISHED real-world dimensions (api.polyhaven.com/assets 'dimensions', mm), NOT read from the built assets. Blender axes (X width, Y depth, Z up), metres. Pivot: furniture = centre of the footprint on the ground; ceiling fan = centre of its top (hangs down); wall clock = centre of its back, on the wall plane (stands out toward -Y = Godot +Z). Furniture collides through convex hulls of its parts (bed: frame up to the rails + head/foot frames), so the collider's bounds match the visuals; the fan and the wall clock are out of reach (collision NONE, like overhead props). Triangle budgets are the source models' counts: CC0 hero props are kept at full detail.",
+  "blend": "art_source/blender/interior/interior_kit.blend",
+  "glb_dir": "res://assets/models/interior",
+  "material_library": "assets/materials/kit",
+  "tolerance_m": 0.0005,
+  "collision_tolerance_m": 0.01,
+  "pieces": {
+    "Bed_IronCot": {
+      "objects": [
+        "Bed_IronCot",
+        "Bed_IronCot_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.45233,
+          -1.00086,
+          0.0
+        ],
+        [
+          0.45233,
+          1.00086,
+          1.20148
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "old_bed_frame"
+      ],
+      "max_tris": 50000
+    },
+    "Nightstand_Painted": {
+      "objects": [
+        "Nightstand_Painted",
+        "Nightstand_Painted_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.25228,
+          -0.25436,
+          0.0
+        ],
+        [
+          0.25228,
+          0.25436,
+          0.61552
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "painted_wooden_nightstand"
+      ],
+      "max_tris": 500
+    },
+    "Cabinet_Painted": {
+      "objects": [
+        "Cabinet_Painted",
+        "Cabinet_Painted_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.49847,
+          -0.36471,
+          0.0
+        ],
+        [
+          0.49847,
+          0.36471,
+          2.56857
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "painted_wooden_cabinet_02"
+      ],
+      "max_tris": 1000,
+      "_comment": "Poly Haven lists the cabinet 729.4 mm deep but its glTF mesh is 722.3 mm (7 mm less, split front and back once centred): 4 mm tolerance for this piece only.",
+      "tolerance_m": 0.004
+    },
+    "Chair_Monobloc": {
+      "objects": [
+        "Chair_Monobloc",
+        "Chair_Monobloc_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.32093,
+          -0.3138,
+          0.0
+        ],
+        [
+          0.32093,
+          0.3138,
+          0.87984
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "plastic_monobloc_chair_01"
+      ],
+      "max_tris": 3400
+    },
+    "Bench_Painted": {
+      "objects": [
+        "Bench_Painted",
+        "Bench_Painted_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.58247,
+          -0.24827,
+          0.0
+        ],
+        [
+          0.58247,
+          0.24827,
+          0.88929
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "painted_wooden_bench"
+      ],
+      "max_tris": 650
+    },
+    "Table_Small": {
+      "objects": [
+        "Table_Small",
+        "Table_Small_Collision_COLONLY"
+      ],
+      "bounds": [
+        [
+          -0.45809,
+          -0.21998,
+          0.0
+        ],
+        [
+          0.45809,
+          0.21998,
+          0.53309
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "small_wooden_table_01"
+      ],
+      "max_tris": 3450
+    },
+    "TV_CRT": {
+      "objects": [
+        "TV_CRT",
+        "TV_CRT_Collision_COLONLY",
+        "TV_CRT_Screen_Detail"
+      ],
+      "bounds": [
+        [
+          -0.19987,
+          -0.1781,
+          0.0
+        ],
+        [
+          0.19987,
+          0.1751,
+          0.41141
+        ]
+      ],
+      "collision": "COLONLY",
+      "materials": [
+        "television_02",
+        "tv_screen"
+      ],
+      "max_tris": 3214
+    },
+    "Fan_Ceiling": {
+      "objects": [
+        "Fan_Ceiling"
+      ],
+      "bounds": [
+        [
+          -0.73146,
+          -0.73146,
+          -0.51634
+        ],
+        [
+          0.73146,
+          0.73146,
+          0.0
+        ]
+      ],
+      "collision": "NONE",
+      "materials": [
+        "ceiling_fan"
+      ],
+      "max_tris": 16400
+    },
+    "Clock_Wall": {
+      "objects": [
+        "Clock_Wall"
+      ],
+      "bounds": [
+        [
+          -0.16025,
+          -0.04722,
+          -0.16025
+        ],
+        [
+          0.16025,
+          0.0,
+          0.16025
+        ]
+      ],
+      "collision": "NONE",
+      "materials": [
+        "wall_clock",
+        "wall_clock_glass"
+      ],
+      "max_tris": 3700
+    }
+  }
+}

@@ -19,5 +19,5 @@ const SPRINT_UNLOCKED := &"sprint_unlocked"
 # Part I - story beats
 const HEARD_PUJA_SCREAM := &"heard_puja_scream"
 const DOOR_307_BREACHED := &"door_307_breached"
-const RADIO_SWITCHED_OFF := &"radio_switched_off"
+const TV_SWITCHED_OFF := &"tv_switched_off"
 const HAS_NECKLACE := &"has_necklace"

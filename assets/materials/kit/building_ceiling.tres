@@ -1,0 +1,37 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/weathered_plaster.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_painted/plaster_painted_albedo.jpg" id="2_plaster_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_painted/plaster_painted_orm.jpg" id="3_plaster_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_painted/plaster_painted_normal.jpg" id="4_plaster_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_damaged/plaster_damaged_albedo.jpg" id="5_under_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/plaster_damaged/plaster_damaged_normal.jpg" id="6_under_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_concrete/moss_concrete_albedo.jpg" id="7_moss_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/moss_concrete/moss_concrete_normal.jpg" id="8_moss_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_rough/concrete_rough_albedo.jpg" id="9_top_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_rough/concrete_rough_orm.jpg" id="10_top_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/concrete_rough/concrete_rough_normal.jpg" id="11_top_normal"]
+
+[resource]
+resource_name = "building_ceiling"
+shader = ExtResource("1_shader")
+shader_parameter/plaster_albedo = ExtResource("2_plaster_albedo")
+shader_parameter/plaster_orm = ExtResource("3_plaster_orm")
+shader_parameter/plaster_normal = ExtResource("4_plaster_normal")
+shader_parameter/plaster_size_m = 2
+shader_parameter/under_albedo = ExtResource("5_under_albedo")
+shader_parameter/under_normal = ExtResource("6_under_normal")
+shader_parameter/under_size_m = 1.85
+shader_parameter/moss_albedo = ExtResource("7_moss_albedo")
+shader_parameter/moss_normal = ExtResource("8_moss_normal")
+shader_parameter/moss_size_m = 3
+shader_parameter/top_albedo = ExtResource("9_top_albedo")
+shader_parameter/top_orm = ExtResource("10_top_orm")
+shader_parameter/top_normal = ExtResource("11_top_normal")
+shader_parameter/top_size_m = 2.00208
+shader_parameter/use_top_texture = true
+shader_parameter/top_stochastic = true
+shader_parameter/paint_color = Color(0.78, 0.66, 0.45, 1)
+shader_parameter/envelope_min = Vector3(-2, -3.4, -5.533)
+shader_parameter/envelope_max = Vector3(27.2, 15, 8.4)
+shader_parameter/top_color = Color(0.8, 0.8, 0.78, 1)

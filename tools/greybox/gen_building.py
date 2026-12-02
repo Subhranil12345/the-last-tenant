@@ -22,6 +22,7 @@ Plan (any floor):
   ground floor: lobby instead of x01, open to the corridor; entrance at x 3..5
   yard z 8.4..14.2, compound wall + pedestrian gate at x 3..4, street beyond
 """
+import json
 import math
 import pathlib
 
@@ -78,16 +79,111 @@ def node(name, type_, parent, props=(), extra=""):
     nodes.append("\n".join([head, *props, ""]))
 
 
-MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
-       for k in ("wall", "floor", "ceiling", "prop", "glass")}
+MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres") for k in ("prop", "glass")}
+# Monsoon-weathered plaster (assets/shaders/weathered_plaster.gdshader, written
+# by tools/textures/fetch_polyhaven.py): the same streaked, damp ochre outside
+# everywhere; inside, each zone has its own finish. A box's material covers all
+# its faces, so a wall between two zones is built as two layers.
+#   corridors   grey speckled tiles ("corridor_floor"). Walls: green distemper +
+#               teal dado on the ground floor ("wall"); above it one finish per
+#               floor, after the owner's reference pictures (CORRIDOR_WALL)
+#   stairwell   limewash, Kota-stone treads/risers/landings ("stair_wall", "stair")
+#   lobby       cream + red-oxide dado, chip mosaic floor ("lobby_wall", "lobby_floor")
+#   flat 307    pale blue distemper, red-oxide floor ("flat_wall", "flat_floor")
+#   other flats the player can enter: a wall and a floor finish each (OPTIONAL_FLATS)
+#   basement    bare grey cement, worn concrete floor ("basement_wall", "basement_floor")
+#   other flats beige tiles ("floor"); roof and lobby ceiling concrete ("ceiling")
+MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
+            for k, f in (("wall", "building_wall"), ("floor", "building_floor"), ("ceiling", "building_ceiling"),
+                         ("yard", "yard_concrete"), ("compound", "compound_wall"),
+                         ("corridor_floor", "corridor_floor"), ("stair_wall", "stair_wall"), ("stair", "stair_stone"),
+                         ("lobby_wall", "lobby_wall"), ("lobby_floor", "lobby_floor"), ("flat_wall", "flat_wall"),
+                         ("flat_floor", "flat_floor"), ("basement_wall", "basement_wall"),
+                         ("basement_floor", "basement_floor"))})
+# Corridor walls by storey (decided 2 Dec 2026): 1st warm yellow and
+# looked-after, 2nd cream over a teal dado and damp, 3rd dark and grimy, 4th
+# (behind the grill gate) abandoned blue. Materials: fetch_polyhaven.WEATHERED.
+CORRIDOR_WALL = {n: f"corridor{n}" for n in (1, 2, 3, 4)}
+MAT.update({key: ext_id("Material", f"res://assets/materials/kit/corridor_wall_{n}.tres")
+            for n, key in CORRIDOR_WALL.items()})
+# Corridor slabs that differ: the 2nd floor's tiles have water standing on
+# them, and the slab over the 2nd floor (the 3rd floor's) is stained through.
+CORRIDOR_SLAB = {n: f"corridor_floor{n}" for n in (2, 3)}
+MAT.update({key: ext_id("Material", f"res://assets/materials/kit/corridor_floor_{n}.tres")
+            for n, key in CORRIDOR_SLAB.items()})
+FLAT_307_X = (21.0, 27.0)
+
+# --- Optional flats -------------------------------------------------------------
+# Street-side flats the player may walk into besides 307 (owner, 2 Dec 2026;
+# docs/interior_expansion_plan.md). 307 keeps its own code further down: it is
+# the story flat and nothing about it changes here. The others come from one
+# module: floor and ceiling slabs, party walls, partitions, and the room's
+# side of the corridor wall and of the street facade. What stands in them
+# comes further down ("Inside the optional flats").
+#
+# Party walls stand on these lines (x of the two faces). At x 9 the wall sits
+# on the lobby's east wall, at x 21 it is 307's west wall, so an x03 room is
+# 5.8 m wide inside and an x05 room 5.6 m.
+PARTY_WALLS = [(9.0, 9.2), (15.0, 15.2), (20.8, 21.0)]     # between bays 0|1, 1|2, 2|3 of FLATS_X
+BAY_INSIDE = {1: (9.2, 15.0), 2: (15.2, 20.8)}             # bay -> x of the room's west and east faces
+# number -> storey, bay (index in FLATS_X), wall and floor finish (kit
+# materials), partitions, and how its door is found:
+#   "ajar"       unlocked and standing a hand's width open from the start, so
+#                it cannot be taken for a sealed one
+#   "after_307"  locked, and without a padlock, until the story is done with
+#                307 (OPENS_AFTER_307); found standing ajar from then on
+#   ("z", x, z0, z1, doorways): a 0.2 m wall along Z from z0 to z1, west face at x
+#   ("x", z, x0, x1, doorways): a 0.2 m wall along X from x0 to x1, north face at z
+#   A doorway (a, b) is an opening DOOR_H high between a and b along the wall.
+# 103: the door opens into a long front room on the east side (x 11.8..15);
+#      a kitchen (z 0.2..4) and a bedroom (z 4.2..8.2) open off it to the west.
+# 203: the flat over it, on the same plan. Its slab is 103's ceiling.
+# 303: over that, with the long partition taken out: one room from the door
+#      to the street windows, the kitchen a recess off it (its south wall is
+#      all that is left of the plan below). Its slab is 203's ceiling.
+# 305: beside 307 and laid out like it: a front room behind the door
+#      (z 0.2..4.2) and a bedroom on the street side (z 4.4..8.2).
+PLAN_X03 = [("z", 11.6, 0.2, SOUTH_FACADE, [(2.2, 3.2), (5.4, 6.4)]),
+            ("x", 4.0, 9.2, 11.6, [])]
+PLAN_303 = PLAN_X03[1:]
+PLAN_305 = [("x", 4.2, 15.2, 20.8, [(16.4, 17.4)])]
+OPTIONAL_FLATS = {
+    "103": {"storey": 1, "bay": 1, "wall": "flat103_wall", "floor": "flat103_floor", "door": "ajar",
+            "partitions": PLAN_X03},
+    "203": {"storey": 2, "bay": 1, "wall": "flat203_wall", "floor": "flat203_floor", "door": "ajar",
+            "partitions": PLAN_X03},
+    "303": {"storey": 3, "bay": 1, "wall": "flat303_wall", "floor": "flat303_floor", "door": "after_307",
+            "partitions": PLAN_303},
+    "305": {"storey": 3, "bay": 2, "wall": "flat305_wall", "floor": "flat305_floor", "door": "after_307",
+            "partitions": PLAN_305},
+}
+MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{k}.tres")
+            for f in OPTIONAL_FLATS.values() for k in (f["wall"], f["floor"])})
+AJAR = 0.12     # share of its full swing that an "ajar" door stands open
+# The story flag that lets the "after_307" doors go (Door.unlock_flag).
+# [Provisional: finding the necklace is the last beat of 307 that is built.
+# The beat that really frees these doors belongs to Scenes 4-12.]
+OPENS_AFTER_307 = "has_necklace"
+# Every flat door that never opens carries a bolt and padlock on its corridor
+# side (owner, 2 Dec 2026; Door.padlocked), so it cannot be taken for one that
+# does. Except the flats with a lit window (MayaWindowLights in
+# levels/part1/part1.tscn): somebody is in, so those doors are locked from
+# inside and only say "Locked". [Who is in is undecided; a padlock outside a
+# lit flat would say more than has been decided.]
+LIT_FLATS = ("105", "201", "405")
 
 
 # --- Geometry helpers ---------------------------------------------------------
 
-def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall"):
+def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall", exact=False):
+    """exact: refuse a box that v3() would round. v3() keeps 4 significant
+    digits (up to 5 mm off above 10 m); the optional flats are written exactly."""
     xa, xb = sorted((x0, x1)); ya, yb = sorted((y0, y1)); za, zb = sorted((z0, z1))
     if xb - xa < 1e-4 or yb - ya < 1e-4 or zb - za < 1e-4:
         return
+    if exact:
+        for v in ((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2, xb - xa, yb - ya, zb - za):
+            assert abs(float(f"{v:.4g}") - v) < 1e-9, f"{name}: {v} does not survive v3()'s 4 digits"
     node(uniq(parent, name), "CSGBox3D", parent, [
         f"position = {v3((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2)}",
         f"size = {v3(xb - xa, yb - ya, zb - za)}",
@@ -95,27 +191,27 @@ def box(parent, name, x0, x1, y0, y1, z0, z1, mat="wall"):
     ])
 
 
-def wall_x(parent, name, x0, x1, y0, y1, z0, z1, openings=(), mat="wall"):
+def wall_x(parent, name, x0, x1, y0, y1, z0, z1, openings=(), mat="wall", exact=False):
     """Wall running along X; openings = [(x_a, x_b, y_a, y_b)] cut through it."""
     cursor = x0
     for xa, xb, ya, yb in sorted(openings):
-        box(parent, name, cursor, xa, y0, y1, z0, z1, mat)
-        box(parent, name + "Below", xa, xb, y0, ya, z0, z1, mat)
-        box(parent, name + "Above", xa, xb, yb, y1, z0, z1, mat)
+        box(parent, name, cursor, xa, y0, y1, z0, z1, mat, exact)
+        box(parent, name + "Below", xa, xb, y0, ya, z0, z1, mat, exact)
+        box(parent, name + "Above", xa, xb, yb, y1, z0, z1, mat, exact)
         cursor = xb
-    box(parent, name, cursor, x1, y0, y1, z0, z1, mat)
+    box(parent, name, cursor, x1, y0, y1, z0, z1, mat, exact)
 
 
-def wall_z(parent, name, z0, z1, y0, y1, x0, x1, openings=(), mat="wall"):
+def wall_z(parent, name, z0, z1, y0, y1, x0, x1, openings=(), mat="wall", exact=False):
     """Wall running along Z; openings = [(z_a, z_b, y_a, y_b)] (z_a > z_b ok)."""
     lo, hi = sorted((z0, z1))
     cursor = lo
     for za, zb, ya, yb in sorted((min(a, b), max(a, b), c, d) for a, b, c, d in openings):
-        box(parent, name, x0, x1, y0, y1, cursor, za, mat)
-        box(parent, name + "Below", x0, x1, y0, ya, za, zb, mat)
-        box(parent, name + "Above", x0, x1, yb, y1, za, zb, mat)
+        box(parent, name, x0, x1, y0, y1, cursor, za, mat, exact)
+        box(parent, name + "Below", x0, x1, y0, ya, za, zb, mat, exact)
+        box(parent, name + "Above", x0, x1, yb, y1, za, zb, mat, exact)
         cursor = zb
-    box(parent, name, x0, x1, y0, y1, cursor, hi, mat)
+    box(parent, name, x0, x1, y0, y1, cursor, hi, mat, exact)
 
 
 node("Geometry", "Node3D", ".")
@@ -169,6 +265,24 @@ def flat_door_x(flat):
     return flat[1] - DOOR_OFFSET_FROM_EAST, flat[1] - DOOR_OFFSET_FROM_EAST + DOOR_W
 
 
+def flat_at(n, bay):
+    """Number of the flat the player can enter in that bay of storey n, or None."""
+    if (n, bay) == (3, 3):
+        return "307"
+    return next((num for num, f in OPTIONAL_FLATS.items() if (f["storey"], f["bay"]) == (n, bay)), None)
+
+
+def flat_slab_x(n, bay):
+    """x range of the slab piece of an optional flat's bay at storey n (its
+    floor, or the ceiling of the flat below): the room and its east wall, and
+    its west wall too unless something lies there already (the lobby's ceiling
+    on the 1st floor, the slab of a flat to its west). 307's own slabs reach
+    under the wall at x 21."""
+    west, east = PARTY_WALLS[bay - 1], PARTY_WALLS[bay]
+    covered = (n == 1 and bay == 1) or flat_at(n, bay - 1) or flat_at(n - 1, bay - 1)
+    return (west[1] if covered else west[0]), (east[0] if bay == 2 and n in (3, 4) else east[1])
+
+
 ramps = []      # (name, lane, start_z, dir, base_y, risers)
 doors = []      # (name, label, hinge(x,y,z), yaw, open_angle, props)
 labels = []     # (text, pos, yaw, size)
@@ -179,34 +293,52 @@ for n in STOREYS:
     g = combiner(tag)
 
     # Floor slabs (the slab of storey n is the ceiling of storey n-1).
-    box(g, "LandingSlab", -T, CORE_X1, y - SLAB, y, 0.2, LANDING_Z, "floor")
-    box(g, "LaneBExt", LANE_B[0], LANE_B[1], y - SLAB, y, LANDING_Z, LANE_B_EXT_Z, "floor")
+    box(g, "LandingSlab", -T, CORE_X1, y - SLAB, y, 0.2, LANDING_Z, "stair")
+    box(g, "LaneBExt", LANE_B[0], LANE_B[1], y - SLAB, y, LANDING_Z, LANE_B_EXT_Z, "stair")
     if n == -1:
-        box(g, "CoreFloor", 0, CORE_X1, y - SLAB, y, LANDING_Z, MID_Z1, "floor")
-        box(g, "HallFloor", CORE_X1, 21.2, y - SLAB, y, 2.2, -6.2, "floor")
+        box(g, "CoreFloor", 0, CORE_X1, y - SLAB, y, LANDING_Z, MID_Z1, "basement_floor")
+        box(g, "HallFloor", CORE_X1, 21.2, y - SLAB, y, 2.2, -6.2, "basement_floor")
     elif n == 0:
-        box(g, "GroundSlabEast", CORE_X1, END_X + T, y - SLAB, y, SOUTH_FACADE + T, -6.2, "floor")  # also the basement hall ceiling
-        box(g, "GroundSlabWest", -T, CORE_X1, y - SLAB, y, SOUTH_FACADE + T, 0.2, "floor")
+        # The ground slab is also the basement hall's ceiling. Lobby (open to
+        # the corridor west of x 9), corridor, and the ground-floor flats.
+        box(g, "GroundSlabLobby", CORE_X1, 9.0, y - SLAB, y, SOUTH_FACADE + T, 0.0, "lobby_floor")
+        box(g, "GroundSlabCorridor", CORE_X1, END_X + T, y - SLAB, y, 0.0, CORR_N - T, "corridor_floor")
+        box(g, "GroundSlabFlats", 9.0, END_X + T, y - SLAB, y, SOUTH_FACADE + T, 0.0, "floor")
+        box(g, "GroundSlabNorth", CORE_X1, END_X + T, y - SLAB, y, CORR_N - T, -6.2, "floor")
+        box(g, "GroundSlabWest", -T, CORE_X1, y - SLAB, y, SOUTH_FACADE + T, 0.2, "lobby_floor")
     else:
-        box(g, "CorridorSlab", CORE_X1, END_X + T, y - SLAB, y, 0.2, CORR_N - T, "floor")
+        box(g, "CorridorSlab", CORE_X1, END_X + T, y - SLAB, y, 0.2, CORR_N - T,
+            CORRIDOR_SLAB.get(n, "corridor_floor"))
         if n == 1:
             box(g, "LobbyCeiling", -T, 9.0 + T, y - SLAB, y, 0.2, SOUTH_FACADE + T, "ceiling")
         if n in (3, 4):  # 307's floor and ceiling
-            box(g, "Flat307Slab", 21.0 - T, END_X + T, y - SLAB, y, 0.2, SOUTH_FACADE + T, "floor")
+            box(g, "Flat307Slab", 21.0 - T, END_X + T, y - SLAB, y, 0.2, SOUTH_FACADE + T, "flat_floor")
+        # Optional flats: the floor of one on this storey; the ceiling over one
+        # on the storey below, unless a flat above it supplies that.
+        for num, f in OPTIONAL_FLATS.items():
+            if f["storey"] == n:
+                piece = "Slab"
+            elif f["storey"] == n - 1 and not flat_at(n, f["bay"]):
+                piece = "Ceiling"
+            else:
+                continue
+            sx0, sx1 = flat_slab_x(n, f["bay"])
+            box(g, f"Flat{num}{piece}", sx0, sx1, y - SLAB, y, 0.2, SOUTH_FACADE + T, f["floor"], exact=True)
 
     # Stair core walls (every storey, full height).
     top = y + STOREY
+    core = "basement_wall" if n == -1 else "stair_wall"
     lift_door = [(-0.3, -1.3, y, y + DOOR_H)]
-    wall_z(g, "CoreWestWall", 0.2, CORE_N, y, top, -T, 0.0, lift_door)
-    box(g, "CoreNorthWall", -T, CORE_X1 + T, y, top, MID_Z1, CORE_N)
-    box(g, "CoreEastWall", CORE_X1, CORE_X1 + T, y, top, CORR_N, CORE_N)
+    wall_z(g, "CoreWestWall", 0.2, CORE_N, y, top, -T, 0.0, lift_door, core)
+    box(g, "CoreNorthWall", -T, CORE_X1 + T, y, top, MID_Z1, CORE_N, core)
+    box(g, "CoreEastWall", CORE_X1, CORE_X1 + T, y, top, CORR_N, CORE_N, core)
     if n < 4:
-        box(g, "MidWall", LANE_A[1], LANE_B[0], y, top, LANDING_Z, MID_Z0)
+        box(g, "MidWall", LANE_A[1], LANE_B[0], y, top, LANDING_Z, MID_Z0, core)
 
     # Lift shaft (x -2..0), grill gate in each doorway, car parked on floor 3.
-    box(g, "LiftShaftWest", -2.0, -2.0 + T, y, top, 0.2, CORR_N - T)
-    box(g, "LiftShaftSouth", -2.0, -T, y, top, 0.0, 0.2)
-    box(g, "LiftShaftNorth", -2.0, -T, y, top, CORR_N, CORR_N - T)
+    box(g, "LiftShaftWest", -2.0, -2.0 + T, y, top, 0.2, CORR_N - T, core)
+    box(g, "LiftShaftSouth", -2.0, -T, y, top, 0.0, 0.2, core)
+    box(g, "LiftShaftNorth", -2.0, -T, y, top, CORR_N, CORR_N - T, core)
     box(g, "LiftGrill", -0.13, -0.07, y, y + DOOR_H, -0.3, -1.3, "prop")
     if n == 3:
         box(g, "LiftCarFloor", -1.8, -T, y - 0.1, y, 0.0, CORR_N, "prop")
@@ -218,12 +350,12 @@ for n in STOREYS:
         for i in range(1, FLIGHT1_STEPS + 1):
             t = y + RISE * i
             box(g, "StepA", LANE_A[0], LANE_A[1], t - 0.35, t,
-                LANDING_Z - (i - 1) * RUN, LANDING_Z - i * RUN, "floor")
-        box(g, "MidLanding", 0, CORE_X1, y + 1.6 - SLAB, y + 1.6, MID_Z0, MID_Z1, "floor")
+                LANDING_Z - (i - 1) * RUN, LANDING_Z - i * RUN, "stair")
+        box(g, "MidLanding", 0, CORE_X1, y + 1.6 - SLAB, y + 1.6, MID_Z0, MID_Z1, "stair")
         for j in range(1, FLIGHT2_STEPS + 1):
             t = y + 1.6 + RISE * j
             box(g, "StepB", LANE_B[0], LANE_B[1], t - 0.35, t,
-                MID_Z0 + (j - 1) * RUN, MID_Z0 + j * RUN, "floor")
+                MID_Z0 + (j - 1) * RUN, MID_Z0 + j * RUN, "stair")
         ramps.append((f"Ramp_{tag}_A", LANE_A, LANDING_Z, -1, y, FLIGHT1_STEPS + 1))
         ramps.append((f"Ramp_{tag}_B", LANE_B, MID_Z0, 1, y + 1.6, FLIGHT2_STEPS + 1))
     labels.append(({-1: "B", 0: "G"}.get(n, str(n)), (0.01, y + 2.45, -0.8), math.pi / 2, 96))
@@ -239,12 +371,28 @@ for n in STOREYS:
                 south_doors.append((dx0, dx1, odd))
             north_doors.append((dx0, dx1, even))
         start = 9.0 if n == 0 else -T                      # ground: open to lobby
-        wall_x(g, "CorridorSouthWall", start, END_X + T, y, top, 0.0, 0.2,
-               [(a, b, y, y + DOOR_H) for a, b, _ in south_doors])
+        south_openings = [(a, b, y, y + DOOR_H) for a, b, _ in south_doors]
+        corr = CORRIDOR_WALL.get(n, "wall")                # this floor's corridor finish
+        # Where a room stands behind it the wall is two layers: the corridor's
+        # finish on the corridor side, the room's on the inside.
+        rooms = [(*BAY_INSIDE[f["bay"]], num, f["wall"]) for num, f in OPTIONAL_FLATS.items() if f["storey"] == n]
+        if n == 3:
+            rooms.append((FLAT_307_X[0], END_X + T, "307", "flat_wall"))
+        cursor, placed = start, 0
+        for rx0, rx1, num, finish in sorted(rooms):
+            before = [o for o in south_openings if cursor <= o[0] and o[1] <= rx0]
+            inside = [o for o in south_openings if rx0 <= o[0] and o[1] <= rx1]
+            wall_x(g, "CorridorSouthWall", cursor, rx0, y, top, 0.0, 0.2, before, corr)
+            wall_x(g, f"CorridorSouthWall{num}", rx0, rx1, y, top, 0.0, 0.1, inside, corr)
+            wall_x(g, f"Flat{num}SouthWall", rx0, rx1, y, top, 0.1, 0.2, inside, finish)
+            cursor, placed = rx1, placed + len(before) + len(inside)
+        rest = [o for o in south_openings if o[0] >= cursor]
+        wall_x(g, "CorridorSouthWall", cursor, END_X + T, y, top, 0.0, 0.2, rest, corr)
+        assert placed + len(rest) == len(south_openings), f"storey {n}: a door straddles a room's edge"
         wall_x(g, "CorridorNorthWall", CORE_X1 + T, END_X + T, y, top, CORR_N, CORR_N - T,
-               [(a, b, y, y + DOOR_H) for a, b, _ in north_doors if a > CORE_X1 + T])
+               [(a, b, y, y + DOOR_H) for a, b, _ in north_doors if a > CORE_X1 + T], corr)
         wall_z(g, "CorridorEndWall", 0.2, CORR_N - T, y, top, END_X, END_X + T,
-               [(-0.2, -1.4, y + SILL, y + SILL + WIN_H)])
+               [(-0.2, -1.4, y + SILL, y + SILL + WIN_H)], corr)
         box(g, "EndWindowGlass", END_X + 0.08, END_X + 0.12, y + SILL, y + SILL + WIN_H, -0.2, -1.4, "glass")
 
         for a, b, num in south_doors:
@@ -267,36 +415,79 @@ for n in STOREYS:
         if n == 0:
             windows = [w for w in windows if not (w[0] < 5.0 and w[1] > 3.0)]
             windows.append((3.0, 5.0, y, y + 2.4))  # entrance opening
-        wall_x(g, "StreetFacade", -T, END_X + T, y, top, SOUTH_FACADE, SOUTH_FACADE + T, windows)
+        # Interior finish of each stretch behind the facade (outside is the same).
+        inner = [(*BAY_INSIDE[f["bay"]], f["wall"]) for f in OPTIONAL_FLATS.values() if f["storey"] == n]
+        inner += {0: [(-T, 9.0, "lobby_wall")], 3: [(FLAT_307_X[0], END_X + T, "flat_wall")]}.get(n, [])
+        cursor, placed = -T, 0
+        for fx0, fx1, finish in sorted(inner):
+            before = [w for w in windows if cursor <= w[0] and w[1] <= fx0]
+            behind = [w for w in windows if fx0 <= w[0] and w[1] <= fx1]
+            wall_x(g, "StreetFacade", cursor, fx0, y, top, SOUTH_FACADE, SOUTH_FACADE + T, before)
+            wall_x(g, "StreetFacade", fx0, fx1, y, top, SOUTH_FACADE, SOUTH_FACADE + T, behind, finish)
+            cursor, placed = fx1, placed + len(before) + len(behind)
+        rest = [w for w in windows if w[0] >= cursor]
+        wall_x(g, "StreetFacade", cursor, END_X + T, y, top, SOUTH_FACADE, SOUTH_FACADE + T, rest)
+        assert placed + len(rest) == len(windows), f"storey {n}: a window straddles a room's edge"
         for wx0, wx1, wy0, wy1 in windows:
             if wy0 > y:  # glass, not the entrance
                 box(g, "WindowGlass", wx0, wx1, wy0, wy1, SOUTH_FACADE + 0.08, SOUTH_FACADE + 0.12, "glass")
-        box(g, "WestFacade", -T, 0.0, y, top, 0.2, SOUTH_FACADE)
-        box(g, "EastFacade", END_X, END_X + T, y, top, 0.2, SOUTH_FACADE)
+        box(g, "WestFacade", -T, 0.0, y, top, 0.2, SOUTH_FACADE, "lobby_wall" if n == 0 else "wall")
+        box(g, "EastFacade", END_X, END_X + T, y, top, 0.2, SOUTH_FACADE, "flat_wall" if n == 3 else "wall")
 
     # Ground floor lobby: security desk and chair by the entrance.
     if n == 0:
-        box(g, "LobbyEastWall", 9.0, 9.0 + T, y, top, 0.2, SOUTH_FACADE)
+        box(g, "LobbyEastWall", 9.0, 9.0 + T, y, top, 0.2, SOUTH_FACADE, "lobby_wall")
         box(g, "SecurityDesk", 5.6, 7.0, y, y + 0.75, 7.4, 6.7, "prop")
         box(g, "SecurityChairSeat", 6.1, 6.55, y, y + 0.45, 6.35, 5.9, "prop")
         box(g, "SecurityChairBack", 6.1, 6.55, y + 0.45, y + 0.95, 5.95, 5.9, "prop")
 
-    # Apartment 307 interior: party wall, partition with doorway, bed.
+    # Apartment 307 interior: party wall, partition with doorway. Its
+    # furniture is the interior kit (FURNITURE_307 below), not greybox.
     if n == 3:
-        box(g, "Flat307WestWall", 21.0 - T, 21.0, y, top, 0.2, SOUTH_FACADE)
-        wall_x(g, "Flat307Partition", 21.0, END_X, y, top, 4.2, 4.4, [(22.0, 23.0, y, y + DOOR_H)])
-        box(g, "Bed307", 24.85, 26.35, y, y + 0.5, 5.75, 7.85, "prop")
-        box(g, "Bed307Pillow", 24.95, 26.25, y + 0.5, y + 0.62, 7.4, 7.8, "prop")
+        # Its west wall is 307's half of the party wall where a room stands on
+        # the other side (that room builds its own half, in its own finish).
+        # The face 307 sees is the same either way.
+        box(g, "Flat307WestWall", 21.0 - (T / 2 if flat_at(n, 2) else T), 21.0, y, top, 0.2, SOUTH_FACADE, "flat_wall")
+        wall_x(g, "Flat307Partition", 21.0, END_X, y, top, 4.2, 4.4, [(22.0, 23.0, y, y + DOOR_H)], "flat_wall")
+
+    # Optional flats on this storey: party walls and partitions. They stop
+    # under the slab above, which rests on them, so that no wall top can lie
+    # in the floor of a flat built over this one. A party wall is one layer per
+    # room that stands against it, each in that room's finish.
+    for k, (wx0, wx1) in enumerate(PARTY_WALLS):
+        beside = {"East": flat_at(n, k), "West": flat_at(n, k + 1)}     # the room to the west sees this as its east wall
+        shared = all(beside.values())           # a room on both sides (307 counts): half the wall each
+        for side, num in beside.items():
+            if num not in OPTIONAL_FLATS:       # 307 builds its own half (Flat307WestWall)
+                continue
+            lx0 = (wx0 + wx1) / 2 if shared and side == "West" else wx0
+            lx1 = (wx0 + wx1) / 2 if shared and side == "East" else wx1
+            box(g, f"Flat{num}{side}Wall", lx0, lx1, y, top - SLAB, 0.2, SOUTH_FACADE,
+                OPTIONAL_FLATS[num]["wall"], exact=True)
+    for num, f in OPTIONAL_FLATS.items():
+        if f["storey"] != n:
+            continue
+        for axis, at, a0, a1, doorways in f["partitions"]:
+            cuts = [(a, b, y, y + DOOR_H) for a, b in doorways]
+            if axis == "x":
+                wall_x(g, f"Flat{num}Partition", a0, a1, y, top - SLAB, at, at + T, cuts, f["wall"], exact=True)
+            else:
+                wall_z(g, f"Flat{num}Partition", a0, a1, y, top - SLAB, at, at + T, cuts, f["wall"], exact=True)
 
     # Basement hall (generator room door in its east wall).
     if n == -1:
-        box(g, "LandingSouthWall", -T, CORE_X1, y, top, 0.0, 0.2)
-        box(g, "HallWestWall", CORE_X1 - T, CORE_X1, y, top, 0.2, 2.2)
-        box(g, "HallSouthWall", CORE_X1 - T, 21.2, y, top, 2.0, 2.2)
-        box(g, "HallNorthWall", CORE_X1, 21.2, y, top, -6.0, -6.2)
-        wall_z(g, "HallEastWall", 2.2, -6.2, y, top, 21.0, 21.2, [(-1.5, -2.5, y, y + DOOR_H)])
+        box(g, "LandingSouthWall", -T, CORE_X1, y, top, 0.0, 0.2, "basement_wall")
+        box(g, "HallWestWall", CORE_X1 - T, CORE_X1, y, top, 0.2, 2.2, "basement_wall")
+        box(g, "HallSouthWall", CORE_X1 - T, 21.2, y, top, 2.0, 2.2, "basement_wall")
+        box(g, "HallNorthWall", CORE_X1, 21.2, y, top, -6.0, -6.2, "basement_wall")
+        # The hall's north-west corner. The core's east wall stops at the
+        # core's north face, 0.47 m short of the hall's north wall, and the
+        # sky showed through the slot (audit of 2 Dec 2026). Overlaps the edges
+        # of the floor slab and the ceiling slab, so no hairline is left.
+        box(g, "HallNorthWestWall", CORE_X1 - T, CORE_X1, y - SLAB, top, CORE_N, -6.2, "basement_wall")
+        wall_z(g, "HallEastWall", 2.2, -6.2, y, top, 21.0, 21.2, [(-1.5, -2.5, y, y + DOOR_H)], "basement_wall")
         for px in (9.0, 15.0):
-            box(g, "Pillar", px - 0.2, px + 0.2, y, top, -1.8, -2.2)
+            box(g, "Pillar", px - 0.2, px + 0.2, y, top, -1.8, -2.2, "basement_wall")
         doors.append(("Door_GeneratorRoom", "ELECTRICAL / GENERATOR ROOM", (21.1, y, -1.5), 0.0, -100.0, "generator"))
         labels.append(("GENERATOR ROOM", (20.98, y + 2.35, -2.0), -math.pi / 2, 48))
 
@@ -313,22 +504,291 @@ box(g, "RoofStreetFlats", -T, END_X + T, 15.0 - SLAB, 15.0, 0.2, SOUTH_FACADE + 
 # Exterior: yard and compound wall with the pedestrian gate. The street
 # outside is its own scene (tools/greybox/gen_street.py).
 g = combiner("Exterior")
-box(g, "Yard", -6.0, 33.0, -SLAB, 0.0, SOUTH_FACADE + T, 14.2, "floor")  # runs under the gate
-wall_x(g, "CompoundWall", -6.2, 33.2, 0.0, 2.0, 14.0, 14.2, [(3.0, 4.0, 0.0, 2.0)])
-box(g, "CompoundWallWest", -6.2, -6.0, 0.0, 2.0, SOUTH_FACADE + T, 14.0)
-box(g, "CompoundWallEast", 33.0, 33.2, 0.0, 2.0, SOUTH_FACADE + T, 14.0)
+box(g, "Yard", -6.0, 33.0, -SLAB, 0.0, SOUTH_FACADE + T, 14.2, "yard")  # runs under the gate
+wall_x(g, "CompoundWall", -6.2, 33.2, 0.0, 2.0, 14.0, 14.2, [(3.0, 4.0, 0.0, 2.0)], "compound")
+box(g, "CompoundWallWest", -6.2, -6.0, 0.0, 2.0, SOUTH_FACADE + T, 14.0, "compound")
+box(g, "CompoundWallEast", 33.0, 33.2, 0.0, 2.0, SOUTH_FACADE + T, 14.0, "compound")
 doors.append(("Gate_Compound", "", (3.0, 0.0, 14.1), -math.pi / 2, 100.0, "gate"))
 
 # --- Assemble the scene ---------------------------------------------------------
 DOOR = ext_id("PackedScene", "res://props/door/door.tscn")
-RADIO = ext_id("PackedScene", "res://props/radio/haunted_radio.tscn")
+TV = ext_id("PackedScene", "res://props/tv/haunted_tv.tscn")
 NECKLACE = ext_id("PackedScene", "res://props/necklace/necklace_pickup.tscn")
 BUTTON = ext_id("PackedScene", "res://props/lift/lift_call_button.tscn")
 TRIGGER = ext_id("Script", "res://story/story_trigger.gd")
 LIGHT = ext_id("Script", "res://props/lights/powered_light.gd")
+TUBE = ext_id("PackedScene", "res://props/lights/tube_light.tscn")
 LINE = ext_id("Script", "res://story/dialogue_line.gd")
 
 tail = []  # nodes after Geometry
+
+# Apartment 307 furniture: interior kit pieces (CC0 Poly Haven models, see
+# tools/blender/build_interior_kit.py). Flat 307: x 21..27, front room
+# z 0.2..4.2 (entry door x 25..26 swings in), bedroom z 4.4..8.2 (partition
+# doorway x 22..23, street windows x 21.9..23.1 / 24.9..26.1, 307's curtain
+# glow quad at z 8.18). Kit front faces +Z at yaw 0; yaw pi/2 faces +X (east),
+# -pi/2 faces -X (west), pi faces -Z (north). Everything stands >= 1.5 cm off
+# the walls and clear of the walk door -> bedroom doorway -> necklace (the
+# playthrough walks it; building_test checks the layout).
+F307_FLOOR, F307_CEILING = 9.0, 11.8
+FURNITURE_307 = [
+    # Bedroom. The iron cot along the east wall, head (its +Z after yaw pi)
+    # to the street wall; nightstand at its head under the east window.
+    ("Bed", "Bed_IronCot", (26.53, F307_FLOOR, 7.12), math.pi),
+    ("Nightstand", "Nightstand_Painted", (25.79, F307_FLOOR, 7.86), math.pi),
+    ("Cabinet", "Cabinet_Painted", (21.385, F307_FLOOR, 6.55), math.pi / 2),
+    ("BedroomChair", "Chair_Monobloc", (22.55, F307_FLOOR, 7.72), math.pi + 0.35),
+    ("BedroomFan", "Fan_Ceiling", (24.0, F307_CEILING, 6.3), 0.0),
+    # Front room. A small table against the party wall with the haunted TV
+    # on it (Props/TV, below), a chair facing it, a bench along the east wall
+    # with the clock above it.
+    ("TVTable", "Table_Small", (21.245, F307_FLOOR, 1.65), math.pi / 2),
+    ("FrontRoomChair", "Chair_Monobloc", (23.0, F307_FLOOR, 1.05), -math.pi / 2 + 0.25),
+    ("Bench", "Bench_Painted", (26.73, F307_FLOOR, 1.98), -math.pi / 2),
+    ("Clock", "Clock_Wall", (26.998, F307_FLOOR + 2.0, 1.98), -math.pi / 2),
+    ("FrontRoomFan", "Fan_Ceiling", (24.0, F307_CEILING, 2.2), 0.0),
+]
+tail.append('[node name="Furniture307" type="Node3D" parent="."]\n')
+for name, piece, (x, y, z), yaw in FURNITURE_307:
+    model = ext_id("PackedScene", f"res://assets/models/interior/{piece}.glb")
+    tail.append("\n".join([
+        f'[node name="{name}" parent="Furniture307" instance=ExtResource("{model}")]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+
+# --- Common-area clutter ------------------------------------------------------------
+# What people leave outside their doors in an old block, and a few things
+# that are simply wrong to find there: an empty wheelchair facing you from
+# the far end of the lit ground-floor corridor, a pair of crutches on the
+# 3rd-floor landing, a chair turned to the wall in the basement, family
+# portraits whose faces are gone. Clutter kit pieces (CC0 Poly Haven models,
+# tools/blender/build_interior_kit.py -- clutter). Their sizes are read from
+# the kit spec, so nothing here is placed by eye.
+#
+# Rules (building_test checks every one):
+#   - a piece stands on the floor or on the piece under it, 2 cm off its
+#     wall, and never in front of a door
+#   - the middle of every corridor and landing stays free: where the player
+#     walks the centre line (z -0.8, radius 0.3) nothing reaches further than
+#     0.47 m from a wall, and no corridor narrows below 1 m
+#   - 3rd floor (the story floor): nothing outside 307, x > 20.5 on its wall
+#     and nothing at the corridor end. Scenes 2-3 keep their stage.
+#   - 4th floor: unreachable (the grill gate), so it is left bare.
+# Kit fronts face +Z at yaw 0 (see FURNITURE_307). Floor identities, as far as
+# props go: ground lit and looked-after, 1st lived-in, 2nd maintenance mess,
+# 3rd sparse. [Which tenant owns what is undecided: nothing here says.]
+CLUTTER_SPEC = json.loads((ROOT / "tests" / "specs" / "clutter_kit.json").read_text(encoding="utf-8"))["pieces"]
+WALL_GAP = 0.02
+
+
+def clutter_size(piece):
+    """Width (X), depth (Z) and height of a clutter piece at yaw 0."""
+    lo, hi = CLUTTER_SPEC[piece]["bounds"]   # Blender axes: X width, Y depth, Z up
+    return hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]
+
+
+def footprint(piece, yaw):
+    """Extent along X and Z of a piece turned by yaw (of its bounding box)."""
+    w, d, _ = clutter_size(piece)
+    c, s_ = abs(math.cos(yaw)), abs(math.sin(yaw))
+    return c * w + s_ * d, s_ * w + c * d
+
+
+clutter = []    # (name, piece, (x, y, z), yaw)
+
+
+def against(name, piece, y, yaw=0.0, *, x=None, z=None, e=None, w=None, s=None, n=None):
+    """Adds a piece standing at height y. On each axis give its centre (x, z)
+    or the face of the wall it stands against: e / w = a wall to its east /
+    west (x of the face), s / n = a wall to its south / north (z of the face)."""
+    fx, fz = footprint(piece, yaw)
+    if x is None:
+        x = e - WALL_GAP - fx / 2 if e is not None else w + WALL_GAP + fx / 2
+    if z is None:
+        z = s - WALL_GAP - fz / 2 if s is not None else n + WALL_GAP + fz / 2
+    clutter.append((name, piece, (x, y, z), yaw))
+    return x, z
+
+
+def south(name, piece, x, y, turn=0.0):
+    """Against the south wall of a corridor or landing (z = 0), front to the corridor."""
+    return against(name, piece, y, math.pi + turn, x=x, s=0.0)
+
+
+def north(name, piece, x, y, turn=0.0):
+    """Against the corridor north wall, front to the corridor."""
+    return against(name, piece, y, turn, x=x, n=CORR_N)
+
+
+def stack(name, piece, on, turn=0.0, **walls):
+    """On top of the piece named `on`, turned a little. A turned box's corners
+    reach further than the box under it, so give the wall(s) it must still
+    clear (as for against()); an axis without one is centred on the piece below."""
+    _, below, (bx, by, bz), byaw = next(c for c in clutter if c[0] == on)
+    if not {"x", "e", "w"} & walls.keys():
+        walls["x"] = bx
+    if not {"z", "s", "n"} & walls.keys():
+        walls["z"] = bz
+    against(name, piece, by + clutter_size(below)[2], byaw + turn, **walls)
+
+
+SIDEWAYS = math.pi / 2
+
+# Ground floor (lit when he walks in): lobby x 0..9, z 0..8.2, entrance x 3..5.
+against("G_Wheelchair", "Wheelchair_Old", 0.0, -math.pi / 2 + 0.08, e=END_X, z=-0.8)   # corridor end, facing the lobby
+north("G_Broom", "Broom", 4.3, 0.0)
+against("G_Carton1", "Carton", 0.0, 0.1, e=9.0, s=SOUTH_FACADE)                         # lobby corner behind the desk
+stack("G_Carton2", "Carton", "G_Carton1", 0.3, e=9.0, s=SOUTH_FACADE)
+against("G_Crate", "Crate_Plastic", 0.0, -0.08, x=8.1, s=SOUTH_FACADE)
+against("G_Pot1", "Pot_Clay", 0.0, 0.0, x=2.6, s=SOUTH_FACADE)                          # either side of the entrance
+against("G_Pot2", "Pot_Clay", 0.0, 0.7, x=5.3, s=SOUTH_FACADE)
+
+# 1st floor: lived-in. Shoe racks and pots by the doors, a gas cylinder waiting
+# to be collected, someone's chair outside 108.
+south("L1_Pot", "Pot_Clay", 0.45, 3.0, 0.3)                    # landing
+south("L1_Can", "Water_Can", 0.9, 3.0, SIDEWAYS + 0.2)
+south("F1_Rack", "Shoe_Rack", 6.4, 3.0)
+south("F1_Pot", "Pot_Clay", 8.3, 3.0, 0.4)
+south("F1_Can", "Water_Can", 14.3, 3.0, SIDEWAYS)
+south("F1_Rack2", "Shoe_Rack", 20.6, 3.0)
+south("F1_Pot2", "Pot_Clay", 24.6, 3.0, 1.1)
+north("F1_Stool", "Stool_Painted", 9.6, 3.0)
+north("F1_LPG", "LPG_Cylinder", 12.4, 3.0, -SIDEWAYS)
+north("F1_Carton", "Carton", 16.5, 3.0, SIDEWAYS)
+north("F1_Chair", "Chair_Wooden", 22.3, 3.0, SIDEWAYS)
+
+# 2nd floor: somebody started repairs and stopped. A step ladder left under
+# the end window, cement, rubbish nobody carried down.
+south("L2_Broom", "Broom", 0.55, 6.0)                          # landing
+south("L2_Can", "Water_Can", 2.2, 6.0, SIDEWAYS - 0.15)
+against("F2_Ladder", "Ladder_Wooden", 6.0, -SIDEWAYS, e=END_X, z=-0.8)   # 0.5 m deep: only fits the dead end, under the window
+south("F2_Can1", "Water_Can", 9.3, 6.0, SIDEWAYS)
+south("F2_Can2", "Water_Can", 9.7, 6.0, SIDEWAYS + 0.25)
+south("F2_Carton", "Carton", 15.2, 6.0, SIDEWAYS)
+south("F2_Trash1", "Trashbag", 21.0, 6.0)
+south("F2_Trash2", "Trashbag", 21.62, 6.0, math.pi)
+north("F2_Cement1", "Cement_Bag", 6.2, 6.0, SIDEWAYS)
+stack("F2_Cement2", "Cement_Bag", "F2_Cement1")
+stack("F2_Cement3", "Cement_Bag", "F2_Cement2")
+north("F2_Crate", "Crate_Plastic", 11.5, 6.0)
+north("F2_LPG", "LPG_Cylinder", 17.4, 6.0, math.pi)
+north("F2_Stool", "Stool_Painted", 23.4, 6.0)
+
+# 3rd floor: the story floor. Sparse, nothing deeper than 0.45 m (he runs
+# this corridor), nothing outside 307.
+south("L3_Crutches", "Crutches", 1.9, 9.0, 0.1)                # landing: the first thing the torch finds
+south("F3_Can1", "Water_Can", 6.2, 9.0, SIDEWAYS)
+south("F3_Can2", "Water_Can", 6.6, 9.0, SIDEWAYS - 0.3)
+south("F3_Rack", "Shoe_Rack", 12.3, 9.0)
+south("F3_Pot", "Pot_Clay", 14.3, 9.0, 0.9)
+south("F3_Crate", "Crate_Plastic", 17.5, 9.0)
+south("F3_Carton1", "Carton", 18.2, 9.0, SIDEWAYS)
+stack("F3_Carton2", "Carton", "F3_Carton1", 0.08, s=0.0)
+north("F3_Stool", "Stool_Painted", 9.4, 9.0)
+north("F3_LPG", "LPG_Cylinder", 11.2, 9.0, SIDEWAYS)
+north("F3_Chair", "Chair_Wooden", 16.0, 9.0, SIDEWAYS)
+
+# Basement hall (x 3..21, z -6..2, generator door in the east wall at
+# z -2.5..-1.5): against the walls only; the chase route is undecided.
+against("B_Trash1", "Trashbag", -3.0, 0.0, x=4.3, s=2.0)
+against("B_Trash2", "Trashbag", -3.0, 0.8, x=4.98, s=2.0)
+against("B_Trash3", "Trashbag", -3.0, 2.1, x=5.74, s=2.0)
+against("B_Ladder", "Ladder_Wooden", -3.0, math.pi, x=17.2, s=2.0)
+against("B_Cement1", "Cement_Bag", -3.0, 0.0, e=21.0, s=2.0)
+stack("B_Cement2", "Cement_Bag", "B_Cement1")
+against("B_Cement3", "Cement_Bag", -3.0, 0.2, e=21.0 - 0.55, s=2.0)
+against("B_Crate", "Crate_Plastic", -3.0, SIDEWAYS, e=21.0, z=-0.5)
+against("B_Can", "Water_Can", -3.0, 0.4, e=21.0, z=0.15)
+against("B_Chair", "Chair_Wooden", -3.0, math.pi, x=19.4, n=-6.0)   # facing the wall, far corner
+
+tail.append('[node name="Clutter" type="Node3D" parent="."]\n')
+for name, piece, (x, y, z), yaw in clutter:
+    model = ext_id("PackedScene", f"res://assets/models/clutter/{piece}.glb")
+    tail.append("\n".join([
+        f'[node name="{name}" parent="Clutter" instance=ExtResource("{model}")]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+
+# Framed photographs (props/decor/framed_photo.tscn): old studio portraits,
+# faded, the faces gone. [Placeholder art: generated silhouettes,
+# tools/textures/make_placeholder_photos.py; whose pictures these are is the
+# owner's call.] Hung 2 mm off the wall at eye level; tilt = hanging crooked.
+# name, print, (x, centre y, z), yaw (the way it faces), tilt in degrees
+FRAME = ext_id("PackedScene", "res://props/decor/framed_photo.tscn")
+FRAME_Y = 1.6
+frames = [
+    ("G_LobbyPortrait", "elder", (9.0 - 0.002, FRAME_Y, 4.2), -math.pi / 2, 0.0),
+    ("F1_Family", "family", (10.6, 3.0 + FRAME_Y, -0.002), math.pi, 1.5),
+    ("F1_Couple", "couple", (15.4, 3.0 + FRAME_Y, CORR_N + 0.002), 0.0, -1.0),
+    ("F3_Family", "family", (10.3, 9.0 + FRAME_Y, CORR_N + 0.002), 0.0, 6.5),
+    ("F3_Elder", "elder", (16.2, 9.0 + FRAME_Y, -0.002), math.pi, -3.0),
+]
+tail.append('[node name="Frames" type="Node3D" parent="."]\n')
+for name, picture, (x, y, z), yaw, tilt in frames:
+    photo = ext_id("Texture2D", f"res://assets/textures/photos/photo_{picture}_albedo.jpg")
+    tail.append("\n".join([
+        f'[node name="{name}" parent="Frames" instance=ExtResource("{FRAME}")]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})",
+        f"rotation = Vector3(0, {yaw:.6f}, {math.radians(tilt):.6f})",
+        f'picture = ExtResource("{photo}")', ""]))
+
+# Exposed plumbing along the top of every corridor's north wall: a painted
+# water main with a thinner line under it, strapped to the wall, coupled
+# every 6 m, turning up through the ceiling at the stair end and running into
+# the end wall. Above the door numbers (their text ends at 2.48 m) and out of
+# reach, so visual only (group "visual_only"); the tube lights throw its
+# shadow down the wall.
+PIPES = (("Main", 0.03, 2.66, 0.025, 3.45), ("Line", 0.018, 2.56, 0.012, 3.33))   # name, radius, height, off the wall, west end x
+PIPE_EAST = END_X + 0.01     # 1 cm into the end wall
+STRAP_XS = [4.5 + 3.0 * i for i in range(8)]
+COUPLING_XS = (9.0, 15.0, 21.0)
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="Pipe_paint"]', 'resource_name = "pipe_paint_green"',
+    "albedo_color = Color(0.2, 0.27, 0.25, 1)", "metallic = 0.2", "roughness = 0.55", "",
+    '[sub_resource type="StandardMaterial3D" id="Pipe_galvanised"]', 'resource_name = "pipe_galvanised"',
+    "albedo_color = Color(0.42, 0.41, 0.38, 1)", "metallic = 0.5", "roughness = 0.5", "",
+    '[sub_resource type="StandardMaterial3D" id="Pipe_iron"]', 'resource_name = "pipe_strap_iron"',
+    "albedo_color = Color(0.1, 0.09, 0.08, 1)", "metallic = 0.5", "roughness = 0.6", ""]))
+for pname, radius, height, _, west in PIPES:
+    mat = "Pipe_paint" if pname == "Main" else "Pipe_galvanised"
+    for part, length in (("run", PIPE_EAST - west), ("riser", STOREY - SLAB + 0.01 - height)):
+        subs.append("\n".join([
+            f'[sub_resource type="CylinderMesh" id="Pipe_{pname}_{part}"]', f'material = SubResource("{mat}")',
+            f"top_radius = {radius}", f"bottom_radius = {radius}", f"height = {length:.4f}",
+            "radial_segments = 10", "rings = 1", ""]))
+    subs.append("\n".join([
+        f'[sub_resource type="SphereMesh" id="Pipe_{pname}_elbow"]', f'material = SubResource("{mat}")',
+        f"radius = {radius * 1.1:.4f}", f"height = {radius * 2.2:.4f}", "radial_segments = 10", "rings = 6", ""]))
+subs.append("\n".join([
+    '[sub_resource type="CylinderMesh" id="Pipe_coupling"]', 'material = SubResource("Pipe_paint")',
+    "top_radius = 0.037", "bottom_radius = 0.037", "height = 0.07", "radial_segments = 10", "rings = 1", "",
+    '[sub_resource type="BoxMesh" id="Pipe_strap"]', 'material = SubResource("Pipe_iron")',
+    "size = Vector3(0.03, 0.074, 0.089)", ""]))
+ALONG_X = "0, -1, 0, 1, 0, 0, 0, 0, 1"    # a cylinder's Y axis laid along X
+ALONG_Z = "1, 0, 0, 0, 0, -1, 0, 1, 0"    # ...and along Z
+UPRIGHT = "1, 0, 0, 0, 1, 0, 0, 0, 1"
+
+
+def pipe_part(parent, name, mesh, basis, x, y, z):
+    tail.append("\n".join([
+        f'[node name="{name}" type="MeshInstance3D" parent="{parent}" groups=["visual_only"]]',
+        f"transform = Transform3D({basis}, {x:.4f}, {y:.4f}, {z:.4f})", f'mesh = SubResource("{mesh}")', ""]))
+
+
+tail.append('[node name="Pipes" type="Node3D" parent="."]\n')
+for n in CORRIDOR_STOREYS:
+    floor = f"Floor{n}"
+    tail.append(f'[node name="{floor}" type="Node3D" parent="Pipes"]\n')
+    y0 = n * STOREY
+    for pname, radius, height, off, west in PIPES:
+        pz = CORR_N + off + radius
+        top = STOREY - SLAB + 0.01
+        pipe_part(f"Pipes/{floor}", pname, f"Pipe_{pname}_run", ALONG_X, (west + PIPE_EAST) / 2, y0 + height, pz)
+        pipe_part(f"Pipes/{floor}", f"{pname}Riser", f"Pipe_{pname}_riser", UPRIGHT, west, y0 + (height + top) / 2, pz)
+        pipe_part(f"Pipes/{floor}", f"{pname}Elbow", f"Pipe_{pname}_elbow", UPRIGHT, west, y0 + height, pz)
+    _, radius, height, off, _ = PIPES[0]
+    for i, sx in enumerate(STRAP_XS):
+        pipe_part(f"Pipes/{floor}", f"Strap{i}", "Pipe_strap", UPRIGHT, sx, y0 + height, CORR_N + 0.001 + 0.089 / 2)
+    for i, cx in enumerate(COUPLING_XS):
+        pipe_part(f"Pipes/{floor}", f"Coupling{i}", "Pipe_coupling", ALONG_X, cx, y0 + height, CORR_N + off + radius)
 
 tail.append('[node name="Ramps" type="Node3D" parent="."]\n')
 for name, (lx0, lx1), s, d, base, risers in ramps:
@@ -359,8 +819,14 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
     elif name == "Door_307":
         props += ["locked = true", "breachable = true", 'breach_flag = &"door_307_breached"',
                   f"first_locked_lines = {line_array('locked_0')}"]
+    elif label in OPTIONAL_FLATS:
+        props += [f"start_angle_degrees = {angle * AJAR:g}", "push_open_on_contact = true"]
+        if OPTIONAL_FLATS[label]["door"] == "after_307":
+            props += [f'unlock_flag = &"{OPENS_AFTER_307}"']
     else:
         props += ["locked = true"]
+        if kind in ("south", "north") and label not in LIT_FLATS:
+            props += ["padlocked = true"]
     tail.append("\n".join([f'[node name="{name}" parent="Doors" instance=ExtResource("{DOOR}")]', *props, ""]))
 
 tail.append('[node name="Signs" type="Node3D" parent="."]\n')
@@ -371,22 +837,600 @@ for i, (text, (x, y, z), yaw, size) in enumerate(labels):
         "pixel_size = 0.004", f'text = "{text}"', f"font_size = {size}",
         "modulate = Color(0.85, 0.8, 0.65, 1)", ""]))
 
-# Lights wired to the building power (off after the power cut).
-tail.append('[node name="Lights" type="Node3D" parent="."]\n')
-light_specs = [("LobbyLight", (4.5, 2.6, 4.5), 9.0, 1.6, True, True)]
+# Lights wired to the building power (off after the power cut). Every lamp is
+# a fitting on the ceiling (in Fixtures/). One that works has an omni light of
+# the same name (in Lights/) just under it, and the light dims the fitting's
+# glow with it (lit_mesh). Shadows keep the light from bleeding through walls
+# into the flats; they fade out with distance to keep the cost down.
+#
+# Every floor has its own lamps (owner, 2 Dec 2026; docs/
+# interior_expansion_plan.md, section 6, step 5). FLOOR_LIGHTS gives, per
+# storey, the fitting, the colour of its light, and what the four lamps along
+# the corridor (x 6, 12, 18, 24: from the stairs to the dead end) and the one
+# on the stair landing do while the building has power:
+#   steady    lit
+#   flicker   lit, dropping out like a dying tube
+#   dead      a spent tube: grey, no glow, no light (tube_light_dead.tscn)
+#   empty     the tube taken out: a bare batten, no light (tube_light_empty.tscn)
+# In the story as built the power is cut before the player leaves the ground
+# floor, so above it the fittings are what shows, by torch; what the lamps do
+# shows only while the building has power. building_test checks all of it
+# against its own copy of the table (_test_building_lights).
+CEIL = STOREY - SLAB   # ceiling height above a floor
+TUBE_LIGHT = (0.88, 1.0, 0.86)      # old tubes: a greenish white
+BULB_LIGHT = (1.0, 0.82, 0.58)      # a bulb behind opal glass
+DEAD_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_dead.tscn")
+EMPTY_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_empty.tscn")
+DOME = ext_id("PackedScene", "res://props/lights/dome_light.tscn")
+FITTINGS = {   # fitting -> the mesh in it that glows, its scene per state
+    "tube": ("Tube", {"steady": TUBE, "flicker": TUBE, "dead": DEAD_TUBE, "empty": EMPTY_TUBE}),
+    "dome": ("Lamp_Dome_Glass", {"steady": DOME, "flicker": DOME}),
+}
+LIT = ("steady", "flicker")
+FLOOR_LIGHTS = {   # storey -> fitting, light colour, the corridor's four lamps, the landing's
+    -1: ("tube", TUBE_LIGHT, (), "steady"),
+    0: ("tube", TUBE_LIGHT, ("steady", "steady", "steady", "steady"), "steady"),
+    # Looked after: dome lamps with a bulb in them, all of them working.
+    1: ("dome", BULB_LIGHT, ("steady", "steady", "steady", "steady"), "steady"),
+    # Damp, the repairs given up: one tube flickers outside 203, the far half
+    # is out, and the last batten, by the step ladder, has no tube in it.
+    2: ("tube", TUBE_LIGHT, ("steady", "flicker", "dead", "empty"), "steady"),
+    # Dark: only the tube outside 307 still comes on, and it flickers.
+    3: ("tube", TUBE_LIGHT, ("dead", "dead", "dead", "flicker"), "steady"),
+    # Abandoned, behind the grill gate: nothing works.
+    4: ("tube", TUBE_LIGHT, ("dead", "dead", "dead", "dead"), "dead"),
+}
+# name, ceiling point (x, ceiling y, z), fitting yaw, range, energy, state, storey
+light_specs = [("LobbyLight", (4.5, CEIL, 4.5), 0.0, 9.0, 1.6, "flicker", 0)]
 for n in CORRIDOR_STOREYS:
-    for lx in (6.0, 12.0, 18.0, 24.0):
-        light_specs.append((f"Corridor{n}_{int(lx)}", (lx, n * 3 + 2.6, -0.8), 6.0, 1.0, n == 3 and lx == 24.0, False))
+    for lx, state in zip((6.0, 12.0, 18.0, 24.0), FLOOR_LIGHTS[n][2], strict=True):
+        light_specs.append((f"Corridor{n}_{int(lx)}", (lx, n * 3 + CEIL, -0.8), 0.0, 6.0, 1.0, state, n))
 for n in STOREYS:
-    light_specs.append((f"Landing{n}".replace("-", "B"), (1.5, n * 3 + 2.6, -0.8), 6.0, 0.9, False, False))
-light_specs.append(("BasementHall", (12.0, -0.4, -2.0), 10.0, 1.2, True, False))
-for name, (x, y, z), rng, energy, flicker, shadows in light_specs:
+    light_specs.append((f"Landing{n}".replace("-", "B"), (1.5, n * 3 + CEIL, -0.8), math.pi / 2, 6.0, 0.9,
+                        FLOOR_LIGHTS[n][3], n))
+light_specs.append(("BasementHall", (12.0, -3 + CEIL, -2.0), 0.0, 10.0, 1.2, "flicker", -1))
+TUBE_GAP = 0.003      # a fitting hangs 3 mm under the ceiling (no coplanar faces)
+LIGHT_BELOW = 0.18    # the omni light sits this far under the ceiling, below the fitting
+tail.append('[node name="Fixtures" type="Node3D" parent="."]\n')
+for name, (x, y, z), yaw, rng, energy, state, n in light_specs:
+    scene = FITTINGS[FLOOR_LIGHTS[n][0]][1][state]
     tail.append("\n".join([
-        f'[node name="{name}" type="OmniLight3D" parent="Lights"]',
-        f"position = {v3(x, y, z)}", "light_color = Color(0.88, 1, 0.86, 1)",
-        f"light_energy = {energy}", f"shadow_enabled = {'true' if shadows else 'false'}",
+        f'[node name="{name}" parent="Fixtures" instance=ExtResource("{scene}")]',
+        f"position = {v3(x, y - TUBE_GAP, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+tail.append('[node name="Lights" type="Node3D" parent="."]\n')
+for name, (x, y, z), yaw, rng, energy, state, n in light_specs:
+    if state not in LIT:
+        continue                    # a dead tube, an empty batten: nothing to light
+    fitting, colour = FLOOR_LIGHTS[n][:2]
+    tail.append("\n".join([
+        f'[node name="{name}" type="OmniLight3D" parent="Lights" node_paths=PackedStringArray("lit_mesh")]',
+        f"position = {v3(x, y - LIGHT_BELOW, z)}", "light_color = Color({:g}, {:g}, {:g}, 1)".format(*colour),
+        f"light_energy = {energy}", "shadow_enabled = true",
+        "distance_fade_enabled = true", "distance_fade_begin = 22.0", "distance_fade_shadow = 12.0",
+        "distance_fade_length = 6.0",
         f"omni_range = {rng}", f'script = ExtResource("{LIGHT}")',
-        f"flicker = {'true' if flicker else 'false'}", ""]))
+        f"flicker = {'true' if state == 'flicker' else 'false'}",
+        f'lit_mesh = NodePath("../../Fixtures/{name}/{FITTINGS[fitting][0]}")', ""]))
+
+# --- Inside the optional flats ------------------------------------------------------
+# What stands in the rooms the player may walk into (owner, 2 Dec 2026;
+# docs/interior_expansion_plan.md, section 5). Per flat: its own furniture
+# mix, one thing to pick up and look at (an ExamineItem whose text is [TBD]),
+# a light fitting in every room and a slot for the flat's sound. No scare, no
+# key, nothing on the main path. [Who lived in a flat is undecided: the rooms
+# show that somebody did, not who.]
+#
+# Everything of a flat hangs under Flats/Flat<number>:
+#   Built      masonry and pipework that belong to the room (the cooking
+#              platform, the water riser, 203's opened pipe): its own CSG
+#              solid, so the shell tests keep measuring the bare rooms, and
+#              solid because a hand can reach it
+#   Furniture  kit pieces standing on the floor, on the masonry or on each other
+#   Walls      what hangs on a wall: framed photographs, a clock
+#   Ceiling    fans and tube lights
+#   Ambience   where the flat's sound will sit [sound: TBD]
+#   and the thing to look at, under its own name.
+# The tube lights are dead ones (DEAD_TUBE, props/lights/tube_light_dead.tscn: no light
+# behind them, no glow): nobody lives here, so the windows stay dark from the
+# street whether the building has power or not.
+# Sizes come from the kit specs (KIT_SPEC), so nothing is placed by eye, and
+# building_test checks every rule (_test_optional_flat_dressing).
+KIT_SPEC = {}       # piece -> (kit folder, bounds in Blender axes: X width, Y depth, Z up)
+for kit_name in ("interior", "clutter", "household", "props"):
+    kit_pieces = json.loads((ROOT / "tests" / "specs" / f"{kit_name}_kit.json").read_text(encoding="utf-8"))["pieces"]
+    assert not KIT_SPEC.keys() & kit_pieces.keys(), f"{kit_name}: a piece name is used by two kits"
+    KIT_SPEC.update({piece_name: (kit_name, entry["bounds"]) for piece_name, entry in kit_pieces.items()})
+STANDING_PHOTO = ext_id("PackedScene", "res://props/decor/standing_photo.tscn")
+JOB_SHEET = ext_id("PackedScene", "res://props/decor/job_sheet.tscn")
+NOTEBOOK = ext_id("PackedScene", "res://props/decor/notebook.tscn")
+CASSETTE_PLAYER = ext_id("PackedScene", "res://props/decor/cassette_player.tscn")
+# Household kit Shelves_Steel, measured on its collider (one hull per part):
+# the tops of its five boards above its foot, half the clear length and depth
+# of a board between the side frames, and the room under the board above.
+SHELF_BOARDS = (0.134, 0.6397, 1.146, 1.6522, 2.131)
+SHELF_HALF = (0.518, 0.2485)
+SHELF_CLEAR = 0.43
+# Exposed water pipe inside a flat: half-inch galvanised, 1.2 cm off the wall.
+PIPE_R, PIPE_OFF = 0.018, 0.012
+RISER_X = 10.3      # the x03 flats' water riser, on the corridor wall of their kitchens
+
+
+def piece_box(piece, yaw=0.0):
+    """Extent of a kit piece turned by yaw, measured from its pivot in Godot
+    axes: (x0, x1), (y0, y1), (z0, z1). Unlike footprint() it does not take
+    the pivot to be in the middle (the stove's is not)."""
+    lo, hi = KIT_SPEC[piece][1]
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    corners = [(bx, by) for bx in (lo[0], hi[0]) for by in (lo[1], hi[1])]     # Godot z = -Blender y
+    xs = [bx * c - by * s_ for bx, by in corners]
+    zs = [-bx * s_ - by * c for bx, by in corners]
+    return (min(xs), max(xs)), (lo[2], hi[2]), (min(zs), max(zs))
+
+
+def kit_instance(parent, name, piece, position, yaw):
+    model = ext_id("PackedScene", f"res://assets/models/{KIT_SPEC[piece][0]}/{piece}.glb")
+    x, y, z = position
+    return "\n".join([
+        f'[node name="{name}" parent="{parent}" instance=ExtResource("{model}")]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""])
+
+
+class Dressing:
+    """What one optional flat is dressed with. Heights are absolute. Walls are
+    given as for against(): e / w / s / n = the face a piece stands against."""
+
+    def __init__(self, number):
+        self.number, self.path = number, f"Flats/Flat{number}"
+        self.floor = OPTIONAL_FLATS[number]["storey"] * STOREY
+        self.ceiling = self.floor + CEIL
+        self.built = []         # node text of the room's own masonry
+        self.pieces = []        # (name, piece, (x, y, z), yaw): kit pieces that stand on something
+        self.hung = []          # (name, piece, (x, y, z), yaw): kit pieces on a wall
+        self.pictures = []      # (name, print, (x, y, z), yaw, tilt in degrees): framed photographs
+        self.fans = []          # (name, (x, z))
+        self.tubes = []         # (name, (x, z), yaw): dead tube lights
+        self.finds = []         # (name, scene, item, kit piece, (x, y, z), yaw): things to look at
+        self.shelved = {}       # a piece on a board of steel shelves -> the name of those shelves
+        self.ambience = None    # (x, y, z)
+
+    def solid(self, name, x0, x1, y0, y1, z0, z1, mat):
+        """A box of the room's own masonry, written exactly like the shell."""
+        count = len(nodes)
+        box(f"{self.path}/Built", name, x0, x1, y0, y1, z0, z1, mat, exact=True)
+        assert len(nodes) == count + 1, name
+        self.built.append(nodes.pop())      # its parent comes after the building's own nodes
+
+    def spot(self, piece, yaw, x, z, e, w, s, n, gap):
+        (x0, x1), _, (z0, z1) = piece_box(piece, yaw)
+        if x is None:
+            x = e - gap - x1 if e is not None else w + gap - x0
+        if z is None:
+            z = s - gap - z1 if s is not None else n + gap - z0
+        return x, z
+
+    def put(self, name, piece, y, yaw=0.0, *, x=None, z=None, e=None, w=None, s=None, n=None, gap=WALL_GAP):
+        """A kit piece standing at height y. On each axis give its pivot (x, z)
+        or the face it stands against."""
+        x, z = self.spot(piece, yaw, x, z, e, w, s, n, gap)
+        self.pieces.append((name, piece, (x, y, z), yaw))
+
+    def on(self, name, piece, below, yaw=0.0, *, dx=0.0, dz=0.0, e=None, w=None, s=None, n=None):
+        """A kit piece on top of the piece named `below`: dx / dz from that
+        piece's pivot, or against a wall it must still clear when turned."""
+        bx, by, bz = self.find(below)[2]
+        walls = e is not None or w is not None, s is not None or n is not None
+        x, z = self.spot(piece, yaw, None if walls[0] else bx + dx, None if walls[1] else bz + dz, e, w, s, n, WALL_GAP)
+        self.pieces.append((name, piece, (x, self.top(below), z), yaw))
+
+    def shelve(self, name, piece, shelves, board, yaw=0.0, *, along=0.0, across=0.0):
+        """A kit piece on a board of the steel shelves named `shelves` (board
+        0 is the lowest, 4 the top): `along` the shelves and `across` them
+        from the middle of the board, turned `yaw` from the shelves' own
+        facing. It has to fit on the board and under the one above."""
+        _, host, (sx, sy, sz), turn = self.find(shelves)
+        assert host == "Shelves_Steel", f"{shelves} is no set of steel shelves"
+        (a0, a1), (_, height), (c0, c1) = piece_box(piece, yaw)
+        assert -SHELF_HALF[0] <= along + a0 and along + a1 <= SHELF_HALF[0] \
+            and -SHELF_HALF[1] <= across + c0 and across + c1 <= SHELF_HALF[1], f"{name} does not fit on a board of {shelves}"
+        assert board == len(SHELF_BOARDS) - 1 or height <= SHELF_CLEAR, f"{name} is too tall for board {board} of {shelves}"
+        c, s_ = math.cos(turn), math.sin(turn)
+        self.pieces.append((name, piece, (sx + along * c + across * s_, sy + SHELF_BOARDS[board], sz - along * s_ + across * c),
+                            turn + yaw))
+        self.shelved[name] = shelves
+
+    def pipe(self, name, start, end, radius=PIPE_R):
+        """A length of exposed pipe between two points on one axis. Part of
+        the room's own masonry body: solid, like everything a hand can reach."""
+        assert sum(abs(a - b) > 1e-9 for a, b in zip(start, end)) == 1, f"{name}: a pipe runs along one axis"
+        basis = ALONG_X if abs(end[0] - start[0]) > 1e-9 else UPRIGHT if abs(end[1] - start[1]) > 1e-9 else ALONG_Z
+        middle = [(a + b) / 2 for a, b in zip(start, end)]
+        self.built.append("\n".join([
+            f'[node name="{name}" type="CSGCylinder3D" parent="{self.path}/Built"]',
+            f"transform = Transform3D({basis}, {middle[0]:.4f}, {middle[1]:.4f}, {middle[2]:.4f})",
+            f"radius = {radius}", f"height = {sum(abs(a - b) for a, b in zip(start, end)):.4f}", "sides = 10",
+            'material = SubResource("Pipe_galvanised")', ""]))
+
+    def joint(self, name, at, radius=PIPE_R * 1.25):
+        """The fitting where two pipes meet (a tee, an elbow)."""
+        self.built.append("\n".join([
+            f'[node name="{name}" type="CSGSphere3D" parent="{self.path}/Built"]',
+            f"position = Vector3({at[0]:.4f}, {at[1]:.4f}, {at[2]:.4f})",
+            f"radius = {radius:.4f}", "radial_segments = 10", "rings = 6", 'material = SubResource("Pipe_galvanised")', ""]))
+
+    def find(self, name):
+        return next(entry for entry in self.pieces if entry[0] == name)
+
+    def extent(self, name):
+        """World box of a placed piece: (x0, x1), (y0, y1), (z0, z1)."""
+        _, piece, (x, y, z), yaw = self.find(name)
+        (x0, x1), (y0, y1), (z0, z1) = piece_box(piece, yaw)
+        return (x + x0, x + x1), (y + y0, y + y1), (z + z0, z + z1)
+
+    def top(self, name):
+        return self.extent(name)[1][1]
+
+    def check(self):
+        """Nothing that stands is outside the flat or inside another piece,
+        except what stands on the boards of its shelves (boxes; building_test
+        measures the real thing)."""
+        fx0, fx1 = BAY_INSIDE[OPTIONAL_FLATS[self.number]["bay"]]
+        boxes = {name: self.extent(name) for name, *_ in self.pieces}
+        for name, _, _, piece, (x, y, z), yaw in self.finds:
+            (x0, x1), (y0, y1), (z0, z1) = piece_box(piece, yaw)
+            boxes[name] = ((x + x0, x + x1), (y + y0, y + y1), (z + z0, z + z1))
+        names = list(boxes)
+        for i, a in enumerate(names):
+            ax, ay, az = boxes[a]
+            assert fx0 <= ax[0] and ax[1] <= fx1 and 0.2 <= az[0] and az[1] <= SOUTH_FACADE \
+                and self.floor - 1e-9 <= ay[0] and ay[1] <= self.ceiling, f"{self.number}: {a} is outside the flat"
+            for b in names[i + 1:]:
+                if self.shelved.get(a) == b or self.shelved.get(b) == a:
+                    continue
+                assert not all(a0 < b1 - 0.002 and b0 < a1 - 0.002 for (a0, a1), (b0, b1) in zip(boxes[a], boxes[b])), \
+                    f"{self.number}: {a} and {b} are inside each other"
+
+    def emit(self):
+        self.check()
+        path = self.path
+        out = [f'[node name="Flat{self.number}" type="Node3D" parent="Flats"]\n']
+        if self.built:
+            out.append(f'[node name="Built" type="CSGCombiner3D" parent="{path}"]\nuse_collision = true\n')
+            out += self.built
+        out.append(f'[node name="Furniture" type="Node3D" parent="{path}"]\n')
+        out += [kit_instance(f"{path}/Furniture", *entry) for entry in self.pieces]
+        out.append(f'[node name="Walls" type="Node3D" parent="{path}"]\n')
+        out += [kit_instance(f"{path}/Walls", *entry) for entry in self.hung]
+        for name, picture, (x, y, z), yaw, tilt in self.pictures:
+            photo = ext_id("Texture2D", f"res://assets/textures/photos/photo_{picture}_albedo.jpg")
+            out.append("\n".join([
+                f'[node name="{name}" parent="{path}/Walls" instance=ExtResource("{FRAME}")]',
+                f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})",
+                f"rotation = Vector3(0, {yaw:.6f}, {math.radians(tilt):.6f})",
+                f'picture = ExtResource("{photo}")', ""]))
+        out.append(f'[node name="Ceiling" type="Node3D" parent="{path}"]\n')
+        out += [kit_instance(f"{path}/Ceiling", name, "Fan_Ceiling", (x, self.ceiling, z), 0.0)
+                for name, (x, z) in self.fans]
+        for name, (x, z), yaw in self.tubes:
+            out.append("\n".join([
+                f'[node name="{name}" parent="{path}/Ceiling" instance=ExtResource("{DEAD_TUBE}")]',
+                f"position = Vector3({x:.4f}, {self.ceiling - TUBE_GAP:.4f}, {z:.4f})",
+                f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+        for name, scene, item, _, (x, y, z), yaw in self.finds:
+            out.append("\n".join([
+                f'[node name="{name}" parent="{path}" instance=ExtResource("{scene}")]',
+                f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+                f'item = ExtResource("{ext_id("Resource", item)}")', ""]))
+        if self.ambience:
+            out.append("\n".join([
+                f'[node name="Ambience" type="Marker3D" parent="{path}"]', f"position = {v3(*self.ambience)}",
+                'metadata/_doc = "Where this flat\'s sound will sit. [Sound: TBD, Phase 2]"', ""]))
+        return out
+
+
+def cooking_platform(d, west, pier_depth=0.55):
+    """The cooking platform these flats have instead of cabinets, along a
+    west wall (its face at x = west) from the corridor wall, z 0.2..3.2: a
+    4 cm stone slab, 0.62 m deep, at 0.85 m on three plastered piers. Returns
+    the height of its top. (pier_depth: box() writes four digits, and the
+    middle of a 0.55 m pier on the wall at x 15.2 would need five.)"""
+    top = d.floor + 0.85
+    d.solid("PlatformSlab", west, west + 0.62, top - 0.04, top, 0.2, 3.2, "stair")
+    for pier in (0.2, 1.64, 3.08):
+        d.solid("PlatformPier", west, west + pier_depth, d.floor, top - 0.04, pier, pier + 0.12,
+                OPTIONAL_FLATS[d.number]["wall"])
+    return top
+
+
+def water_riser(d):
+    """The x03 flats' water riser: one pipe up the corridor wall of their
+    kitchens, through every floor and ceiling. Returns the z of its axis."""
+    pipe_z = 0.2 + PIPE_OFF + PIPE_R
+    d.pipe("PipeRiser", (RISER_X, d.floor - 0.01, pipe_z), (RISER_X, d.ceiling + 0.01, pipe_z))
+    return pipe_z
+
+
+def riser_coupling(d, pipe_z):
+    """The coupling the riser has in every storey, 2 m up."""
+    d.pipe("PipeCoupling", (RISER_X, d.floor + 2.0, pipe_z), (RISER_X, d.floor + 2.06, pipe_z), radius=PIPE_R + 0.006)
+
+
+def dress_103():
+    """103: packed up and left. Front room: a sofa under two family portraits,
+    an emptied bookshelf, a rocking chair turned to the street window,
+    cartons nobody came back for. Kitchen: the pots still on the cooking
+    platform. Bedroom: a day bed, a cupboard, a suitcase, and one photograph
+    left standing on the nightstand (the thing to look at)."""
+    d = Dressing("103")
+    y = d.floor
+    west, east = BAY_INSIDE[1]                  # party walls: x 9.2 and 15.0
+    north, south = 0.2, SOUTH_FACADE            # corridor wall and street wall
+    hall = 11.8                                 # the front room's west wall (partition x 11.6..11.8)
+
+    # Kitchen (x 9.2..11.6, z 0.2..4.0; doorway in its east wall, z 2.2..3.2).
+    slab = cooking_platform(d, west)
+    riser_coupling(d, water_riser(d))                                            # the pipe that is opened in 203
+    d.put("Stove", "Stove_Gas_2Burner", slab, SIDEWAYS, x=9.55, z=2.35)        # knobs to the room
+    d.on("StovePot", "Pot_Brass_Lidded", "Stove", dz=-0.15)                      # on the far burner
+    d.put("OpenPot", "Pot_Brass_Open", slab, x=9.5, z=2.92)
+    d.put("Bottle", "Bottle_Gallon", slab, 0.3, x=9.4, z=1.9)
+    d.put("Kettle", "Kettle_Old", slab, SIDEWAYS + 0.35, x=9.5, z=1.45)        # spout along the platform
+    d.put("CuttingBoard", "Board_Cutting", slab, SIDEWAYS + 0.1, x=9.53, z=0.95)
+    d.put("Pan", "Pan_Brass", slab, -SIDEWAYS - 0.3, x=9.5, z=0.5)             # handle out to the room
+    d.put("Cylinder", "LPG_Cylinder", y, w=west, z=2.35)                         # under the stove
+    d.put("Can", "Water_Can", y, w=west, z=2.87)
+    d.put("Crate", "Crate_Plastic", y, SIDEWAYS, w=west, z=0.95)
+    d.put("FloorPot", "Pot_Clay", y, w=west, z=1.45)
+    d.put("Rack", "Shoe_Rack", y, -SIDEWAYS, e=11.6, z=0.9)
+    d.put("Stool", "Stool_Painted", y, x=10.75, n=north)                         # clear of the riser
+    d.on("WaterPot", "Pot_Clay", "Stool")                                        # drinking water, kept on a stool
+    d.put("Broom", "Broom", y, math.pi, x=9.55, s=4.0)
+    d.put("KitchenCarton", "Carton", y, 0.2, x=10.9, s=4.0)
+    d.tubes.append(("KitchenTube", (10.4, 2.0), SIDEWAYS))
+
+    # Front room (x 11.8..15, z 0.2..8.2). Its door (x 13..14) swings in over
+    # x 12.83..13.98, z < 1.08; the walk runs down the room at x 12.9..13.5.
+    d.put("ShoeRack", "Shoe_Rack", y, x=14.6, n=north)                           # beside the door
+    d.put("Bench", "Bench_Painted", y, SIDEWAYS, w=hall, z=1.2)
+    d.hung.append(("Clock", "Clock_Wall", (hall + 0.002, y + 2.0, 1.2), SIDEWAYS))
+    d.put("Bookshelf", "Bookshelf_Worn", y, SIDEWAYS, w=hall, z=4.3)             # between the two doorways
+    d.put("Sofa", "Sofa_Painted", y, -SIDEWAYS, e=east, z=3.6)
+    d.pictures.append(("PortraitGroup", "group", (east - 0.002, y + 1.9, 3.05), -SIDEWAYS, 0.0))
+    d.pictures.append(("PortraitSitter", "sitter", (east - 0.002, y + 1.9, 4.15), -SIDEWAYS, 2.5))
+    d.put("RockingChair", "Chair_Rocking", y, 0.2, x=14.0, z=6.9)                # turned to the street window
+    d.put("Carton1", "Carton", y, 0.1, w=hall, s=south)
+    d.on("Carton2", "Carton", "Carton1", 0.45, w=hall, s=south)
+    d.put("Carton3", "Carton", y, SIDEWAYS - 0.1, w=hall, z=7.38)
+    d.fans.append(("FrontRoomFan", (13.4, 3.6)))
+    d.tubes.append(("FrontRoomTube", (13.4, 6.0), SIDEWAYS))
+
+    # Bedroom (x 9.2..11.6, z 4.2..8.2; doorway in its east wall, z 5.4..6.4;
+    # window x 9.9..11.1 with its sill at 0.9 m).
+    d.put("Daybed", "Daybed_Cane", y, SIDEWAYS, w=west, s=south)                 # back to the wall, pillow at the window end
+    d.put("Nightstand", "Nightstand_Painted", y, math.pi, w=d.extent("Daybed")[0][1], s=south)
+    d.on("AlarmClock", "Clock_Alarm", "Nightstand", math.pi + 0.3, dx=0.14, dz=-0.07)
+    nx, _, nz = d.find("Nightstand")[2]
+    d.finds.append(("Photo", STANDING_PHOTO, "res://story/items/photo_flat_103.tres", "Frame_Standing",
+                    (nx - 0.1, d.top("Nightstand"), nz + 0.05), math.pi - 0.25))
+    d.put("Cupboard", "Cabinet_Painted", y, w=west, n=4.2)
+    d.put("Suitcase", "Suitcase_Plain", y, w=d.extent("Cupboard")[0][1], n=4.2)
+    d.put("BedroomCarton", "Carton", y, 0.15, e=11.6, n=4.2)
+    d.on("Basket", "Basket_Wicker", "BedroomCarton", 0.15 + SIDEWAYS)
+    d.fans.append(("BedroomFan", (10.4, 6.2)))
+    d.tubes.append(("BedroomTube", (10.4, 7.5), 0.0))
+
+    d.ambience = (13.4, y + 1.5, 4.2)
+    return d
+
+
+def dress_203():
+    """203, over 103 and on the same plan: wet through, and a repair left
+    half done. Kitchen: a water pipe opened on the corridor wall with a
+    bucket under its open end; the toolbox, a wrench and the job sheet (the
+    thing to look at) on the cooking platform; a ladder, cement, a dustpan.
+    Front room: what was kept here lifted off the wet floor onto a steel
+    rack, vessels under the drips, rubber boots by the door. Bedroom: the
+    bed pulled out from the wall, pots where the water comes down, and a
+    chair turned to face them."""
+    d = Dressing("203")
+    y = d.floor
+    west, east = BAY_INSIDE[1]                  # party walls: x 9.2 and 15.0
+    north, south = 0.2, SOUTH_FACADE            # corridor wall and street wall
+    hall = 11.8                                 # the front room's west wall (partition x 11.6..11.8)
+
+    # Kitchen (x 9.2..11.6, z 0.2..4.0; doorway in its east wall, z 2.2..3.2).
+    # The pipe comes up the corridor wall; its branch to the platform ends
+    # in an open stub where the tap was taken off, 1.15 m up.
+    slab = cooking_platform(d, west)
+    riser, stub, pipe_z, tap = RISER_X, 9.95, water_riser(d), y + 1.15
+    d.pipe("PipeBranch", (stub, tap, pipe_z), (riser, tap, pipe_z))
+    d.pipe("PipeStub", (stub, tap, pipe_z), (stub, tap, pipe_z + 0.08))
+    d.joint("PipeTee", (riser, tap, pipe_z))
+    d.joint("PipeElbow", (stub, tap, pipe_z))
+    riser_coupling(d, pipe_z)
+    d.put("PipeBucket", "Bucket_Plastic_Blue", y, x=10.0, z=0.42)                # under the open end
+    d.put("Bleach", "Bottle_Bleach", slab, 0.4, x=9.42, z=0.5)
+    d.finds.append(("JobSheet", JOB_SHEET, "res://story/items/job_sheet_flat_203.tres", "Clipboard",
+                    (9.56, slab, 0.95), SIDEWAYS - 0.15))                        # reads upright from the room
+    d.put("Wrench", "Wrench_Pipe", slab, 0.5, x=9.5, z=1.42)
+    d.put("Toolbox", "Toolbox_Metal", slab, SIDEWAYS, x=9.5, z=1.95)             # open, front to the room
+    d.put("Stove", "Stove_Gas_2Burner", slab, SIDEWAYS, x=9.55, z=2.75)          # knobs to the room
+    d.put("Cylinder", "LPG_Cylinder", y, w=west, z=2.4)                          # under the platform
+    d.put("Ladder", "Ladder_Wooden", y, SIDEWAYS, e=11.6, n=north)
+    d.put("CementBag1", "Cement_Bag", y, e=11.6, s=4.0)
+    d.on("CementBag2", "Cement_Bag", "CementBag1", 0.12, e=11.6, s=4.0)
+    d.put("Broom", "Broom", y, math.pi, x=9.55, s=4.0)
+    d.put("Dustpan", "Dustpan", y, -0.3, x=10.1, s=4.0)
+    d.tubes.append(("KitchenTube", (10.4, 2.0), SIDEWAYS))
+
+    # Front room (x 11.8..15, z 0.2..8.2). Its door (x 13..14) swings in over
+    # x 12.83..13.98, z < 1.08; the walk runs down the room at x 12.8..13.8.
+    d.put("Boots", "Boots_Rubber", y, 0.25, x=14.4, z=0.45)                      # by the door
+    d.put("CornerChair", "Chair_Monobloc", y, math.pi / 4, x=12.3, z=0.75)
+    d.put("Rack", "Shelves_Steel", y, -SIDEWAYS, e=east, z=3.3)                  # what was kept here, off the floor
+    d.shelve("RackCrate", "Crate_Plastic", "Rack", 0, along=-0.2)
+    d.shelve("RackCan", "Water_Can", "Rack", 1, along=-0.3)
+    d.shelve("RackPot", "Pot_Clay", "Rack", 1, along=0.25)
+    d.shelve("RackBottle", "Bottle_Gallon", "Rack", 2, 0.4, along=-0.28, across=0.05)
+    d.shelve("RackBasket", "Basket_Wicker", "Rack", 2, along=0.2)
+    d.shelve("RackKettle", "Kettle_Old", "Rack", 3, 0.5, along=0.1)
+    d.shelve("RackCarton", "Carton", "Rack", 4, SIDEWAYS)
+    d.put("DripBucket", "Bucket_Plastic_Red", y, 0.6, x=14.2, z=5.0)             # under the drips
+    d.put("DripPot", "Pot_Brass_Open", y, x=14.62, z=4.45)
+    d.put("DripClay", "Pot_Clay", y, x=14.65, z=5.55)
+    d.pictures.append(("PortraitDuo", "duo", (east - 0.002, y + 1.85, 5.0), -SIDEWAYS, 6.0))
+    d.put("Table", "Table_Small", y, SIDEWAYS, w=hall, z=4.3)                    # between the two doorways
+    d.on("TablePot", "Pot_Brass_Lidded", "Table", dz=-0.2)
+    d.put("WindowChair", "Chair_Monobloc", y, -2.2, x=14.45, z=7.4)
+    d.put("Trashbag1", "Trashbag", y, w=hall, s=south)
+    d.put("Trashbag2", "Trashbag", y, 0.8, w=hall, z=7.35)
+    d.fans.append(("FrontRoomFan", (13.4, 3.6)))
+    d.tubes.append(("FrontRoomTube", (13.4, 6.0), SIDEWAYS))
+
+    # Bedroom (x 9.2..11.6, z 4.2..8.2; doorway in its east wall, z 5.4..6.4;
+    # window x 9.9..11.1 with its sill at 0.9 m).
+    d.put("Cupboard", "Cabinet_Painted", y, w=west, n=4.2)
+    d.put("Daybed", "Daybed_Cane", y, math.pi + 0.2, x=10.45, z=7.2)             # pulled out from the street wall, askew
+    d.put("FloorPot", "Pot_Clay", y, x=9.45, z=5.75)                             # where the water comes down
+    d.put("FloorPan", "Pan_Brass", y, 0.4, x=9.5, z=6.25)
+    d.put("Chair", "Chair_Wooden", y, -SIDEWAYS, x=10.15, z=5.9)                 # turned to face them
+    d.put("BedroomBag", "Trashbag", y, e=11.6, n=4.2)
+    d.fans.append(("BedroomFan", (10.4, 6.2)))
+    d.tubes.append(("BedroomTube", (10.4, 7.5), 0.0))
+
+    d.ambience = (13.4, y + 1.5, 4.2)
+    return d
+
+
+def dress_303():
+    """303, over 203, its long partition gone: one room from the door to the
+    street windows. Every seat in the flat stands in a ring in the middle of
+    it, a place left open towards the door, all of them turned to a stool
+    with a pocket cassette player on it (the thing to look at). The family
+    portraits hang upside down, and the cupboard has been turned to face the
+    wall. Nothing else is out of place: the kitchen as it was left, the bed
+    against the wall, shoes by the door. Water lies on the floor here as
+    well; it is what comes through 203's ceiling. [What went on here is
+    undecided: the room shows that something did. Nothing moves, nothing
+    sounds, nothing jumps.]"""
+    d = Dressing("303")
+    y = d.floor
+    west, east = BAY_INSIDE[1]                  # party walls: x 9.2 and 15.0
+    north = 0.2                                 # corridor wall
+    stub = 4.2                                  # south face of the kitchen's wall (x 9.2..11.6, z 4.0..4.2)
+
+    # Kitchen recess (x 9.2..11.6, z 0.2..4.0), open to the east.
+    slab = cooking_platform(d, west)
+    riser_coupling(d, water_riser(d))
+    d.put("Bottle", "Bottle_Gallon", slab, 0.4, x=9.42, z=0.6)
+    d.put("OpenPot", "Pot_Brass_Open", slab, x=9.5, z=1.2)
+    d.put("Stove", "Stove_Gas_2Burner", slab, SIDEWAYS, x=9.55, z=1.95)          # knobs to the room
+    d.put("Kettle", "Kettle_Old", slab, SIDEWAYS - 0.4, x=9.5, z=2.75)
+    d.put("Crate", "Crate_Plastic", y, SIDEWAYS, w=west, z=0.95)                 # under the platform
+    d.put("Cylinder", "LPG_Cylinder", y, w=west, z=2.4)
+    d.tubes.append(("KitchenTube", (10.4, 2.0), SIDEWAYS))
+
+    # Inside the door (x 13..14; it swings in over x 12.83..13.98, z < 1.08)
+    # and along the east wall, as far as the hall begins (z 4.2).
+    d.put("ShoeRack", "Shoe_Rack", y, x=14.55, n=north)
+    d.put("Table", "Table_Small", y, x=12.25, n=north)
+    d.on("TableBasket", "Basket_Wicker", "Table", 0.2)
+    d.put("Daybed", "Daybed_Cane", y, -SIDEWAYS, e=east, z=2.9)                  # where it always stood
+    d.tubes.append(("EntranceTube", (12.9, 2.6), SIDEWAYS))
+
+    # The hall (x 9.2..15, z 4.2..8.2; street windows x 9.9..11.1 and
+    # 12.9..14.1). The ring: seven seats on a circle of 1.4 m, 45 degrees
+    # apart, each facing its middle; the eighth place, the one towards the
+    # door, is empty. Named by where they stand, from the east round by the south.
+    cx, cz, radius = 12.1, 6.2, 1.4
+    ring = (("SeatE", "Chair_Rocking"), ("SeatSE", "Stool_Workshop"), ("SeatS", "Chair_School"),
+            ("SeatSW", "Chair_Wooden"), ("SeatW", "Chair_Monobloc"), ("SeatNW", "Stool_Wooden"),
+            ("SeatN", "Chair_Painted_Tall"))
+    for k, (name, piece) in enumerate(ring):
+        a = k * math.pi / 4
+        d.put(name, piece, y, math.atan2(-math.cos(a), -math.sin(a)),
+              x=cx + radius * math.cos(a), z=cz + radius * math.sin(a))
+    d.put("RingStool", "Stool_Painted", y, x=cx, z=cz)
+    d.finds.append(("CassettePlayer", CASSETTE_PLAYER, "res://story/items/cassette_player_flat_303.tres",
+                    "Player_Cassette", (cx, d.top("RingStool"), cz), 0.35))
+    d.put("Cupboard", "Cabinet_Painted", y, -SIDEWAYS, w=west, z=5.05, gap=0.3)  # its doors to the wall, a foot off it
+    d.pictures.append(("PortraitRow", "row", (east - 0.002, y + 1.8, 5.3), -SIDEWAYS, 180.0))      # all three upside down
+    d.pictures.append(("PortraitLone", "lone", (east - 0.002, y + 1.8, 6.6), -SIDEWAYS, 177.0))
+    d.pictures.append(("PortraitPair", "pair", (11.0, y + 1.8, stub + 0.002), 0.0, 182.5))
+    d.fans.append(("HallFan", (cx, cz)))                                         # over the middle of the ring
+    d.tubes.append(("HallTube", (14.3, 6.2), SIDEWAYS))
+
+    d.ambience = (cx, y + 1.5, cz)
+    return d
+
+
+def dress_305():
+    """305, beside 307: lived in until a moment ago, and the one flat on the
+    floor that was looked after. Front room: the cooking platform in use; a
+    steel office desk with a kerosene lantern, a flask and a notebook on it
+    (the notebook is the thing to look at), and its chair on its back on the
+    floor; a suitcase and cartons inside the door and the bookshelf emptied
+    into them, the packing not finished. Bedroom: a made bed, an alarm clock,
+    water put by in cans, and both street windows shut off from inside: the
+    cupboard dragged in front of one, the sofa stood on its end against the
+    other. [Who stayed here, why the windows are shut off and why the packing
+    stopped is undecided. Nothing here points at 307.]"""
+    d = Dressing("305")
+    y = d.floor
+    west, east = BAY_INSIDE[2]                  # party walls: x 15.2 and 20.8
+    north, south = 0.2, SOUTH_FACADE            # corridor wall and street wall
+    bedroom = 4.4                               # the bedroom's north wall (partition z 4.2..4.4, doorway x 16.4..17.4)
+
+    # Front room (x 15.2..20.8, z 0.2..4.2). Its door (x 19..20) swings in
+    # over x 18.83..19.98, z < 1.08. The cooking platform is on the west wall.
+    slab = cooking_platform(d, west, 0.56)
+    d.put("PlatformBottle", "Bottle_Gallon", slab, 0.5, x=west + 0.2, z=0.55)
+    d.put("Stove", "Stove_Gas_2Burner", slab, SIDEWAYS, x=west + 0.35, z=1.25)   # knobs to the room
+    d.on("StoveKettle", "Kettle_Old", "Stove", SIDEWAYS + 0.5, dz=0.15)          # on the near burner
+    d.put("OpenPot", "Pot_Brass_Open", slab, x=west + 0.3, z=1.95)
+    d.put("CuttingBoard", "Board_Cutting", slab, SIDEWAYS - 0.1, x=west + 0.33, z=2.6)
+    d.put("Cylinder", "LPG_Cylinder", y, w=west, z=1.0)                          # under the stove
+    d.put("Can1", "Water_Can", y, w=west, z=2.15)
+    d.put("Can2", "Water_Can", y, 0.25, w=west, z=2.6)
+    d.put("Carton1", "Carton", y, SIDEWAYS, x=17.0, n=north)                     # the packing, inside the door
+    d.on("Carton2", "Carton", "Carton1", SIDEWAYS + 0.3, n=north)
+    d.put("Suitcase", "Suitcase_Plain", y, 0.12, x=17.9, n=north)
+    d.put("Carton3", "Carton", y, 0.5, x=17.45, z=1.25)                          # one more, out on the floor
+    d.on("Basket", "Basket_Wicker", "Carton3", 0.5 + SIDEWAYS)
+    d.put("Trashbag", "Trashbag", y, 0.4, e=east, n=north)
+    d.put("Desk", "Desk_Metal", y, -SIDEWAYS, e=east, z=2.85)                    # kneehole to the room
+    d.on("Lantern", "Lantern_Kerosene", "Desk", 0.7, dx=0.1, dz=-0.72)
+    d.on("Thermos", "Thermos_Plastic", "Desk", -0.5, dx=0.22, dz=-0.36)
+    desk_x, _, desk_z = d.find("Desk")[2]
+    d.finds.append(("Notebook", NOTEBOOK, "res://story/items/notebook_flat_305.tres", "Notebook_Closed",
+                    (desk_x - 0.2, d.top("Desk"), desk_z + 0.08), -SIDEWAYS + 0.25))
+    d.put("FallenChair", "Chair_Wooden_Fallen", y, SIDEWAYS - 0.3, x=18.85, z=3.05)   # went over backwards from the desk
+    d.put("Bookshelf", "Bookshelf_Worn", y, math.pi, x=18.2, s=bedroom - T)          # against the partition, emptied into the cartons
+    d.fans.append(("FrontRoomFan", (18.0, 2.2)))
+    d.tubes.append(("FrontRoomTube", (17.2, 3.7), 0.0))
+
+    # Bedroom (x 15.2..20.8, z 4.4..8.2; street windows x 15.9..17.1 and
+    # 18.9..20.1, sills at 0.9 m). The cupboard and the sofa do not stand
+    # square: they were dragged there.
+    d.put("Cupboard", "Cabinet_Painted", y, math.pi + 0.07, x=16.5, s=south)     # in front of the west window
+    d.put("Sofa", "Sofa_Painted_Upended", y, math.pi - 0.05, x=19.5, s=south)    # ...and on its end against the east one
+    d.put("Daybed", "Daybed_Cane", y, x=19.3, n=bedroom)                         # back to the partition
+    d.put("BedStool", "Stool_Painted", y, 0.2, e=d.extent("Daybed")[0][0], n=bedroom)
+    d.on("AlarmClock", "Clock_Alarm", "BedStool", 0.3)
+    d.put("WaterCan1", "Water_Can", y, SIDEWAYS, w=west, z=5.1)
+    d.put("WaterCan2", "Water_Can", y, SIDEWAYS + 0.2, w=west, z=5.55)
+    d.put("Bottle", "Bottle_Gallon", y, 0.8, x=20.55, z=4.65)
+    d.fans.append(("BedroomFan", (18.0, 6.3)))
+    d.tubes.append(("BedroomTube", (16.3, 6.3), SIDEWAYS))
+
+    d.ambience = (18.0, y + 1.5, 4.3)
+    return d
+
+
+DRESSINGS = {"103": dress_103(), "203": dress_203(), "303": dress_303(), "305": dress_305()}
+assert DRESSINGS.keys() == OPTIONAL_FLATS.keys(), "every optional flat is dressed"
+tail.append('[node name="Flats" type="Node3D" parent="."]\n')
+for dressing in DRESSINGS.values():
+    tail += dressing.emit()
 
 # Props.
 tail.append('[node name="Props" type="Node3D" parent="."]\n')
@@ -396,11 +1440,15 @@ tail.append("\n".join([
     f"press_lines = {line_array('lift_0', 'lift_1')}",
     f"lines_after_power_cut = {line_array('cut_0', 'cut_1', 'cut_2')}",
     'tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"', "",
-    f'[node name="Radio" parent="Props" instance=ExtResource("{RADIO}")]',
-    f"position = {v3(26.3, 9.0, 3.2)}", "rotation = Vector3(0, -2.88, 0)",  # by the east wall, facing the door, clear of the walk to the bedroom
-    'switched_off_flag = &"radio_switched_off"', "",
+    # The haunted TV (it replaced the GDD's radio): the interior kit's CRT on
+    # 307's small table, facing into the front room. Table top = its published height.
+    f'[node name="TV" parent="Props" instance=ExtResource("{TV}")]',
+    "position = Vector3(21.25, 9.53309, 1.65)", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)",
+    'switched_off_flag = &"tv_switched_off"', "",
     f'[node name="Necklace" parent="Props" instance=ExtResource("{NECKLACE}")]',
-    f"position = {v3(24.55, 9.0, 6.9)}", "rotation = Vector3(0, 0.6, 0)",
+    # "Beside the bed, partly underneath it": about half of the 20 cm chain
+    # lies under the cot's west rail (x 26.078).
+    "position = Vector3(26.1, 9.0, 6.75)", "rotation = Vector3(0, 0.6, 0)",
     f"lines_after_inspect = {line_array('neck_0', 'neck_1')}", ""]))
 
 # Story triggers.
@@ -451,4 +1499,9 @@ out += tail
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
 print(f"wrote {OUT.relative_to(ROOT)}: {sum(1 for n_ in nodes if 'CSGBox3D' in n_)} boxes, "
-      f"{len(ramps)} ramps, {len(doors)} doors, {len(light_specs)} lights")
+      f"{len(ramps)} ramps, {len(doors)} doors, {len(light_specs)} lamps "
+      f"({sum(spec[5] in LIT for spec in light_specs)} that work), "
+      f"{len(clutter)} clutter pieces, {len(frames)} framed photos, "
+      f"{sum('padlocked = true' in t for t in tail)} padlocked doors, {len(OPTIONAL_FLATS)} optional flat(s): "
+      + ", ".join(f"{number} ({len(d.pieces)} pieces standing, {len(d.hung) + len(d.pictures)} on the walls, "
+                  f"{len(d.fans) + len(d.tubes)} on the ceiling)" for number, d in DRESSINGS.items()))

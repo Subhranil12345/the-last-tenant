@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/lights/tube_light.tscn" id="1_tube"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_dead"]
+resource_name = "tube_dead"
+albedo_color = Color(0.5, 0.51, 0.47, 1)
+roughness = 0.35
+
+[node name="TubeLightDead" instance=ExtResource("1_tube")]
+metadata/_doc = "A tube light that no longer works: the same batten with a grey, unlit tube and no light behind it. For rooms nobody lives in: it stays dark whether the building has power or not."
+
+[node name="Tube" parent="." index="3"]
+material_override = SubResource("Mat_dead")

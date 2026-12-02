@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/job_sheet_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"job_sheet_flat_203"
+display_name = "Job sheet"
+description = "A repair job sheet on a clipboard, left in flat 203 with the work half done. The ink has run.
+[What the job was, who it was for and the date: TBD]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.0
+inspect_rotation_degrees = Vector3(78, 0, 0)

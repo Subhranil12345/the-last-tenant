@@ -6,6 +6,8 @@ extends TestSuite
 
 const FIXTURE := preload("res://levels/sandbox/phase0_sandbox.tscn")
 const DOOR := preload("res://props/door/door.tscn")
+const STANDING_PHOTO := preload("res://props/decor/standing_photo.tscn")
+const PHOTO_ITEM := preload("res://story/items/photo_flat_103.tres")
 
 var _level: Node3D
 var _player: Player
@@ -15,9 +17,13 @@ func _ready() -> void:
 	Engine.time_scale = 3.0
 	await _player_tests()
 	await _interaction_tests()
+	await _examine_tests()
 	await _story_tests()
 	await _prop_tests()
 	await _door_tests()
+	await _padlock_tests()
+	await _door_flag_tests()
+	_zfight_audit_tests()
 	finish()
 
 
@@ -30,6 +36,13 @@ func _fresh_level() -> void:
 	_level = FIXTURE.instantiate()
 	add_child(_level)
 	_player = _level.get_node("Player")
+	# The sandbox sets its opening objective a second after it starts. Let it
+	# arrive before the reset: otherwise it lands in the middle of a section,
+	# and a comparison of story state before and after fails by chance.
+	var waited := 0
+	while GameState.objective.is_empty() and waited < 300:
+		await frames(1)
+		waited += 1
 	await frames(5)
 	GameState.reset()
 	# Park the player in the lobby, away from every story trigger.
@@ -53,6 +66,37 @@ func _speed_over(duration: float, actions: Array[StringName]) -> float:
 		Input.action_release(a)
 	await frames(10)
 	return travelled / duration
+
+
+## Walks or runs for `duration` seconds of game time (counted in physics
+## ticks). Returns the footsteps per second, timed from the first step to the
+## last (a count over the whole window would be off by up to a step), and how
+## far the camera rode from its rest height.
+func _gait(duration: float, actions: Array[StringName]) -> Dictionary:
+	var camera := _player.get_node("Head/Camera3D") as Camera3D
+	var rest := camera.position.y
+	var tick_seconds := Engine.time_scale / Engine.physics_ticks_per_second
+	var result := {"steps": 0, "first": 0, "last": 0, "tick": 0, "bob": 0.0, "cadence": 0.0}
+	var count := func(_sprinting: bool) -> void:
+		if result.steps == 0:
+			result.first = result.tick
+		result.last = result.tick
+		result.steps += 1
+	for a in actions:
+		Input.action_press(a)
+	await frames(10)  # accelerate first
+	_player.footstep.connect(count)
+	for tick in roundi(duration / tick_seconds):
+		result.tick = tick
+		await get_tree().physics_frame
+		result.bob = maxf(result.bob, absf(camera.position.y - rest))
+	_player.footstep.disconnect(count)
+	for a in actions:
+		Input.action_release(a)
+	await frames(10)
+	if result.steps > 1:
+		result.cadence = float(result.steps - 1) / ((result.last - result.first) * tick_seconds)
+	return result
 
 
 func _press(action: StringName) -> void:
@@ -84,6 +128,23 @@ func _player_tests() -> void:
 	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
 	var sprint := await _speed_over(1.0, [&"move_forward", &"sprint"])
 	check(absf(sprint - _player.sprint_speed) < 0.35, "sprint works after the scream unlocks it (%.2f m/s)" % sprint)
+
+	# Gait (owner, 2 Dec 2026: the walk, the run and the up-and-down motion
+	# were too fast). A footstep lands at each low point of the bob, so the
+	# cadence is the bob's rate.
+	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
+	var running := await _gait(2.0, [&"move_forward", &"sprint"])
+	check(running.cadence > 2.6 and running.cadence < 3.1, "running: %.2f steps a second, a heavy jog" % running.cadence)
+	GameState.set_flag(StoryFlags.SPRINT_UNLOCKED, false)
+	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
+	var walking := await _gait(4.0, [&"move_forward"])
+	check(walking.cadence > 1.8 and walking.cadence < 2.05,
+		"walking: %.2f steps a second, an unhurried walk (the head bobs once per step)" % walking.cadence)
+	check(walking.bob > _player.bob_amplitude * 0.4 and walking.bob <= _player.bob_amplitude * 1.05
+		and running.bob <= _player.bob_amplitude * _player.sprint_bob_multiplier * 1.05,
+		"head bob stays small: %.1f cm walking, %.1f cm running" % [walking.bob * 100.0, running.bob * 100.0])
+	check(_player.walk_speed <= 1.6 and _player.sprint_speed <= 3.6,
+		"walk and run are slow (%.2f and %.2f m/s)" % [_player.walk_speed, _player.sprint_speed])
 
 	var light := _player.flashlight
 	var was_on := light.is_on
@@ -160,6 +221,131 @@ func _interaction_tests() -> void:
 		"the necklace can't be picked up twice")
 
 
+# --- Looking at things -------------------------------------------------------
+
+## A standing photograph that shows flat 103's placeholder item.
+func _new_standing_photo() -> ExamineItem:
+	var photo := STANDING_PHOTO.instantiate() as ExamineItem
+	photo.item = PHOTO_ITEM
+	return photo
+
+
+## ExamineItem: a thing that is picked up, looked at and put back. It is not
+## taken, it can be looked at again, and what a look does to the story (a
+## flag, a line) happens once, after the first look.
+func _examine_tests() -> void:
+	section("Looking at things")
+	await _fresh_level()
+	var photo := _new_standing_photo()
+	var after_first_look: Array[DialogueLine] = [DialogueLine.make("[Test: a line after the first look]", "", 0.2)]
+	photo.flag_on_first_look = &"test_looked"
+	photo.lines_after_first_look = after_first_look
+	photo.position = Vector3(-2.5, 0.0, -5.0)           # on the lobby floor
+	_level.add_child(photo)
+	var interactable := photo.get_node("Interactable") as Interactable
+	var held := photo.held_visual
+	var looks: Array[ItemData] = []
+	photo.examined.connect(func(item: ItemData) -> void: looks.append(item))
+	var flags: Array[StringName] = []
+	var record_flag := func(flag: StringName, _value: bool) -> void: flags.append(flag)
+	GameState.flag_changed.connect(record_flag)
+	var lines: Array[DialogueLine] = []
+	var record_line := func(line: DialogueLine) -> void: lines.append(line)
+	Voice.line_started.connect(record_line)
+
+	await _place(Vector3(-2.5, 0.02, -4.0), 0.0)        # 1 m short of it, looking down at it
+	_player.head.rotation.x = -0.98
+	await frames(3)
+	check(_player.interactor.current == interactable and interactable.prompt == "Look at",
+		"a standing photograph can be aimed at and offers 'Look at'")
+	var body_box := _shape_box(photo.get_node("Body/CollisionShape3D") as CollisionShape3D)
+	var reach_box := _shape_box(interactable.get_node("CollisionShape3D") as CollisionShape3D)
+	var problems := CollisionAudit.run(photo)
+	check(problems.is_empty() and reach_box.grow(-0.02).encloses(body_box),
+		"its collision matches the frame, and its interactable is larger on every side, so the ray reaches that first",
+		"; ".join(problems))
+
+	var before := GameState.snapshot()
+	var looked := _player.interactor.try_interact(_player)
+	await frames(2)
+	check(looked and _player.inspector.is_active() and _player.inspector.current_item == photo.item and _player.is_input_locked(),
+		"interacting brings it up in the item inspector")
+	check(held != null and not held.visible and not interactable.enabled,
+		"while he holds it, it is off its place and can't be picked up again")
+	interactable.interacted.emit(_player)               # a second press that got through anyway
+	await frames(2)
+	var during := GameState.snapshot()
+	check(during == before and looks.is_empty() and lines.is_empty(),
+		"nothing happens in the story while he is still looking",
+		"story state before %s, now %s; %d look(s), %d line(s)" % [before, during, looks.size(), lines.size()])
+	_player.inspector.close()
+	await frames(2)
+	check(is_instance_valid(photo) and held.visible and interactable.enabled
+		and not _player.inspector.is_active() and not _player.is_input_locked(),
+		"put back, it stands where it stood and control returns")
+	check(not GameState.has_item(photo.item.id) and GameState.snapshot().items == before.items,
+		"it is not taken: the inventory is unchanged")
+	check(photo.times_examined == 1 and looks.size() == 1 and looks[0] == photo.item and flags == [&"test_looked"]
+		and GameState.has_flag(&"test_looked") and lines.size() == 1,
+		"the first look counts once, sets its flag and speaks its line (%d look(s), flags %s, %d line(s))"
+		% [photo.times_examined, flags, lines.size()])
+
+	var after_first := GameState.snapshot()
+	if Voice.is_playing:
+		await Voice.sequence_finished                   # so that a line spoken a second time would be heard
+	await frames(3)
+	looked = _player.interactor.try_interact(_player)
+	await frames(2)
+	var again := looked and _player.inspector.is_active()
+	_player.inspector.close()
+	await frames(2)
+	check(again and photo.times_examined == 2 and looks.size() == 2 and flags.size() == 1 and lines.size() == 1
+		and not Voice.is_playing and GameState.snapshot() == after_first,
+		"it can be looked at again, and that changes nothing more (%d look(s), flags %s, %d line(s))"
+		% [photo.times_examined, flags, lines.size()])
+
+	# Only one thing in his hands at a time.
+	var other := _new_standing_photo()
+	other.position = Vector3(-1.9, 0.0, -5.0)
+	_level.add_child(other)
+	await frames(2)
+	var other_interactable := other.get_node("Interactable") as Interactable
+	interactable.interact(_player)
+	await frames(2)
+	other_interactable.interact(_player)
+	await frames(2)
+	var untouched := other.held_visual.visible and other_interactable.enabled
+	_player.inspector.close()
+	await frames(2)
+	check(untouched and other.times_examined == 0 and photo.times_examined == 3,
+		"while one thing is held, another can't be picked up")
+
+	# A thing with nothing to show, or pressed by something that is not the
+	# player, must not take control away.
+	other.item = null
+	other_interactable.interact(_player)
+	await frames(2)
+	var idle := not _player.inspector.is_active() and not _player.is_input_locked()
+	other.item = ItemData.new()                         # an item, but no model to show
+	other_interactable.interact(_player)
+	await frames(2)
+	idle = idle and not _player.inspector.is_active() and not _player.is_input_locked()
+	other.item = PHOTO_ITEM
+	other_interactable.interact(_level)                 # not the player
+	await frames(2)
+	check(idle and not _player.inspector.is_active() and not _player.is_input_locked()
+		and other.times_examined == 0 and other.held_visual.visible and other_interactable.enabled,
+		"a thing with nothing to show, or pressed by something that is not the player, does nothing and takes no control away")
+	GameState.flag_changed.disconnect(record_flag)
+	Voice.line_started.disconnect(record_line)
+
+
+## A box collision shape's bounds in the world.
+func _shape_box(node: CollisionShape3D) -> AABB:
+	var size := (node.shape as BoxShape3D).size
+	return node.global_transform * AABB(-size / 2.0, size)
+
+
 # --- Story -------------------------------------------------------------------
 
 func _story_tests() -> void:
@@ -200,11 +386,43 @@ func _story_tests() -> void:
 func _prop_tests() -> void:
 	section("Props")
 	await _fresh_level()
-	var radio := _level.get_node("Radio") as HauntedRadio
-	radio.get_node("Interactable").interact(_player)
-	check(not radio.is_on, "radio switches off")
-	await seconds(radio.restart_delay.y + 0.3)
-	check(radio.is_on, "radio turns itself back on")
+	var tv := _level.get_node("TV") as HauntedTV
+	var screen := tv.find_child("*Screen*", true, false) as MeshInstance3D
+	var picture := screen.material_override as ShaderMaterial
+	tv.glimpse_every = Vector2(0.1, 0.1)      # glimpse of the room as soon as it's back on
+	tv.glimpse_length = Vector2(5.0, 5.0)
+	tv.glimpse_range = 1000.0
+	await seconds(0.2)
+	check(float(picture.get_shader_parameter(&"power")) > 0.99, "the TV's screen shows a picture while it's on")
+	tv.get_node("Interactable").interact(_player)
+	check(not tv.is_on, "TV switches off")
+	await seconds(0.5)
+	check(is_zero_approx(float(picture.get_shader_parameter(&"power"))) and not (tv.get_node("Body/ScreenLight") as Light3D).visible,
+		"switched off, the picture collapses and the screen goes dark")
+	await seconds(tv.restart_delay.y)
+	check(tv.is_on, "TV turns itself back on")
+	await seconds(0.6)
+	var feed := tv.get_node("FeedViewport") as SubViewport
+	var screen_hidden := (feed.get_node("FeedCamera") as Camera3D).cull_mask & screen.layers == 0
+	check(tv.is_glimpsing() and feed.render_target_update_mode == SubViewport.UPDATE_ALWAYS and screen_hidden,
+		"through the snow the TV shows the room (its feed camera never films the screen itself)")
+
+	# Godot 4.7 lets an AudioStreamGenerator die under a playback that the audio
+	# thread still mixes once more: it then reads freed memory, which crashed or
+	# hung the game on exit (godotengine/godot#92349). The TV must not allow it.
+	var spare := (load("res://props/tv/haunted_tv.tscn") as PackedScene).instantiate() as HauntedTV
+	_level.add_child(spare)
+	var static_player := spare.get_node("StaticPlayer") as AudioStreamPlayer3D
+	var static_playback := static_player.get_stream_playback()
+	var generator: WeakRef = weakref(static_player.stream)
+	spare.free()
+	check(static_playback != null and generator.get_ref() != null,
+		"the generator behind the TV's static lives as long as its playback, also once the TV is gone")
+	static_playback = null
+	var freed_by := Time.get_ticks_msec() + 3000
+	while generator.get_ref() != null and Time.get_ticks_msec() < freed_by:
+		await get_tree().process_frame
+	check(generator.get_ref() == null, "and it is freed once the audio server has let that playback go")
 
 	var pickup := _level.get_node("Necklace") as PickupItem
 	pickup.get_node("Interactable").interact(_player)
@@ -270,9 +488,243 @@ func _door_tests() -> void:
 	check(_solid_at(bad, 0.0), "doorway probe catches the same bug (closed-position collision still solid)")
 
 
+# --- Padlocked doors ---------------------------------------------------------
+
+## A door bolted and padlocked from outside, swinging the given way.
+func _new_padlocked_door(open_angle: float) -> Door:
+	var door := DOOR.instantiate() as Door
+	door.open_angle_degrees = open_angle
+	door.padlocked = true
+	door.breachable = true           # a padlock overrules it
+	return door
+
+
+## A door that is locked and nothing more.
+func _new_locked_door() -> Door:
+	var door := DOOR.instantiate() as Door
+	door.locked = true
+	return door
+
+
+## Door.padlocked (owner, 2 Dec 2026: a padlock on every door that never
+## opens): the door is locked for good, says so before it is tried, and
+## carries a bolt and padlock on the face it does not swing toward.
+func _padlock_tests() -> void:
+	section("Padlocked doors")
+	await _fresh_level()
+	var x := -3.0
+	for swing: float in [-100.0, 100.0]:
+		var door := _new_padlocked_door(swing)
+		door.position = Vector3(x, 0.0, -6.0)
+		x += 1.5
+		_level.add_child(door)
+		await frames(3)
+		# Where the open panel ends up, seen from the hinge: the bolt goes on the other face.
+		var swing_side := signf((Basis(Vector3.UP, deg_to_rad(swing)) * Vector3.FORWARD).x)
+		var way := "swinging to %s" % ("+X" if swing_side > 0.0 else "-X")
+		check(door.locked and not door.breachable and door.interactable.prompt == door.padlocked_prompt
+			and door.padlocked_prompt == "Padlocked",
+			"a padlocked door (%s) is locked, can't be forced, and says 'Padlocked' before it has been tried" % way)
+
+		var bolt := door.get_node_or_null("Hinge/Panel/Padlock") as Node3D
+		var panel_size := ((door.panel.get_node("Mesh") as MeshInstance3D).mesh as BoxMesh).size
+		var box := AABB()
+		var visual_only := bolt != null and bolt.find_children("*", "CollisionObject3D", true, false).is_empty()
+		if bolt:
+			var first := true
+			for mesh: MeshInstance3D in bolt.find_children("*", "MeshInstance3D", true, false):
+				var mesh_box := door.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+				box = mesh_box if first else box.merge(mesh_box)
+				first = false
+				visual_only = visual_only and mesh.is_in_group(&"visual_only")
+			visual_only = visual_only and not first
+		# In the door's own frame: the panel's faces are at x = +-thickness / 2, its latch edge is the far end along -Z.
+		var off_face := (box.end.x + panel_size.x / 2.0) if swing_side > 0.0 else (box.position.x - panel_size.x / 2.0)
+		var past_latch := (door.panel.position.z - panel_size.z / 2.0) - box.position.z
+		check(bolt != null and bolt.get_parent() == door.panel and absf(off_face) < 0.001
+			and box.position.y > 1.1 and box.end.y < 1.3 and past_latch > 0.03 and past_latch < 0.05,
+			"its bolt and padlock hang on the panel, on the face it does not swing toward, about 1.25 m up, the rod shot past the latch edge",
+			"%.3f m off that face, %.2f..%.2f m up, rod %.3f m past the latch edge" % [off_face, box.position.y, box.end.y, past_latch])
+		var problems := CollisionAudit.run(door)
+		check(visual_only and problems.is_empty(), "the padlock adds no collision: the door's collision still matches its panel",
+			"; ".join(problems))
+
+		door.interactable.interact(_player)            # the first try
+		var taps := 0
+		while taps < door.hits_to_breach * 2:
+			door.interactable.interact(_player)
+			taps += 1
+			await frames(6)
+		door.open()
+		await seconds(0.5)
+		check(door.locked and not door.is_open and is_zero_approx(door.hinge.rotation.y)
+			and door.interactable.prompt == door.padlocked_prompt,
+			"%d rapid taps and a call to open() leave it shut, and it still says 'Padlocked'" % taps)
+
+	var plain := _new_locked_door()
+	plain.position = Vector3(x, 0.0, -6.0)
+	_level.add_child(plain)
+	await frames(3)
+	check(not plain.has_node("Hinge/Panel/Padlock") and plain.interactable.prompt == plain.open_prompt,
+		"a door that is only locked carries no padlock and gives nothing away before it is tried")
+
+
+# --- Doors a story flag unlocks ----------------------------------------------
+
+## A door that waits for `flag`, to stand ajar at `ajar` degrees afterwards.
+func _new_flag_door(flag: StringName, ajar: float, at: Vector3) -> Door:
+	var door := DOOR.instantiate() as Door
+	door.unlock_flag = flag
+	door.start_angle_degrees = ajar
+	door.push_open_on_contact = true
+	door.position = at
+	return door
+
+
+## Door.unlock_flag (the optional flats that open after 307): locked like any
+## other door until the story sets the flag, then unlocked and standing ajar.
+func _door_flag_tests() -> void:
+	section("Doors a story flag unlocks")
+	await _fresh_level()
+	var flag := &"test_door_released"
+	var door := _new_flag_door(flag, -12.0, Vector3(-3.0, 0.0, -6.0))
+	_level.add_child(door)
+	await frames(3)
+	check(door.locked and not door.is_open and not door.is_ajar and is_zero_approx(door.hinge.rotation.y)
+		and door.interactable.prompt == door.open_prompt and not door.has_node("Hinge/Panel/Padlock"),
+		"before its flag the door is shut and locked, carries no padlock and gives nothing away")
+
+	door.interactable.interact(_player)            # the first try
+	var taps := 0
+	while taps < door.hits_to_breach * 2:
+		door.interactable.interact(_player)
+		taps += 1
+		await frames(6)
+	door.open()
+	door._on_push_zone_body_entered(_player)
+	await seconds(0.5)
+	check(door.locked and not door.is_open and is_zero_approx(door.hinge.rotation.y)
+		and door.interactable.prompt == door.locked_prompt,
+		"tried, tapped %d times and walked into, it stays shut and says 'Locked'" % taps)
+
+	GameState.set_flag(&"test_some_other_flag")
+	await seconds(0.5)
+	check(door.locked and is_zero_approx(door.hinge.rotation.y), "another story flag does not unlock it")
+
+	var audio := door.get_node("Audio") as AudioStreamPlayer3D
+	GameState.set_flag(flag)
+	await frames(2)
+	var silent := not audio.playing
+	await seconds(2.5)
+	check(not door.locked and door.is_open and door.is_ajar and absf(rad_to_deg(door.hinge.rotation.y) + 12.0) < 0.01
+		and door.interactable.prompt == door.push_prompt,
+		"when its flag is set it unlocks and comes to stand ajar (12 degrees), offering 'Push open'",
+		"locked %s, ajar %s, %.2f degrees, prompt '%s'" % [door.locked, door.is_ajar, rad_to_deg(door.hinge.rotation.y), door.interactable.prompt])
+	check(silent, "it does so without a sound")
+	var problems := CollisionAudit.run(door)
+	check(problems.is_empty() and _solid_at(door, -12.0) and not _solid_at(door, 40.0),
+		"its collision has turned with the panel", "; ".join(problems))
+
+	door._on_push_zone_body_entered(_player)
+	await seconds(1.2)
+	check(door.is_open and not door.is_ajar and is_equal_approx(rad_to_deg(door.hinge.rotation.y), door.open_angle_degrees),
+		"walked into, it swings fully open")
+
+	var late := _new_flag_door(flag, -12.0, Vector3(1.5, 0.0, -6.0))
+	_level.add_child(late)
+	await frames(3)
+	check(not late.locked and late.is_ajar and absf(rad_to_deg(late.hinge.rotation.y) + 12.0) < 0.01
+		and late.interactable.prompt == late.push_prompt,
+		"a door that enters the level after its flag was set starts unlocked and ajar")
+
+	GameState.set_flag(flag, false)
+	var plain := _new_flag_door(flag, 0.0, Vector3(-1.5, 0.0, -6.0))
+	_level.add_child(plain)
+	await frames(3)
+	var was_locked := plain.locked
+	GameState.set_flag(flag)
+	await seconds(0.5)
+	check(was_locked and not plain.locked and not plain.is_open and is_zero_approx(plain.hinge.rotation.y)
+		and plain.interactable.prompt == plain.open_prompt,
+		"one with no ajar angle is unlocked by its flag and stays shut, offering 'Open'")
+
+	GameState.set_flag(flag, false)
+	var sealed := _new_flag_door(flag, -12.0, Vector3(0.0, 0.0, -6.0))
+	sealed.padlocked = true
+	_level.add_child(sealed)
+	await frames(3)
+	GameState.set_flag(flag)
+	await seconds(2.5)
+	check(sealed.locked and not sealed.is_open and is_zero_approx(sealed.hinge.rotation.y)
+		and sealed.interactable.prompt == sealed.padlocked_prompt,
+		"a padlock overrules the flag: that door never opens")
+	GameState.set_flag(flag, false)
+	GameState.set_flag(&"test_some_other_flag", false)
+
+
 ## Is there solid collision where the middle of the door panel would be at
 ## this hinge angle?
 func _solid_at(door: Door, degrees: float) -> bool:
 	var query := PhysicsPointQueryParameters3D.new()
 	query.position = door.global_transform * (Basis(Vector3.UP, deg_to_rad(degrees)) * Vector3(0, 1.0, -0.5))
 	return not door.get_world_3d().direct_space_state.intersect_point(query, 4).is_empty()
+
+
+# --- The z-fight audit itself --------------------------------------------------
+
+## A slab with its top 2 m up (or at `top`), `out` from the origin, and a
+## one-sided sheet laid over the middle of it: `apart` metres above the slab's
+## top, tipped by `tilt` radians about X, facing down if `flipped`, pushed
+## `aside` metres along both X and Z. Returns what the audit says about the pair.
+func _zfight_report(apart: float, tilt: float = 0.0, out: Vector3 = Vector3.ZERO, top: float = 2.0,
+		flipped: bool = false, aside: float = 0.0) -> PackedStringArray:
+	var stage := Node3D.new()
+	add_child(stage)
+	var slab := MeshInstance3D.new()
+	slab.name = "Slab"
+	var box := BoxMesh.new()
+	box.size = Vector3(1.0, 0.1, 1.0)
+	slab.mesh = box
+	slab.position = Vector3(out.x, top - 0.05, out.z)
+	stage.add_child(slab)
+	var sheet := MeshInstance3D.new()
+	sheet.name = "Sheet"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(0.4, 0.4)
+	sheet.mesh = plane
+	sheet.transform = Transform3D(Basis(Vector3.RIGHT, tilt + (PI if flipped else 0.0)), Vector3(out.x + aside, top + apart, out.z + aside))
+	stage.add_child(sheet)
+	var report := ZFightAudit.run(stage)
+	stage.free()
+	return report
+
+
+## ZFightAudit decides whether two surfaces fight by how far apart they are
+## where they overlap: under 1 mm is a fight, wherever in the level they are
+## and whichever way they lean. (Until 2 Dec 2026 it compared plane offsets
+## measured from the world origin, each rounded to a millimetre: a sheet 0.4 mm
+## over a slab passed if the two heights rounded apart, and a face leaning by a
+## hundredth of a degree was judged by where its plane would pass the origin,
+## metres away. Flat 203's dustpan, whose pan lies 1.02 mm over the floor
+## 10 m out, was reported; a sheet 0.3 mm over a floor 85 m out was not.)
+func _zfight_audit_tests() -> void:
+	section("Z-fight audit")
+	var same := _zfight_report(0.0)
+	check(same.size() == 1 and same[0].contains("Slab") and same[0].contains("Sheet"),
+		"a sheet lying in the top face of a slab is reported once, naming both", "; ".join(same))
+	check(_zfight_report(0.0015).is_empty(), "the same sheet 1.5 mm above the slab is not")
+	var close := _zfight_report(0.0004, 0.0, Vector3.ZERO, 2.0003)
+	check(close.size() == 1, "0.4 mm above it is, also where the two heights round to different millimetres (2.0003 m and 2.0007 m)",
+		"; ".join(close))
+	var leaning := _zfight_report(0.0015, -0.0003, Vector3(0.0, 0.0, 5.0))
+	check(leaning.is_empty(), "1.5 mm above it and leaning by 0.3 mm in a metre, 5 m from the origin, is not (its plane meets the slab's top only at the origin)",
+		"; ".join(leaning))
+	var far := _zfight_report(0.0003, 0.0003, Vector3(60.0, 0.0, 60.0))
+	check(far.size() == 1, "0.3 mm above it and leaning the same, 85 m from the origin, is", "; ".join(far))
+	check(_zfight_report(0.0015, 0.0003, Vector3(60.0, 0.0, 60.0)).is_empty(), "1.5 mm above it out there is not")
+	check(_zfight_report(0.0, 0.0, Vector3.ZERO, 2.0, true).is_empty(),
+		"a sheet in the same plane but facing the other way is not (one of the two is always culled)")
+	check(_zfight_report(0.0, 0.0, Vector3.ZERO, 2.0, false, 0.68).size() == 1,
+		"one that overlaps the slab only by a corner 2 cm square is")
+	check(_zfight_report(0.0, 0.0, Vector3.ZERO, 2.0, false, 0.695).is_empty(),
+		"by a corner 5 mm square (0.25 cm2) it is not: too small to see")

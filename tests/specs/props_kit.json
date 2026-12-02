@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for every props kit piece, written from real-world sizes, NOT generated from the assets: a generic smartphone (75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump); a commuter motorcycle (wheels r 0.29 at +-0.68, bars 0.7 wide, mirror 1.08 high); a small hatchback (3.72 x 1.62 x 1.5); an auto-rickshaw (2.62 x 1.34 x 1.75); a neem tree (trunk r 0.24, canopy ~5.2 m across, 6.5 m tall: organic, so a 15 cm tolerance); a 9 m concrete pole with a 1.7 m crossarm; a sodium lamp head 0.56 x 0.24; a 1000 L rooftop tank on a 1.2 m platform. Blender axes (X length, Y width, Z up), metres. Pivot: centre of the footprint on the ground. Hand-held, overhead and rooftop props never collide (collision NONE); parked vehicles collide as their exact bounding box (COLONLY).",
+	"_comment": "Expected values for every props kit piece, written from real-world sizes, NOT generated from the assets: a generic smartphone (75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump); a 100-125 cc commuter motorcycle (1.98 long to the front tyre and the rear plate, bar ends 0.72 apart, mirrors 1.06 high); a 110 cc scooter (1.76 x 0.70, mirrors 1.15 high); a CNG auto-rickshaw (bumper to hood back 2.62, hood 1.30 wide and 1.75 high); a neem tree (trunk r 0.24, canopy ~5.2 m across, 6.5 m tall: organic, so a 15 cm tolerance); a 9 m concrete pole with a 1.7 m crossarm, and the same pole with a streetlight bracket reaching 1.95 m over the road and a coil of spare cable (0.58 m across) on its back; a wall streetlight bracket reaching 1.5 m out; a sodium lamp head 0.56 x 0.24; a 1000 L rooftop tank on a 1.2 m platform.; a two-burner LPG stove (60 x 30 cm body, knobs 2 cm proud of the front, gas inlet 3 cm out of the back, pan supports 11.2 cm up); a 10 inch sliding door bolt with a 55 mm padlock, right- and left-handed (plate 24.5 x 5 cm, rod thrown 6 cm past it, padlock 4.05 cm proud and 12.3 cm below the rod); a 15 litre plastic bucket, red and blue (30 cm across the rim, 29 cm high, the handle's lugs 1.2 cm proud of the rim on either side); a dome ceiling lamp (brass ring 26 cm across, the opal glass 8.5 cm below the ceiling at its lowest). Each builder's docstring names the parts that set its bounds. Blender axes (X length, Y width, Z up), metres. Pivot: centre of the footprint on the ground (wall bracket: centre of its wall plate's back; door bolt: on the door's surface, under the rod; dome lamp: centre of its back, on the ceiling, so it reaches down to Z -0.085). Hand-held, overhead and rooftop props never collide (collision NONE); parked vehicles collide as their exact bounding box (COLONLY); poles collide as their mesh (COL), the lit pole's fittings are an overhead/pole-hugging _Detail. The stove collides as its bounding box (a pot stands on its pan supports); the door bolt sits inside the door's recess and is a visual-only _Detail, like the door handle. The plastic buckets are round, so they collide as their convex hull: a bounding box would stand 6 cm proud of them at its corners. The parked car is the urban kit's (tests/specs/urban_kit.json).",
 	"blend": "art_source/blender/props/props_kit.blend",
 	"glb_dir": "res://assets/models/props",
 	"material_library": "assets/materials/kit",
@@ -40,54 +40,60 @@
 			],
 			"bounds": [
 				[
-					-0.97,
+					-0.99,
+					-0.36,
+					0
+				],
+				[
+					0.99,
+					0.36,
+					1.06
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"tyre_rubber",
+				"chrome",
+				"engine_alloy",
+				"vehicle_black_matte",
+				"lamp_off_glass",
+				"vehicle_seat_black",
+				"lamp_tail_red",
+				"number_plate_blank",
+				"vehicle_paint_red"
+			],
+			"max_tris": 5000
+		},
+		"Scooter_Commuter": {
+			"objects": [
+				"Scooter_Commuter",
+				"Scooter_Commuter_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.88,
 					-0.35,
 					0
 				],
 				[
-					0.97,
+					0.88,
 					0.35,
-					1.08
+					1.15
 				]
 			],
 			"collision": "COLONLY",
 			"materials": [
 				"tyre_rubber",
 				"chrome",
+				"engine_alloy",
 				"vehicle_black_matte",
-				"vehicle_paint_red",
-				"lamp_off_glass"
-			],
-			"max_tris": 2000
-		},
-		"Car_Hatchback": {
-			"objects": [
-				"Car_Hatchback",
-				"Car_Hatchback_Collision_COLONLY"
-			],
-			"bounds": [
-				[
-					-1.86,
-					-0.81,
-					0
-				],
-				[
-					1.86,
-					0.81,
-					1.5
-				]
-			],
-			"collision": "COLONLY",
-			"materials": [
-				"tyre_rubber",
-				"chrome",
-				"vehicle_paint_white",
-				"vehicle_black_matte",
-				"glass_vehicle",
 				"lamp_off_glass",
-				"lamp_tail_red"
+				"vehicle_seat_black",
+				"lamp_tail_red",
+				"number_plate_blank",
+				"vehicle_paint_blue"
 			],
-			"max_tris": 2000
+			"max_tris": 3000
 		},
 		"Auto_Rickshaw": {
 			"objects": [
@@ -97,12 +103,12 @@
 			"bounds": [
 				[
 					-1.32,
-					-0.67,
+					-0.65,
 					0
 				],
 				[
 					1.3,
-					0.67,
+					0.65,
 					1.75
 				]
 			],
@@ -110,12 +116,18 @@
 			"materials": [
 				"tyre_rubber",
 				"chrome",
-				"vehicle_paint_yellow",
+				"engine_alloy",
 				"vehicle_black_matte",
+				"vehicle_paint_green",
+				"canopy_rexine_yellow",
+				"canopy_rexine_black",
+				"vehicle_seat_black",
 				"glass_vehicle",
-				"lamp_off_glass"
+				"lamp_off_glass",
+				"lamp_tail_red",
+				"number_plate_blank"
 			],
-			"max_tris": 2000
+			"max_tris": 3500
 		},
 		"Tree_Neem": {
 			"objects": [
@@ -166,6 +178,56 @@
 			],
 			"max_tris": 300
 		},
+		"Electric_Pole_Light": {
+			"objects": [
+				"Electric_Pole_Light_COL",
+				"Electric_Pole_Light_Fittings_Detail"
+			],
+			"bounds": [
+				[
+					-0.291,
+					-1.95,
+					0
+				],
+				[
+					0.301,
+					0.85,
+					9.0
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"concrete_rough",
+				"iron_painted_rusty",
+				"insulator_ceramic",
+				"lamp_housing_grey",
+				"tyre_rubber"
+			],
+			"max_tris": 1100
+		},
+		"Streetlight_Bracket": {
+			"objects": [
+				"Streetlight_Bracket"
+			],
+			"bounds": [
+				[
+					-0.08,
+					-1.5,
+					-0.15
+				],
+				[
+					0.08,
+					0.0,
+					0.325
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty",
+				"lamp_housing_grey"
+			],
+			"max_tris": 200
+		},
 		"Streetlight_Lamp": {
 			"objects": [
 				"Streetlight_Lamp"
@@ -211,6 +273,156 @@
 				"tank_plastic_black"
 			],
 			"max_tris": 800
+		},
+		"Stove_Gas_2Burner": {
+			"objects": [
+				"Stove_Gas_2Burner",
+				"Stove_Gas_2Burner_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.3,
+					-0.17,
+					0
+				],
+				[
+					0.3,
+					0.18,
+					0.112
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"vehicle_black_matte",
+				"steel_stainless",
+				"brass_worn"
+			],
+			"max_tris": 900
+		},
+		"Door_Bolt_Right": {
+			"objects": [
+				"Door_Bolt_Right_Detail"
+			],
+			"bounds": [
+				[
+					-0.2,
+					-0.0405,
+					-0.123
+				],
+				[
+					0.105,
+					0.0,
+					0.025
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty",
+				"engine_alloy",
+				"chrome",
+				"brass_worn"
+			],
+			"max_tris": 500
+		},
+		"Door_Bolt_Left": {
+			"objects": [
+				"Door_Bolt_Left_Detail"
+			],
+			"bounds": [
+				[
+					-0.105,
+					-0.0405,
+					-0.123
+				],
+				[
+					0.2,
+					0.0,
+					0.025
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty",
+				"engine_alloy",
+				"chrome",
+				"brass_worn"
+			],
+			"max_tris": 500
+		},
+		"Bucket_Plastic_Red": {
+			"objects": [
+				"Bucket_Plastic_Red",
+				"Bucket_Plastic_Red_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.162,
+					-0.15,
+					0
+				],
+				[
+					0.162,
+					0.15,
+					0.29
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"plastic_bucket_red",
+				"water_still",
+				"engine_alloy"
+			],
+			"max_tris": 800
+		},
+		"Bucket_Plastic_Blue": {
+			"objects": [
+				"Bucket_Plastic_Blue",
+				"Bucket_Plastic_Blue_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.162,
+					-0.15,
+					0
+				],
+				[
+					0.162,
+					0.15,
+					0.29
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"plastic_bucket_blue",
+				"water_still",
+				"engine_alloy"
+			],
+			"max_tris": 800
+		},
+		"Lamp_Dome": {
+			"objects": [
+				"Lamp_Dome",
+				"Lamp_Dome_Glass"
+			],
+			"bounds": [
+				[
+					-0.13,
+					-0.13,
+					-0.085
+				],
+				[
+					0.13,
+					0.13,
+					0
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"lamp_enamel_white",
+				"brass_worn",
+				"lamp_glass_opal"
+			],
+			"max_tris": 1500
 		}
 	}
 }

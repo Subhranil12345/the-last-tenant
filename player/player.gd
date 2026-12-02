@@ -10,10 +10,11 @@ extends CharacterBody3D
 signal footstep(sprinting: bool)
 
 @export_group("Movement")
-@export var walk_speed: float = 2.2
-@export var sprint_speed: float = 4.4
+## A slow, careful walk (owner: 2.2 felt too fast) and a heavy run.
+@export var walk_speed: float = 1.45
+@export var sprint_speed: float = 3.3
 ## How quickly the player reaches target speed (higher = snappier).
-@export var acceleration: float = 9.0
+@export var acceleration: float = 7.0
 @export var friction: float = 12.0
 ## If set, sprint only works once this story flag is true (the scream tutorial).
 @export var sprint_unlock_flag: StringName = &""
@@ -24,10 +25,15 @@ signal footstep(sprinting: bool)
 @export_range(10.0, 89.0) var max_pitch_degrees: float = 85.0
 
 @export_group("Head bob")
-@export var bob_amplitude: float = 0.035
-## Metres per full bob cycle (two footsteps).
+## Vertical bob in metres (side sway is half of it). Kept small: a big
+## bob reads as a bouncing camera, not a person walking.
+@export var bob_amplitude: float = 0.018
+## Metres per full bob cycle (two footsteps). A grown man's stride: ~1.5 m
+## at this walk (just under 2 steps a second), ~2.3 m running (just under 3).
+## Longer strides = a slower bob at the same speed.
 @export var stride_length: float = 1.5
-@export var sprint_bob_multiplier: float = 1.6
+@export var sprint_stride_length: float = 2.3
+@export var sprint_bob_multiplier: float = 1.7
 
 @export_group("Footsteps")
 ## Random pick per step. Leave empty until real recordings exist.
@@ -42,7 +48,7 @@ var is_sprinting: bool = false
 
 var _input_locks: Dictionary[StringName, bool] = {}
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var _bob_distance: float = 0.0
+var _bob_cycles: float = 0.0   # strides walked (one bob cycle each)
 var _trauma: float = 0.0
 var _shake_time: float = 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -148,12 +154,15 @@ func _update_head_bob(delta: float) -> void:
 	var offset := Vector3.ZERO
 	if is_on_floor() and speed > 0.2:
 		# A footstep lands at each low point of the bob (two per stride).
-		var half_stride := stride_length * 0.5
-		var previous_step := floori(_bob_distance / half_stride - 0.75)
-		_bob_distance += speed * delta
-		if floori(_bob_distance / half_stride - 0.75) != previous_step:
+		# Counted in strides, so the cadence changes smoothly between walk
+		# and run instead of the phase jumping.
+		var stride := lerpf(stride_length, sprint_stride_length,
+				clampf(inverse_lerp(walk_speed, sprint_speed, speed), 0.0, 1.0))
+		var previous_step := floori(_bob_cycles * 2.0 - 0.75)
+		_bob_cycles += speed * delta / stride
+		if floori(_bob_cycles * 2.0 - 0.75) != previous_step:
 			footstep.emit(is_sprinting)
-		var phase := _bob_distance / stride_length * TAU
+		var phase := _bob_cycles * TAU
 		var amplitude := bob_amplitude * (sprint_bob_multiplier if is_sprinting else 1.0)
 		offset = Vector3(cos(phase) * amplitude * 0.5, sin(phase * 2.0) * amplitude, 0.0)
 	camera.position = camera.position.lerp(_camera_rest_position + offset, 1.0 - exp(-12.0 * delta))
