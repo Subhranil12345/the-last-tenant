@@ -51,67 +51,103 @@
 [ext_resource type="PackedScene" path="res://assets/models/clutter/Carton.glb" id="49_Carton"]
 [ext_resource type="PackedScene" path="res://assets/models/clutter/Crate_Plastic.glb" id="50_Crate_Plastic"]
 [ext_resource type="PackedScene" path="res://assets/models/clutter/Pot_Clay.glb" id="51_Pot_Clay"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Water_Can.glb" id="52_Water_Can"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Shoe_Rack.glb" id="53_Shoe_Rack"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Stool_Painted.glb" id="54_Stool_Painted"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/LPG_Cylinder.glb" id="55_LPG_Cylinder"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Chair_Wooden.glb" id="56_Chair_Wooden"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Ladder_Wooden.glb" id="57_Ladder_Wooden"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Trashbag.glb" id="58_Trashbag"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Cement_Bag.glb" id="59_Cement_Bag"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Crutches.glb" id="60_Crutches"]
-[ext_resource type="PackedScene" path="res://props/decor/framed_photo.tscn" id="61_framed_photo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_elder_albedo.jpg" id="62_photo_elder_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_family_albedo.jpg" id="63_photo_family_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_couple_albedo.jpg" id="64_photo_couple_albedo"]
-[ext_resource type="PackedScene" path="res://props/lights/tube_light_dead.tscn" id="65_tube_light_dead"]
-[ext_resource type="PackedScene" path="res://props/lights/tube_light_empty.tscn" id="66_tube_light_empty"]
-[ext_resource type="PackedScene" path="res://props/lights/dome_light.tscn" id="67_dome_light"]
-[ext_resource type="PackedScene" path="res://props/decor/standing_photo.tscn" id="68_standing_photo"]
-[ext_resource type="PackedScene" path="res://props/decor/job_sheet.tscn" id="69_job_sheet"]
-[ext_resource type="PackedScene" path="res://props/decor/notebook.tscn" id="70_notebook"]
-[ext_resource type="PackedScene" path="res://props/decor/cassette_player.tscn" id="71_cassette_player"]
-[ext_resource type="PackedScene" path="res://assets/models/props/Stove_Gas_2Burner.glb" id="72_Stove_Gas_2Burner"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Pot_Brass_Lidded.glb" id="73_Pot_Brass_Lidded"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Pot_Brass_Open.glb" id="74_Pot_Brass_Open"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Bottle_Gallon.glb" id="75_Bottle_Gallon"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Kettle_Old.glb" id="76_Kettle_Old"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Board_Cutting.glb" id="77_Board_Cutting"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Pan_Brass.glb" id="78_Pan_Brass"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Bookshelf_Worn.glb" id="79_Bookshelf_Worn"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Sofa_Painted.glb" id="80_Sofa_Painted"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Chair_Rocking.glb" id="81_Chair_Rocking"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Daybed_Cane.glb" id="82_Daybed_Cane"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Clock_Alarm.glb" id="83_Clock_Alarm"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Suitcase_Plain.glb" id="84_Suitcase_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Basket_Wicker.glb" id="85_Basket_Wicker"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_group_albedo.jpg" id="86_photo_group_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_sitter_albedo.jpg" id="87_photo_sitter_albedo"]
-[ext_resource type="Resource" path="res://story/items/photo_flat_103.tres" id="88_photo_flat_103"]
-[ext_resource type="PackedScene" path="res://assets/models/props/Bucket_Plastic_Blue.glb" id="89_Bucket_Plastic_Blue"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Bottle_Bleach.glb" id="90_Bottle_Bleach"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Wrench_Pipe.glb" id="91_Wrench_Pipe"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Toolbox_Metal.glb" id="92_Toolbox_Metal"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Dustpan.glb" id="93_Dustpan"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Boots_Rubber.glb" id="94_Boots_Rubber"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Shelves_Steel.glb" id="95_Shelves_Steel"]
-[ext_resource type="PackedScene" path="res://assets/models/props/Bucket_Plastic_Red.glb" id="96_Bucket_Plastic_Red"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_duo_albedo.jpg" id="97_photo_duo_albedo"]
-[ext_resource type="Resource" path="res://story/items/job_sheet_flat_203.tres" id="98_job_sheet_flat_203"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Stool_Workshop.glb" id="99_Stool_Workshop"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Chair_School.glb" id="100_Chair_School"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Stool_Wooden.glb" id="101_Stool_Wooden"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Chair_Painted_Tall.glb" id="102_Chair_Painted_Tall"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_row_albedo.jpg" id="103_photo_row_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_lone_albedo.jpg" id="104_photo_lone_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_pair_albedo.jpg" id="105_photo_pair_albedo"]
-[ext_resource type="Resource" path="res://story/items/cassette_player_flat_303.tres" id="106_cassette_player_flat_303"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Desk_Metal.glb" id="107_Desk_Metal"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Lantern_Kerosene.glb" id="108_Lantern_Kerosene"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Thermos_Plastic.glb" id="109_Thermos_Plastic"]
-[ext_resource type="PackedScene" path="res://assets/models/clutter/Chair_Wooden_Fallen.glb" id="110_Chair_Wooden_Fallen"]
-[ext_resource type="PackedScene" path="res://assets/models/household/Sofa_Painted_Upended.glb" id="111_Sofa_Painted_Upended"]
-[ext_resource type="Resource" path="res://story/items/notebook_flat_305.tres" id="112_notebook_flat_305"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Table_Wooden.glb" id="52_Table_Wooden"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Chair_Wooden.glb" id="53_Chair_Wooden"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Water_Can.glb" id="54_Water_Can"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Shoe_Rack.glb" id="55_Shoe_Rack"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Stool_Painted.glb" id="56_Stool_Painted"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/LPG_Cylinder.glb" id="57_LPG_Cylinder"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Ladder_Wooden.glb" id="58_Ladder_Wooden"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Trashbag.glb" id="59_Trashbag"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Cement_Bag.glb" id="60_Cement_Bag"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Crutches.glb" id="61_Crutches"]
+[ext_resource type="PackedScene" path="res://props/lift/lift_gate.tscn" id="62_lift_gate"]
+[ext_resource type="PackedScene" path="res://props/lift/floor_dial.tscn" id="63_floor_dial"]
+[ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Car.glb" id="64_Lift_Car"]
+[ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Rail.glb" id="65_Lift_Rail"]
+[ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Counterweight.glb" id="66_Lift_Counterweight"]
+[ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Ropes.glb" id="67_Lift_Ropes"]
+[ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Buffer.glb" id="68_Lift_Buffer"]
+[ext_resource type="Script" path="res://story/flag_reveal.gd" id="69_flag_reveal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_1_albedo.png" id="70_blood_smear_1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_1_normal.png" id="71_blood_smear_1_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_1_orm.png" id="72_blood_smear_1_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_4_albedo.png" id="73_blood_smear_4_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_4_normal.png" id="74_blood_smear_4_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_4_orm.png" id="75_blood_smear_4_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_2_albedo.png" id="76_blood_drops_2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_2_normal.png" id="77_blood_drops_2_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_2_orm.png" id="78_blood_drops_2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_2_albedo.png" id="79_blood_smear_2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_2_normal.png" id="80_blood_smear_2_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_2_orm.png" id="81_blood_smear_2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_albedo.png" id="82_blood_drops_1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_normal.png" id="83_blood_drops_1_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_orm.png" id="84_blood_drops_1_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_albedo.png" id="85_blood_drops_3_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_normal.png" id="86_blood_drops_3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_orm.png" id="87_blood_drops_3_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_3_albedo.png" id="88_blood_smear_3_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_3_normal.png" id="89_blood_smear_3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_smear_3_orm.png" id="90_blood_smear_3_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_patch_1_albedo.png" id="91_blood_patch_1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_patch_1_normal.png" id="92_blood_patch_1_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_patch_1_orm.png" id="93_blood_patch_1_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_hand_1_albedo.png" id="94_blood_hand_1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_hand_1_normal.png" id="95_blood_hand_1_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_hand_1_orm.png" id="96_blood_hand_1_orm"]
+[ext_resource type="PackedScene" path="res://props/decor/framed_photo.tscn" id="97_framed_photo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_elder_albedo.jpg" id="98_photo_elder_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_family_albedo.jpg" id="99_photo_family_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_couple_albedo.jpg" id="100_photo_couple_albedo"]
+[ext_resource type="PackedScene" path="res://props/lights/tube_light_dead.tscn" id="101_tube_light_dead"]
+[ext_resource type="PackedScene" path="res://props/lights/tube_light_empty.tscn" id="102_tube_light_empty"]
+[ext_resource type="PackedScene" path="res://props/lights/dome_light.tscn" id="103_dome_light"]
+[ext_resource type="PackedScene" path="res://props/decor/standing_photo.tscn" id="104_standing_photo"]
+[ext_resource type="PackedScene" path="res://props/decor/job_sheet.tscn" id="105_job_sheet"]
+[ext_resource type="PackedScene" path="res://props/decor/notebook.tscn" id="106_notebook"]
+[ext_resource type="PackedScene" path="res://props/decor/cassette_player.tscn" id="107_cassette_player"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Stove_Gas_2Burner.glb" id="108_Stove_Gas_2Burner"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Pot_Brass_Lidded.glb" id="109_Pot_Brass_Lidded"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Pot_Brass_Open.glb" id="110_Pot_Brass_Open"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Bottle_Gallon.glb" id="111_Bottle_Gallon"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Kettle_Old.glb" id="112_Kettle_Old"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Board_Cutting.glb" id="113_Board_Cutting"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Pan_Brass.glb" id="114_Pan_Brass"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Bookshelf_Worn.glb" id="115_Bookshelf_Worn"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Sofa_Painted.glb" id="116_Sofa_Painted"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Chair_Rocking.glb" id="117_Chair_Rocking"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Daybed_Cane.glb" id="118_Daybed_Cane"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Clock_Alarm.glb" id="119_Clock_Alarm"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Suitcase_Plain.glb" id="120_Suitcase_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Basket_Wicker.glb" id="121_Basket_Wicker"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_group_albedo.jpg" id="122_photo_group_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_sitter_albedo.jpg" id="123_photo_sitter_albedo"]
+[ext_resource type="Resource" path="res://story/items/photo_flat_103.tres" id="124_photo_flat_103"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Bucket_Plastic_Blue.glb" id="125_Bucket_Plastic_Blue"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Bottle_Bleach.glb" id="126_Bottle_Bleach"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Wrench_Pipe.glb" id="127_Wrench_Pipe"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Toolbox_Metal.glb" id="128_Toolbox_Metal"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Dustpan.glb" id="129_Dustpan"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Boots_Rubber.glb" id="130_Boots_Rubber"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Shelves_Steel.glb" id="131_Shelves_Steel"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Bucket_Plastic_Red.glb" id="132_Bucket_Plastic_Red"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_duo_albedo.jpg" id="133_photo_duo_albedo"]
+[ext_resource type="Resource" path="res://story/items/job_sheet_flat_203.tres" id="134_job_sheet_flat_203"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Stool_Workshop.glb" id="135_Stool_Workshop"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Chair_School.glb" id="136_Chair_School"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Stool_Wooden.glb" id="137_Stool_Wooden"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Chair_Painted_Tall.glb" id="138_Chair_Painted_Tall"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_row_albedo.jpg" id="139_photo_row_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_lone_albedo.jpg" id="140_photo_lone_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/photos/photo_pair_albedo.jpg" id="141_photo_pair_albedo"]
+[ext_resource type="Resource" path="res://story/items/cassette_player_flat_303.tres" id="142_cassette_player_flat_303"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Desk_Metal.glb" id="143_Desk_Metal"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Lantern_Kerosene.glb" id="144_Lantern_Kerosene"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Thermos_Plastic.glb" id="145_Thermos_Plastic"]
+[ext_resource type="PackedScene" path="res://assets/models/clutter/Chair_Wooden_Fallen.glb" id="146_Chair_Wooden_Fallen"]
+[ext_resource type="PackedScene" path="res://assets/models/household/Sofa_Painted_Upended.glb" id="147_Sofa_Painted_Upended"]
+[ext_resource type="Resource" path="res://story/items/notebook_flat_305.tres" id="148_notebook_flat_305"]
 
 [sub_resource type="StandardMaterial3D" id="Pipe_paint"]
 resource_name = "pipe_paint_green"
@@ -231,6 +267,9 @@ size = Vector3(3, 2.4, 1.4)
 [sub_resource type="BoxShape3D" id="Shape_Trigger_DoorSounds307"]
 size = Vector3(5, 2.4, 1.6)
 
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Leaving307"]
+size = Vector3(1.2, 2.4, 0.5)
+
 [sub_resource type="Resource" id="Line_lobby_0"]
 script = ExtResource("38_dialogue_line")
 speaker = ""
@@ -257,6 +296,13 @@ script = ExtResource("38_dialogue_line")
 speaker = ""
 text = "[Still nothing. The lift isn't working.]"
 duration = 2.2
+delay_before = 0
+
+[sub_resource type="Resource" id="Line_lift3_0"]
+script = ExtResource("38_dialogue_line")
+speaker = ""
+text = "Still no power..."
+duration = 0
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_cut_0"]
@@ -403,10 +449,80 @@ position = Vector3(-1.1, -1.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("15_basement_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Basement"]
-position = Vector3(-0.1, -1.95, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1.795, -1.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1, -1.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1, -1.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.205, -1.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.205, -0.45, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.205, -1.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftPitWest" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1.9, -3.7, -0.8)
+size = Vector3(0.2, 1.4, 2)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftPitSouth" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.9, -3.7, 0.1)
+size = Vector3(1.8, 1.4, 0.2)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftPitNorth" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.9, -3.7, -1.7)
+size = Vector3(1.8, 1.4, 0.2)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftPitEast" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.1, -3.8, -0.8)
+size = Vector3(0.2, 1.2, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftPitFloor" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1, -4.3, -0.8)
+size = Vector3(1.6, 0.2, 1.6)
+material = ExtResource("16_basement_floor")
+
+[node name="LiftLiningWest2" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1.795, -3.6, -0.8)
+size = Vector3(0.01, 1.2, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth2" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1, -3.6, -0.005)
+size = Vector3(1.6, 1.2, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth2" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-1, -3.6, -1.595)
+size = Vector3(1.6, 1.2, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast3" type="CSGBox3D" parent="Geometry/Building/Basement"]
+position = Vector3(-0.205, -3.6, -0.8)
+size = Vector3(0.01, 1.2, 1.6)
+material = ExtResource("15_basement_wall")
 
 [node name="StepA" type="CSGBox3D" parent="Geometry/Building/Basement"]
 position = Vector3(0.7, -2.975, -1.767)
@@ -610,10 +726,35 @@ position = Vector3(-1.1, 1.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("9_stair_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Ground"]
-position = Vector3(-0.1, 1.05, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-1.795, 1.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-1, 1.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-1, 1.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-0.205, 1.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-0.205, 2.55, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Ground"]
+position = Vector3(-0.205, 1.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
 
 [node name="StepA" type="CSGBox3D" parent="Geometry/Building/Ground"]
 position = Vector3(0.7, 0.025, -1.767)
@@ -985,21 +1126,6 @@ position = Vector3(9.1, 1.5, 4.2)
 size = Vector3(0.2, 3, 8)
 material = ExtResource("11_lobby_wall")
 
-[node name="SecurityDesk" type="CSGBox3D" parent="Geometry/Building/Ground"]
-position = Vector3(6.3, 0.375, 7.05)
-size = Vector3(1.4, 0.75, 0.7)
-material = ExtResource("1_greybox_prop")
-
-[node name="SecurityChairSeat" type="CSGBox3D" parent="Geometry/Building/Ground"]
-position = Vector3(6.325, 0.225, 6.125)
-size = Vector3(0.45, 0.45, 0.45)
-material = ExtResource("1_greybox_prop")
-
-[node name="SecurityChairBack" type="CSGBox3D" parent="Geometry/Building/Ground"]
-position = Vector3(6.325, 0.7, 5.925)
-size = Vector3(0.45, 0.5, 0.05)
-material = ExtResource("1_greybox_prop")
-
 [node name="Floor1" type="CSGCombiner3D" parent="Geometry/Building"]
 
 [node name="LandingSlab" type="CSGBox3D" parent="Geometry/Building/Floor1"]
@@ -1072,10 +1198,35 @@ position = Vector3(-1.1, 4.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("9_stair_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Floor1"]
-position = Vector3(-0.1, 4.05, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-1.795, 4.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-1, 4.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-1, 4.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-0.205, 4.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-0.205, 5.55, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Floor1"]
+position = Vector3(-0.205, 4.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
 
 [node name="StepA" type="CSGBox3D" parent="Geometry/Building/Floor1"]
 position = Vector3(0.7, 3.025, -1.767)
@@ -1579,10 +1730,35 @@ position = Vector3(-1.1, 7.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("9_stair_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Floor2"]
-position = Vector3(-0.1, 7.05, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-1.795, 7.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-1, 7.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-1, 7.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-0.205, 7.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-0.205, 8.55, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Floor2"]
+position = Vector3(-0.205, 7.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
 
 [node name="StepA" type="CSGBox3D" parent="Geometry/Building/Floor2"]
 position = Vector3(0.7, 6.025, -1.767)
@@ -2096,25 +2272,35 @@ position = Vector3(-1.1, 10.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("9_stair_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Floor3"]
-position = Vector3(-0.1, 10.05, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-1.795, 10.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
 
-[node name="LiftCarFloor" type="CSGBox3D" parent="Geometry/Building/Floor3"]
-position = Vector3(-1, 8.95, -0.8)
-size = Vector3(1.6, 0.1, 1.6)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-1, 10.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
 
-[node name="LiftCarBack" type="CSGBox3D" parent="Geometry/Building/Floor3"]
-position = Vector3(-1.75, 10.15, -0.8)
-size = Vector3(0.1, 2.3, 1.6)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-1, 10.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
 
-[node name="LiftCarRoof" type="CSGBox3D" parent="Geometry/Building/Floor3"]
-position = Vector3(-1, 11.35, -0.8)
-size = Vector3(1.6, 0.1, 1.6)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-0.205, 10.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-0.205, 11.55, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Floor3"]
+position = Vector3(-0.205, 10.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
 
 [node name="StepA" type="CSGBox3D" parent="Geometry/Building/Floor3"]
 position = Vector3(0.7, 9.025, -1.767)
@@ -2708,10 +2894,35 @@ position = Vector3(-1.1, 13.5, -1.7)
 size = Vector3(1.8, 3, 0.2)
 material = ExtResource("9_stair_wall")
 
-[node name="LiftGrill" type="CSGBox3D" parent="Geometry/Building/Floor4"]
-position = Vector3(-0.1, 13.05, -0.8)
-size = Vector3(0.06, 2.1, 1)
-material = ExtResource("1_greybox_prop")
+[node name="LiftLiningWest" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-1.795, 13.5, -0.8)
+size = Vector3(0.01, 3, 1.6)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningSouth" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-1, 13.5, -0.005)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningNorth" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-1, 13.5, -1.595)
+size = Vector3(1.6, 3, 0.01)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-0.205, 13.5, -1.45)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEastAbove" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-0.205, 14.55, -0.8)
+size = Vector3(0.01, 0.9, 1)
+material = ExtResource("15_basement_wall")
+
+[node name="LiftLiningEast2" type="CSGBox3D" parent="Geometry/Building/Floor4"]
+position = Vector3(-0.205, 13.5, -0.15)
+size = Vector3(0.01, 3, 0.3)
+material = ExtResource("15_basement_wall")
 
 [node name="CorridorSouthWall" type="CSGBox3D" parent="Geometry/Building/Floor4"]
 position = Vector3(3.4, 13.5, 0.1)
@@ -3119,15 +3330,23 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(5.3000, 0.0000, 7.9936)
 rotation = Vector3(0, 0.700000, 0)
 
+[node name="G_Desk" parent="Clutter" instance=ExtResource("52_Table_Wooden")]
+position = Vector3(6.3000, 0.0000, 7.0500)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="G_DeskChair" parent="Clutter" instance=ExtResource("53_Chair_Wooden")]
+position = Vector3(6.4500, 0.0000, 6.1000)
+rotation = Vector3(0, -0.450000, 0)
+
 [node name="L1_Pot" parent="Clutter" instance=ExtResource("51_Pot_Clay")]
 position = Vector3(0.4500, 3.0000, -0.1852)
 rotation = Vector3(0, 3.441593, 0)
 
-[node name="L1_Can" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="L1_Can" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(0.9000, 3.0000, -0.1852)
 rotation = Vector3(0, 4.912389, 0)
 
-[node name="F1_Rack" parent="Clutter" instance=ExtResource("53_Shoe_Rack")]
+[node name="F1_Rack" parent="Clutter" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(6.4000, 3.0000, -0.2036)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -3135,11 +3354,11 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(8.3000, 3.0000, -0.1931)
 rotation = Vector3(0, 3.541593, 0)
 
-[node name="F1_Can" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="F1_Can" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(14.3000, 3.0000, -0.1540)
 rotation = Vector3(0, 4.712389, 0)
 
-[node name="F1_Rack2" parent="Clutter" instance=ExtResource("53_Shoe_Rack")]
+[node name="F1_Rack2" parent="Clutter" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(20.6000, 3.0000, -0.2036)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -3147,11 +3366,11 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(24.6000, 3.0000, -0.1983)
 rotation = Vector3(0, 4.241593, 0)
 
-[node name="F1_Stool" parent="Clutter" instance=ExtResource("54_Stool_Painted")]
+[node name="F1_Stool" parent="Clutter" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(9.6000, 3.0000, -1.3770)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="F1_LPG" parent="Clutter" instance=ExtResource("55_LPG_Cylinder")]
+[node name="F1_LPG" parent="Clutter" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(12.4000, 3.0000, -1.3750)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -3159,7 +3378,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(16.5000, 3.0000, -1.3865)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="F1_Chair" parent="Clutter" instance=ExtResource("56_Chair_Wooden")]
+[node name="F1_Chair" parent="Clutter" instance=ExtResource("53_Chair_Wooden")]
 position = Vector3(22.3000, 3.0000, -1.3641)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -3167,19 +3386,19 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(0.5500, 6.0000, -0.0763)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="L2_Can" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="L2_Can" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(2.2000, 6.0000, -0.1780)
 rotation = Vector3(0, 4.562389, 0)
 
-[node name="F2_Ladder" parent="Clutter" instance=ExtResource("57_Ladder_Wooden")]
+[node name="F2_Ladder" parent="Clutter" instance=ExtResource("58_Ladder_Wooden")]
 position = Vector3(26.7300, 6.0000, -0.8000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="F2_Can1" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="F2_Can1" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(9.3000, 6.0000, -0.1540)
 rotation = Vector3(0, 4.712389, 0)
 
-[node name="F2_Can2" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="F2_Can2" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(9.7000, 6.0000, -0.1920)
 rotation = Vector3(0, 4.962389, 0)
 
@@ -3187,23 +3406,23 @@ rotation = Vector3(0, 4.962389, 0)
 position = Vector3(15.2000, 6.0000, -0.2135)
 rotation = Vector3(0, 4.712389, 0)
 
-[node name="F2_Trash1" parent="Clutter" instance=ExtResource("58_Trashbag")]
+[node name="F2_Trash1" parent="Clutter" instance=ExtResource("59_Trashbag")]
 position = Vector3(21.0000, 6.0000, -0.2515)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="F2_Trash2" parent="Clutter" instance=ExtResource("58_Trashbag")]
+[node name="F2_Trash2" parent="Clutter" instance=ExtResource("59_Trashbag")]
 position = Vector3(21.6200, 6.0000, -0.2515)
 rotation = Vector3(0, 6.283185, 0)
 
-[node name="F2_Cement1" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="F2_Cement1" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(6.2000, 6.0000, -1.3488)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="F2_Cement2" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="F2_Cement2" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(6.2000, 6.1799, -1.3488)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="F2_Cement3" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="F2_Cement3" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(6.2000, 6.3598, -1.3488)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -3211,27 +3430,27 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(11.5000, 6.0000, -1.3773)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="F2_LPG" parent="Clutter" instance=ExtResource("55_LPG_Cylinder")]
+[node name="F2_LPG" parent="Clutter" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(17.4000, 6.0000, -1.3754)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="F2_Stool" parent="Clutter" instance=ExtResource("54_Stool_Painted")]
+[node name="F2_Stool" parent="Clutter" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(23.4000, 6.0000, -1.3770)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="L3_Crutches" parent="Clutter" instance=ExtResource("60_Crutches")]
+[node name="L3_Crutches" parent="Clutter" instance=ExtResource("61_Crutches")]
 position = Vector3(1.9000, 9.0000, -0.1404)
 rotation = Vector3(0, 3.241593, 0)
 
-[node name="F3_Can1" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="F3_Can1" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(6.2000, 9.0000, -0.1540)
 rotation = Vector3(0, 4.712389, 0)
 
-[node name="F3_Can2" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="F3_Can2" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(6.6000, 9.0000, -0.1984)
 rotation = Vector3(0, 4.412389, 0)
 
-[node name="F3_Rack" parent="Clutter" instance=ExtResource("53_Shoe_Rack")]
+[node name="F3_Rack" parent="Clutter" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(12.3000, 9.0000, -0.2036)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -3251,43 +3470,43 @@ rotation = Vector3(0, 4.712389, 0)
 position = Vector3(18.2000, 9.3418, -0.2335)
 rotation = Vector3(0, 4.792389, 0)
 
-[node name="F3_Stool" parent="Clutter" instance=ExtResource("54_Stool_Painted")]
+[node name="F3_Stool" parent="Clutter" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(9.4000, 9.0000, -1.3770)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="F3_LPG" parent="Clutter" instance=ExtResource("55_LPG_Cylinder")]
+[node name="F3_LPG" parent="Clutter" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(11.2000, 9.0000, -1.3750)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="F3_Chair" parent="Clutter" instance=ExtResource("56_Chair_Wooden")]
+[node name="F3_Chair" parent="Clutter" instance=ExtResource("53_Chair_Wooden")]
 position = Vector3(16.0000, 9.0000, -1.3641)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="B_Trash1" parent="Clutter" instance=ExtResource("58_Trashbag")]
+[node name="B_Trash1" parent="Clutter" instance=ExtResource("59_Trashbag")]
 position = Vector3(4.3000, -3.0000, 1.7486)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="B_Trash2" parent="Clutter" instance=ExtResource("58_Trashbag")]
+[node name="B_Trash2" parent="Clutter" instance=ExtResource("59_Trashbag")]
 position = Vector3(4.9800, -3.0000, 1.6293)
 rotation = Vector3(0, 0.800000, 0)
 
-[node name="B_Trash3" parent="Clutter" instance=ExtResource("58_Trashbag")]
+[node name="B_Trash3" parent="Clutter" instance=ExtResource("59_Trashbag")]
 position = Vector3(5.7400, -3.0000, 1.6352)
 rotation = Vector3(0, 2.100000, 0)
 
-[node name="B_Ladder" parent="Clutter" instance=ExtResource("57_Ladder_Wooden")]
+[node name="B_Ladder" parent="Clutter" instance=ExtResource("58_Ladder_Wooden")]
 position = Vector3(17.2000, -3.0000, 1.7300)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="B_Cement1" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="B_Cement1" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(20.7488, -3.0000, 1.6302)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="B_Cement2" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="B_Cement2" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(20.7488, -2.8201, 1.6302)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="B_Cement3" parent="Clutter" instance=ExtResource("59_Cement_Bag")]
+[node name="B_Cement3" parent="Clutter" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(20.1339, -3.0000, 1.5912)
 rotation = Vector3(0, 0.200000, 0)
 
@@ -3295,40 +3514,362 @@ rotation = Vector3(0, 0.200000, 0)
 position = Vector3(20.7772, -3.0000, -0.5000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="B_Can" parent="Clutter" instance=ExtResource("52_Water_Can")]
+[node name="B_Can" parent="Clutter" instance=ExtResource("54_Water_Can")]
 position = Vector3(20.7902, -3.0000, 0.1500)
 rotation = Vector3(0, 0.400000, 0)
 
-[node name="B_Chair" parent="Clutter" instance=ExtResource("56_Chair_Wooden")]
+[node name="B_Chair" parent="Clutter" instance=ExtResource("53_Chair_Wooden")]
 position = Vector3(19.4000, -3.0000, -5.7101)
 rotation = Vector3(0, 3.141593, 0)
 
+[node name="Lift" type="Node3D" parent="."]
+
+[node name="Gates" type="Node3D" parent="Lift"]
+
+[node name="Dials" type="Node3D" parent="Lift"]
+
+[node name="Shaft" type="Node3D" parent="Lift"]
+
+[node name="Gate_Basement" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, -3, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Dial_Basement" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, -0.67, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Gate_Ground" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, 0, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Dial_Ground" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, 2.33, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Gate_Floor1" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, 3, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Dial_Floor1" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, 5.33, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Gate_Floor2" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, 6, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Dial_Floor2" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, 8.33, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Gate_Floor3" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, 9, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+tried_lines = Array[ExtResource("38_dialogue_line")]([SubResource("Line_lift3_0")])
+
+[node name="Dial_Floor3" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, 11.33, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Gate_Floor4" parent="Lift/Gates" instance=ExtResource("62_lift_gate")]
+position = Vector3(0, 12, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Dial_Floor4" parent="Lift/Dials" instance=ExtResource("63_floor_dial")]
+position = Vector3(0, 14.33, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+showing = "3"
+
+[node name="Car" parent="Lift/Shaft" instance=ExtResource("64_Lift_Car")]
+position = Vector3(-0.23, 9, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="CarRailSouth" parent="Lift/Shaft" instance=ExtResource("65_Lift_Rail")]
+position = Vector3(-0.865, -4.2, -0.01)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="CarRailNorth" parent="Lift/Shaft" instance=ExtResource("65_Lift_Rail")]
+position = Vector3(-0.865, -4.2, -1.59)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="CounterweightRailN" parent="Lift/Shaft" instance=ExtResource("65_Lift_Rail")]
+position = Vector3(-1.79, -4.2, -1.2)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="CounterweightRailS" parent="Lift/Shaft" instance=ExtResource("65_Lift_Rail")]
+position = Vector3(-1.79, -4.2, -0.4)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Counterweight" parent="Lift/Shaft" instance=ExtResource("66_Lift_Counterweight")]
+position = Vector3(-1.56, 0.3, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="CarRopes" parent="Lift/Shaft" instance=ExtResource("67_Lift_Ropes")]
+position = Vector3(-0.865, 11.52, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(1, 3.28, 1)
+
+[node name="CounterweightRopes" parent="Lift/Shaft" instance=ExtResource("67_Lift_Ropes")]
+position = Vector3(-1.64, 2.65, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+scale = Vector3(1, 12.15, 1)
+
+[node name="CarBuffer" parent="Lift/Shaft" instance=ExtResource("68_Lift_Buffer")]
+position = Vector3(-0.865, -4.2, -0.8)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="CounterweightBuffer" parent="Lift/Shaft" instance=ExtResource("68_Lift_Buffer")]
+position = Vector3(-1.64, -4.2, -0.8)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Blood" type="Node3D" parent="."]
+script = ExtResource("69_flag_reveal")
+reveal_flag = &"blood_trail_revealed"
+flicker_seconds = 0.9
+reveal_delay = 0.35
+
+
+[node name="Mark01" type="Decal" parent="Blood"]
+position = Vector3(24.7817, 9.0000, -0.4318)
+rotation = Vector3(0.000000, 2.872635, 0.000000)
+size = Vector3(1.5939, 0.1000, 0.4000)
+texture_albedo = ExtResource("70_blood_smear_1_albedo")
+texture_normal = ExtResource("71_blood_smear_1_normal")
+texture_orm = ExtResource("72_blood_smear_1_orm")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.5
+
+[node name="Mark02" type="Decal" parent="Blood"]
+position = Vector3(23.4653, 9.0000, -0.6886)
+rotation = Vector3(0.000000, 3.059634, 0.000000)
+size = Vector3(1.6000, 0.1000, 0.4000)
+texture_albedo = ExtResource("73_blood_smear_4_albedo")
+texture_normal = ExtResource("74_blood_smear_4_normal")
+texture_orm = ExtResource("75_blood_smear_4_orm")
+modulate = Color(1, 1, 1, 0.95)
+normal_fade = 0.5
+
+[node name="Mark03" type="Decal" parent="Blood"]
+position = Vector3(22.3191, 9.0000, -0.7827)
+rotation = Vector3(0.000000, 3.059634, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("76_blood_drops_2_albedo")
+texture_normal = ExtResource("77_blood_drops_2_normal")
+texture_orm = ExtResource("78_blood_drops_2_orm")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.5
+
+[node name="Mark04" type="Decal" parent="Blood"]
+position = Vector3(21.2211, 9.0000, -0.8179)
+rotation = Vector3(0.000000, 3.128349, 0.000000)
+size = Vector3(1.5982, 0.1000, 0.4000)
+texture_albedo = ExtResource("79_blood_smear_2_albedo")
+texture_normal = ExtResource("80_blood_smear_2_normal")
+texture_orm = ExtResource("81_blood_smear_2_orm")
+modulate = Color(1, 1, 1, 0.85)
+normal_fade = 0.5
+
+[node name="Mark05" type="Decal" parent="Blood"]
+position = Vector3(19.7222, 9.0000, -0.8144)
+rotation = Vector3(0.000000, -3.121595, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("82_blood_drops_1_albedo")
+texture_normal = ExtResource("83_blood_drops_1_normal")
+texture_orm = ExtResource("84_blood_drops_1_orm")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.5
+
+[node name="Mark06" type="Decal" parent="Blood"]
+position = Vector3(18.8224, 9.0000, -0.7964)
+rotation = Vector3(0.000000, -3.121595, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("85_blood_drops_3_albedo")
+texture_normal = ExtResource("86_blood_drops_3_normal")
+texture_orm = ExtResource("87_blood_drops_3_orm")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.5
+
+[node name="Mark07" type="Decal" parent="Blood"]
+position = Vector3(17.5229, 9.0000, -0.8018)
+rotation = Vector3(0.000000, 3.116746, 0.000000)
+size = Vector3(1.3997, 0.1000, 0.4000)
+texture_albedo = ExtResource("88_blood_smear_3_albedo")
+texture_normal = ExtResource("89_blood_smear_3_normal")
+texture_orm = ExtResource("90_blood_smear_3_orm")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.5
+
+[node name="Mark08" type="Decal" parent="Blood"]
+position = Vector3(15.9237, 9.0000, -0.8492)
+rotation = Vector3(0.000000, 3.108272, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("76_blood_drops_2_albedo")
+texture_normal = ExtResource("77_blood_drops_2_normal")
+texture_orm = ExtResource("78_blood_drops_2_orm")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.5
+
+[node name="Mark09" type="Decal" parent="Blood"]
+position = Vector3(14.4245, 9.0000, -0.8539)
+rotation = Vector3(0.000000, -3.118323, 0.000000)
+size = Vector3(1.5996, 0.1000, 0.4000)
+texture_albedo = ExtResource("70_blood_smear_1_albedo")
+texture_normal = ExtResource("71_blood_smear_1_normal")
+texture_orm = ExtResource("72_blood_smear_1_orm")
+modulate = Color(1, 1, 1, 0.65)
+normal_fade = 0.5
+
+[node name="Mark10" type="Decal" parent="Blood"]
+position = Vector3(12.7254, 9.0000, -0.8061)
+rotation = Vector3(0.000000, -3.109104, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("82_blood_drops_1_albedo")
+texture_normal = ExtResource("83_blood_drops_1_normal")
+texture_orm = ExtResource("84_blood_drops_1_orm")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.5
+
+[node name="Mark11" type="Decal" parent="Blood"]
+position = Vector3(11.6260, 9.0000, -0.7703)
+rotation = Vector3(0.000000, -3.109104, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("85_blood_drops_3_albedo")
+texture_normal = ExtResource("86_blood_drops_3_normal")
+texture_orm = ExtResource("87_blood_drops_3_orm")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.5
+
+[node name="Mark12" type="Decal" parent="Blood"]
+position = Vector3(10.2266, 9.0000, -0.7701)
+rotation = Vector3(0.000000, 3.117544, 0.000000)
+size = Vector3(1.6000, 0.1000, 0.4000)
+texture_albedo = ExtResource("73_blood_smear_4_albedo")
+texture_normal = ExtResource("74_blood_smear_4_normal")
+texture_orm = ExtResource("75_blood_smear_4_orm")
+modulate = Color(1, 1, 1, 0.7)
+normal_fade = 0.5
+
+[node name="Mark13" type="Decal" parent="Blood"]
+position = Vector3(8.4272, 9.0000, -0.8143)
+rotation = Vector3(0.000000, 3.116598, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("76_blood_drops_2_albedo")
+texture_normal = ExtResource("77_blood_drops_2_normal")
+texture_orm = ExtResource("78_blood_drops_2_orm")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.5
+
+[node name="Mark14" type="Decal" parent="Blood"]
+position = Vector3(6.9275, 9.0000, -0.8347)
+rotation = Vector3(0.000000, 3.138015, 0.000000)
+size = Vector3(1.5997, 0.1000, 0.4000)
+texture_albedo = ExtResource("79_blood_smear_2_albedo")
+texture_normal = ExtResource("80_blood_smear_2_normal")
+texture_orm = ExtResource("81_blood_smear_2_orm")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.5
+
+[node name="Mark15" type="Decal" parent="Blood"]
+position = Vector3(5.2278, 9.0000, -0.8247)
+rotation = Vector3(0.000000, -3.127308, 0.000000)
+size = Vector3(0.3000, 0.1000, 0.3000)
+texture_albedo = ExtResource("85_blood_drops_3_albedo")
+texture_normal = ExtResource("86_blood_drops_3_normal")
+texture_orm = ExtResource("87_blood_drops_3_orm")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.5
+
+[node name="Mark16" type="Decal" parent="Blood"]
+position = Vector3(3.8779, 9.0000, -0.8081)
+rotation = Vector3(0.000000, -3.130851, 0.000000)
+size = Vector3(1.5000, 0.1000, 0.4000)
+texture_albedo = ExtResource("88_blood_smear_3_albedo")
+texture_normal = ExtResource("89_blood_smear_3_normal")
+texture_orm = ExtResource("90_blood_smear_3_orm")
+modulate = Color(1, 1, 1, 0.8)
+normal_fade = 0.5
+
+[node name="Mark17" type="Decal" parent="Blood"]
+position = Vector3(2.5780, 9.0000, -0.8000)
+rotation = Vector3(0.000000, -3.141593, 0.000000)
+size = Vector3(1.6000, 0.1000, 0.4000)
+texture_albedo = ExtResource("70_blood_smear_1_albedo")
+texture_normal = ExtResource("71_blood_smear_1_normal")
+texture_orm = ExtResource("72_blood_smear_1_orm")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.5
+
+[node name="Mark18" type="Decal" parent="Blood"]
+position = Vector3(1.2280, 9.0000, -0.8000)
+rotation = Vector3(0.000000, -3.141593, 0.000000)
+size = Vector3(1.6000, 0.1000, 0.4000)
+texture_albedo = ExtResource("73_blood_smear_4_albedo")
+texture_normal = ExtResource("74_blood_smear_4_normal")
+texture_orm = ExtResource("75_blood_smear_4_orm")
+modulate = Color(1, 1, 1, 0.95)
+normal_fade = 0.5
+
+[node name="Mark19" type="Decal" parent="Blood"]
+position = Vector3(-0.1365, 9.0000, -0.8859)
+rotation = Vector3(0.000000, 3.036485, 0.000000)
+size = Vector3(1.6380, 0.1000, 0.4000)
+texture_albedo = ExtResource("79_blood_smear_2_albedo")
+texture_normal = ExtResource("80_blood_smear_2_normal")
+texture_orm = ExtResource("81_blood_smear_2_orm")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.5
+
+[node name="Mark20" type="Decal" parent="Blood"]
+position = Vector3(-1.1808, 9.0000, -1.0703)
+rotation = Vector3(0.000000, 2.736701, 0.000000)
+size = Vector3(0.5500, 0.1000, 0.5500)
+texture_albedo = ExtResource("91_blood_patch_1_albedo")
+texture_normal = ExtResource("92_blood_patch_1_normal")
+texture_orm = ExtResource("93_blood_patch_1_orm")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.5
+
+[node name="HandMark" type="Decal" parent="Blood"]
+position = Vector3(-0.2900, 10.0500, -0.6600)
+rotation = Vector3(0.000000, 0.000000, -1.570796)
+size = Vector3(0.3600, 0.0700, 0.3600)
+texture_albedo = ExtResource("94_blood_hand_1_albedo")
+texture_normal = ExtResource("95_blood_hand_1_normal")
+texture_orm = ExtResource("96_blood_hand_1_orm")
+modulate = Color(1, 1, 1, 1)
+normal_fade = 0.3
+
 [node name="Frames" type="Node3D" parent="."]
 
-[node name="G_LobbyPortrait" parent="Frames" instance=ExtResource("61_framed_photo")]
+[node name="G_LobbyPortrait" parent="Frames" instance=ExtResource("97_framed_photo")]
 position = Vector3(8.9980, 1.6000, 4.2000)
 rotation = Vector3(0, -1.570796, 0.000000)
-picture = ExtResource("62_photo_elder_albedo")
+picture = ExtResource("98_photo_elder_albedo")
 
-[node name="F1_Family" parent="Frames" instance=ExtResource("61_framed_photo")]
+[node name="F1_Family" parent="Frames" instance=ExtResource("97_framed_photo")]
 position = Vector3(10.6000, 4.6000, -0.0020)
 rotation = Vector3(0, 3.141593, 0.026180)
-picture = ExtResource("63_photo_family_albedo")
+picture = ExtResource("99_photo_family_albedo")
 
-[node name="F1_Couple" parent="Frames" instance=ExtResource("61_framed_photo")]
+[node name="F1_Couple" parent="Frames" instance=ExtResource("97_framed_photo")]
 position = Vector3(15.4000, 4.6000, -1.5980)
 rotation = Vector3(0, 0.000000, -0.017453)
-picture = ExtResource("64_photo_couple_albedo")
+picture = ExtResource("100_photo_couple_albedo")
 
-[node name="F3_Family" parent="Frames" instance=ExtResource("61_framed_photo")]
+[node name="F3_Family" parent="Frames" instance=ExtResource("97_framed_photo")]
 position = Vector3(10.3000, 10.6000, -1.5980)
 rotation = Vector3(0, 0.000000, 0.113446)
-picture = ExtResource("63_photo_family_albedo")
+picture = ExtResource("99_photo_family_albedo")
 
-[node name="F3_Elder" parent="Frames" instance=ExtResource("61_framed_photo")]
+[node name="F3_Elder" parent="Frames" instance=ExtResource("97_framed_photo")]
 position = Vector3(16.2000, 10.6000, -0.0020)
 rotation = Vector3(0, 3.141593, -0.052360)
-picture = ExtResource("62_photo_elder_albedo")
+picture = ExtResource("98_photo_elder_albedo")
 
 [node name="Pipes" type="Node3D" parent="."]
 
@@ -4056,11 +4597,11 @@ push_open_on_contact = true
 [node name="Signs" type="Node3D" parent="."]
 
 [node name="Sign00" type="Label3D" parent="Signs"]
-position = Vector3(0.01, -0.55, -0.8)
+position = Vector3(0.01, -1.25, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "B"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign01" type="Label3D" parent="Signs"]
@@ -4072,11 +4613,11 @@ font_size = 48
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign02" type="Label3D" parent="Signs"]
-position = Vector3(0.01, 2.45, -0.8)
+position = Vector3(0.01, 1.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "G"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign03" type="Label3D" parent="Signs"]
@@ -4136,11 +4677,11 @@ font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign10" type="Label3D" parent="Signs"]
-position = Vector3(0.01, 5.45, -0.8)
+position = Vector3(0.01, 4.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "1"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign11" type="Label3D" parent="Signs"]
@@ -4208,11 +4749,11 @@ font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign19" type="Label3D" parent="Signs"]
-position = Vector3(0.01, 8.45, -0.8)
+position = Vector3(0.01, 7.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "2"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign20" type="Label3D" parent="Signs"]
@@ -4280,11 +4821,11 @@ font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign28" type="Label3D" parent="Signs"]
-position = Vector3(0.01, 11.45, -0.8)
+position = Vector3(0.01, 10.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "3"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign29" type="Label3D" parent="Signs"]
@@ -4352,11 +4893,11 @@ font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign37" type="Label3D" parent="Signs"]
-position = Vector3(0.01, 14.45, -0.8)
+position = Vector3(0.01, 13.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "4"
-font_size = 96
+font_size = 64
 modulate = Color(0.85, 0.8, 0.65, 1)
 
 [node name="Sign38" type="Label3D" parent="Signs"]
@@ -4445,19 +4986,19 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(24, 2.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor1_6" parent="Fixtures" instance=ExtResource("67_dome_light")]
+[node name="Corridor1_6" parent="Fixtures" instance=ExtResource("103_dome_light")]
 position = Vector3(6, 5.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor1_12" parent="Fixtures" instance=ExtResource("67_dome_light")]
+[node name="Corridor1_12" parent="Fixtures" instance=ExtResource("103_dome_light")]
 position = Vector3(12, 5.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor1_18" parent="Fixtures" instance=ExtResource("67_dome_light")]
+[node name="Corridor1_18" parent="Fixtures" instance=ExtResource("103_dome_light")]
 position = Vector3(18, 5.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor1_24" parent="Fixtures" instance=ExtResource("67_dome_light")]
+[node name="Corridor1_24" parent="Fixtures" instance=ExtResource("103_dome_light")]
 position = Vector3(24, 5.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4469,23 +5010,23 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(12, 8.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor2_18" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor2_18" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(18, 8.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor2_24" parent="Fixtures" instance=ExtResource("66_tube_light_empty")]
+[node name="Corridor2_24" parent="Fixtures" instance=ExtResource("102_tube_light_empty")]
 position = Vector3(24, 8.797, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor3_6" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor3_6" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(6, 11.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor3_12" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor3_12" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(12, 11.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor3_18" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor3_18" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(18, 11.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4493,19 +5034,19 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(24, 11.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor4_6" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor4_6" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(6, 14.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor4_12" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor4_12" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(12, 14.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor4_18" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor4_18" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(18, 14.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Corridor4_24" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Corridor4_24" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(24, 14.8, -0.8)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4517,7 +5058,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(1.5, 2.797, -0.8)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Landing1" parent="Fixtures" instance=ExtResource("67_dome_light")]
+[node name="Landing1" parent="Fixtures" instance=ExtResource("103_dome_light")]
 position = Vector3(1.5, 5.797, -0.8)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -4529,7 +5070,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(1.5, 11.8, -0.8)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Landing4" parent="Fixtures" instance=ExtResource("65_tube_light_dead")]
+[node name="Landing4" parent="Fixtures" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(1.5, 14.8, -0.8)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -4834,39 +5375,39 @@ material = SubResource("Pipe_galvanised")
 
 [node name="Furniture" type="Node3D" parent="Flats/Flat103"]
 
-[node name="Stove" parent="Flats/Flat103/Furniture" instance=ExtResource("72_Stove_Gas_2Burner")]
+[node name="Stove" parent="Flats/Flat103/Furniture" instance=ExtResource("108_Stove_Gas_2Burner")]
 position = Vector3(9.5500, 3.8500, 2.3500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="StovePot" parent="Flats/Flat103/Furniture" instance=ExtResource("73_Pot_Brass_Lidded")]
+[node name="StovePot" parent="Flats/Flat103/Furniture" instance=ExtResource("109_Pot_Brass_Lidded")]
 position = Vector3(9.5500, 3.9620, 2.2000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="OpenPot" parent="Flats/Flat103/Furniture" instance=ExtResource("74_Pot_Brass_Open")]
+[node name="OpenPot" parent="Flats/Flat103/Furniture" instance=ExtResource("110_Pot_Brass_Open")]
 position = Vector3(9.5000, 3.8500, 2.9200)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Bottle" parent="Flats/Flat103/Furniture" instance=ExtResource("75_Bottle_Gallon")]
+[node name="Bottle" parent="Flats/Flat103/Furniture" instance=ExtResource("111_Bottle_Gallon")]
 position = Vector3(9.4000, 3.8500, 1.9000)
 rotation = Vector3(0, 0.300000, 0)
 
-[node name="Kettle" parent="Flats/Flat103/Furniture" instance=ExtResource("76_Kettle_Old")]
+[node name="Kettle" parent="Flats/Flat103/Furniture" instance=ExtResource("112_Kettle_Old")]
 position = Vector3(9.5000, 3.8500, 1.4500)
 rotation = Vector3(0, 1.920796, 0)
 
-[node name="CuttingBoard" parent="Flats/Flat103/Furniture" instance=ExtResource("77_Board_Cutting")]
+[node name="CuttingBoard" parent="Flats/Flat103/Furniture" instance=ExtResource("113_Board_Cutting")]
 position = Vector3(9.5300, 3.8500, 0.9500)
 rotation = Vector3(0, 1.670796, 0)
 
-[node name="Pan" parent="Flats/Flat103/Furniture" instance=ExtResource("78_Pan_Brass")]
+[node name="Pan" parent="Flats/Flat103/Furniture" instance=ExtResource("114_Pan_Brass")]
 position = Vector3(9.5000, 3.8500, 0.5000)
 rotation = Vector3(0, -1.870796, 0)
 
-[node name="Cylinder" parent="Flats/Flat103/Furniture" instance=ExtResource("55_LPG_Cylinder")]
+[node name="Cylinder" parent="Flats/Flat103/Furniture" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(9.4250, 3.0000, 2.3500)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Can" parent="Flats/Flat103/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="Can" parent="Flats/Flat103/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(9.3540, 3.0000, 2.8700)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4878,11 +5419,11 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(9.3530, 3.0000, 1.4500)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Rack" parent="Flats/Flat103/Furniture" instance=ExtResource("53_Shoe_Rack")]
+[node name="Rack" parent="Flats/Flat103/Furniture" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(11.3964, 3.0000, 0.9000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Stool" parent="Flats/Flat103/Furniture" instance=ExtResource("54_Stool_Painted")]
+[node name="Stool" parent="Flats/Flat103/Furniture" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(10.7500, 3.0000, 0.4230)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4898,7 +5439,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(10.9000, 3.0000, 3.6888)
 rotation = Vector3(0, 0.200000, 0)
 
-[node name="ShoeRack" parent="Flats/Flat103/Furniture" instance=ExtResource("53_Shoe_Rack")]
+[node name="ShoeRack" parent="Flats/Flat103/Furniture" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(14.6000, 3.0000, 0.4035)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4906,15 +5447,15 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(12.0683, 3.0000, 1.2000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Bookshelf" parent="Flats/Flat103/Furniture" instance=ExtResource("79_Bookshelf_Worn")]
+[node name="Bookshelf" parent="Flats/Flat103/Furniture" instance=ExtResource("115_Bookshelf_Worn")]
 position = Vector3(12.1106, 3.0000, 4.3000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Sofa" parent="Flats/Flat103/Furniture" instance=ExtResource("80_Sofa_Painted")]
+[node name="Sofa" parent="Flats/Flat103/Furniture" instance=ExtResource("116_Sofa_Painted")]
 position = Vector3(14.5863, 3.0000, 3.6000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="RockingChair" parent="Flats/Flat103/Furniture" instance=ExtResource("81_Chair_Rocking")]
+[node name="RockingChair" parent="Flats/Flat103/Furniture" instance=ExtResource("117_Chair_Rocking")]
 position = Vector3(14.0000, 3.0000, 6.9000)
 rotation = Vector3(0, 0.200000, 0)
 
@@ -4930,7 +5471,7 @@ rotation = Vector3(0, 0.450000, 0)
 position = Vector3(12.0960, 3.0000, 7.3800)
 rotation = Vector3(0, 1.470796, 0)
 
-[node name="Daybed" parent="Flats/Flat103/Furniture" instance=ExtResource("82_Daybed_Cane")]
+[node name="Daybed" parent="Flats/Flat103/Furniture" instance=ExtResource("118_Daybed_Cane")]
 position = Vector3(9.6474, 3.0000, 7.1937)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -4938,7 +5479,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(10.3471, 3.0000, 7.9256)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="AlarmClock" parent="Flats/Flat103/Furniture" instance=ExtResource("83_Clock_Alarm")]
+[node name="AlarmClock" parent="Flats/Flat103/Furniture" instance=ExtResource("119_Clock_Alarm")]
 position = Vector3(10.4871, 3.6155, 7.8556)
 rotation = Vector3(0, 3.441593, 0)
 
@@ -4946,7 +5487,7 @@ rotation = Vector3(0, 3.441593, 0)
 position = Vector3(9.7185, 3.0000, 4.5847)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Suitcase" parent="Flats/Flat103/Furniture" instance=ExtResource("84_Suitcase_Plain")]
+[node name="Suitcase" parent="Flats/Flat103/Furniture" instance=ExtResource("120_Suitcase_Plain")]
 position = Vector3(10.5838, 3.0000, 4.3396)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -4954,7 +5495,7 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(11.3501, 3.0000, 4.5040)
 rotation = Vector3(0, 0.150000, 0)
 
-[node name="Basket" parent="Flats/Flat103/Furniture" instance=ExtResource("85_Basket_Wicker")]
+[node name="Basket" parent="Flats/Flat103/Furniture" instance=ExtResource("121_Basket_Wicker")]
 position = Vector3(11.3501, 3.3418, 4.5040)
 rotation = Vector3(0, 1.720796, 0)
 
@@ -4964,15 +5505,15 @@ rotation = Vector3(0, 1.720796, 0)
 position = Vector3(11.8020, 5.0000, 1.2000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="PortraitGroup" parent="Flats/Flat103/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitGroup" parent="Flats/Flat103/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(14.9980, 4.9000, 3.0500)
 rotation = Vector3(0, -1.570796, 0.000000)
-picture = ExtResource("86_photo_group_albedo")
+picture = ExtResource("122_photo_group_albedo")
 
-[node name="PortraitSitter" parent="Flats/Flat103/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitSitter" parent="Flats/Flat103/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(14.9980, 4.9000, 4.1500)
 rotation = Vector3(0, -1.570796, 0.043633)
-picture = ExtResource("87_photo_sitter_albedo")
+picture = ExtResource("123_photo_sitter_albedo")
 
 [node name="Ceiling" type="Node3D" parent="Flats/Flat103"]
 
@@ -4984,22 +5525,22 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(10.4000, 5.8000, 6.2000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="KitchenTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="KitchenTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(10.4000, 5.7970, 2.0000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="FrontRoomTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="FrontRoomTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(13.4000, 5.7970, 6.0000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="BedroomTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="BedroomTube" parent="Flats/Flat103/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(10.4000, 5.7970, 7.5000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Photo" parent="Flats/Flat103" instance=ExtResource("68_standing_photo")]
+[node name="Photo" parent="Flats/Flat103" instance=ExtResource("104_standing_photo")]
 position = Vector3(10.2471, 3.6155, 7.9756)
 rotation = Vector3(0, 2.891593, 0)
-item = ExtResource("88_photo_flat_103")
+item = ExtResource("124_photo_flat_103")
 
 [node name="Ambience" type="Marker3D" parent="Flats/Flat103"]
 position = Vector3(13.4, 4.5, 4.2)
@@ -5074,39 +5615,39 @@ material = SubResource("Pipe_galvanised")
 
 [node name="Furniture" type="Node3D" parent="Flats/Flat203"]
 
-[node name="PipeBucket" parent="Flats/Flat203/Furniture" instance=ExtResource("89_Bucket_Plastic_Blue")]
+[node name="PipeBucket" parent="Flats/Flat203/Furniture" instance=ExtResource("125_Bucket_Plastic_Blue")]
 position = Vector3(10.0000, 6.0000, 0.4200)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Bleach" parent="Flats/Flat203/Furniture" instance=ExtResource("90_Bottle_Bleach")]
+[node name="Bleach" parent="Flats/Flat203/Furniture" instance=ExtResource("126_Bottle_Bleach")]
 position = Vector3(9.4200, 6.8500, 0.5000)
 rotation = Vector3(0, 0.400000, 0)
 
-[node name="Wrench" parent="Flats/Flat203/Furniture" instance=ExtResource("91_Wrench_Pipe")]
+[node name="Wrench" parent="Flats/Flat203/Furniture" instance=ExtResource("127_Wrench_Pipe")]
 position = Vector3(9.5000, 6.8500, 1.4200)
 rotation = Vector3(0, 0.500000, 0)
 
-[node name="Toolbox" parent="Flats/Flat203/Furniture" instance=ExtResource("92_Toolbox_Metal")]
+[node name="Toolbox" parent="Flats/Flat203/Furniture" instance=ExtResource("128_Toolbox_Metal")]
 position = Vector3(9.5000, 6.8500, 1.9500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Stove" parent="Flats/Flat203/Furniture" instance=ExtResource("72_Stove_Gas_2Burner")]
+[node name="Stove" parent="Flats/Flat203/Furniture" instance=ExtResource("108_Stove_Gas_2Burner")]
 position = Vector3(9.5500, 6.8500, 2.7500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Cylinder" parent="Flats/Flat203/Furniture" instance=ExtResource("55_LPG_Cylinder")]
+[node name="Cylinder" parent="Flats/Flat203/Furniture" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(9.4250, 6.0000, 2.4000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Ladder" parent="Flats/Flat203/Furniture" instance=ExtResource("57_Ladder_Wooden")]
+[node name="Ladder" parent="Flats/Flat203/Furniture" instance=ExtResource("58_Ladder_Wooden")]
 position = Vector3(11.3300, 6.0000, 0.6996)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="CementBag1" parent="Flats/Flat203/Furniture" instance=ExtResource("59_Cement_Bag")]
+[node name="CementBag1" parent="Flats/Flat203/Furniture" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(11.3488, 6.0000, 3.6302)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="CementBag2" parent="Flats/Flat203/Furniture" instance=ExtResource("59_Cement_Bag")]
+[node name="CementBag2" parent="Flats/Flat203/Furniture" instance=ExtResource("60_Cement_Bag")]
 position = Vector3(11.3085, 6.1799, 3.6050)
 rotation = Vector3(0, 0.120000, 0)
 
@@ -5114,11 +5655,11 @@ rotation = Vector3(0, 0.120000, 0)
 position = Vector3(9.5500, 6.0000, 3.9237)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="Dustpan" parent="Flats/Flat203/Furniture" instance=ExtResource("93_Dustpan")]
+[node name="Dustpan" parent="Flats/Flat203/Furniture" instance=ExtResource("129_Dustpan")]
 position = Vector3(10.1000, 6.0000, 3.7552)
 rotation = Vector3(0, -0.300000, 0)
 
-[node name="Boots" parent="Flats/Flat203/Furniture" instance=ExtResource("94_Boots_Rubber")]
+[node name="Boots" parent="Flats/Flat203/Furniture" instance=ExtResource("130_Boots_Rubber")]
 position = Vector3(14.4000, 6.0000, 0.4500)
 rotation = Vector3(0, 0.250000, 0)
 
@@ -5126,7 +5667,7 @@ rotation = Vector3(0, 0.250000, 0)
 position = Vector3(12.3000, 6.0000, 0.7500)
 rotation = Vector3(0, 0.785398, 0)
 
-[node name="Rack" parent="Flats/Flat203/Furniture" instance=ExtResource("95_Shelves_Steel")]
+[node name="Rack" parent="Flats/Flat203/Furniture" instance=ExtResource("131_Shelves_Steel")]
 position = Vector3(14.7289, 6.0000, 3.3000)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -5134,7 +5675,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(14.7289, 6.1340, 3.1000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="RackCan" parent="Flats/Flat203/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="RackCan" parent="Flats/Flat203/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(14.7289, 6.6397, 3.0000)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -5142,15 +5683,15 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(14.7289, 6.6397, 3.5500)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="RackBottle" parent="Flats/Flat203/Furniture" instance=ExtResource("75_Bottle_Gallon")]
+[node name="RackBottle" parent="Flats/Flat203/Furniture" instance=ExtResource("111_Bottle_Gallon")]
 position = Vector3(14.6789, 7.1460, 3.0200)
 rotation = Vector3(0, -1.170796, 0)
 
-[node name="RackBasket" parent="Flats/Flat203/Furniture" instance=ExtResource("85_Basket_Wicker")]
+[node name="RackBasket" parent="Flats/Flat203/Furniture" instance=ExtResource("121_Basket_Wicker")]
 position = Vector3(14.7289, 7.1460, 3.5000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="RackKettle" parent="Flats/Flat203/Furniture" instance=ExtResource("76_Kettle_Old")]
+[node name="RackKettle" parent="Flats/Flat203/Furniture" instance=ExtResource("112_Kettle_Old")]
 position = Vector3(14.7289, 7.6522, 3.4000)
 rotation = Vector3(0, -1.070796, 0)
 
@@ -5158,11 +5699,11 @@ rotation = Vector3(0, -1.070796, 0)
 position = Vector3(14.7289, 8.1310, 3.3000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="DripBucket" parent="Flats/Flat203/Furniture" instance=ExtResource("96_Bucket_Plastic_Red")]
+[node name="DripBucket" parent="Flats/Flat203/Furniture" instance=ExtResource("132_Bucket_Plastic_Red")]
 position = Vector3(14.2000, 6.0000, 5.0000)
 rotation = Vector3(0, 0.600000, 0)
 
-[node name="DripPot" parent="Flats/Flat203/Furniture" instance=ExtResource("74_Pot_Brass_Open")]
+[node name="DripPot" parent="Flats/Flat203/Furniture" instance=ExtResource("110_Pot_Brass_Open")]
 position = Vector3(14.6200, 6.0000, 4.4500)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -5174,7 +5715,7 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(12.0400, 6.0000, 4.3000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="TablePot" parent="Flats/Flat203/Furniture" instance=ExtResource("73_Pot_Brass_Lidded")]
+[node name="TablePot" parent="Flats/Flat203/Furniture" instance=ExtResource("109_Pot_Brass_Lidded")]
 position = Vector3(12.0400, 6.5331, 4.1000)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -5182,11 +5723,11 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(14.4500, 6.0000, 7.4000)
 rotation = Vector3(0, -2.200000, 0)
 
-[node name="Trashbag1" parent="Flats/Flat203/Furniture" instance=ExtResource("58_Trashbag")]
+[node name="Trashbag1" parent="Flats/Flat203/Furniture" instance=ExtResource("59_Trashbag")]
 position = Vector3(12.0840, 6.0000, 7.9486)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Trashbag2" parent="Flats/Flat203/Furniture" instance=ExtResource("58_Trashbag")]
+[node name="Trashbag2" parent="Flats/Flat203/Furniture" instance=ExtResource("59_Trashbag")]
 position = Vector3(12.1700, 6.0000, 7.3500)
 rotation = Vector3(0, 0.800000, 0)
 
@@ -5194,7 +5735,7 @@ rotation = Vector3(0, 0.800000, 0)
 position = Vector3(9.7185, 6.0000, 4.5847)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Daybed" parent="Flats/Flat203/Furniture" instance=ExtResource("82_Daybed_Cane")]
+[node name="Daybed" parent="Flats/Flat203/Furniture" instance=ExtResource("118_Daybed_Cane")]
 position = Vector3(10.4500, 6.0000, 7.2000)
 rotation = Vector3(0, 3.341593, 0)
 
@@ -5202,24 +5743,24 @@ rotation = Vector3(0, 3.341593, 0)
 position = Vector3(9.4500, 6.0000, 5.7500)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="FloorPan" parent="Flats/Flat203/Furniture" instance=ExtResource("78_Pan_Brass")]
+[node name="FloorPan" parent="Flats/Flat203/Furniture" instance=ExtResource("114_Pan_Brass")]
 position = Vector3(9.5000, 6.0000, 6.2500)
 rotation = Vector3(0, 0.400000, 0)
 
-[node name="Chair" parent="Flats/Flat203/Furniture" instance=ExtResource("56_Chair_Wooden")]
+[node name="Chair" parent="Flats/Flat203/Furniture" instance=ExtResource("53_Chair_Wooden")]
 position = Vector3(10.1500, 6.0000, 5.9000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="BedroomBag" parent="Flats/Flat203/Furniture" instance=ExtResource("58_Trashbag")]
+[node name="BedroomBag" parent="Flats/Flat203/Furniture" instance=ExtResource("59_Trashbag")]
 position = Vector3(11.3160, 6.0000, 4.4514)
 rotation = Vector3(0, 0.000000, 0)
 
 [node name="Walls" type="Node3D" parent="Flats/Flat203"]
 
-[node name="PortraitDuo" parent="Flats/Flat203/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitDuo" parent="Flats/Flat203/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(14.9980, 7.8500, 5.0000)
 rotation = Vector3(0, -1.570796, 0.104720)
-picture = ExtResource("97_photo_duo_albedo")
+picture = ExtResource("133_photo_duo_albedo")
 
 [node name="Ceiling" type="Node3D" parent="Flats/Flat203"]
 
@@ -5231,22 +5772,22 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(10.4000, 8.8000, 6.2000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="KitchenTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="KitchenTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(10.4000, 8.7970, 2.0000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="FrontRoomTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="FrontRoomTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(13.4000, 8.7970, 6.0000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="BedroomTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="BedroomTube" parent="Flats/Flat203/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(10.4000, 8.7970, 7.5000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="JobSheet" parent="Flats/Flat203" instance=ExtResource("69_job_sheet")]
+[node name="JobSheet" parent="Flats/Flat203" instance=ExtResource("105_job_sheet")]
 position = Vector3(9.5600, 6.8500, 0.9500)
 rotation = Vector3(0, 1.420796, 0)
-item = ExtResource("98_job_sheet_flat_203")
+item = ExtResource("134_job_sheet_flat_203")
 
 [node name="Ambience" type="Marker3D" parent="Flats/Flat203"]
 position = Vector3(13.4, 7.5, 4.2)
@@ -5293,19 +5834,19 @@ material = SubResource("Pipe_galvanised")
 
 [node name="Furniture" type="Node3D" parent="Flats/Flat303"]
 
-[node name="Bottle" parent="Flats/Flat303/Furniture" instance=ExtResource("75_Bottle_Gallon")]
+[node name="Bottle" parent="Flats/Flat303/Furniture" instance=ExtResource("111_Bottle_Gallon")]
 position = Vector3(9.4200, 9.8500, 0.6000)
 rotation = Vector3(0, 0.400000, 0)
 
-[node name="OpenPot" parent="Flats/Flat303/Furniture" instance=ExtResource("74_Pot_Brass_Open")]
+[node name="OpenPot" parent="Flats/Flat303/Furniture" instance=ExtResource("110_Pot_Brass_Open")]
 position = Vector3(9.5000, 9.8500, 1.2000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Stove" parent="Flats/Flat303/Furniture" instance=ExtResource("72_Stove_Gas_2Burner")]
+[node name="Stove" parent="Flats/Flat303/Furniture" instance=ExtResource("108_Stove_Gas_2Burner")]
 position = Vector3(9.5500, 9.8500, 1.9500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Kettle" parent="Flats/Flat303/Furniture" instance=ExtResource("76_Kettle_Old")]
+[node name="Kettle" parent="Flats/Flat303/Furniture" instance=ExtResource("112_Kettle_Old")]
 position = Vector3(9.5000, 9.8500, 2.7500)
 rotation = Vector3(0, 1.170796, 0)
 
@@ -5313,11 +5854,11 @@ rotation = Vector3(0, 1.170796, 0)
 position = Vector3(9.4227, 9.0000, 0.9500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Cylinder" parent="Flats/Flat303/Furniture" instance=ExtResource("55_LPG_Cylinder")]
+[node name="Cylinder" parent="Flats/Flat303/Furniture" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(9.4250, 9.0000, 2.4000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="ShoeRack" parent="Flats/Flat303/Furniture" instance=ExtResource("53_Shoe_Rack")]
+[node name="ShoeRack" parent="Flats/Flat303/Furniture" instance=ExtResource("55_Shoe_Rack")]
 position = Vector3(14.5500, 9.0000, 0.4035)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -5325,27 +5866,27 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(12.2500, 9.0000, 0.4400)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="TableBasket" parent="Flats/Flat303/Furniture" instance=ExtResource("85_Basket_Wicker")]
+[node name="TableBasket" parent="Flats/Flat303/Furniture" instance=ExtResource("121_Basket_Wicker")]
 position = Vector3(12.2500, 9.5331, 0.4400)
 rotation = Vector3(0, 0.200000, 0)
 
-[node name="Daybed" parent="Flats/Flat303/Furniture" instance=ExtResource("82_Daybed_Cane")]
+[node name="Daybed" parent="Flats/Flat303/Furniture" instance=ExtResource("118_Daybed_Cane")]
 position = Vector3(14.5526, 9.0000, 2.9000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="SeatE" parent="Flats/Flat303/Furniture" instance=ExtResource("81_Chair_Rocking")]
+[node name="SeatE" parent="Flats/Flat303/Furniture" instance=ExtResource("117_Chair_Rocking")]
 position = Vector3(13.5000, 9.0000, 6.2000)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="SeatSE" parent="Flats/Flat303/Furniture" instance=ExtResource("99_Stool_Workshop")]
+[node name="SeatSE" parent="Flats/Flat303/Furniture" instance=ExtResource("135_Stool_Workshop")]
 position = Vector3(13.0899, 9.0000, 7.1899)
 rotation = Vector3(0, -2.356194, 0)
 
-[node name="SeatS" parent="Flats/Flat303/Furniture" instance=ExtResource("100_Chair_School")]
+[node name="SeatS" parent="Flats/Flat303/Furniture" instance=ExtResource("136_Chair_School")]
 position = Vector3(12.1000, 9.0000, 7.6000)
 rotation = Vector3(0, -3.141593, 0)
 
-[node name="SeatSW" parent="Flats/Flat303/Furniture" instance=ExtResource("56_Chair_Wooden")]
+[node name="SeatSW" parent="Flats/Flat303/Furniture" instance=ExtResource("53_Chair_Wooden")]
 position = Vector3(11.1101, 9.0000, 7.1899)
 rotation = Vector3(0, 2.356194, 0)
 
@@ -5353,15 +5894,15 @@ rotation = Vector3(0, 2.356194, 0)
 position = Vector3(10.7000, 9.0000, 6.2000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="SeatNW" parent="Flats/Flat303/Furniture" instance=ExtResource("101_Stool_Wooden")]
+[node name="SeatNW" parent="Flats/Flat303/Furniture" instance=ExtResource("137_Stool_Wooden")]
 position = Vector3(11.1101, 9.0000, 5.2101)
 rotation = Vector3(0, 0.785398, 0)
 
-[node name="SeatN" parent="Flats/Flat303/Furniture" instance=ExtResource("102_Chair_Painted_Tall")]
+[node name="SeatN" parent="Flats/Flat303/Furniture" instance=ExtResource("138_Chair_Painted_Tall")]
 position = Vector3(12.1000, 9.0000, 4.8000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="RingStool" parent="Flats/Flat303/Furniture" instance=ExtResource("54_Stool_Painted")]
+[node name="RingStool" parent="Flats/Flat303/Furniture" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(12.1000, 9.0000, 6.2000)
 rotation = Vector3(0, 0.000000, 0)
 
@@ -5371,20 +5912,20 @@ rotation = Vector3(0, -1.570796, 0)
 
 [node name="Walls" type="Node3D" parent="Flats/Flat303"]
 
-[node name="PortraitRow" parent="Flats/Flat303/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitRow" parent="Flats/Flat303/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(14.9980, 10.8000, 5.3000)
 rotation = Vector3(0, -1.570796, 3.141593)
-picture = ExtResource("103_photo_row_albedo")
+picture = ExtResource("139_photo_row_albedo")
 
-[node name="PortraitLone" parent="Flats/Flat303/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitLone" parent="Flats/Flat303/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(14.9980, 10.8000, 6.6000)
 rotation = Vector3(0, -1.570796, 3.089233)
-picture = ExtResource("104_photo_lone_albedo")
+picture = ExtResource("140_photo_lone_albedo")
 
-[node name="PortraitPair" parent="Flats/Flat303/Walls" instance=ExtResource("61_framed_photo")]
+[node name="PortraitPair" parent="Flats/Flat303/Walls" instance=ExtResource("97_framed_photo")]
 position = Vector3(11.0000, 10.8000, 4.2020)
 rotation = Vector3(0, 0.000000, 3.185226)
-picture = ExtResource("105_photo_pair_albedo")
+picture = ExtResource("141_photo_pair_albedo")
 
 [node name="Ceiling" type="Node3D" parent="Flats/Flat303"]
 
@@ -5392,22 +5933,22 @@ picture = ExtResource("105_photo_pair_albedo")
 position = Vector3(12.1000, 11.8000, 6.2000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="KitchenTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="KitchenTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(10.4000, 11.7970, 2.0000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="EntranceTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="EntranceTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(12.9000, 11.7970, 2.6000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="HallTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="HallTube" parent="Flats/Flat303/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(14.3000, 11.7970, 6.2000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="CassettePlayer" parent="Flats/Flat303" instance=ExtResource("71_cassette_player")]
+[node name="CassettePlayer" parent="Flats/Flat303" instance=ExtResource("107_cassette_player")]
 position = Vector3(12.1000, 9.5789, 6.2000)
 rotation = Vector3(0, 0.350000, 0)
-item = ExtResource("106_cassette_player_flat_303")
+item = ExtResource("142_cassette_player_flat_303")
 
 [node name="Ambience" type="Marker3D" parent="Flats/Flat303"]
 position = Vector3(12.1, 10.5, 6.2)
@@ -5440,35 +5981,35 @@ material = ExtResource("29_flat305_wall")
 
 [node name="Furniture" type="Node3D" parent="Flats/Flat305"]
 
-[node name="PlatformBottle" parent="Flats/Flat305/Furniture" instance=ExtResource("75_Bottle_Gallon")]
+[node name="PlatformBottle" parent="Flats/Flat305/Furniture" instance=ExtResource("111_Bottle_Gallon")]
 position = Vector3(15.4000, 9.8500, 0.5500)
 rotation = Vector3(0, 0.500000, 0)
 
-[node name="Stove" parent="Flats/Flat305/Furniture" instance=ExtResource("72_Stove_Gas_2Burner")]
+[node name="Stove" parent="Flats/Flat305/Furniture" instance=ExtResource("108_Stove_Gas_2Burner")]
 position = Vector3(15.5500, 9.8500, 1.2500)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="StoveKettle" parent="Flats/Flat305/Furniture" instance=ExtResource("76_Kettle_Old")]
+[node name="StoveKettle" parent="Flats/Flat305/Furniture" instance=ExtResource("112_Kettle_Old")]
 position = Vector3(15.5500, 9.9620, 1.4000)
 rotation = Vector3(0, 2.070796, 0)
 
-[node name="OpenPot" parent="Flats/Flat305/Furniture" instance=ExtResource("74_Pot_Brass_Open")]
+[node name="OpenPot" parent="Flats/Flat305/Furniture" instance=ExtResource("110_Pot_Brass_Open")]
 position = Vector3(15.5000, 9.8500, 1.9500)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="CuttingBoard" parent="Flats/Flat305/Furniture" instance=ExtResource("77_Board_Cutting")]
+[node name="CuttingBoard" parent="Flats/Flat305/Furniture" instance=ExtResource("113_Board_Cutting")]
 position = Vector3(15.5300, 9.8500, 2.6000)
 rotation = Vector3(0, 1.470796, 0)
 
-[node name="Cylinder" parent="Flats/Flat305/Furniture" instance=ExtResource("55_LPG_Cylinder")]
+[node name="Cylinder" parent="Flats/Flat305/Furniture" instance=ExtResource("57_LPG_Cylinder")]
 position = Vector3(15.4250, 9.0000, 1.0000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Can1" parent="Flats/Flat305/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="Can1" parent="Flats/Flat305/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(15.3540, 9.0000, 2.1500)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="Can2" parent="Flats/Flat305/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="Can2" parent="Flats/Flat305/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(15.3920, 9.0000, 2.6000)
 rotation = Vector3(0, 0.250000, 0)
 
@@ -5480,7 +6021,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(17.0000, 9.3418, 0.4811)
 rotation = Vector3(0, 1.870796, 0)
 
-[node name="Suitcase" parent="Flats/Flat305/Furniture" instance=ExtResource("84_Suitcase_Plain")]
+[node name="Suitcase" parent="Flats/Flat305/Furniture" instance=ExtResource("120_Suitcase_Plain")]
 position = Vector3(17.9000, 9.0000, 0.3803)
 rotation = Vector3(0, 0.120000, 0)
 
@@ -5488,31 +6029,31 @@ rotation = Vector3(0, 0.120000, 0)
 position = Vector3(17.4500, 9.0000, 1.2500)
 rotation = Vector3(0, 0.500000, 0)
 
-[node name="Basket" parent="Flats/Flat305/Furniture" instance=ExtResource("85_Basket_Wicker")]
+[node name="Basket" parent="Flats/Flat305/Furniture" instance=ExtResource("121_Basket_Wicker")]
 position = Vector3(17.4500, 9.3418, 1.2500)
 rotation = Vector3(0, 2.070796, 0)
 
-[node name="Trashbag" parent="Flats/Flat305/Furniture" instance=ExtResource("58_Trashbag")]
+[node name="Trashbag" parent="Flats/Flat305/Furniture" instance=ExtResource("59_Trashbag")]
 position = Vector3(20.4467, 9.0000, 0.5360)
 rotation = Vector3(0, 0.400000, 0)
 
-[node name="Desk" parent="Flats/Flat305/Furniture" instance=ExtResource("107_Desk_Metal")]
+[node name="Desk" parent="Flats/Flat305/Furniture" instance=ExtResource("143_Desk_Metal")]
 position = Vector3(20.3064, 9.0000, 2.8500)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Lantern" parent="Flats/Flat305/Furniture" instance=ExtResource("108_Lantern_Kerosene")]
+[node name="Lantern" parent="Flats/Flat305/Furniture" instance=ExtResource("144_Lantern_Kerosene")]
 position = Vector3(20.4064, 9.7875, 2.1300)
 rotation = Vector3(0, 0.700000, 0)
 
-[node name="Thermos" parent="Flats/Flat305/Furniture" instance=ExtResource("109_Thermos_Plastic")]
+[node name="Thermos" parent="Flats/Flat305/Furniture" instance=ExtResource("145_Thermos_Plastic")]
 position = Vector3(20.5264, 9.7875, 2.4900)
 rotation = Vector3(0, -0.500000, 0)
 
-[node name="FallenChair" parent="Flats/Flat305/Furniture" instance=ExtResource("110_Chair_Wooden_Fallen")]
+[node name="FallenChair" parent="Flats/Flat305/Furniture" instance=ExtResource("146_Chair_Wooden_Fallen")]
 position = Vector3(18.8500, 9.0000, 3.0500)
 rotation = Vector3(0, 1.270796, 0)
 
-[node name="Bookshelf" parent="Flats/Flat305/Furniture" instance=ExtResource("79_Bookshelf_Worn")]
+[node name="Bookshelf" parent="Flats/Flat305/Furniture" instance=ExtResource("115_Bookshelf_Worn")]
 position = Vector3(18.2000, 9.0000, 3.8894)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -5520,31 +6061,31 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(16.5000, 9.0000, 7.7813)
 rotation = Vector3(0, 3.211593, 0)
 
-[node name="Sofa" parent="Flats/Flat305/Furniture" instance=ExtResource("111_Sofa_Painted_Upended")]
+[node name="Sofa" parent="Flats/Flat305/Furniture" instance=ExtResource("147_Sofa_Painted_Upended")]
 position = Vector3(19.5000, 9.0000, 7.7548)
 rotation = Vector3(0, 3.091593, 0)
 
-[node name="Daybed" parent="Flats/Flat305/Furniture" instance=ExtResource("82_Daybed_Cane")]
+[node name="Daybed" parent="Flats/Flat305/Furniture" instance=ExtResource("118_Daybed_Cane")]
 position = Vector3(19.3000, 9.0000, 4.8474)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="BedStool" parent="Flats/Flat305/Furniture" instance=ExtResource("54_Stool_Painted")]
+[node name="BedStool" parent="Flats/Flat305/Furniture" instance=ExtResource("56_Stool_Painted")]
 position = Vector3(18.0648, 9.0000, 4.6572)
 rotation = Vector3(0, 0.200000, 0)
 
-[node name="AlarmClock" parent="Flats/Flat305/Furniture" instance=ExtResource("83_Clock_Alarm")]
+[node name="AlarmClock" parent="Flats/Flat305/Furniture" instance=ExtResource("119_Clock_Alarm")]
 position = Vector3(18.0648, 9.5789, 4.6572)
 rotation = Vector3(0, 0.300000, 0)
 
-[node name="WaterCan1" parent="Flats/Flat305/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="WaterCan1" parent="Flats/Flat305/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(15.3904, 9.0000, 5.1000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WaterCan2" parent="Flats/Flat305/Furniture" instance=ExtResource("52_Water_Can")]
+[node name="WaterCan2" parent="Flats/Flat305/Furniture" instance=ExtResource("54_Water_Can")]
 position = Vector3(15.4137, 9.0000, 5.5500)
 rotation = Vector3(0, 1.770796, 0)
 
-[node name="Bottle" parent="Flats/Flat305/Furniture" instance=ExtResource("75_Bottle_Gallon")]
+[node name="Bottle" parent="Flats/Flat305/Furniture" instance=ExtResource("111_Bottle_Gallon")]
 position = Vector3(20.5500, 9.0000, 4.6500)
 rotation = Vector3(0, 0.800000, 0)
 
@@ -5560,18 +6101,18 @@ rotation = Vector3(0, 0.000000, 0)
 position = Vector3(18.0000, 11.8000, 6.3000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="FrontRoomTube" parent="Flats/Flat305/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="FrontRoomTube" parent="Flats/Flat305/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(17.2000, 11.7970, 3.7000)
 rotation = Vector3(0, 0.000000, 0)
 
-[node name="BedroomTube" parent="Flats/Flat305/Ceiling" instance=ExtResource("65_tube_light_dead")]
+[node name="BedroomTube" parent="Flats/Flat305/Ceiling" instance=ExtResource("101_tube_light_dead")]
 position = Vector3(16.3000, 11.7970, 6.3000)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="Notebook" parent="Flats/Flat305" instance=ExtResource("70_notebook")]
+[node name="Notebook" parent="Flats/Flat305" instance=ExtResource("106_notebook")]
 position = Vector3(20.1064, 9.7875, 2.9300)
 rotation = Vector3(0, -1.320796, 0)
-item = ExtResource("112_notebook_flat_305")
+item = ExtResource("148_notebook_flat_305")
 
 [node name="Ambience" type="Marker3D" parent="Flats/Flat305"]
 position = Vector3(18, 10.5, 4.3)
@@ -5644,3 +6185,12 @@ lines = Array[ExtResource("38_dialogue_line")]([SubResource("Line_door_0")])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/DoorSounds307"]
 shape = SubResource("Shape_Trigger_DoorSounds307")
+
+[node name="Leaving307" type="Area3D" parent="Triggers"]
+position = Vector3(25.5, 10.2, -0.45)
+script = ExtResource("35_story_trigger")
+required_flags = Array[StringName]([&"has_necklace"])
+set_flags = Array[StringName]([&"blood_trail_revealed"])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Leaving307"]
+shape = SubResource("Shape_Trigger_Leaving307")

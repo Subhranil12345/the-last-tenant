@@ -35,6 +35,7 @@ const EXPECTED_OBJECTIVES: Array[String] = [
 ]
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"message_received", &"message_read", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
+	&"blood_trail_revealed",
 ]
 
 # Each entry: [label, waypoint] or [label, Callable action].
@@ -113,6 +114,12 @@ func _build_route() -> void:
 		["into the bedroom", Vector3(22.5, 9, 5.2)],
 		["to the necklace", Vector3(25.2, 9, 6.5)],   # it lies half under the cot by the east wall
 		["pick up the necklace", _pick_up_necklace],
+		["no blood trail while still inside 307", _check_no_blood_yet],
+		["back to the bedroom doorway", Vector3(22.5, 9, 5.2)],
+		["into the front room", Vector3(22.5, 9, 3.2)],
+		["to 307's door", Vector3(25.5, 9, 1.4)],
+		["out of 307 into the corridor", Vector3(25.5, 9, -0.8)],
+		["the blood trail has appeared", _check_blood_appeared],
 	]
 
 
@@ -189,6 +196,20 @@ func _pick_up_necklace() -> void:
 	if picked:
 		_player.inspector.close()
 	check(picked, "necklace is in reach and in view of the interaction ray")
+
+
+## Scene 4 (owner, 3 Dec 2026): the trail appears only on leaving 307 with the necklace.
+func _check_no_blood_yet() -> void:
+	var blood := _level.get_node("Building/Blood") as Node3D
+	check(not blood.visible and not GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED),
+		"necklace in hand, still in 307: no blood trail yet")
+
+
+func _check_blood_appeared() -> void:
+	var blood := _level.get_node("Building/Blood") as FlagReveal
+	await seconds(blood.reveal_delay + 0.2)
+	check(GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED) and blood.visible,
+		"walked out of 307's door: the blood trail is there")
 
 
 # --- Helpers ---------------------------------------------------------------

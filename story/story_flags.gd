@@ -21,3 +21,5 @@ const HEARD_PUJA_SCREAM := &"heard_puja_scream"
 const DOOR_307_BREACHED := &"door_307_breached"
 const TV_SWITCHED_OFF := &"tv_switched_off"
 const HAS_NECKLACE := &"has_necklace"
+## Leaving 307 with the necklace: the blood trail appears (Scene 4).
+const BLOOD_TRAIL_REVEALED := &"blood_trail_revealed"

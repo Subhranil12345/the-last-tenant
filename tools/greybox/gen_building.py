@@ -99,7 +99,7 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
                          ("corridor_floor", "corridor_floor"), ("stair_wall", "stair_wall"), ("stair", "stair_stone"),
                          ("lobby_wall", "lobby_wall"), ("lobby_floor", "lobby_floor"), ("flat_wall", "flat_wall"),
                          ("flat_floor", "flat_floor"), ("basement_wall", "basement_wall"),
-                         ("basement_floor", "basement_floor"))})
+                         ("basement_floor", "basement_floor"), ("lift_shaft", "basement_wall"))})
 # Corridor walls by storey (decided 2 Dec 2026): 1st warm yellow and
 # looked-after, 2nd cream over a teal dado and damp, 3rd dark and grimy, 4th
 # (behind the grill gate) abandoned blue. Materials: fetch_polyhaven.WEATHERED.
@@ -248,6 +248,9 @@ line("lobby_0", "Hello?")
 line("lobby_1", "Some security...", delay=0.8)
 line("lift_0", "[Nothing happens]", duration=1.6)
 line("lift_1", "[Still nothing. The lift isn't working.]", duration=2.2)
+# Scene 4 of the script: "The lift is waiting on the third floor, but the power
+# is still out." Said the first time the 3rd floor's lift gate is tried.
+line("lift3_0", "Still no power...")
 line("cut_0", "[The lights click off]", duration=1.6, delay=0.2)
 line("cut_1", "Oh, you've got to be kidding me.")
 line("cut_2", "Third floor. Great.")
@@ -281,6 +284,23 @@ def flat_slab_x(n, bay):
     west, east = PARTY_WALLS[bay - 1], PARTY_WALLS[bay]
     covered = (n == 1 and bay == 1) or flat_at(n, bay - 1) or flat_at(n - 1, bay - 1)
     return (west[1] if covered else west[0]), (east[0] if bay == 2 and n in (3, 4) else east[1])
+
+
+# The lift shaft: x -2..0 between z 0 and -1.6 inside its walls, lined with
+# 1 cm of bare cement (the basement's finish); a pit 1.2 m deep under the basement doorway.
+SHAFT_LINING = 0.01
+PIT_DEPTH = 1.2
+
+
+def shaft_lining(g, y0, y1, door):
+    """Bare concrete on the inside of the lift shaft between y0 and y1, on its
+    four walls (with the landing doorway cut through the east one)."""
+    inner_w, inner_e = -2.0 + T, -T
+    box(g, "LiftLiningWest", inner_w, inner_w + SHAFT_LINING, y0, y1, 0.0, CORR_N, "lift_shaft")
+    box(g, "LiftLiningSouth", inner_w, inner_e, y0, y1, 0.0, -SHAFT_LINING, "lift_shaft")
+    box(g, "LiftLiningNorth", inner_w, inner_e, y0, y1, CORR_N + SHAFT_LINING, CORR_N, "lift_shaft")
+    openings = [(-0.3, -1.3, y0, y0 + DOOR_H)] if door else []
+    wall_z(g, "LiftLiningEast", 0.0, CORR_N, y0, y1, inner_e - SHAFT_LINING, inner_e, openings, "lift_shaft")
 
 
 ramps = []      # (name, lane, start_z, dir, base_y, risers)
@@ -335,15 +355,21 @@ for n in STOREYS:
     if n < 4:
         box(g, "MidWall", LANE_A[1], LANE_B[0], y, top, LANDING_Z, MID_Z0, core)
 
-    # Lift shaft (x -2..0), grill gate in each doorway, car parked on floor 3.
+    # Lift shaft (x -2..0): its walls, bare concrete inside, and under the
+    # basement the pit. The gates, the car and what moves it are placed
+    # further down ("The lift").
     box(g, "LiftShaftWest", -2.0, -2.0 + T, y, top, 0.2, CORR_N - T, core)
     box(g, "LiftShaftSouth", -2.0, -T, y, top, 0.0, 0.2, core)
     box(g, "LiftShaftNorth", -2.0, -T, y, top, CORR_N, CORR_N - T, core)
-    box(g, "LiftGrill", -0.13, -0.07, y, y + DOOR_H, -0.3, -1.3, "prop")
-    if n == 3:
-        box(g, "LiftCarFloor", -1.8, -T, y - 0.1, y, 0.0, CORR_N, "prop")
-        box(g, "LiftCarBack", -1.8, -1.7, y, y + 2.3, 0.0, CORR_N, "prop")
-        box(g, "LiftCarRoof", -1.8, -T, y + 2.3, y + 2.4, 0.0, CORR_N, "prop")
+    shaft_lining(g, y, top, door=True)
+    if n == -1:
+        pit = y - PIT_DEPTH
+        box(g, "LiftPitWest", -2.0, -2.0 + T, pit - SLAB, y, 0.2, CORR_N - T, "lift_shaft")
+        box(g, "LiftPitSouth", -2.0 + T, 0.0, pit - SLAB, y, 0.0, 0.2, "lift_shaft")
+        box(g, "LiftPitNorth", -2.0 + T, 0.0, pit - SLAB, y, CORR_N, CORR_N - T, "lift_shaft")
+        box(g, "LiftPitEast", -T, 0.0, pit - SLAB, y - SLAB, 0.0, CORR_N, "lift_shaft")
+        box(g, "LiftPitFloor", -2.0 + T, -T, pit - SLAB, pit, 0.0, CORR_N, "basement_floor")
+        shaft_lining(g, pit, y, door=False)
 
     # Stairs up from this storey (not above the 4th floor).
     if n < 4:
@@ -358,7 +384,9 @@ for n in STOREYS:
                 MID_Z0 + (j - 1) * RUN, MID_Z0 + j * RUN, "stair")
         ramps.append((f"Ramp_{tag}_A", LANE_A, LANDING_Z, -1, y, FLIGHT1_STEPS + 1))
         ramps.append((f"Ramp_{tag}_B", LANE_B, MID_Z0, 1, y + 1.6, FLIGHT2_STEPS + 1))
-    labels.append(({-1: "B", 0: "G"}.get(n, str(n)), (0.01, y + 2.45, -0.8), math.pi / 2, 96))
+    # The painted floor number, beside the lift gate at eye level (the floor
+    # dial is over the doorway).
+    labels.append(({-1: "B", 0: "G"}.get(n, str(n)), (0.01, y + 1.75, -0.12), math.pi / 2, 64))
 
     # Corridor storeys: corridor walls, flat doors, facades.
     if n in CORRIDOR_STOREYS:
@@ -434,12 +462,10 @@ for n in STOREYS:
         box(g, "WestFacade", -T, 0.0, y, top, 0.2, SOUTH_FACADE, "lobby_wall" if n == 0 else "wall")
         box(g, "EastFacade", END_X, END_X + T, y, top, 0.2, SOUTH_FACADE, "flat_wall" if n == 3 else "wall")
 
-    # Ground floor lobby: security desk and chair by the entrance.
+    # Ground floor lobby. Its watchman's desk and chair are kit pieces (CC0
+    # Poly Haven, clutter kit): see "Ground floor" under the clutter below.
     if n == 0:
         box(g, "LobbyEastWall", 9.0, 9.0 + T, y, top, 0.2, SOUTH_FACADE, "lobby_wall")
-        box(g, "SecurityDesk", 5.6, 7.0, y, y + 0.75, 7.4, 6.7, "prop")
-        box(g, "SecurityChairSeat", 6.1, 6.55, y, y + 0.45, 6.35, 5.9, "prop")
-        box(g, "SecurityChairBack", 6.1, 6.55, y + 0.45, y + 0.95, 5.95, 5.9, "prop")
 
     # Apartment 307 interior: party wall, partition with doorway. Its
     # furniture is the interior kit (FURNITURE_307 below), not greybox.
@@ -641,6 +667,12 @@ stack("G_Carton2", "Carton", "G_Carton1", 0.3, e=9.0, s=SOUTH_FACADE)
 against("G_Crate", "Crate_Plastic", 0.0, -0.08, x=8.1, s=SOUTH_FACADE)
 against("G_Pot1", "Pot_Clay", 0.0, 0.0, x=2.6, s=SOUTH_FACADE)                          # either side of the entrance
 against("G_Pot2", "Pot_Clay", 0.0, 0.7, x=5.3, s=SOUTH_FACADE)
+# The watchman's post just inside the entrance, where the grey desk stood
+# (owner, 3 Dec 2026: a wooden table and chair, CC0). Nobody at it ("Some
+# security..."): the chair is pushed back from the table and half turned
+# toward the way in, as if he got up and went.
+against("G_Desk", "Table_Wooden", 0.0, math.pi, x=6.3, z=7.05)
+against("G_DeskChair", "Chair_Wooden", 0.0, -0.45, x=6.45, z=6.1)
 
 # 1st floor: lived-in. Shoe racks and pots by the doors, a gas cylinder waiting
 # to be collected, someone's chair outside 108.
@@ -706,6 +738,161 @@ for name, piece, (x, y, z), yaw in clutter:
     tail.append("\n".join([
         f'[node name="{name}" parent="Clutter" instance=ExtResource("{model}")]',
         f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+
+# --- The lift ---------------------------------------------------------------------
+# An old collapsible-gate lift (owner, 3 Dec 2026; kit:
+# tools/blender/build_lift_kit.py). In every landing doorway a steel frame and a
+# closed collapsible gate (props/lift/lift_gate.tscn), a floor dial over it
+# (props/lift/floor_dial.tscn). The car waits at the 3rd floor (script, Scene 4),
+# its own gate shut; every dial points there. In the shaft: the car's and the
+# counterweight's guide rails, the ropes, the counterweight (low in the shaft,
+# as the car is high), and the buffers in the pit. Every gate stays shut, so
+# nothing in the shaft can be reached and none of it collides.
+LIFT_STOREY = 3                                 # where the car waits
+SHAFT_Z = -0.8                                  # middle of the doorways and of the car
+CAR_FRONT_X, CAR_DEPTH = -0.23, 1.27            # the car's sill edge (3 cm from the wall), its depth
+CAR_X = CAR_FRONT_X - CAR_DEPTH / 2             # -0.865: the car's middle: its rails, ropes, buffer
+CAR_HITCH = 2.52                                # top of the car's rope hitch, over its floor
+SHAFT_INNER = (-2.0 + T + SHAFT_LINING, -SHAFT_LINING, CORR_N + SHAFT_LINING)   # west x, south z, north z
+PIT_FLOOR = -STOREY - PIT_DEPTH                 # -4.2
+SHAFT_TOP = 15.0 - SLAB                         # 14.8: under the roof
+CW_FRONT_X, CW_X = -1.56, -1.64                 # counterweight: front face, middle of its depth
+CW_FOOT, CW_HITCH = 0.3, 2.35                   # its foot with the car at the 3rd floor; hitch over its foot
+CW_RAIL_Z = (-1.2, -0.4)
+DIAL_Y = 2.33                                   # the dial's axis over the landing floor
+GATE = ext_id("PackedScene", "res://props/lift/lift_gate.tscn")
+DIAL = ext_id("PackedScene", "res://props/lift/floor_dial.tscn")
+FLOOR_MARK = {-1: "B", 0: "G"}
+
+
+def lift_piece(name, piece, pos, yaw, scale_y=1.0):
+    model = ext_id("PackedScene", f"res://assets/models/lift/{piece}.glb")
+    props = [f"position = {v3(*pos)}", f"rotation = Vector3(0, {yaw:.6f}, 0)"]
+    if scale_y != 1.0:
+        props.append(f"scale = Vector3(1, {scale_y:.4g}, 1)")
+    tail.append("\n".join([f'[node name="{name}" parent="Lift/Shaft" instance=ExtResource("{model}")]', *props, ""]))
+
+
+tail.append('[node name="Lift" type="Node3D" parent="."]\n')
+tail.append('[node name="Gates" type="Node3D" parent="Lift"]\n')
+tail.append('[node name="Dials" type="Node3D" parent="Lift"]\n')
+tail.append('[node name="Shaft" type="Node3D" parent="Lift"]\n')
+for n in STOREYS:
+    y = n * STOREY
+    tag = {-1: "Basement", 0: "Ground"}.get(n, f"Floor{n}")
+    props = [f"position = {v3(0.0, y, SHAFT_Z)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)"]
+    if n == LIFT_STOREY:
+        props.append(f"tried_lines = {line_array('lift3_0')}")
+    tail.append("\n".join([f'[node name="Gate_{tag}" parent="Lift/Gates" instance=ExtResource("{GATE}")]', *props, ""]))
+    tail.append("\n".join([
+        f'[node name="Dial_{tag}" parent="Lift/Dials" instance=ExtResource("{DIAL}")]',
+        f"position = {v3(0.0, y + DIAL_Y, SHAFT_Z)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)",
+        f'showing = "{FLOOR_MARK.get(LIFT_STOREY, str(LIFT_STOREY))}"', ""]))
+car_y = LIFT_STOREY * STOREY
+lift_piece("Car", "Lift_Car", (CAR_FRONT_X, car_y, SHAFT_Z), math.pi / 2)
+lift_piece("CarRailSouth", "Lift_Rail", (CAR_X, PIT_FLOOR, SHAFT_INNER[1]), math.pi)
+lift_piece("CarRailNorth", "Lift_Rail", (CAR_X, PIT_FLOOR, SHAFT_INNER[2]), 0.0)
+for i, z in enumerate(CW_RAIL_Z):
+    lift_piece(f"CounterweightRail{'NS'[i]}", "Lift_Rail", (SHAFT_INNER[0], PIT_FLOOR, z), math.pi / 2)
+lift_piece("Counterweight", "Lift_Counterweight", (CW_FRONT_X, CW_FOOT, SHAFT_Z), math.pi / 2)
+lift_piece("CarRopes", "Lift_Ropes", (CAR_X, car_y + CAR_HITCH, SHAFT_Z), math.pi / 2,
+           SHAFT_TOP - (car_y + CAR_HITCH))
+lift_piece("CounterweightRopes", "Lift_Ropes", (CW_X, CW_FOOT + CW_HITCH, SHAFT_Z), math.pi / 2,
+           SHAFT_TOP - (CW_FOOT + CW_HITCH))
+lift_piece("CarBuffer", "Lift_Buffer", (CAR_X, PIT_FLOOR, SHAFT_Z), 0.0)
+lift_piece("CounterweightBuffer", "Lift_Buffer", (CW_X, PIT_FLOOR, SHAFT_Z), 0.0)
+
+# --- The blood trail ---------------------------------------------------------------
+# Scene 4 of the script: leaving 307, "his flashlight catches a dark red smear on
+# the floor. He follows the blood trail toward the elevator." Owner, 3 Dec 2026:
+# restrained (a drag smear with drips beside it, drying darker at its edges,
+# one smudged hand mark), and it ends at the closed 3rd-floor lift gate: under
+# it, across the car's floor to a smudged patch, and a hand mark on the car's
+# own gate.
+# When (owner, 3 Dec 2026, replacing "there from the start"): NOT there on the
+# way in. It appears once he leaves 307 with the necklace: the trigger
+# Leaving307 in the doorway (needs has_necklace) sets blood_trail_revealed, and
+# the Blood node (FlagReveal) shows the marks while the phone torch stutters,
+# so they do not pop in under a steady beam.
+# [Whose blood it is, and what the lift hides: undecided. Nothing here says.]
+# Decals (textures: tools/textures/make_blood_decals.py) along BLOOD_ROUTE: it
+# leaves the corridor's south side just outside 307's door, keeps to the free
+# middle of the corridor (the clutter stays within 0.47 m of the walls), and
+# crosses the landing to the gate.
+BLOOD_Y = LIFT_STOREY * STOREY
+BLOOD_ROUTE = [(25.55, -0.22), (24.3, -0.62), (21.5, -0.85), (18.0, -0.78), (15.0, -0.88), (11.0, -0.75),
+               (7.0, -0.85), (3.5, -0.8), (1.2, -0.8), (0.0, -0.8), (CAR_FRONT_X, -0.8), (-0.9, -0.95),
+               (-1.25, -1.1)]
+# (decal texture, start and end along the route in metres, strength): smears
+# between the two points, drop clusters (one point) and the patch at the end.
+BLOOD_MARKS = [
+    ("smear_1", 0.0, 1.6, 1.0), ("smear_4", 1.35, 2.95, 0.95), ("drops_2", 3.3, None, 0.9),
+    ("smear_2", 3.6, 5.2, 0.85), ("drops_1", 5.9, None, 0.8), ("drops_3", 6.8, None, 0.8),
+    ("smear_3", 7.4, 8.8, 0.7), ("drops_2", 9.7, None, 0.75), ("smear_1", 10.4, 12.0, 0.65),
+    ("drops_1", 12.9, None, 0.7), ("drops_3", 14.0, None, 0.7), ("smear_4", 14.6, 16.2, 0.7),
+    ("drops_2", 17.2, None, 0.75), ("smear_2", 17.9, 19.5, 0.75), ("drops_3", 20.4, None, 0.8),
+    ("smear_3", 21.0, 22.5, 0.8), ("smear_1", 22.25, 23.85, 0.9), ("smear_4", 23.6, 25.2, 0.95),
+    ("smear_2", 24.95, 26.6, 1.0), ("patch_1", 26.85, None, 1.0),
+]
+# Smears that follow one another overlap by 25 cm, so a run reads as one mark
+# (each tile fades out only over its last 6 cm); a gap is a lift-off or drops.
+SMEAR_WIDTH, DROPS_SIZE, PATCH_SIZE = 0.4, 0.3, 0.55
+DECAL_DEPTH = 0.1          # the box a floor decal projects through: 5 cm either side of the floor
+# The hand mark on the car's gate: in its depth (x), 1.05 m up, left of the
+# gate's middle as you face it from the landing; slid down, so it projects
+# toward the car (-X) and its texture's +u runs down. 36 cm: the hand and
+# its slide.
+HAND = ("hand_1", (CAR_FRONT_X - 0.06, BLOOD_Y + 1.05, SHAFT_Z + 0.14), 0.36, 1.0)
+
+
+def route_point(dist):
+    """Point (x, z) and direction (dx, dz) at `dist` metres along BLOOD_ROUTE."""
+    left = dist
+    for (x0, z0), (x1, z1) in zip(BLOOD_ROUTE, BLOOD_ROUTE[1:]):
+        length = math.hypot(x1 - x0, z1 - z0)
+        if left <= length or (x1, z1) == BLOOD_ROUTE[-1]:
+            t = min(left / length, 1.0)
+            return (x0 + t * (x1 - x0), z0 + t * (z1 - z0)), ((x1 - x0) / length, (z1 - z0) / length)
+        left -= length
+    raise AssertionError("past the end of the route")
+
+
+def blood_decal(name, tex, pos, rotation, size, strength, normal_fade):
+    ids = {k: ext_id("Texture2D", f"res://assets/textures/blood/blood_{tex}_{k}.png")
+           for k in ("albedo", "normal", "orm")}
+    tail.append("\n".join([
+        f'[node name="{name}" type="Decal" parent="Blood"]',
+        f"position = Vector3({pos[0]:.4f}, {pos[1]:.4f}, {pos[2]:.4f})",
+        f"rotation = Vector3({rotation[0]:.6f}, {rotation[1]:.6f}, {rotation[2]:.6f})",
+        f"size = Vector3({size[0]:.4f}, {size[1]:.4f}, {size[2]:.4f})",
+        f'texture_albedo = ExtResource("{ids["albedo"]}")',
+        f'texture_normal = ExtResource("{ids["normal"]}")',
+        f'texture_orm = ExtResource("{ids["orm"]}")',
+        f"modulate = Color(1, 1, 1, {strength:g})",
+        f"normal_fade = {normal_fade:g}", ""]))
+
+
+REVEAL = ext_id("Script", "res://story/flag_reveal.gd")
+BLOOD_FLICKER, BLOOD_REVEAL_DELAY = 0.9, 0.35   # seconds: the marks appear mid-stutter
+tail.append("\n".join([
+    '[node name="Blood" type="Node3D" parent="."]', f'script = ExtResource("{REVEAL}")',
+    'reveal_flag = &"blood_trail_revealed"', f"flicker_seconds = {BLOOD_FLICKER:g}",
+    f"reveal_delay = {BLOOD_REVEAL_DELAY:g}", "", ""]))
+for i, (tex, s0, s1, strength) in enumerate(BLOOD_MARKS, start=1):
+    if s1 is None:
+        (x, z), (dx, dz) = route_point(s0)
+        size = PATCH_SIZE if tex.startswith("patch") else DROPS_SIZE
+        blood_decal(f"Mark{i:02d}", tex, (x, BLOOD_Y, z), (0.0, math.atan2(-dz, dx), 0.0),
+                    (size, DECAL_DEPTH, size), strength, 0.5)
+        continue
+    (xa, za), _ = route_point(s0)
+    (xb, zb), _ = route_point(s1)
+    length = math.hypot(xb - xa, zb - za)
+    # Texture +x (the way it was dragged) points along the route, toward the lift.
+    blood_decal(f"Mark{i:02d}", tex, ((xa + xb) / 2, BLOOD_Y, (za + zb) / 2),
+                (0.0, math.atan2(-(zb - za), xb - xa), 0.0), (length, DECAL_DEPTH, SMEAR_WIDTH), strength, 0.5)
+tex, pos, size, strength = HAND
+blood_decal("HandMark", tex, pos, (0.0, 0.0, -math.pi / 2), (size, 0.07, size), strength, 0.3)
 
 # Framed photographs (props/decor/framed_photo.tscn): old studio portraits,
 # faded, the faces gone. [Placeholder art: generated silhouettes,
@@ -1477,6 +1664,14 @@ trigger("Scream", (1.5, 7.6 + 1.2, (MID_Z0 + MID_Z1) / 2), (3.0, 2.4, 1.4), [
 trigger("DoorSounds307", (24.0, 10.2, -0.8), (5.0, 2.4, 1.6), [
     'required_flags = Array[StringName]([&"heard_puja_scream"])',
     'blocking_flags = Array[StringName]([&"door_307_breached"])', f"lines = {line_array('door_0')}"])
+# Scene 4 begins as he steps out of 307 with the necklace: the blood trail
+# appears (see "The blood trail"). The box lies in the corridor just outside
+# 307's door (x 25..26; the wall is z 0..0.2), 0.2 m clear of the wall, so the
+# player's 0.3 m capsule reaches it only once he is through the doorway
+# (centre at z ~0.1). On the way in has_necklace is not set yet: nothing.
+trigger("Leaving307", (25.5, 9.0 + 1.2, -0.45), (1.2, 2.4, 0.5), [
+    'required_flags = Array[StringName]([&"has_necklace"])',
+    'set_flags = Array[StringName]([&"blood_trail_revealed"])'])
 
 
 # Dialogue sub-resources.

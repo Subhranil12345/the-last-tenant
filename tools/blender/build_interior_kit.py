@@ -111,6 +111,7 @@ CLUTTER_PIECES = {
     "Cement_Bag": ("floor", "box"),
     "Chair_Wooden": ("floor", "hulls"),
     "Chair_Wooden_Fallen": ("floor", "hulls"),      # the same chair, knocked over backwards (SUBSETS, TILTS)
+    "Table_Wooden": ("floor", "hulls"),             # the lobby watchman's desk
 }
 # Household: furniture collides through hulls of its parts (the seat of a
 # sofa stays open between its arms, a shelf's boards stay shelves). The photo

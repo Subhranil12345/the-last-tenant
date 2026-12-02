@@ -67,6 +67,7 @@ func _ready() -> void:
 	_camera_rest_position = camera.position
 	_shake_noise.frequency = 0.5
 	Events.camera_shake_requested.connect(add_trauma)
+	Events.flashlight_flicker_requested.connect(flashlight.flicker)
 	footstep.connect(_play_footstep)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

@@ -98,6 +98,9 @@ CLUTTER_MODELS = {
     "Water_Can": ("plastic_jerrycan", "1k"),
     "Cement_Bag": ("cement_bag", "1k"),
     "Chair_Wooden": ("painted_wooden_chair_01", "1k"),
+    # The watchman's desk in the lobby (owner, 3 Dec 2026: a wooden table and
+    # the painted chair instead of the grey boxes).
+    "Table_Wooden": ("wooden_table_02", "1k"),
 }
 # Household things for the flats the player may walk into besides 307 (the
 # optional flats, docs/interior_expansion_plan.md): what a family leaves

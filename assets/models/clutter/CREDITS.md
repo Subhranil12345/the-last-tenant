@@ -21,3 +21,4 @@ commercial use, no attribution required. Built into kit pieces by
 | `Water_Can` | [Plastic Jerrycan](https://polyhaven.com/a/plastic_jerrycan) | Ulan Cabanilla | `plastic_jerrycan` |
 | `Cement_Bag` | [Cement Bag](https://polyhaven.com/a/cement_bag) | PierreB3D | `cement_bag` |
 | `Chair_Wooden` | [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen | `painted_wooden_chair_01` |
+| `Table_Wooden` | [Wooden Table 02](https://polyhaven.com/a/wooden_table_02) | Serhii Khromov | `wooden_table_02` |

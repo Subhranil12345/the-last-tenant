@@ -4,7 +4,8 @@ extends TestSuite
 ## lights, the common-area clutter, the corridor finishes, the optional flats
 ## (shell, what stands in them, the thing to look at in each, and the doors of
 ## the two that open only once the story is done with 307), the padlocked
-## doors, and the Scene 1-3 story chain.
+## doors, the lift (gates, dials, the closed shaft and what stands in it), the
+## blood trail of Scene 4, and the Scene 1-3 story chain.
 ##
 ##   Godot_console.exe --headless --path . res://tests/building_test.tscn
 
@@ -38,10 +39,13 @@ func _ready() -> void:
 	_test_optional_flats()
 	_test_optional_flat_dressing()
 	_test_padlocked_doors()
+	_test_lift()
+	_test_blood_trail()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
 	await _test_every_flight()
 	await _test_upper_gate_blocks()
+	await _test_lift_gate_blocks()
 	await _test_optional_flat_walks()
 	await _test_optional_flat_finds()
 
@@ -615,6 +619,51 @@ func _test_story_chain() -> void:
 			stuck.append("%s (%s, %.1f degrees, '%s')" % [number, "locked" if freed.locked else "unlocked", ajar_by, freed.interactable.prompt])
 	check(stuck.is_empty() and later.size() == 2,
 		"once the necklace is found, %s are unlocked and stand ajar, to be pushed open" % flats_named, "; ".join(stuck))
+	await _test_blood_trail_appears()
+
+
+## Scene 4 (owner, 3 Dec 2026): the blood trail is not there until he leaves
+## 307 with the necklace. Walked out of the front room with real input.
+func _test_blood_trail_appears() -> void:
+	var blood := _level.get_node("Building/Blood") as FlagReveal
+	check(GameState.has_flag(StoryFlags.HAS_NECKLACE) and not blood.visible
+		and not GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED),
+		"with the necklace in hand but still inside 307, there is no blood trail yet")
+	var flickers: Array[float] = []
+	var on_flicker := func(duration: float) -> void: flickers.append(duration)
+	Events.flashlight_flicker_requested.connect(on_flicker)
+	var at_flag := {}   # the state the instant blood_trail_revealed is set
+	var on_flag := func(flag: StringName, value: bool) -> void:
+		if flag == StoryFlags.BLOOD_TRAIL_REVEALED and value:
+			at_flag["shown"] = blood.visible   # mutate: a lambda can't reassign a captured local
+			at_flag["z"] = _player.global_position.z
+	GameState.flag_changed.connect(on_flag)
+	_player.flashlight.set_on(true, false)
+	await _teleport(Vector3(25.5, 9.02, 1.3), 0.0)   # 307's front room, facing the door (-Z)
+	Input.action_press(&"move_forward")
+	var deadline := Time.get_ticks_msec() + 8000
+	while _player.global_position.z > -0.6 and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+	Input.action_release(&"move_forward")
+	var revealed_at := _player.global_position
+	await frames(2)
+	check(GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED) and revealed_at.z <= -0.6,
+		"stepping out of 307 into the corridor sets blood_trail_revealed (player at z %.2f)" % revealed_at.z)
+	GameState.flag_changed.disconnect(on_flag)
+	check(flickers.size() == 1 and is_equal_approx(flickers[0], blood.flicker_seconds) and at_flag.get("shown") == false
+		and float(at_flag.get("z", 9.0)) < 0.2,
+		"it fires as he steps through the doorway (z %.2f): the torch is asked to stutter (%s s) and the trail is not shown yet at that instant"
+			% [float(at_flag.get("z", 9.0)), str(flickers)])
+	await seconds(blood.reveal_delay + 0.15)
+	var hand := blood.get_node("HandMark") as Decal
+	check(blood.visible and blood.is_revealed and hand.is_visible_in_tree() and _player.flashlight._is_flickering,
+		"a moment later, while the torch is still stuttering, the whole trail and the hand mark are there")
+	Events.flashlight_flicker_requested.disconnect(on_flicker)
+	var settle_by := Time.get_ticks_msec() + 3000   # flicker() counts wall-clock time, not the 3x test clock
+	while _player.flashlight._is_flickering and Time.get_ticks_msec() < settle_by:
+		await frames(1)
+	check(not _player.flashlight._is_flickering and is_equal_approx(_player.flashlight.light_energy, _player.flashlight.on_energy),
+		"the torch settles back to full brightness")
 
 
 ## Walks up every flight from the basement to the 3rd floor and checks the
@@ -1693,6 +1742,250 @@ func _test_padlocked_doors() -> void:
 		"; ".join(wrong))
 	check(misplaced.is_empty(), "each padlock hangs on the corridor face of its door's panel, about 1.25 m up, its bolt shot past the latch edge; no collision, and the door says 'Padlocked' before it is tried",
 		"; ".join(misplaced.slice(0, 4)))
+
+
+# --- The lift and the blood trail (owner, 3 Dec 2026) -------------------------
+
+const LIFT_TAGS := {-1: "Basement", 0: "Ground", 1: "Floor1", 2: "Floor2", 3: "Floor3", 4: "Floor4"}
+const LIFT_DOOR_Z := -0.8                  # the shaft's doorway: 1.0 m wide, through the wall x 0 .. -0.2
+const LIFT_GATE_FACE := -0.074             # the closed gate's landing face (x), its latch 74 mm into the wall
+const LIFT_GATE_BACK := -0.126             # and its shaft side
+## Inside faces of the shaft: west, east x; south, north z; pit floor and the roof's underside.
+const SHAFT := {"west": -1.79, "east": -0.21, "south": -0.01, "north": -1.59, "pit": -4.2, "top": 14.8}
+const LIFT_CAR_STOREY := 3                 # the car stands at the 3rd floor, its gate shut
+
+
+## Every landing has a collapsible gate in its lift doorway and a dial over it
+## pointing at 3; the shaft behind is closed on every side, top and bottom; the
+## car, its rails, ropes and counterweight stand inside it.
+func _test_lift() -> void:
+	var gates := _level.get_node_or_null("Building/Lift/Gates")
+	var dials := _level.get_node_or_null("Building/Lift/Dials")
+	var wrong: PackedStringArray = []
+	for storey: int in LIFT_TAGS:
+		var y := storey * 3.0
+		var gate := (gates.get_node_or_null("Gate_%s" % LIFT_TAGS[storey]) if gates else null) as LiftGate
+		var dial := (dials.get_node_or_null("Dial_%s" % LIFT_TAGS[storey]) if dials else null) as FloorDial
+		if gate == null or dial == null:
+			wrong.append("%s: %s" % [LIFT_TAGS[storey], "no gate" if gate == null else "no dial"])
+			continue
+		if not gate.global_position.is_equal_approx(Vector3(0.0, y, LIFT_DOOR_Z)):
+			wrong.append("gate %s at %s" % [LIFT_TAGS[storey], _round(gate.global_position)])
+		var needle := (dial.get_node("Needle") as Node3D).rotation.z
+		if dial.showing != "3" or not is_equal_approx(needle, FloorDial.needle_angle("3")) or dial.global_position.y < y + 2.16:
+			wrong.append("dial %s shows '%s' (needle %.1f deg), %.2f m up" % [LIFT_TAGS[storey], dial.showing,
+				rad_to_deg(needle), dial.global_position.y - y])
+	check(wrong.is_empty(), "every landing, basement to 4th floor, has its lift gate in the doorway and a dial over it that points at 3",
+		"; ".join(wrong))
+	if gates == null:
+		return
+
+	# The gate fills the doorway: rays from the landing stop on its face, over
+	# the opening's height and width (its collider is its own bounding box).
+	var open: PackedStringArray = []
+	for storey: int in LIFT_TAGS:
+		for up: float in [0.05, 0.6, 1.2, 2.05]:
+			for across: float in [-0.45, 0.0, 0.45]:
+				var hit := _hit(Vector3(0.8, storey * 3.0 + up, LIFT_DOOR_Z + across), Vector3.LEFT)
+				if absf(hit.x - LIFT_GATE_FACE) > 0.01:
+					open.append("%s %.2f up, %+.2f across: ends at x %.3f" % [LIFT_TAGS[storey], up, across, hit.x])
+	check(open.is_empty(), "each closed gate fills its doorway: from the landing, every ray ends on the gate's face, within 1 cm (72 rays)",
+		"; ".join(open.slice(0, 4)))
+
+	var floor3 := gates.get_node("Gate_Floor3") as LiftGate
+	var lines_elsewhere := 0
+	for gate: LiftGate in gates.get_children():
+		lines_elsewhere += gate.tried_lines.size() if gate != floor3 else 0
+	check(floor3.tried_lines.size() == 1 and floor3.tried_lines[0].text.begins_with("Still no power") and lines_elsewhere == 0,
+		"the 3rd-floor gate, tried, gives the script's line (Scene 4: 'Still no power...'); the others say nothing")
+
+	# The shaft is closed: from inside, every way out ends on its walls (the
+	# gate's back in a doorway), the pit floor or the roof.
+	var leaks: PackedStringArray = []
+	var ends := {"west": [Vector3.LEFT, "west"], "south": [Vector3.BACK, "south"], "north": [Vector3.FORWARD, "north"]}
+	var heights: Array[float] = [-3.6]          # the pit
+	for storey: int in LIFT_TAGS:
+		heights.append_array([storey * 3.0 + 1.0, storey * 3.0 + 2.6])   # in the doorway; above it
+	for y: float in heights:
+		var at := Vector3(-1.0, y, LIFT_DOOR_Z)
+		for side: String in ends:
+			var hit := _hit(at, ends[side][0])
+			var got := hit.x if side == "west" else hit.z
+			if absf(got - float(SHAFT[ends[side][1]])) > 0.01:
+				leaks.append("%.1f m up, %s: ends at %s" % [y, side, _round(hit)])
+		var east := _hit(at, Vector3.RIGHT).x
+		var expected: float = LIFT_GATE_BACK if y > -3.0 and fposmod(y, 3.0) < 2.1 else SHAFT.east
+		if absf(east - expected) > 0.01:
+			leaks.append("%.1f m up, east: ends at x %.3f, not %.3f" % [y, east, expected])
+	var pit := _hit(Vector3(-1.0, -3.0, LIFT_DOOR_Z), Vector3.DOWN).y
+	var roof := _hit(Vector3(-1.0, 14.0, LIFT_DOOR_Z), Vector3.UP).y
+	check(leaks.is_empty() and absf(pit - SHAFT.pit) < 0.01 and absf(roof - SHAFT.top) < 0.01,
+		"the lift shaft is closed: its walls, the gates, a pit floor 1.2 m under the basement and the roof (pit %.2f, top %.2f; %d heights)"
+			% [pit, roof, heights.size()], "; ".join(leaks.slice(0, 4)))
+
+	# What stands in the shaft: inside it, none of it colliding; the car level
+	# with the 3rd floor behind its gate, the counterweight clear of it.
+	var shaft := _level.get_node("Building/Lift/Shaft")
+	var outside: PackedStringArray = []
+	for piece: Node3D in shaft.get_children():
+		var box := _visual_aabb(piece)
+		if box.position.x < SHAFT.west - 0.005 or box.end.x > SHAFT.east + 0.005 or box.position.z < SHAFT.north - 0.005 \
+				or box.end.z > SHAFT.south + 0.005 or box.position.y < SHAFT.pit - 0.005 or box.end.y > SHAFT.top + 0.005:
+			outside.append("%s %s..%s" % [piece.name, _round(box.position), _round(box.end)])
+	check(outside.is_empty() and shaft.get_child_count() >= 9 and _body_rids(shaft).is_empty(),
+		"the car, its rails, ropes, buffers and counterweight stand inside the shaft, with no collision", "; ".join(outside))
+	var car := shaft.get_node("Car") as Node3D
+	var car_box := _visual_aabb(car)
+	var weight_box := _visual_aabb(shaft.get_node("Counterweight"))
+	check(is_equal_approx(car.global_position.y, LIFT_CAR_STOREY * 3.0) and car_box.end.x < SHAFT.east - 0.01
+		and car_box.position.z > SHAFT.north + 0.03 and car_box.end.z < SHAFT.south - 0.03 and car_box.position.x > SHAFT.west + 0.2
+		and not car_box.intersects(weight_box),
+		"the car stands level with the 3rd floor, %.2f m behind the gate, 3 cm or more clear of the shaft's sides; the counterweight behind it"
+			% (LIFT_GATE_BACK - car_box.end.x))
+
+
+## The blood trail (Scene 4; owner, 3 Dec 2026): always there, from the start,
+## restrained. It leaves the corridor just outside 307's door, keeps on along
+## the corridor's middle to the lift, runs under the closed 3rd-floor gate and
+## across the car's floor; one hand mark on the car's gate. Only on the 3rd floor.
+func _test_blood_trail() -> void:
+	var blood := _level.get_node_or_null("Building/Blood")
+	check(blood != null, "there is a blood trail")
+	if blood == null:
+		return
+	var marks: Array[Decal] = []
+	var hand: Decal
+	var problems: PackedStringArray = []
+	for node: Node in blood.get_children():
+		var decal := node as Decal
+		if decal == null:
+			continue
+		if decal.name == &"HandMark":
+			hand = decal
+		else:
+			marks.append(decal)
+		for texture: Texture2D in [decal.texture_albedo, decal.texture_normal, decal.texture_orm]:
+			if texture == null or not texture.resource_path.begins_with("res://assets/textures/blood/"):
+				problems.append("%s: texture %s" % [decal.name, texture.resource_path if texture else "missing"])
+		if not decal.visible or decal.modulate.a < 0.5:
+			problems.append("%s switched off or faint" % decal.name)
+	check(problems.is_empty() and marks.size() >= 15 and hand != null,
+		"the trail has %d marks and the hand mark, each with its blood texture" % marks.size(),
+		"; ".join(problems.slice(0, 4)))
+	# Owner, 3 Dec 2026: not there on the way in; it appears once he leaves 307
+	# with the necklace (trigger Leaving307 -> blood_trail_revealed).
+	var reveal := blood as FlagReveal
+	check(reveal != null and reveal.reveal_flag == StoryFlags.BLOOD_TRAIL_REVEALED and not blood.visible
+		and not reveal.is_revealed and reveal.flicker_seconds > reveal.reveal_delay and reveal.reveal_delay > 0.0,
+		"on the way in the whole trail (hand mark included) is hidden, waiting for blood_trail_revealed; it will appear mid torch-flicker")
+	var leaving := _level.get_node_or_null("Building/Triggers/Leaving307") as StoryTrigger
+	var door_307 := _level.get_node("Building/Doors/Door_307") as Node3D
+	var covers_doorway := false
+	if leaving:
+		var box := (leaving.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+		var lo := leaving.global_position - box.size / 2.0
+		var hi := leaving.global_position + box.size / 2.0
+		var mid_x := door_307.global_position.x + 0.5   # the 1 m opening runs east from the hinge
+		# In the corridor just outside the door: the capsule (r 0.3) reaches it
+		# only once the player's centre is through the doorway (z < 0.2).
+		covers_doorway = lo.x < mid_x - 0.45 and hi.x > mid_x + 0.45 and lo.z < -0.5 and hi.z <= -0.1 and hi.z > -0.3 \
+			and lo.y <= 9.1 and hi.y > 10.5
+	check(leaving != null and covers_doorway and leaving.one_shot
+		and leaving.required_flags == [StoryFlags.HAS_NECKLACE] and leaving.set_flags == [StoryFlags.BLOOD_TRAIL_REVEALED],
+		"a one-shot trigger just outside 307's door, reached only once through the doorway: it sets blood_trail_revealed, and only once the necklace is found")
+	if marks.is_empty() or hand == null:
+		return
+
+	# Each mark lies on the 3rd floor, projecting straight down onto it: the
+	# corridor, landing and doorway (the building's floor), or the car's floor.
+	var floor_y := LIFT_CAR_STOREY * 3.0
+	var car_box := _visual_aabb(_level.get_node("Building/Lift/Shaft/Car"))
+	var off_floor: PackedStringArray = []
+	for mark: Decal in marks:
+		var at := mark.global_position
+		var flat := mark.global_basis.y.normalized().dot(Vector3.UP) > 0.999
+		var through := absf(at.y - floor_y) < mark.size.y / 2.0 - 0.01
+		var surface := _hit_shell(at + Vector3(0.0, 0.04, 0.0), Vector3.DOWN).y if at.x > SHAFT.east else floor_y
+		var in_car := at.x < car_box.end.x and at.x > car_box.position.x and at.z > car_box.position.z and at.z < car_box.end.z
+		if not flat or not through or absf(surface - floor_y) > 0.01 or (at.x <= SHAFT.east and not in_car):
+			off_floor.append("%s at %s" % [mark.name, _round(at)])
+	check(off_floor.is_empty(), "every mark lies flat on the 3rd floor's corridor, landing or car floor, its box through the surface",
+		"; ".join(off_floor.slice(0, 4)))
+
+	# Where it runs: from 307's doorway to the back of the car, no gap over 1 m
+	# (drops between the smears), never inside a flat. Swept in 5 cm steps along
+	# x, across the corridor's width.
+	var door := _level.get_node("Building/Doors/Door_307") as Node3D
+	var gaps: Array[float] = []
+	var gap := 0.0
+	var east_end := -INF
+	var west_end := INF
+	var x := door.global_position.x + 1.5
+	while x > -1.7:
+		var covered := false
+		for step in 16:
+			if _covers_any(marks, Vector3(x, floor_y, 0.0 - step * 0.1)):
+				covered = true
+				break
+		if covered:
+			if gap > 0.0:
+				gaps.append(gap)
+			gap = 0.0
+			east_end = maxf(east_end, x)
+			west_end = minf(west_end, x)
+		elif east_end > -INF:
+			gap += 0.05
+		x -= 0.05
+	var widest: float = gaps.max() if not gaps.is_empty() else 0.0
+	var in_flat := 0
+	for mark: Decal in marks:
+		in_flat += 1 if mark.global_position.z + mark.size.z / 2.0 > 0.0 else 0
+	var door_span := Vector2(door.global_position.x, door.global_position.x + 0.9)   # its panel runs east from the hinge
+	check(east_end > door_span.x and east_end < door_span.y + 0.3 and west_end < car_box.position.x + 0.5 and widest < 1.0
+		and in_flat == 0,
+		"the trail starts at 307's doorway (x %.2f) and runs to the back of the car (x %.2f), no gap wider than 1 m (%.2f), never in a flat"
+			% [east_end, west_end, widest])
+	var under_gate := true
+	for gx: float in [0.1, LIFT_GATE_FACE, LIFT_GATE_BACK, SHAFT.east, car_box.end.x - 0.05, car_box.end.x - 0.4]:
+		var crossed := false
+		for dz in 5:
+			crossed = crossed or _covers_any(marks, Vector3(gx, floor_y, LIFT_DOOR_Z - 0.2 + dz * 0.1))
+		under_gate = under_gate and crossed
+	check(under_gate, "the smear runs under the closed gate, over the sill and onto the car's floor")
+
+	# The hand mark: on the car's own gate (4 to 8 cm behind the car's front),
+	# projecting into the car, at hand height, inside the doorway.
+	var into_car := -hand.global_basis.y.normalized()
+	var at_hand := hand.global_position
+	var depth := hand.size.y / 2.0
+	var on_gate := at_hand.x + depth > car_box.end.x - 0.04 and at_hand.x - depth < car_box.end.x - 0.08
+	check(into_car.dot(Vector3.LEFT) > 0.999 and on_gate and at_hand.y > floor_y + 0.7 and at_hand.y < floor_y + 1.5
+		and absf(at_hand.z - LIFT_DOOR_Z) < 0.4,
+		"one smudged hand mark on the car's gate, %.2f m up, seen through the landing gate" % (at_hand.y - floor_y))
+
+
+## True if `point` lies in the box of any of `decals` (what each one projects through).
+func _covers_any(decals: Array[Decal], point: Vector3) -> bool:
+	for decal: Decal in decals:
+		var local := decal.global_transform.affine_inverse() * point
+		if absf(local.x) <= decal.size.x / 2.0 and absf(local.z) <= decal.size.z / 2.0 and absf(local.y) <= decal.size.y / 2.0:
+			return true
+	return false
+
+
+## The 3rd-floor gate: aimed at from the landing it offers to be opened; walked
+## into, it holds.
+func _test_lift_gate_blocks() -> void:
+	var gate := _level.get_node_or_null("Building/Lift/Gates/Gate_Floor3") as LiftGate
+	await _teleport(Vector3(1.3, 9.02, LIFT_DOOR_Z), PI / 2.0)   # on the landing, facing the gate (-X)
+	await frames(3)
+	check(gate != null and _player.interactor.current == gate.get_node("Interactable"),
+		"on the 3rd-floor landing, facing the lift, the gate is what the player can interact with")
+	Input.action_press(&"move_forward")
+	await seconds(2.0)
+	Input.action_release(&"move_forward")
+	var x := _player.global_position.x
+	check(x > LIFT_GATE_FACE and x < LIFT_GATE_FACE + 0.45, "walked into, the closed lift gate holds (player at x %.2f)" % x)
 
 
 ## Sweeps the player's capsule along a polyline of floor points (10 cm steps,

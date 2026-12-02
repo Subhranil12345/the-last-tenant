@@ -56,13 +56,14 @@
 				"chrome",
 				"engine_alloy",
 				"vehicle_black_matte",
+				"vehicle_paint_red",
 				"lamp_off_glass",
+				"lamp_indicator_amber",
 				"vehicle_seat_black",
 				"lamp_tail_red",
-				"number_plate_blank",
-				"vehicle_paint_red"
+				"number_plate_blank"
 			],
-			"max_tris": 5000
+			"max_tris": 28000
 		},
 		"Scooter_Commuter": {
 			"objects": [
@@ -84,16 +85,17 @@
 			"collision": "COLONLY",
 			"materials": [
 				"tyre_rubber",
-				"chrome",
 				"engine_alloy",
+				"chrome",
 				"vehicle_black_matte",
-				"lamp_off_glass",
+				"vehicle_paint_blue",
+				"lamp_indicator_amber",
 				"vehicle_seat_black",
 				"lamp_tail_red",
 				"number_plate_blank",
-				"vehicle_paint_blue"
+				"lamp_off_glass"
 			],
-			"max_tris": 3000
+			"max_tris": 21000
 		},
 		"Auto_Rickshaw": {
 			"objects": [
@@ -423,6 +425,28 @@
 				"lamp_glass_opal"
 			],
 			"max_tris": 1500
+		},
+		"Necklace_Heart": {
+			"objects": [
+				"Necklace_Heart"
+			],
+			"bounds": [
+				[
+					-0.0915,
+					-0.07415,
+					0
+				],
+				[
+					0.10743,
+					0.06584,
+					0.0034
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"jewellery_gold"
+			],
+			"max_tris": 19000
 		}
 	}
 }

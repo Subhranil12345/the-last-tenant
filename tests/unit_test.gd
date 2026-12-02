@@ -8,6 +8,8 @@ const FIXTURE := preload("res://levels/sandbox/phase0_sandbox.tscn")
 const DOOR := preload("res://props/door/door.tscn")
 const STANDING_PHOTO := preload("res://props/decor/standing_photo.tscn")
 const PHOTO_ITEM := preload("res://story/items/photo_flat_103.tres")
+const LIFT_GATE := preload("res://props/lift/lift_gate.tscn")
+const FLOOR_DIAL := preload("res://props/lift/floor_dial.tscn")
 
 var _level: Node3D
 var _player: Player
@@ -23,6 +25,8 @@ func _ready() -> void:
 	await _door_tests()
 	await _padlock_tests()
 	await _door_flag_tests()
+	await _lift_tests()
+	await _flag_reveal_tests()
 	_zfight_audit_tests()
 	finish()
 
@@ -668,6 +672,134 @@ func _solid_at(door: Door, degrees: float) -> bool:
 	var query := PhysicsPointQueryParameters3D.new()
 	query.position = door.global_transform * (Basis(Vector3.UP, deg_to_rad(degrees)) * Vector3(0, 1.0, -0.5))
 	return not door.get_world_3d().direct_space_state.intersect_point(query, 4).is_empty()
+
+
+# --- Lift --------------------------------------------------------------------
+
+## A landing's lift gate never opens in Part I (owner, 3 Dec 2026): tried, it
+## rattles, its prompt changes and it says its lines once; it stays shut.
+## FlagReveal (the blood trail's switch): hidden until its flag, asks the torch
+## to stutter, shows its children mid-flicker, only once; already set at load
+## = shown at once, no flicker.
+func _flag_reveal_tests() -> void:
+	section("Flag reveal")
+	await _fresh_level()
+	var flickers: Array[float] = []
+	var on_flicker := func(duration: float) -> void: flickers.append(duration)
+	Events.flashlight_flicker_requested.connect(on_flicker)
+	var reveal := FlagReveal.new()
+	reveal.reveal_flag = &"test_reveal"
+	reveal.flicker_seconds = 0.6
+	reveal.reveal_delay = 0.3
+	var child := Node3D.new()
+	reveal.add_child(child)
+	var shown := [0]
+	reveal.revealed.connect(func() -> void: shown[0] += 1)
+	_level.add_child(reveal)
+	await frames(2)
+	check(not reveal.visible and not child.is_visible_in_tree(), "hidden (children too) until its flag is set")
+	GameState.set_flag(&"some_other_flag")
+	await frames(2)
+	check(not reveal.visible and flickers.is_empty(), "another flag does nothing")
+	GameState.set_flag(&"test_reveal")
+	await frames(1)
+	check(flickers == [0.6] and not reveal.visible, "its flag asks the torch to stutter for 0.6 s, before anything shows")
+	await seconds(0.45)
+	check(reveal.visible and child.is_visible_in_tree() and shown[0] == 1, "after reveal_delay it shows, once")
+	GameState.set_flag(&"test_reveal", false)
+	GameState.set_flag(&"test_reveal")
+	await seconds(0.45)
+	check(reveal.visible and shown[0] == 1 and flickers.size() == 1, "setting the flag again does not replay the reveal")
+	var loaded := FlagReveal.new()
+	loaded.reveal_flag = &"test_reveal"
+	loaded.flicker_seconds = 0.6
+	_level.add_child(loaded)
+	await frames(1)
+	check(loaded.visible and loaded.is_revealed and flickers.size() == 1, "flag already set when it loads: shown at once, no flicker")
+	Events.flashlight_flicker_requested.disconnect(on_flicker)
+	_player.flashlight.set_on(true, false)
+	Events.flashlight_flicker_requested.emit(0.5)
+	var energies: Array[float] = []
+	for i in 12:
+		await frames(2)
+		energies.append(_player.flashlight.light_energy)
+	check(energies.min() < _player.flashlight.on_energy * 0.5, "the player's torch answers a flicker request (min %.2f)" % energies.min())
+	await seconds(1.6)
+
+
+func _lift_tests() -> void:
+	section("Lift")
+	await _fresh_level()
+	var gate := LIFT_GATE.instantiate() as LiftGate
+	var said := DialogueLine.make("[test] the gate's line", "", 0.5)
+	gate.tried_lines = [said]
+	_level.add_child(gate)
+	gate.global_position = Vector3(-2.5, 0.0, -5.2)     # facing +Z, toward the lobby spot
+	var quiet := LIFT_GATE.instantiate() as LiftGate     # one with nothing to say
+	_level.add_child(quiet)
+	quiet.global_position = Vector3(2.5, 0.0, -5.2)
+	var interactable := gate.get_node("Interactable") as Interactable
+	var tried: Array[int] = []
+	gate.tried.connect(func(count: int) -> void: tried.append(count))
+	var lines: Array[DialogueLine] = []
+	var record_line := func(line: DialogueLine) -> void: lines.append(line)
+	Voice.line_started.connect(record_line)
+
+	await _place(Vector3(-2.5, 0.02, -4.2), 0.0)       # 1 m in front of it, facing it
+	await frames(3)
+	check(_player.interactor.current == interactable and interactable.prompt == "Open the gate",
+		"a lift gate can be aimed at and offers 'Open the gate'")
+	var before := GameState.snapshot()
+	var leaf := gate.get_node("Gate") as Node3D
+	_player.interactor.try_interact(_player)
+	await frames(2)
+	check(gate.tries == 1 and tried == [1] and interactable.prompt == "Won't open",
+		"tried, the gate won't open and its prompt says so")
+	check(not is_zero_approx(leaf.position.x), "it rattles in its track")
+	check(lines.size() == 1 and lines[0] == said, "the first try says the gate's line")
+	await seconds(0.6)
+	check(is_zero_approx(leaf.position.x), "and settles back where it was")
+	if Voice.is_playing:
+		await Voice.sequence_finished
+	_player.interactor.try_interact(_player)
+	await frames(2)
+	check(gate.tries == 2 and tried == [1, 2] and lines.size() == 1, "a second try rattles it but says nothing again")
+	check(GameState.snapshot() == before, "trying the gate changes no story state")
+
+	Input.action_press(&"move_forward")
+	await seconds(1.5)
+	Input.action_release(&"move_forward")
+	var front := gate.global_position.z - 0.074         # the gate's face, toward the player (+Z)
+	check(_player.global_position.z > front and _player.global_position.z < front + 0.45,
+		"walked into, the gate holds (player at z %.2f, gate face at %.2f)" % [_player.global_position.z, front])
+
+	await _place(Vector3(2.5, 0.02, -4.2), 0.0)
+	await frames(3)
+	lines.clear()
+	quiet.get_node("Interactable").interact(_player)
+	await frames(2)
+	check(quiet.tries == 1 and lines.is_empty(), "a gate without lines rattles and says nothing")
+	Voice.line_started.disconnect(record_line)
+
+	# The floor dial: its needle points at the mark it shows.
+	var dial := FLOOR_DIAL.instantiate() as FloorDial
+	_level.add_child(dial)
+	dial.global_position = Vector3(0.0, 2.0, -5.0)
+	var sweep := true
+	for i in range(1, FloorDial.FLOORS.size()):
+		sweep = sweep and FloorDial.needle_angle(FloorDial.FLOORS[i]) < FloorDial.needle_angle(FloorDial.FLOORS[i - 1])
+	check(sweep and is_equal_approx(FloorDial.needle_angle("3"), deg_to_rad(-42.0)),
+		"the dial's marks run B to 4, left to right")
+	var off: PackedStringArray = []
+	for floor_name: String in FloorDial.FLOORS:
+		dial.showing = floor_name
+		var needle := (dial.get_node("Needle") as Node3D).global_basis.y
+		var mark := dial.get_node("Marks/Mark%s" % floor_name) as Node3D
+		var to_mark := (mark.global_position - dial.global_position) * Vector3(1, 1, 0)
+		var angle := rad_to_deg(needle.angle_to(to_mark))
+		if angle > 2.0:
+			off.append("%s: %.1f deg" % [floor_name, angle])
+	check(off.is_empty(), "showing each floor, the needle points at that floor's mark", ", ".join(off))
 
 
 # --- The z-fight audit itself --------------------------------------------------

@@ -376,6 +376,29 @@
     "painted_wooden_chair_01"
    ],
    "max_tris": 800
+  },
+  "Table_Wooden": {
+   "objects": [
+    "Table_Wooden",
+    "Table_Wooden_Collision_COLONLY"
+   ],
+   "bounds": [
+    [
+     -0.56721,
+     -0.35301,
+     0.0
+    ],
+    [
+     0.56721,
+     0.35301,
+     0.79954
+    ]
+   ],
+   "collision": "COLONLY",
+   "materials": [
+    "wooden_table_02"
+   ],
+   "max_tris": 200
   }
  }
 }

@@ -83,6 +83,14 @@ TINTED = {
     "vehicle_seat_black": ("fabric_rexine", (0.16, 0.15, 0.15), True),
     "canopy_rexine_black": ("fabric_rexine", (0.1, 0.1, 0.1), True),
     "canopy_rexine_yellow": ("fabric_rexine", (0.88, 0.68, 0.1), False),   # auto-rickshaw hood
+    # The lift (tools/blender/build_lift_kit.py): landing gates in worn
+    # bottle-green paint, the car's gate in old aluminium paint, a car painted cream above its wood panelling, greasy
+    # steel in the shaft (rails, ropes, the car's sling), a worn vinyl floor.
+    "lift_gate_paint": ("metal_paint_worn", (0.07, 0.11, 0.09), False),
+    "lift_gate_silver": ("metal_paint_worn", (0.42, 0.42, 0.4), False),
+    "lift_paint_cream": ("metal_paint_worn", (0.52, 0.48, 0.39), False),
+    "lift_steel_greasy": ("metal_paint_worn", (0.085, 0.085, 0.08), False),
+    "lift_floor_vinyl": ("concrete_floor_worn", (0.62, 0.64, 0.58), True),
 }
 
 # Monsoon-weathered plaster: ShaderMaterials using

@@ -47,7 +47,8 @@ player/          Player controller, phone flashlight, item inspector
 interaction/     Interactable, Interactor (camera ray), PickupItem (taken),
                  ExamineItem (looked at and put back)
 story/           DialogueLine, ItemData, StoryFlags, StoryTrigger; items/*.tres
-props/           Reusable world objects: door/, tv/, necklace/, lights/, decor/
+props/           Reusable world objects: door/, tv/, necklace/, lights/, decor/,
+                 lift/ (landing gate, floor dial)
 levels/          One folder per level; sandbox/ is the Phase 0 test level
 ui/              HUD, pause menu, input hints (game_ui.tscn is an autoload)
 assets/          Imported, game-ready assets: models/ (.glb), textures/,
@@ -58,7 +59,7 @@ docs/            NOT imported by Godot: design docs, pipeline notes
 tests/           Headless tests (smoke test, kit test, CollisionAudit)
 addons/          kit_import: post-import rules for Blender assets
 tools/           NOT imported by Godot: blender/ (kit build scripts),
-                 textures/ (CC0 fetch + material generation), models/
+                 textures/ (CC0 fetch + material generation, blood decals), models/
                  (CC0 Poly Haven furniture fetch), godot/,
                  levels/ and greybox/ (level generators), debug/ (runs
                  Godot under a small debugger when it crashes or hangs
@@ -95,6 +96,8 @@ tools/           NOT imported by Godot: blender/ (kit build scripts),
   side), lift, lobby, yard, compound gate, street. Scenes 1–3 are playable in it.
   Four more flats can be walked into (103, 203, 303, 305) and every floor has its
   own walls and lamps: [`docs/interior_expansion_plan.md`](docs/interior_expansion_plan.md).
+  The lift is an old collapsible-gate lift standing at the 3rd floor, and Scene 4's
+  blood trail runs from 307 to its gate: [`docs/lift_and_blood_trail.md`](docs/lift_and_blood_trail.md).
   Remaining: Scenes 4–12 (needs the open story decisions), then time a playthrough.
 - [ ] **Phase 2 — Audio pass.** Footstep direction, TV broadcast, laughter
   approach, deliberate silence.

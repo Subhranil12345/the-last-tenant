@@ -19,3 +19,5 @@ signal inspect_ended(item: ItemData)
 
 # --- Player feedback ---
 signal camera_shake_requested(trauma: float)
+## Stutter the phone torch for `duration` seconds (only if it is on).
+signal flashlight_flicker_requested(duration: float)

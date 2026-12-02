@@ -15,6 +15,10 @@ CC0 Poly Haven Car_Covered (tools/blender/build_interior_kit.py -- urban).
 
 Flat interiors (no CC0 model fits): Stove_Gas_2Burner, and Door_Bolt_Right /
 Door_Bolt_Left, the bolt and padlock on the outside of a flat that is shut up.
+Necklace_Heart: Puja's necklace (gold cable chain, heart pendant), lying on
+the floor of 307 and turned over in the item inspector. The two vehicles and
+the necklace are shaped in tools/blender/vehicle_parts.py (no CC0 download
+fits: owner, 3 Dec 2026).
 
 Building fittings: Lamp_Dome, the dome ceiling lamp of the 1st-floor corridor
 (the game's fitting is props/lights/dome_light.tscn, which makes its glass glow).
@@ -36,6 +40,7 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import kit_lib as kit  # noqa: E402
+import vehicle_parts as parts  # noqa: E402
 
 OUT = kit.ROOT / "assets" / "models" / "props"
 BLEND = kit.ROOT / "art_source" / "blender" / "props" / "props_kit.blend"
@@ -327,19 +332,6 @@ def tyre(b: Builder, x: float, y: float, radius: float, section: float) -> None:
     b.torus((x, y, radius), radius - section / 2, section / 2, "y", "tyre_rubber", 32, 8)
 
 
-def spoked_wheel(b: Builder, x: float, radius: float, section: float = 0.08, spokes: int = 18) -> None:
-    """Motorcycle wheel: tyre, chrome rim, drum-brake hub, laced spokes."""
-    tyre(b, x, 0.0, radius, section)
-    rim = radius - section + 0.004
-    b.torus((x, 0.0, radius), rim, 0.011, "y", "chrome", 32, 6)
-    b.cyl((x, 0.0, radius), 0.065, 0.11, "y", "engine_alloy", 16)
-    for k in range(spokes):
-        a = 2 * math.pi * (k + 0.5) / spokes
-        side = 0.045 if k % 2 else -0.045          # laced from alternate hub flanges
-        b.tube([(x + 0.05 * math.cos(a + 0.5), side, radius + 0.05 * math.sin(a + 0.5)),
-                (x + rim * math.cos(a), 0.0, radius + rim * math.sin(a))], 0.0022, "chrome", 4)
-
-
 def pressed_wheel(b: Builder, x: float, y: float, radius: float, section: float) -> None:
     """Scooter / auto-rickshaw wheel: tyre on a pressed-steel disc, hub cap."""
     tyre(b, x, y, radius, section)
@@ -355,105 +347,38 @@ def mudguard(b: Builder, x: float, z: float, radius: float, a0: float, a1: float
 
 
 def motorcycle():
-    """Commuter motorcycle on its centre stand. Bounds: front tyre (X +0.99),
-    rear number plate (X -0.99), bar-end grips (Y +-0.36), mirror tops (Z 1.06)."""
+    """Commuter motorcycle on its centre stand (tools/blender/vehicle_parts.py).
+    Bounds: front tyre (X +0.99), rear number plate (X -0.99), bar-end grips
+    (Y +-0.36), mirror tops (Z 1.06)."""
     name = "Motorcycle_Commuter"
     coll = kit.collection("Props/Vehicles")
     b = Builder()
-    r, fx, rx = 0.3, 0.69, -0.54                         # wheelbase 1.23 m
-    spoked_wheel(b, fx, r)
-    spoked_wheel(b, rx, r)
-    # Front end: raked fork, mudguard, headlamp, visor, handlebar, mirrors.
-    for y in (-0.075, 0.075):
-        b.tube([(fx, y, r), (0.45, y, 0.82)], 0.019, "chrome", 10)
-    mudguard(b, fx, r, 0.34, 40, 150, 0.11, "vehicle_paint_red")
-    b.cyl((0.44, 0.0, 0.84), 0.04, 0.16, "z", "vehicle_black_matte", 12)         # steering head
-    b.cyl((0.56, 0.0, 0.86), 0.085, 0.12, "x", "chrome", 16)                      # headlamp shell
-    b.cyl((0.625, 0.0, 0.86), 0.075, 0.012, "x", "lamp_off_glass", 16)
-    b.blob((0.5, 0.0, 0.93), 0.12, "vehicle_paint_red", (1.0, 0.85, 0.5))         # visor
-    b.cyl((0.47, 0.0, 0.99), 0.045, 0.04, "z", "vehicle_black_matte", 12)         # speedometer
-    b.tube([(0.40, -0.355, 0.99), (0.40, -0.30, 0.99), (0.45, -0.12, 0.97), (0.46, 0.0, 0.965),
-            (0.45, 0.12, 0.97), (0.40, 0.30, 0.99), (0.40, 0.355, 0.99)], 0.012, "chrome", 8)
-    for s in (-1, 1):
-        b.tube([(0.40, s * 0.36, 0.99), (0.40, s * 0.25, 0.99)], 0.017, "vehicle_black_matte", 8)   # grips
-        b.tube([(0.41, s * 0.22, 0.99), (0.375, s * 0.25, 1.025)], 0.006, "chrome", 6)              # mirror stalk
-        b.blob((0.37, s * 0.28, 1.06 - 0.03), 0.06, "vehicle_black_matte", (0.3, 1.0, 0.5))        # mirror
-    # Frame, tank, seat, side panels, tail.
-    b.tube([(0.44, 0.0, 0.8), (0.3, 0.0, 0.62), (0.2, 0.0, 0.5)], 0.024, "vehicle_black_matte", 8)
-    b.tube([(0.44, 0.0, 0.84), (0.1, 0.0, 0.74), (-0.4, 0.0, 0.7), (-0.8, 0.0, 0.72)], 0.022, "vehicle_black_matte", 8)
-    b.blob((0.2, 0.0, 0.82), 0.2, "vehicle_paint_red", (1.3, 0.78, 0.55))         # fuel tank
-    for s in (-1, 1):
-        b.blob((0.06, s * 0.125, 0.78), 0.05, "vehicle_black_matte", (1.2, 0.5, 1.0))   # knee pads
-    b.blob((-0.3, 0.0, 0.8), 0.2, "vehicle_seat_black", (1.9, 0.62, 0.32))        # seat
-    b.box((-0.36, -0.12, 0.55), (-0.06, 0.12, 0.73), "vehicle_paint_red")         # side panels
-    b.blob((-0.66, 0.0, 0.75), 0.16, "vehicle_paint_red", (1.6, 0.6, 0.45))       # tail cowl
-    b.box((-0.935, -0.06, 0.72), (-0.9, 0.06, 0.78), "lamp_tail_red")
-    b.tube([(-0.86, 0.0, 0.7), (-0.975, 0.0, 0.6)], 0.01, "vehicle_black_matte", 6)
-    b.box((-0.99, -0.09, 0.5), (-0.975, 0.09, 0.62), "number_plate_blank")
-    mudguard(b, rx, r, 0.34, 80, 200, 0.12, "vehicle_paint_red")
-    b.tube([(-0.45, -0.14, 0.86), (-0.7, -0.15, 0.86), (-0.78, 0.0, 0.87), (-0.7, 0.15, 0.86),
-            (-0.45, 0.14, 0.86)], 0.012, "chrome", 8)                              # grab rail
-    # Engine, swingarm, shocks, chain guard, exhaust, footrests, centre stand.
-    b.box((-0.14, -0.12, 0.3), (0.18, 0.12, 0.52), "engine_alloy")
-    for k in range(5):                                                             # cylinder fins
-        b.rbox((0.21 + 0.015 * k, 0.0, 0.47 + 0.032 * k), (0.15, 0.17, 0.012), "engine_alloy", -20)
-    for s in (-1, 1):
-        b.tube([(-0.12, s * 0.1, 0.42), (rx, s * 0.1, r)], 0.02, "vehicle_black_matte", 8)
-        b.tube([(rx + 0.06, s * 0.13, r + 0.03), (-0.48, s * 0.13, 0.72)], 0.014, "chrome", 8)
-        b.tube([(rx + 0.07, s * 0.13, r + 0.09), (-0.485, s * 0.13, 0.62)], 0.032, "vehicle_black_matte", 10)
-        b.tube([(-0.16, s * 0.14, 0.32), (-0.24, s * 0.17, 0.06), (-0.24, s * 0.17, 0.0)], 0.012,
-               "vehicle_black_matte", 6)                                           # centre stand legs
-    b.box((rx + 0.05, 0.115, 0.27), (-0.08, 0.135, 0.37), "vehicle_black_matte")    # chain guard
-    b.tube([(0.2, -0.06, 0.4), (0.22, -0.12, 0.28), (0.05, -0.16, 0.25), (-0.27, -0.17, 0.33)], 0.022, "chrome", 8)
-    b.cyl((-0.52, -0.17, 0.34), 0.05, 0.5, "x", "chrome", 16)                        # silencer
-    b.cyl((-0.776, -0.17, 0.34), 0.032, 0.012, "x", "vehicle_black_matte", 12)
-    b.tube([(0.02, -0.26, 0.3), (0.02, 0.26, 0.3)], 0.012, "vehicle_black_matte", 8)
-    b.tube([(-0.35, -0.24, 0.42), (-0.35, 0.24, 0.42)], 0.01, "vehicle_black_matte", 8)
+    parts.motorcycle(b)
     return name, boxed(name, [b.build(name, coll)], coll)
 
 
 def scooter():
-    """Scooter on its centre stand: step-through floor, leg shield, cowl over
-    the engine. Bounds: front tyre (X +0.88), rear number plate (X -0.88),
-    bar-end grips (Y +-0.35), mirror tops (Z 1.15)."""
+    """Step-through scooter on its centre stand (tools/blender/vehicle_parts.py).
+    Bounds: front tyre (X +0.88), rear number plate (X -0.88), bar-end grips
+    (Y +-0.35), mirror tops (Z 1.15)."""
     name = "Scooter_Commuter"
     coll = kit.collection("Props/Vehicles")
     b = Builder()
-    r, fx, rx = 0.225, 0.655, -0.585                    # wheelbase 1.24 m
-    pressed_wheel(b, fx, 0.0, r, 0.09)
-    pressed_wheel(b, rx, 0.0, r, 0.09)
-    paint = "vehicle_paint_blue"
-    # Front: link fork, mudguard, leg shield, handlebar cowl with headlamp.
-    b.tube([(fx, 0.06, r), (0.52, 0.06, 0.62)], 0.025, "vehicle_black_matte", 8)
-    mudguard(b, fx, r, 0.27, 40, 150, 0.12, paint)
-    b.rbox((0.45, 0.0, 0.62), (0.06, 0.44, 0.62), paint, -15)                      # leg shield
-    b.rbox((0.36, 0.0, 0.6), (0.05, 0.36, 0.5), "vehicle_black_matte", -15)        # inner panel
-    b.tube([(0.47, 0.0, 0.9), (0.38, 0.0, 0.95)], 0.03, "vehicle_black_matte", 8)  # steering column
-    b.blob((0.38, 0.0, 0.98), 0.16, paint, (0.9, 0.95, 0.4))                       # handlebar cowl
-    b.cyl((0.52, 0.0, 0.98), 0.06, 0.04, "x", "lamp_off_glass", 16)
-    b.tube([(0.36, -0.345, 0.99), (0.36, 0.345, 0.99)], 0.012, "chrome", 8)
-    for s in (-1, 1):
-        b.tube([(0.36, s * 0.35, 0.99), (0.36, s * 0.24, 0.99)], 0.017, "vehicle_black_matte", 8)
-        b.tube([(0.36, s * 0.2, 1.0), (0.335, s * 0.25, 1.1)], 0.006, "chrome", 6)
-        b.blob((0.33, s * 0.27, 1.15 - 0.055 * 0.55), 0.055, "vehicle_black_matte", (0.3, 1.0, 0.55))
-    # Floorboard, body cowl, seat, rear.
-    b.box((-0.2, -0.12, 0.2), (0.3, 0.12, 0.27), "vehicle_black_matte")
-    b.box((-0.18, -0.19, 0.27), (0.33, 0.19, 0.33), "vehicle_black_matte")         # rubber floor mat
-    b.blob((-0.44, 0.0, 0.6), 0.42, paint, (1.0, 0.47, 0.5))                       # body cowl
-    b.blob((-0.4, 0.0, 0.83), 0.33, "vehicle_seat_black", (1.1, 0.42, 0.17))      # seat
-    b.tube([(-0.62, -0.16, 0.84), (-0.8, -0.12, 0.85), (-0.84, 0.0, 0.85), (-0.8, 0.12, 0.85),
-            (-0.62, 0.16, 0.84)], 0.012, "chrome", 8)                              # grab rail
-    b.box((-0.865, -0.1, 0.6), (-0.835, 0.1, 0.68), "lamp_tail_red")
-    b.box((-0.88, -0.1, 0.43), (-0.865, 0.1, 0.55), "number_plate_blank")
-    mudguard(b, rx, r, 0.27, 100, 200, 0.12, "vehicle_black_matte")
-    # Engine/CVT unit (+Y), exhaust (-Y), centre stand.
-    b.box((-0.62, 0.06, 0.16), (-0.12, 0.17, 0.36), "engine_alloy")
-    b.tube([(-0.2, -0.08, 0.2), (-0.4, -0.15, 0.24)], 0.025, "chrome", 8)
-    b.cyl((-0.62, -0.17, 0.28), 0.055, 0.4, "x", "vehicle_black_matte", 16)
-    for s in (-1, 1):
-        b.tube([(-0.25, s * 0.12, 0.2), (-0.3, s * 0.15, 0.05), (-0.3, s * 0.15, 0.0)], 0.012,
-               "vehicle_black_matte", 6)
+    parts.scooter(b)
     return name, boxed(name, [b.build(name, coll)], coll)
+
+
+def necklace():
+    """Puja's necklace, lying on the floor (tools/blender/vehicle_parts.py):
+    gold cable chain in a slack loop, heart pendant toward Godot +Z. Picked
+    up and turned over in the item inspector; props/necklace/ gives it its
+    interaction box, so no collision here."""
+    name = "Necklace_Heart"
+    coll = kit.collection("Props/Room")
+    b = Builder()
+    links = parts.necklace(b)
+    print(f"  necklace: {links} links")
+    return name, [b.build(name, coll)]
 
 
 def auto_rickshaw():
@@ -755,7 +680,7 @@ def bucket_plastic_blue():
     return bucket_plastic("blue", 0.11)
 
 
-ROOM_PROPS = [stove_gas, door_bolt_right, door_bolt_left, bucket_plastic_red, bucket_plastic_blue]
+ROOM_PROPS = [stove_gas, door_bolt_right, door_bolt_left, bucket_plastic_red, bucket_plastic_blue, necklace]
 
 
 # --- Building fittings ------------------------------------------------------------

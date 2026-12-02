@@ -14,7 +14,6 @@ item = ExtResource("4_item")
 flag_on_pickup = &"has_necklace"
 
 [node name="NecklaceModel" parent="." instance=ExtResource("3_model")]
-position = Vector3(0, 0.006, 0)
 
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, 0.1, 0)
