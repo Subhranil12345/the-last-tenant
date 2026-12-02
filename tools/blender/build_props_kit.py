@@ -8,7 +8,7 @@ Outputs:
   assets/models/props/<Piece>.glb               game assets
   art_source/blender/props/props_kit.blend      editable source
 
-Street props (stage 5): Motorcycle_Commuter, Scooter_Commuter, Auto_Rickshaw,
+Street props (stage 5): Motorcycle_Commuter, Scooter_Commuter, Toto_ERickshaw,
 Tree_Neem, Electric_Pole, Electric_Pole_Light, Streetlight_Bracket,
 Streetlight_Lamp, Water_Tank (see below). The parked car is the urban kit's
 CC0 Poly Haven Car_Covered (tools/blender/build_interior_kit.py -- urban).
@@ -320,31 +320,12 @@ def hulled(name: str, objects, coll):
 # --- Vehicles --------------------------------------------------------------------
 # Generic (no badges) versions of the commonest Indian street vehicles, at
 # their real sizes: a 100-125 cc commuter motorcycle (~1.98 x 0.72 x 1.06 m,
-# 18" spoked wheels), a 110 cc scooter (~1.76 x 0.70 x 1.15 m, 10" pressed-
-# steel wheels) and a CNG auto-rickshaw (~2.62 x 1.30 x 1.75 m, 8" wheels) in
-# Delhi's green body / yellow hood. Paint is the worn-steel CC0 set under a
-# flat colour; seats and the hood are the rexine set (tools/textures/
-# fetch_polyhaven.py). Each docstring names the parts that set the bounds,
+# 18" spoked wheels), a 110 cc scooter (~1.76 x 0.70 x 1.15 m, 10" cast
+# wheels) and a battery e-rickshaw, the "toto" (~2.74 x 1.0 x 1.78 m, 12"
+# wheels; it replaced the CNG auto-rickshaw, owner 3 Dec 2026), all shaped in
+# tools/blender/vehicle_parts.py. Paint is the worn-steel CC0 set under a
+# flat colour; seats are the rexine set (tools/textures/fetch_polyhaven.py). Each docstring names the parts that set the bounds,
 # so tests/specs/props_kit.json states them from the design.
-
-def tyre(b: Builder, x: float, y: float, radius: float, section: float) -> None:
-    """Tyre on an axle along Y; its lowest vertex touches Z 0."""
-    b.torus((x, y, radius), radius - section / 2, section / 2, "y", "tyre_rubber", 32, 8)
-
-
-def pressed_wheel(b: Builder, x: float, y: float, radius: float, section: float) -> None:
-    """Scooter / auto-rickshaw wheel: tyre on a pressed-steel disc, hub cap."""
-    tyre(b, x, y, radius, section)
-    b.cyl((x, y, radius), radius - section - 0.004, section * 0.8, "y", "engine_alloy", 20)
-    b.cyl((x, y, radius), 0.045, section, "y", "chrome", 12)
-
-
-def mudguard(b: Builder, x: float, z: float, radius: float, a0: float, a1: float, width: float, mat: str) -> None:
-    """Thin curved strip over a wheel, from angle a0 to a1 (degrees, 0 = +X, 90 = up)."""
-    arc = [(x + radius * math.cos(math.radians(a)), 0.0, z + radius * math.sin(math.radians(a)))
-           for a in range(int(a0), int(a1) + 1, 10)]
-    b.tube(arc, 1.0, mat, 8, up=(0, 1, 0), section=(width / 2, 0.006))
-
 
 def motorcycle():
     """Commuter motorcycle on its centre stand (tools/blender/vehicle_parts.py).
@@ -381,68 +362,14 @@ def necklace():
     return name, [b.build(name, coll)]
 
 
-def auto_rickshaw():
-    """CNG auto-rickshaw, hood up, side curtains rolled. Bounds: front bumper
-    (X +1.30), hood's back panel (X -1.32), hood edge rolls (Y +-0.65), hood
-    top (Z 1.75)."""
-    name = "Auto_Rickshaw"
+def toto():
+    """Battery e-rickshaw, the "toto" (tools/blender/vehicle_parts.py).
+    Bounds: front tyre (X +1.37), rear number plate (X -1.37), roof edges
+    (Y +-0.50), roof top (Z 1.78)."""
+    name = "Toto_ERickshaw"
     coll = kit.collection("Props/Vehicles")
     b = Builder()
-    r, fx, rx, track = 0.2, 0.98, -0.78, 0.56
-    body, hood = "vehicle_paint_green", "canopy_rexine_yellow"
-    pressed_wheel(b, fx, 0.0, r, 0.1)
-    pressed_wheel(b, rx, -track, r, 0.1)
-    pressed_wheel(b, rx, track, r, 0.1)
-    # Chassis and the rear tub (the passenger bench sits on it). Boxes that meet
-    # are offset a few mm so no two corners coincide (the validator's duplicate check).
-    b.box((-1.18, -0.6, 0.28), (0.72, 0.6, 0.335), "vehicle_black_matte")
-    b.box((-1.3, -0.585, 0.33), (-0.38, 0.585, 0.555), body)                         # rear tub
-    for s in (-1, 1):
-        y0, y1 = sorted((s * 0.585, s * 0.64))
-        b.box((-1.305, y0, 0.32), (-0.375, y1, 0.78), body)                        # tub sides
-        y0, y1 = sorted((s * 0.56, s * 0.64))
-        b.box((-0.375, y0, 0.3), (0.62, y1, 0.46), body)                           # door sills
-    b.box((-1.3, -0.58, 0.555), (-1.26, 0.58, 0.78), body)                          # tub back
-    # Nose: lower panel, sloping cowl, mudguard, headlamp, bumper.
-    b.box((0.55, -0.42, 0.3), (1.12, 0.42, 0.66), body)
-    b.rbox((0.84, 0.0, 0.72), (0.52, 0.8, 0.14), body, 16)
-    mudguard(b, fx, r, 0.26, 20, 160, 0.16, "vehicle_black_matte")
-    b.cyl((1.13, 0.0, 0.58), 0.075, 0.06, "x", "chrome", 16)
-    b.cyl((1.163, 0.0, 0.58), 0.065, 0.01, "x", "lamp_off_glass", 16)
-    b.tube([(1.12, -0.44, 0.4), (1.27, -0.40, 0.4), (1.27, -0.38, 0.4), (1.27, 0.38, 0.4), (1.27, 0.40, 0.4),
-            (1.12, 0.44, 0.4)], 0.03, "chrome", 8)
-    b.box((1.235, -0.13, 0.43), (1.255, 0.13, 0.53), "number_plate_blank")
-    # Cab: windscreen, handlebar, steering column, driver's seat, grab bar.
-    b.rbox((0.66, 0.0, 1.13), (0.012, 1.08, 0.6), "glass_vehicle", -8)
-    b.tube([(0.9, 0.0, 0.62), (0.62, 0.0, 0.97)], 0.025, "vehicle_black_matte", 8)
-    b.tube([(0.6, -0.325, 0.98), (0.6, 0.325, 0.98)], 0.013, "chrome", 8)
-    for s in (-1, 1):
-        b.tube([(0.6, s * 0.33, 0.98), (0.6, s * 0.23, 0.98)], 0.018, "vehicle_black_matte", 8)
-    b.blob((0.38, 0.0, 0.7), 0.2, "vehicle_seat_black", (1.0, 1.1, 0.3))
-    b.tube([(0.1, -0.58, 0.6), (0.1, -0.58, 1.0), (0.1, 0.58, 1.0), (0.1, 0.58, 0.6)], 0.015, "chrome", 8)
-    # Passenger bench and backrest.
-    b.box((-1.08, -0.58, 0.555), (-0.48, 0.58, 0.7), "vehicle_seat_black")
-    b.box((-1.255, -0.58, 0.7), (-1.15, 0.58, 1.12), "vehicle_seat_black")
-    # Hood: posts, rexine top with rolled edges and a front lip, back panel,
-    # rear quarters, rolled-up side curtains.
-    for x in (-1.22, 0.62):
-        for y in (-0.6, 0.6):
-            b.tube([(x, y, 0.6), (x, y, 1.62)], 0.022, "vehicle_black_matte", 8)
-    b.box((-1.3, -0.57, 1.62), (0.7, 0.57, 1.72), hood)
-    for s in (-1, 1):
-        b.tube([(-1.3, s * 0.57, 1.67), (0.7, s * 0.57, 1.67)], 0.08, hood, 8)
-        y0, y1 = sorted((s * 0.6, s * 0.63))
-        b.box((-1.3, y0, 0.78), (-0.75, y1, 1.6), "canopy_rexine_black")
-        b.tube([(-0.74, s * 0.6, 1.55), (0.58, s * 0.6, 1.55)], 0.045, "canopy_rexine_black", 8)
-    b.tube([(0.7, -0.57, 1.665), (0.7, 0.57, 1.665)], 0.07, hood, 8)
-    b.box((-1.32, -0.6, 0.78), (-1.28, 0.6, 1.62), "canopy_rexine_black")
-    # Rear: tail lamps, number plate, engine and exhaust under the tub.
-    for s in (-1, 1):
-        y0, y1 = sorted((s * 0.4, s * 0.55))
-        b.box((-1.316, y0, 0.6), (-1.29, y1, 0.7), "lamp_tail_red")
-    b.box((-1.315, -0.13, 0.4), (-1.295, 0.13, 0.52), "number_plate_blank")
-    b.box((-1.1, -0.3, 0.12), (-0.6, 0.3, 0.33), "engine_alloy")
-    b.tube([(-0.7, -0.3, 0.18), (-1.0, -0.4, 0.2), (-1.25, -0.42, 0.2)], 0.03, "chrome", 8)
+    parts.toto(b)
     return name, boxed(name, [b.build(name, coll)], coll)
 
 
@@ -570,7 +497,7 @@ def water_tank():
     return name, [b.build(name, coll)]
 
 
-STREET_PROPS = [motorcycle, scooter, auto_rickshaw, neem_tree, electric_pole, electric_pole_light,
+STREET_PROPS = [motorcycle, scooter, toto, neem_tree, electric_pole, electric_pole_light,
                 streetlight_bracket, streetlight_lamp, water_tank]
 
 
@@ -711,7 +638,93 @@ def lamp_dome():
     return name, [pan.build(name, coll), glass.build(f"{name}_Glass", coll)]
 
 
-BUILDING_PROPS = [lamp_dome]
+# --- Flat doors --------------------------------------------------------------------
+# Owner, 3 Dec 2026: the flat doors were a plain slab. Now an old Indian
+# six-panel wooden door: stiles, rails and a centre muntin full thickness,
+# raised-and-fielded panels set 8 mm back on both faces, the grain running
+# along the door (CC0 Poly Haven dark_wood, varnished; props/door/ puts the
+# peeling-paint finish on the run-down floors). Same bounding box as the old
+# slab (0.05 x 0.98 x 2.08 m), so props/door/door.tscn keeps its collider.
+# Pivot = centre. Blender X = thickness (Godot X), Y = width (Godot -Z: +Y is
+# the free edge, the hinge edge at -Y), Z = height (Godot Y).
+DOOR_T, DOOR_W2, DOOR_H2 = 0.025, 0.49, 1.04
+DOOR_COLS = [-0.49, -0.38, -0.045, 0.045, 0.38, 0.49]                   # stile | panel | muntin | panel | stile
+DOOR_ROWS = [-1.04, -0.82, -0.16, 0.02, 0.62, 0.72, 0.92, 1.04]         # rails between bottom, middle and top panels
+DOOR_PANEL_ROWS = (1, 3, 5)
+DOOR_PANEL_COLS = (1, 3)
+
+
+def door_panelled():
+    """Six-panel door leaf. Bounds: frame faces X +-0.025, edges Y +-0.49,
+    top and bottom Z +-1.04."""
+    name = "Door_Panelled"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    wood = "wood_dark_varnished"
+    for r in range(len(DOOR_ROWS) - 1):
+        for c in range(len(DOOR_COLS) - 1):
+            if r in DOOR_PANEL_ROWS and c in DOOR_PANEL_COLS:
+                continue
+            b.box((-DOOR_T, DOOR_COLS[c], DOOR_ROWS[r]), (DOOR_T, DOOR_COLS[c + 1], DOOR_ROWS[r + 1]), wood)
+    bmesh.ops.remove_doubles(b.bm, verts=b.bm.verts[:], dist=1e-5)
+    kit._remove_internal_faces(b.bm)
+    # Raised-and-fielded panels: an 18 mm board whose edges run 8 mm into the
+    # frame, bevelled up to a 31 mm field 55 mm in from the opening.
+    for r in DOOR_PANEL_ROWS:
+        for c in DOOR_PANEL_COLS:
+            y0, y1, z0, z1 = DOOR_COLS[c], DOOR_COLS[c + 1], DOOR_ROWS[r], DOOR_ROWS[r + 1]
+
+            def rect(inset, x):
+                return [Vector((x, y0 + inset, z0 + inset)), Vector((x, y1 - inset, z0 + inset)),
+                        Vector((x, y1 - inset, z1 - inset)), Vector((x, y0 + inset, z1 - inset))]
+
+            rings = [rect(0.055, -0.0155), rect(0.03, -0.009), rect(-0.008, -0.009),
+                     rect(-0.008, 0.009), rect(0.03, 0.009), rect(0.055, 0.0155)]
+            parts.loft(b, rings, wood, smooth=False)
+    obj = b.build(name, coll)
+    # Grain along the door: U runs up the leaf on its faces and edges.
+    uv = obj.data.uv_layers.active.data
+    for poly in obj.data.polygons:
+        if abs(poly.normal.z) > 0.5:
+            continue
+        for li in poly.loop_indices:
+            co = obj.data.vertices[obj.data.loops[li].vertex_index].co
+            uv[li].uv = (co.z, co.y if abs(poly.normal.x) >= abs(poly.normal.y) else co.x)
+    return name, [obj]
+
+
+def door_fittings():
+    """The door's hardware, on both faces: brass lock case with a lever
+    handle and keyhole near the free edge, a peephole at eye level, three
+    butt hinges on the hinge edge. Visual only (props/door/ puts it in the
+    visual_only group). Same axes as Door_Panelled; the levers reach 7.5 cm
+    out of each face."""
+    name = "Door_Fittings"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    hy, hz = 0.38, -0.06                                            # handle: old slab's spot
+    for s in (-1, 1):
+        face = s * DOOR_T
+        b.box((face if s > 0 else face - 0.004, hy - 0.03, hz - 0.13), (face + 0.004 if s > 0 else face, hy + 0.03, hz + 0.11),
+              "brass_worn")                                         # lock case plate
+        rose = Vector((face + s * 0.004, hy, hz))
+        parts.lathe(b, rose, Vector((s, 0, 0)), [(0.019, 0.0), (0.019, 0.006), (0.014, 0.012), (0.009, 0.02)],
+                    "brass_worn", 16, caps=(False, True))
+        b.tube([rose + Vector((s * 0.018, 0, 0)), rose + Vector((s * 0.05, 0, 0)), rose + Vector((s * 0.06, -0.035, 0)),
+                rose + Vector((s * 0.062, -0.11, -0.004))], 0.0085, "brass_worn", 10)      # lever, toward the hinge
+        b.box((face if s > 0 else face - 0.0015, hy - 0.004, hz - 0.1), (face + 0.0015 if s > 0 else face, hy + 0.004, hz - 0.08),
+              "vehicle_black_matte")                                # keyhole
+        parts.lathe(b, Vector((face, 0.0, 0.51)), Vector((s, 0, 0)), [(0.011, 0.0), (0.011, 0.004), (0.008, 0.007)],
+                    "brass_worn", 16, caps=(False, False))          # peephole collar
+        parts.lathe(b, Vector((face, 0.0, 0.51)), Vector((s, 0, 0)), [(0.0075, 0.0065), (0.005, 0.0085)],
+                    "lamp_off_glass", 16, caps=(False, True))       # its lens
+    for z in (-0.8, 0.0, 0.8):                                      # butt hinges on the hinge edge
+        b.box((-0.016, -DOOR_W2 - 0.003, z - 0.05), (0.016, -DOOR_W2, z + 0.05), "brass_worn")
+        b.cyl((0.0, -DOOR_W2 - 0.007, z), 0.006, 0.1, "z", "brass_worn", 12)
+    return name, [b.build(f"{name}_Detail", coll)]     # _Detail: imported into group visual_only
+
+
+BUILDING_PROPS = [lamp_dome, door_panelled, door_fittings]
 
 
 def main() -> None:

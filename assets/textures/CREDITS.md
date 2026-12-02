@@ -10,6 +10,7 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `ceiling_plaster` | [white_stucco](https://polyhaven.com/a/white_stucco) |
 | `concrete_rough` | [chipped_concrete](https://polyhaven.com/a/chipped_concrete) |
 | `wood_dark_varnished` | [dark_wood](https://polyhaven.com/a/dark_wood) |
+| `wood_paint_peeling` | [wood_peeling_paint_weathered](https://polyhaven.com/a/wood_peeling_paint_weathered) |
 | `iron_painted_rusty` | [rusty_metal_04](https://polyhaven.com/a/rusty_metal_04) |
 | `road_asphalt` | [asphalt_02](https://polyhaven.com/a/asphalt_02) |
 | `pavement_pavers` | [concrete_pavers](https://polyhaven.com/a/concrete_pavers) |
@@ -36,6 +37,6 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `metal_paint_worn` | [green_metal_rust](https://polyhaven.com/a/green_metal_rust) |
 | `fabric_rexine` | [fabric_leather_02](https://polyhaven.com/a/fabric_leather_02) |
 
-Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `canopy_rexine_yellow` (fabric_rexine).
+Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
 
 Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`.

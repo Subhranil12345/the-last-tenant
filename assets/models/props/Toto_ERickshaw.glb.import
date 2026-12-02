@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://toh3gqcrd3jc"
-path="res://.godot/imported/Auto_Rickshaw.glb-cf1e2ef244e643f37603ff2a5300c6ec.scn"
+uid="uid://c1juubhuv1e7b"
+path="res://.godot/imported/Toto_ERickshaw.glb-1635eb160bc8a08c64664621a9d32818.scn"
 
 [deps]
 
-source_file="res://assets/models/props/Auto_Rickshaw.glb"
-dest_files=["res://.godot/imported/Auto_Rickshaw.glb-cf1e2ef244e643f37603ff2a5300c6ec.scn"]
+source_file="res://assets/models/props/Toto_ERickshaw.glb"
+dest_files=["res://.godot/imported/Toto_ERickshaw.glb-1635eb160bc8a08c64664621a9d32818.scn"]
 
 [params]
 

@@ -24,9 +24,14 @@ const PADLOCK_HEIGHT := 1.25
 ## From the panel's latch edge to the bolt's pivot: the plate ends 2 cm short
 ## of the edge and the rod runs 4 cm past it, into the frame.
 const PADLOCK_INSET := 0.065
+## The leaf's size (props kit Door_Panelled; the collider matches it): X
+## thickness, Y height, Z width.
+const PANEL_SIZE := Vector3(0.05, 2.08, 0.98)
 ## Seconds a door takes to come ajar when its unlock_flag is set.
 const RELEASE_DURATION := 1.6
 
+## Paint or varnish on the leaf. Empty = the model's own varnished wood.
+@export var finish: Material
 @export var locked: bool = false
 ## When locked, rapid interaction forces it open instead of just rattling.
 @export var breachable: bool = false
@@ -95,6 +100,8 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	_push_zone.body_entered.connect(_on_push_zone_body_entered)
 	set_process(false)
+	if finish:
+		_apply_finish()
 	if padlocked:
 		locked = true
 		breachable = false
@@ -254,11 +261,18 @@ func _kill_tween() -> void:
 		_tween.kill()
 
 
+## Puts `finish` on every surface of the leaf (not on its fittings).
+func _apply_finish() -> void:
+	for mesh: MeshInstance3D in $Hinge/Panel/Mesh.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			mesh.set_surface_override_material(i, finish)
+
+
 ## Hangs the bolt and padlock on the panel's outside face (a child of the
 ## panel named "Padlock", so it rattles with the door).
 func _fit_padlock() -> void:
 	var outside := 1 if open_angle_degrees > 0.0 else -1
-	var size := (($Hinge/Panel/Mesh as MeshInstance3D).mesh as BoxMesh).size
+	var size := PANEL_SIZE
 	var bolt := PADLOCK_BOLTS[outside].instantiate() as Node3D
 	bolt.name = &"Padlock"
 	bolt.position = Vector3(outside * size.x / 2.0, PADLOCK_HEIGHT - panel.position.y, PADLOCK_INSET - size.z / 2.0)

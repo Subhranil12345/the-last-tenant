@@ -342,10 +342,10 @@ func _test_props() -> void:
 	check(kinds.get("Streetlight_Lamp", 0) == street_lights.size(),
 		"every streetlight has a sodium lamp head (%d)" % street_lights.size())
 	var vehicles: int = 0
-	for kind: String in ["Car_Covered", "Auto_Rickshaw", "Motorcycle_Commuter", "Scooter_Commuter"]:
+	for kind: String in ["Car_Covered", "Toto_ERickshaw", "Motorcycle_Commuter", "Scooter_Commuter"]:
 		vehicles += int(kinds.get(kind, 0))
-	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and kinds.get("Auto_Rickshaw", 0) >= 1
-		and kinds.get("Scooter_Commuter", 0) >= 1, "covered cars, an auto-rickshaw, motorcycles and scooters line the kerbs (%s)" % [kinds])
+	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and kinds.get("Toto_ERickshaw", 0) >= 1
+		and kinds.get("Scooter_Commuter", 0) >= 1, "covered cars, a toto (e-rickshaw), motorcycles and scooters line the kerbs (%s)" % [kinds])
 	var urban := _level.get_node("Street/Props").get_children().filter(
 		func(p: Node) -> bool: return p.scene_file_path.begins_with("res://assets/models/urban/"))
 	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)

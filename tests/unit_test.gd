@@ -531,7 +531,7 @@ func _padlock_tests() -> void:
 			"a padlocked door (%s) is locked, can't be forced, and says 'Padlocked' before it has been tried" % way)
 
 		var bolt := door.get_node_or_null("Hinge/Panel/Padlock") as Node3D
-		var panel_size := ((door.panel.get_node("Mesh") as MeshInstance3D).mesh as BoxMesh).size
+		var panel_size := Door.PANEL_SIZE
 		var box := AABB()
 		var visual_only := bolt != null and bolt.find_children("*", "CollisionObject3D", true, false).is_empty()
 		if bolt:

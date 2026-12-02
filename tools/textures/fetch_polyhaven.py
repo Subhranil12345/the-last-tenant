@@ -35,6 +35,8 @@ TEXTURES = {
     "ceiling_plaster": ("white_stucco", (0.92, 0.91, 0.88), True),
     "concrete_rough": ("chipped_concrete", (1.0, 1.0, 1.0), True),
     "wood_dark_varnished": ("dark_wood", (0.85, 0.80, 0.75), False),
+    # Flat doors on the run-down floors: dark paint flaking off old wood.
+    "wood_paint_peeling": ("wood_peeling_paint_weathered", (1.0, 1.0, 1.0), False),
     "iron_painted_rusty": ("rusty_metal_04", (1.0, 1.0, 1.0), False),
     # Street kit (Scene 0)
     "road_asphalt": ("asphalt_02", (0.92, 0.9, 0.88), True),                # worn, cracked
@@ -82,7 +84,7 @@ TINTED = {
     "vehicle_paint_blue": ("metal_paint_worn", (0.13, 0.22, 0.42), False),
     "vehicle_seat_black": ("fabric_rexine", (0.16, 0.15, 0.15), True),
     "canopy_rexine_black": ("fabric_rexine", (0.1, 0.1, 0.1), True),
-    "canopy_rexine_yellow": ("fabric_rexine", (0.88, 0.68, 0.1), False),   # auto-rickshaw hood
+    "vehicle_paint_white": ("metal_paint_worn", (0.7, 0.7, 0.66), False),    # the toto's canopy roof
     # The lift (tools/blender/build_lift_kit.py): landing gates in worn
     # bottle-green paint, the car's gate in old aluminium paint, a car painted cream above its wood panelling, greasy
     # steel in the shaft (rails, ropes, the car's sling), a worn vinyl floor.

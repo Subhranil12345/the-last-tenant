@@ -27,7 +27,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/urban/Utility_Box_Single.glb" id="25_Utility_Box_Single"]
 [ext_resource type="PackedScene" path="res://assets/models/urban/Junction_Box.glb" id="26_Junction_Box"]
 [ext_resource type="PackedScene" path="res://assets/models/urban/Car_Covered.glb" id="27_Car_Covered"]
-[ext_resource type="PackedScene" path="res://assets/models/props/Auto_Rickshaw.glb" id="28_Auto_Rickshaw"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Toto_ERickshaw.glb" id="28_Toto_ERickshaw"]
 [ext_resource type="PackedScene" path="res://assets/models/props/Motorcycle_Commuter.glb" id="29_Motorcycle_Commuter"]
 [ext_resource type="PackedScene" path="res://assets/models/props/Scooter_Commuter.glb" id="30_Scooter_Commuter"]
 [ext_resource type="PackedScene" path="res://assets/models/props/Tree_Neem.glb" id="31_Tree_Neem"]
@@ -6382,7 +6382,7 @@ rotation = Vector3(0, -1.5708, 0)
 position = Vector3(32, -0.15, 62.3)
 rotation = Vector3(0, 1.5708, 0)
 
-[node name="ParkedAuto0" parent="Props" instance=ExtResource("28_Auto_Rickshaw")]
+[node name="ParkedToto0" parent="Props" instance=ExtResource("28_Toto_ERickshaw")]
 position = Vector3(-16, -0.15, 17)
 
 [node name="ParkedBike0" parent="Props" instance=ExtResource("29_Motorcycle_Commuter")]

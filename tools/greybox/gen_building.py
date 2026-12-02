@@ -998,9 +998,23 @@ for name, (lx0, lx1), s, d, base, risers in ramps:
         f'shape = SubResource("{sid}")', ""]))
 
 tail.append('[node name="Doors" type="Node3D" parent="."]\n')
+# Door leaves (props kit Door_Panelled, owner 3 Dec 2026): varnished wood on
+# the looked-after ground and 1st floors; on the run-down floors above, in the
+# basement and on the compound gate, dark paint flaking off the wood.
+# [The compound gate and the generator-room door are still the flat's door
+# model: a steel gate and a steel door are to come.]
+PEELING = ext_id("Material", "res://assets/materials/kit/wood_paint_peeling.tres")
+
+
+def door_finish(y, kind):
+    return None if kind not in ("gate", "generator") and 0.0 <= y < 2 * STOREY else PEELING
+
+
 for name, label, (x, y, z), yaw, angle, kind in doors:
     props = [f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
              f"open_angle_degrees = {angle}"]
+    if door_finish(y, kind):
+        props.append(f'finish = ExtResource("{door_finish(y, kind)}")')
     if kind == "gate":
         props += ["start_angle_degrees = 35.0", "push_open_on_contact = true"]
     elif name == "Door_307":

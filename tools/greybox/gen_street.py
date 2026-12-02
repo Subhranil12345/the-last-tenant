@@ -689,7 +689,7 @@ street_props += [
     ("ParkedCar0", "Car_Covered", (-30.0, ROAD_Y, 22.1), 1.5708),
     ("ParkedCar1", "Car_Covered", (40.0, ROAD_Y, 17.3), -1.5708),
     ("ParkedCar2", "Car_Covered", (32.0, ROAD_Y, 62.3), 1.5708),
-    ("ParkedAuto0", "Auto_Rickshaw", (-16.0, ROAD_Y, 17.0), 0.0),
+    ("ParkedToto0", "Toto_ERickshaw", (-16.0, ROAD_Y, 17.0), 0.0),     # the battery e-rickshaw (owner, 3 Dec 2026)
     ("ParkedBike0", "Motorcycle_Commuter", (-14.0, ROAD_Y, 62.7), 0.25),
     ("ParkedBike1", "Motorcycle_Commuter", (12.5, ROAD_Y, 40.0), 1.5708),
     ("ParkedBike2", "Motorcycle_Commuter", (-22.4, ROAD_Y, 51.0), -1.5708),

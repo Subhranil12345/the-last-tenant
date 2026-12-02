@@ -101,6 +101,22 @@ func _test_door_layout() -> void:
 	check(is_equal_approx(door_307.global_position.x, furthest) and door_307.global_position.z > -0.5,
 		"307 is the last door on the street side (x %.1f)" % door_307.global_position.x)
 	check(door_307.breachable and door_307.locked, "307 is locked and can be forced")
+	# Leaves (owner, 3 Dec 2026): the panelled door everywhere, its visual the
+	# collider's size; varnished on the ground and 1st floors, peeling paint above.
+	var leaf_problems: PackedStringArray = []
+	for d: Door in doors.get_children():
+		var leaf := _visual_aabb(d.get_node("Hinge/Panel/Mesh"))
+		var shape := (d.get_node("Hinge/Panel/CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+		var flat_door := String(d.name).begins_with("Door_") and d.name != &"Door_GeneratorRoom"
+		var peeling := d.finish != null and d.finish.resource_path.ends_with("wood_paint_peeling.tres")
+		var wants_peeling := not flat_door or d.global_position.y >= 6.0 - 0.01 or d.global_position.y < -0.01
+		if not d.get_node("Hinge/Panel/Mesh").scene_file_path.ends_with("Door_Panelled.glb") \
+				or absf(leaf.size.y - shape.size.y) > 0.005 \
+				or peeling != wants_peeling:
+			leaf_problems.append("%s (%s, height %.3f vs %.3f)" % [d.name, "peeling" if peeling else "varnished",
+				leaf.size.y, shape.size.y])
+	check(leaf_problems.is_empty(), "every door is the panelled leaf (its height that of its collider), varnished on the ground and 1st floors, peeling paint above and on the gate",
+		"; ".join(leaf_problems.slice(0, 4)))
 
 
 ## Flat 307 is furnished with interior kit pieces (CC0 Poly Haven models):

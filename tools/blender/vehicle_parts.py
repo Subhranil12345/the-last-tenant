@@ -747,3 +747,147 @@ def necklace(b):
         rings.append([centre + Vector((x * size * s, y * size * s, z)) for x, y in outline])
     loft(b, rings, "jewellery_gold")
     return n_links
+
+
+# --- Toto (battery e-rickshaw) -------------------------------------------------------
+# Owner, 3 Dec 2026: the CNG auto-rickshaw becomes a "toto", the battery
+# e-rickshaw of Indian streets (~2.74 x 1.0 x 1.78 m): a single front wheel
+# under a curved steel cowl with the headlamp, handlebar steering, the
+# driver's seat, then two passenger benches back to back (one facing
+# forward, one facing the road behind) over the battery box, open sides with
+# grab rails, a flat canopy roof on thin steel poles, a hub motor and
+# differential on the rear axle. Generic and unbadged.
+
+def pressed_rim(b, centre, R: float, half_w: float):
+    """Small pressed-steel wheel: tyre, dished rim, hub cap."""
+    c = Vector(centre)
+    tyre(b, c, R, 0.068, half_w, segments=40, tread=0.004)
+    rim_r = R - 0.136
+    lathe(b, c, Y, [(rim_r + 0.008, -half_w * 0.75), (rim_r - 0.004, -half_w * 0.7), (rim_r - 0.01, -0.015),
+                    (0.06, -0.02), (0.05, 0.0), (0.06, 0.02), (rim_r - 0.01, 0.015), (rim_r - 0.004, half_w * 0.7),
+                    (rim_r + 0.008, half_w * 0.75), (rim_r + 0.006, half_w * 0.8), (rim_r - 0.012, half_w * 0.72),
+                    (rim_r - 0.016, 0.0), (rim_r - 0.012, -half_w * 0.72), (rim_r + 0.006, -half_w * 0.8)],
+          "engine_alloy", 32, closed=True, ref=X)
+    lathe(b, c, Y, [(0.02, -0.035), (0.038, -0.03), (0.038, 0.03), (0.02, 0.035)], "chrome", 16, caps=(True, True), ref=X)
+
+
+def _cushion(b, x0: float, x1: float, z: float, half_w: float, thick: float):
+    h = thick / 2
+    spine(b, [(x0, 0.0, z, half_w * 0.97, h, h, 4.0), (x0 + 0.02, 0.0, z, half_w, h, h, 4.0),
+              (x1 - 0.02, 0.0, z, half_w, h, h, 4.0), (x1, 0.0, z, half_w * 0.97, h, h, 4.0)],
+          "vehicle_seat_black", "x", 24, 2)
+
+
+def _backrest(b, x: float, z0: float, z1: float, half_w: float):
+    h = (z1 - z0) / 2
+    spine(b, [(x - 0.03, 0.0, z0 + h, half_w, h, h, 4.0), (x + 0.03, 0.0, z0 + h, half_w, h, h, 4.0)],
+          "vehicle_seat_black", "x", 24, 1)
+
+
+def toto(b):
+    paint, roof = "vehicle_paint_green", "vehicle_paint_white"
+    R = 0.27
+    fx, rx, track = 1.10, -0.80, 0.43                 # wheelbase 1.90 m, rear track 0.86 m
+    pressed_rim(b, (fx, 0.0, R), R, 0.05)
+    for s in (-1, 1):
+        pressed_rim(b, (rx, s * track, R), R, 0.05)
+
+    # Front fork and mudguard; the cowl, wrapping back round the driver's
+    # legs; headlamp, indicators, steering column, handlebar, a mirror.
+    rake = Vector((-math.sin(math.radians(18)), 0.0, math.cos(math.radians(18))))
+    axle_f = Vector((fx, 0.0, R))
+    for s in (-1, 1):
+        b.tube([axle_f + Y * (s * 0.07) + rake * -0.01, axle_f + Y * (s * 0.07) + rake * 0.42], 0.022,
+               "vehicle_black_matte", 10)
+    arc_shell(b, (fx, R), 0.31, 40, 150, 0.075, 0.005, paint, 16, curl=0.02)
+
+    def cowl_x(z):
+        return 1.02 - 0.16 * (z - 0.40)
+
+    rings = []
+    for i in range(11):
+        z = 0.40 + 0.66 * i / 10
+        w = 0.44 - 0.07 * max(0.0, (z - 0.8) / 0.26) + 0.02 * math.sin(math.pi * (z - 0.4) / 0.66)
+
+        def bend(p, xx, _yy, w=w):
+            return p - X * (0.9 * xx * xx) + X * 0.015 * max(0.0, 1.0 - abs(xx) / (0.3 * w))
+
+        rings.append(superellipse((cowl_x(z), 0.0, z), Y, X, w, 0.025, 0.025, 4.0, 32, bend))
+    loft(b, rings, paint)
+    lamp_at = Vector((cowl_x(0.93) + 0.03, 0.0, 0.93))
+    lens(b, lamp_at, Vector((1.0, 0.0, 0.12)), 0.075, 0.075, 0.022, "lamp_off_glass", 2.0, 24)
+    lathe(b, lamp_at - X * 0.005, Vector((1.0, 0.0, 0.12)), [(0.084, -0.006), (0.084, 0.006), (0.078, 0.01)],
+          "chrome", 24)
+    for s in (-1, 1):
+        lens(b, (cowl_x(0.80) - 0.9 * 0.34 ** 2 + 0.02, s * 0.34, 0.80), Vector((1.0, s * 0.9, 0.0)), 0.03, 0.02,
+             0.012, "lamp_indicator_amber", 2.6, 16)
+    b.tube([axle_f + rake * 0.42, Vector((0.80, 0.0, 1.02))], 0.028, "vehicle_black_matte", 10)
+    bar_x, bar_z = 0.74, 1.06
+    b.tube([(bar_x, -0.27, bar_z), (0.77, -0.12, bar_z - 0.02), (0.78, 0.0, bar_z - 0.025), (0.77, 0.12, bar_z - 0.02),
+            (bar_x, 0.27, bar_z)], 0.011, "chrome", 8)
+    for s in (-1, 1):
+        grip(b, bar_x, bar_z, s * 0.26, s * 0.36)
+        lever(b, (bar_x + 0.012, s * 0.24, bar_z + 0.004), s * 0.34, s)
+    mirror(b, (0.76, -0.2, 1.08), (0.74, -0.27, 1.25), 0.065, 0.045, 2.0, -X)
+    lathe(b, (0.80, 0.0, 1.04), Vector((-0.4, 0.0, 0.9)), [(0.05, -0.02), (0.055, 0.0), (0.05, 0.012)],
+          "vehicle_black_matte", 20, caps=(True, True))                                          # meter pod
+
+    # Chassis: side members, chequered-steel floor with its ribs, side skirts.
+    for s in (-1, 1):
+        b.tube([(0.95, s * 0.30, 0.38), (0.60, s * 0.36, 0.33), (-1.30, s * 0.36, 0.33)], 0.03, "vehicle_black_matte", 4,
+               up=(0, 0, 1), section=(1.0, 0.6))
+    spine(b, [(0.85, 0.0, 0.36, 0.38, 0.012, 0.012, 6.0), (0.55, 0.0, 0.36, 0.46, 0.012, 0.012, 6.0),
+              (-1.28, 0.0, 0.36, 0.46, 0.012, 0.012, 6.0)], "engine_alloy", "x", 24, 2)
+    for k in range(14):
+        xk = 0.45 - 0.12 * k
+        b.box((xk - 0.004, -0.42, 0.371), (xk + 0.004, 0.42, 0.378), "engine_alloy")
+    for s in (-1, 1):
+        y0, y1 = sorted((s * 0.455, s * 0.47))
+        b.box((-0.50, y0, 0.371), (0.62, y1, 0.53), paint)
+
+    # Driver's seat, then the passengers' benches back to back over the
+    # battery box; cushions in black rexine.
+    b.box((0.42, -0.34, 0.379), (0.66, 0.34, 0.64), "vehicle_black_matte")                     # seat box
+    _cushion(b, 0.40, 0.68, 0.68, 0.36, 0.07)
+    _backrest(b, 0.36, 0.76, 1.02, 0.34)
+    spine(b, [(-0.60, 0.0, 0.50, 0.44, 0.12, 0.12, 6.0), (-0.10, 0.0, 0.50, 0.44, 0.12, 0.12, 6.0)],
+          "vehicle_black_matte", "x", 24, 1)                                                      # battery box
+    _cushion(b, -0.36, -0.02, 0.655, 0.45, 0.07)                                                  # facing forward
+    _cushion(b, -0.98, -0.64, 0.655, 0.45, 0.07)                                                  # facing back
+    _backrest(b, -0.43, 0.72, 1.10, 0.45)
+    _backrest(b, -0.57, 0.72, 1.10, 0.45)
+    b.box((-0.53, -0.44, 0.69), (-0.47, 0.44, 1.12), "vehicle_black_matte")                     # backrest frame
+    for xb in (-0.30, -0.10, -0.92, -0.72):
+        for s in (-1, 1):
+            b.tube([(xb, s * 0.40, 0.37), (xb, s * 0.40, 0.62)], 0.012, "vehicle_black_matte", 6)
+    b.box((-1.30, -0.44, 0.379), (-0.99, 0.44, 0.42), "vehicle_black_matte")                    # rear footboard
+
+    # Roof poles, rails, the canopy roof (top at Z 1.78).
+    poles = [((0.90, 0.36, 1.03), (0.92, 0.45, 1.70)), ((-0.50, 0.46, 0.37), (-0.50, 0.46, 1.70)),
+             ((-1.26, 0.46, 0.37), (-1.24, 0.46, 1.70))]
+    for (x0, y0, z0), (x1, y1, z1) in poles:
+        for s in (-1, 1):
+            b.tube([(x0, s * y0, z0), (x1, s * y1, z1)], 0.016, "chrome", 10)
+    for s in (-1, 1):
+        b.tube([(-0.50, s * 0.46, 0.95), (-1.24, s * 0.46, 0.95)], 0.013, "chrome", 8)            # rear bench rails
+        b.tube([(-0.50, s * 0.46, 1.38), (0.91, s * 0.452, 1.38)], 0.012, "chrome", 8)             # grab rails
+    b.tube([(-1.24, -0.454, 0.95), (-1.24, 0.454, 0.95)], 0.013, "chrome", 8)     # ends short of the side rails' ends
+    spine(b, [(-1.33, 0.0, 1.735, 0.47, 0.03, 0.03, 6.0), (-1.30, 0.0, 1.74, 0.50, 0.04, 0.03, 6.0),
+              (0.95, 0.0, 1.74, 0.50, 0.04, 0.03, 6.0), (0.99, 0.0, 1.735, 0.47, 0.03, 0.03, 6.0)], roof, "x", 32, 1)
+    spine(b, [(-1.30, 0.0, 1.698, 0.48, 0.01, 0.01, 6.0), (0.95, 0.0, 1.698, 0.48, 0.01, 0.01, 6.0)],
+          "vehicle_black_matte", "x", 24, 1)                                                      # roof frame
+
+    # Rear: mudguards, axle with the hub motor and differential, tail lamps,
+    # a guard rail, the number plate (rear bound X -1.37).
+    for s in (-1, 1):
+        arc_shell(b, (rx, R), 0.31, 15, 165, 0.065, 0.004, "vehicle_black_matte", 16, curl=0.015, y=s * track)
+    b.tube([(rx, -track + 0.04, R), (rx, track - 0.04, R)], 0.028, "vehicle_black_matte", 10)
+    lathe(b, (rx, 0.0, R), Y, [(0.03, -0.11), (0.09, -0.10), (0.11, -0.05), (0.11, 0.06), (0.08, 0.10), (0.03, 0.11)],
+          "engine_alloy", 24, closed=True, ref=X)
+    for s in (-1, 1):
+        b.tube([(rx + 0.02, s * 0.30, R + 0.02), (-0.62, s * 0.34, 0.33)], 0.02, "vehicle_black_matte", 8)
+        lens(b, (-1.34, s * 0.40, 0.62), -X, 0.035, 0.05, 0.012, "lamp_tail_red", 3.0, 16)
+        b.tube([(-1.30, s * 0.40, 0.40), (-1.32, s * 0.40, 0.68)], 0.015, "vehicle_black_matte", 8)
+    b.tube([(-1.32, -0.40, 0.68), (-1.32, 0.40, 0.68)], 0.013, "chrome", 8)
+    number_plate(b, -1.37, 0.43, 0.55, 0.10)
+    b.tube([(-1.30, 0.0, 0.40), (-1.355, 0.0, 0.48)], 0.01, "vehicle_black_matte", 6)
