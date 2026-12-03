@@ -1,0 +1,35 @@
+{
+	"_comment": "Street dog (tools/blender/build_dog.py; owner, 3 Dec 2026: 2-3 street dogs playing and barking, made in Blender since no realistic animated CC0 dog exists). An Indian pariah dog: 52 cm at the withers, about 1.05 m from the tail's curl to the nose, 29 cm across the hips with the legs. Blender axes (X across, Y forward: the dog faces +Y, Z up), metres; pivot between the feet on the ground. Organic (voxel-remeshed lofts), so a 1 cm tolerance. A skinned mesh on an armature (Dog_Street_Rig) with 7 animations; it never collides (visual only, _Detail): the dogs keep out of the player's way themselves (props/dog/street_dog.gd). Remodelled 3 Dec 2026 (owner: 'the dogs need more remodelling'): fuller legs, shoulders, neck and head, bigger ears; the coat is drawn with eight fur shells in Godot (assets/shaders/fur_shell.gdshader).",
+	"blend": "art_source/blender/animals/dog.blend",
+	"glb_dir": "res://assets/models/animals",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Dog_Street": {
+			"objects": [
+				"Dog_Street_Detail",
+				"Dog_Street_Rig"
+			],
+			"bounds": [
+				[
+					-0.145,
+					-0.491,
+					-0.011
+				],
+				[
+					0.145,
+					0.566,
+					0.819
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"dog_coat",
+				"dog_eyes"
+			],
+			"max_tris": 17000,
+			"tolerance_m": 0.01
+		}
+	}
+}

@@ -24,6 +24,11 @@ func _ready() -> void:
 	_player = _level.get_node("Player")
 	await frames(5)
 	_space = _level.get_world_3d().direct_space_state
+	# The owner's stairs ghost (levels/part1/scene4_sequence.gd) would carry the
+	# player off to 103 mid-test once the blood and the lift have been seen:
+	# these tests measure the building, so it stays off here
+	# (building_playthrough_test walks the sequence).
+	(_level.get_node("Building/Triggers/StairsGhost") as Area3D).monitoring = false
 
 	_test_collision_audit()
 	_test_no_z_fighting()
@@ -37,11 +42,13 @@ func _ready() -> void:
 	_test_basement_is_closed()
 	_test_basement_is_shaded_inside()
 	_test_signs_are_paint()
+	_test_street_windows()
 	_test_optional_flats()
 	_test_optional_flat_dressing()
 	_test_padlocked_doors()
 	_test_lift()
 	_test_blood_trail()
+	_test_scene6_beat()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
 	await _test_every_flight()
@@ -51,6 +58,145 @@ func _ready() -> void:
 	await _test_optional_flat_finds()
 
 	finish()
+
+
+## The owner's beat after 103 (3 Dec 2026; levels/part1/scene6_sequence.gd):
+## the basement's generator-room door is locked and says the script's Scene 6
+## lines; a sticky note on its leaf (the key is with security) can be read
+## from the hall; the guard's body is at the desk only once the note has been
+## read, in the desk's chair, his key ring at his hip, his collider clear of
+## the desk; a trigger round the desk; the footsteps' way down the stairs;
+## every working lamp turns red on lights_red, power or no power.
+func _test_scene6_beat() -> void:
+	var door := _level.get_node("Building/Doors/Door_GeneratorRoom") as Door
+	var said := door.first_locked_lines.map(func(l: DialogueLine) -> String: return l.text)
+	check(door.locked and not door.breachable and said == ["You're kidding me...", "Where the hell is the key?"],
+		"the generator-room door is locked and, tried, says the script's Scene 6 lines", ", ".join(said))
+	var note := door.get_node_or_null("Hinge/Panel/StickyNote") as ExamineItem
+	check(note != null and note.item != null and note.item.id == &"sticky_note_generator_key",
+		"a sticky note (the key is with security) is stuck on the generator-room door's leaf")
+	if note:
+		var face_x := door.global_position.x - Door.PANEL_SIZE.x / 2.0
+		check(absf(note.global_position.x - face_x) < 0.001 and absf(note.global_position.y - door.global_position.y - 1.5) < 0.01,
+			"it is on the leaf's face to the hall, 1.5 m up (x %.4f, face %.4f)" % [note.global_position.x, face_x])
+		var aim := PhysicsRayQueryParameters3D.create(note.global_position + Vector3(-1.2, 0.05, 0.0),
+			note.global_position + Vector3(0.05, 0.0, 0.0), 1 | Interactable.LAYER_INTERACTABLE, [_player.get_rid()])
+		aim.collide_with_areas = true
+		var hit := _space.intersect_ray(aim)
+		check(not hit.is_empty() and hit.collider == note.get_node("Interactable"),
+			"aiming at the note from the hall picks the note, not the door",
+			"hit %s" % ("nothing" if hit.is_empty() else str(_level.get_path_to(hit.collider))))
+
+	var reveal := _level.get_node("Building/GuardBody") as FlagReveal
+	check(reveal.reveal_flag == StoryFlags.KEY_NOTE_READ and reveal.visible == GameState.has_flag(StoryFlags.KEY_NOTE_READ),
+		"the guard's body is at the desk only once the note has been read (key_note_read)")
+	var guard := _level.get_node("Building/GuardBody/DeadGuard") as DeadGuard
+	var chair := _level.get_node("Building/Clutter/G_DeskChair") as Node3D
+	check(guard.global_transform.is_equal_approx(chair.global_transform),
+		"he sits in the desk's chair: the body stands where the chair stands, turned with it")
+	var keys := guard.get_node("Keys") as PickupItem
+	var socket := guard.find_child("KeysSocket", true, false) as Node3D
+	check(keys.flag_on_pickup == StoryFlags.HAS_GENERATOR_KEY and keys.item.id == &"generator_key"
+		and socket != null and keys.global_position.distance_to(socket.global_position) < 0.001,
+		"his key ring (the generator-room key) hangs at his right hip and can be taken: has_generator_key")
+	var face := guard.face_position()
+	check(face.y > 1.0 and face.y < 1.45 and Vector2(face.x - chair.global_position.x, face.z - chair.global_position.z).length() < 0.4,
+		"his face is where a seated man's head is, over the chair (%.2f m up)" % face.y)
+	var guard_bodies := _body_rids(guard)
+	var into_desk: PackedStringArray = []
+	var desk := _level.get_node("Building/Clutter/G_Desk")
+	for shape: CollisionShape3D in desk.find_children("*", "CollisionShape3D", true, false):
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = shape.shape
+		query.transform = shape.global_transform
+		for hit: Dictionary in _space.intersect_shape(query, 8):
+			if (hit.collider as CollisionObject3D).get_rid() in guard_bodies:
+				into_desk.append(String(shape.get_parent().name))
+	check(not guard_bodies.is_empty() and into_desk.is_empty(),
+		"he has a collider (%d bodies), and it keeps out of the desk" % guard_bodies.size(), ", ".join(into_desk))
+	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
+	var gate_said := gate.first_locked_lines.map(func(l: DialogueLine) -> String: return l.text)
+	check(gate.slam_sound != null and gate_said == ["What?", "I came through here. It was open.", "Who the hell locked this?"],
+		"the compound gate can slam (its own sound) and, found locked, says the script's Scene 7 lines", ", ".join(gate_said))
+	var found := _level.get_node("Building/Triggers/GuardFound") as StoryTrigger
+	check(found.required_flags == [StoryFlags.KEY_NOTE_READ] and found.set_flags == [StoryFlags.GUARD_FOUND]
+		and Vector2(found.global_position.x - chair.global_position.x, found.global_position.z - chair.global_position.z).length() < 0.01,
+		"a trigger round the desk, once the note has been read, says he has found him (guard_found)")
+
+	_test_chase_setting()
+
+	var lamps := _level.get_node("Building/Lights").get_children()
+	check(lamps.all(func(l: Node) -> bool: return l is PoweredLight and (l as PoweredLight).red_flag == StoryFlags.LIGHTS_RED),
+		"every working lamp in the building turns red on lights_red (%d)" % lamps.size())
+	var omni: Node = OmniLight3D.new()                    # PoweredLight extends the abstract Light3D
+	omni.set_script(load("res://props/lights/powered_light.gd"))
+	var lamp := omni as PoweredLight
+	lamp.red_flag = &"test_red"
+	add_child(lamp)
+	var had_power_out := GameState.has_flag(StoryFlags.POWER_OUT)
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	var off := not lamp.visible
+	GameState.set_flag(&"test_red")
+	check(off and lamp.is_red and lamp.visible and lamp.light_color.r > 0.9 and lamp.light_color.g < 0.2,
+		"with the power out a lamp is dark; on its red flag it burns red all the same")
+	GameState.set_flag(&"test_red", false)
+	GameState.set_flag(StoryFlags.POWER_OUT, had_power_out)
+	lamp.queue_free()
+
+
+## The chase (owner, 3 Dec 2026; levels/part1/chase.gd): five almirahs in the
+## basement by the generator room, against its walls, each a hiding place; the
+## basement door between the landing and the hall, standing open; the ghost's
+## ways, every link walkable in a straight line; where she comes from and goes.
+func _test_chase_setting() -> void:
+	var almirahs := _level.get_node("Building/Almirahs").get_children()
+	var placed: PackedStringArray = []
+	for node: Node in almirahs:
+		var a := node as Almirah
+		var at := a.global_position if a else Vector3.ZERO
+		var hide := a.find_child("HideSocket", true, false) as Node3D if a else null
+		var ok := a != null and absf(at.y + 3.0) < 0.001 and at.x > 12.0 and at.x < 21.0 and at.z > -6.0 and at.z < 2.0 \
+			and hide != null and not _body_rids(a).is_empty() and a.occupant == null and not a.is_open
+		if not ok:
+			placed.append(String(node.name))
+	check(almirahs.size() == 5 and placed.is_empty(),
+		"five almirahs stand in the basement hall by the generator room, shut and empty, a place to hide inside each",
+		", ".join(placed))
+	var door := _level.get_node("Building/Doors/Door_Basement") as Door
+	check(door != null and not door.locked and door.is_open and is_equal_approx(door.global_position.x, 3.1),
+		"the basement door, between the stair landing and the hall, stands open")
+	var ways := _level.get_node("Building/Story/ChaseWays")
+	var doors: Array[RID] = [_player.get_rid()]          # the doors swing: she pushes through them
+	for d: Node in _level.get_node("Building/Doors").get_children():
+		doors.append_array(_body_rids(d))
+	var blocked: PackedStringArray = []
+	var one_way: PackedStringArray = []
+	var links := 0
+	for marker: Node3D in ways.get_children():
+		for other: String in marker.get_meta(&"links", PackedStringArray()):
+			var there := ways.get_node_or_null(other) as Node3D
+			if there == null or not (there.get_meta(&"links", PackedStringArray()) as PackedStringArray).has(String(marker.name)):
+				one_way.append("%s -> %s" % [marker.name, other])
+				continue
+			links += 1
+			var ray := PhysicsRayQueryParameters3D.create(marker.global_position + Vector3.UP * 0.9,
+				there.global_position + Vector3.UP * 0.9, 1, doors)
+			var hit := _space.intersect_ray(ray)
+			if not hit.is_empty():
+				blocked.append("%s - %s at %s" % [marker.name, other, _round3(hit.position)])
+	check(ways.get_child_count() >= 50 and one_way.is_empty(), "the ghost's ways: %d places, every link both ways" % ways.get_child_count(),
+		", ".join(one_way.slice(0, 6)))
+	check(blocked.is_empty(), "every one of the ways' links (%d) can be walked straight, at a body's height" % (links / 2),
+		"; ".join(blocked.slice(0, 8)))
+	var start := _level.get_node("Building/Story/GhostChaseStart") as Node3D
+	var exit := _level.get_node("Building/Story/GhostExit") as Node3D
+	check(absf(start.global_position.y) < 0.01 and start.global_position.x > 20.0 and absf(exit.global_position.y + 3.0) < 0.01
+		and exit.global_position.x < door.global_position.x,
+		"she comes from the far end of the ground floor's corridor and goes out through the basement door to the landing")
+
+
+func _round3(v: Vector3) -> String:
+	return "(%.2f, %.2f, %.2f)" % [v.x, v.y, v.z]
 
 
 func _test_collision_audit() -> void:
@@ -108,7 +254,7 @@ func _test_door_layout() -> void:
 	for d: Door in doors.get_children():
 		var leaf := _visual_aabb(d.get_node("Hinge/Panel/Mesh"))
 		var shape := (d.get_node("Hinge/Panel/CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-		var flat_door := String(d.name).begins_with("Door_") and d.name != &"Door_GeneratorRoom"
+		var flat_door := String(d.name).begins_with("Door_") and d.name not in [&"Door_GeneratorRoom", &"Door_Basement"]
 		var peeling := d.finish != null and d.finish.resource_path.ends_with("wood_paint_peeling.tres")
 		var wants_peeling := not flat_door or d.global_position.y >= 6.0 - 0.01 or d.global_position.y < -0.01
 		if not d.get_node("Hinge/Panel/Mesh").scene_file_path.ends_with("Door_Panelled.glb") \
@@ -422,10 +568,14 @@ func _test_clutter() -> void:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = probe
 	query.collision_mask = 1
+	# The dead guard sits in the desk's chair by design (owner, 3 Dec 2026):
+	# _test_scene6_beat checks his collider against the desk's own shapes.
+	var guard_rids := _body_rids(_level.get_node("Building/GuardBody/DeadGuard"))
 	for piece: Node3D in clutter:
 		var box: AABB = boxes[piece]
 		var own := _body_rids(piece)
 		own.append(_player.get_rid())
+		own.append_array(guard_rids)
 		var foot := Vector3(box.get_center().x, box.position.y + 0.05, box.get_center().z)
 		var ray := PhysicsRayQueryParameters3D.create(foot, foot + Vector3.DOWN)
 		ray.exclude = own
@@ -657,15 +807,27 @@ func _test_blood_trail_appears() -> void:
 	GameState.flag_changed.connect(on_flag)
 	_player.flashlight.set_on(true, false)
 	await _teleport(Vector3(25.5, 9.02, 1.3), 0.0)   # 307's front room, facing the door (-Z)
+	# Owner, 3 Dec 2026: stepping out (left_307) slams the door and turns him to
+	# it; the trail comes after that (levels/part1/scene4_sequence.gd).
+	var left_at := {}
+	var on_left := func(flag: StringName, value: bool) -> void:
+		if flag == StoryFlags.LEFT_307 and value:
+			left_at["z"] = _player.global_position.z
+	GameState.flag_changed.connect(on_left)
 	Input.action_press(&"move_forward")
 	var deadline := Time.get_ticks_msec() + 8000
-	while _player.global_position.z > -0.6 and Time.get_ticks_msec() < deadline:
+	while not GameState.has_flag(StoryFlags.LEFT_307) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 	Input.action_release(&"move_forward")
-	var revealed_at := _player.global_position
-	await frames(2)
-	check(GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED) and revealed_at.z <= -0.6,
-		"stepping out of 307 into the corridor sets blood_trail_revealed (player at z %.2f)" % revealed_at.z)
+	var left_flag_at := Time.get_ticks_msec()
+	while not GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED) and Time.get_ticks_msec() < deadline + 8000:
+		await get_tree().physics_frame
+	var waited := (Time.get_ticks_msec() - left_flag_at) / 1000.0 * Engine.time_scale
+	GameState.flag_changed.disconnect(on_left)
+	check(GameState.has_flag(StoryFlags.LEFT_307) and float(left_at.get("z", 9.0)) < 0.2
+		and GameState.has_flag(StoryFlags.BLOOD_TRAIL_REVEALED) and waited > 0.8,
+		"stepping out through 307's doorway (z %.2f) sets left_307; blood_trail_revealed follows %.1f s later, after the slam and the turn"
+			% [float(left_at.get("z", 9.0)), waited])
 	GameState.flag_changed.disconnect(on_flag)
 	check(flickers.size() == 1 and is_equal_approx(flickers[0], blood.flicker_seconds) and at_flag.get("shown") == false
 		and float(at_flag.get("z", 9.0)) < 0.2,
@@ -681,6 +843,10 @@ func _test_blood_trail_appears() -> void:
 		await frames(1)
 	check(not _player.flashlight._is_flickering and is_equal_approx(_player.flashlight.light_energy, _player.flashlight.on_energy),
 		"the torch settles back to full brightness")
+	var unlock_by := Time.get_ticks_msec() + 6000
+	while _player.is_input_locked() and Time.get_ticks_msec() < unlock_by:
+		await frames(1)
+	check(not _player.is_input_locked(), "and he has control again")
 
 
 ## Walks up every flight from the basement to the 3rd floor and checks the
@@ -838,6 +1004,8 @@ func _test_basement_is_closed() -> void:
 ##                its rooms (solid, like its walls)
 ##   shelved      Furniture/<node> -> the rack it is kept on, for things that
 ##                stand on a shelf (inside the rack's bounds by design)
+##   on_seat      <node> (a thing to look at) -> the seat it lies on, between
+##                that seat's arms (inside its bounds by design)
 ##   ring         seats set in a circle round the thing to look at: the piece
 ##                in the middle, the seats, the circle's radius, and the way
 ##                in (the one place left empty is the one towards it)
@@ -850,6 +1018,7 @@ const COOKING_PLATFORM: Array[String] = ["PlatformSlab", "PlatformPier", "Platfo
 const OPTIONAL_FLATS := {
 	"103": {
 		"floor": 3.0, "x": Vector2(9.2, 15.0), "wall": "flat103_wall", "ground": "flat103_floor", "door": "ajar",
+		"on_seat": {"Circular": "Bench"},     # owner, 3 Dec 2026: it floated at the height of the arms
 		"rooms": {"front room": Rect2(11.8, 0.2, 3.2, 8.0), "kitchen": Rect2(9.2, 0.2, 2.4, 3.8),
 			"bedroom": Rect2(9.2, 4.2, 2.4, 4.0)},
 		"gaps": [
@@ -899,6 +1068,9 @@ const OPTIONAL_FLATS := {
 		"fans": ["FrontRoomFan", "BedroomFan"],
 		"tubes": {"KitchenTube": "kitchen", "FrontRoomTube": "front room", "BedroomTube": "bedroom"},
 		"find": {"node": "Photo", "item": &"photo_flat_103", "stand": Vector3(10.8, 3.0, 7.1)},
+		# Owner, 3 Dec 2026: where he comes to after the stairs, the clue that the
+		# generator is in the basement (levels/part1/scene4_sequence.gd).
+		"clues": {"Circular": &"notice_generator_flat_103"},
 		"built": {"room": "kitchen", "masonry": COOKING_PLATFORM, "pipes": ["PipeRiser", "PipeCoupling"]},
 	},
 	"203": {
@@ -1224,7 +1396,7 @@ func _test_optional_flats() -> void:
 	for node: Node in doors.get_children():
 		var door := node as Door
 		var label := String(node.name).trim_prefix("Door_")
-		if door == null or not String(node.name).begins_with("Door_") or label == "GeneratorRoom":
+		if door == null or not String(node.name).begins_with("Door_") or label in ["GeneratorRoom", "Basement"]:
 			continue
 		flat_doors += 1
 		if (not door.locked or not door.unlock_flag.is_empty()) and not OPTIONAL_FLATS.has(label):
@@ -1358,6 +1530,10 @@ func _test_optional_flat_dressing() -> void:
 			for guest: String in shelved:
 				if shelved[guest] == String(piece.name) and furniture.has_node(guest):
 					unseen.append_array(_body_rids(furniture.get_node(guest)))
+			var on_seat: Dictionary = flat.get("on_seat", {})
+			for guest: String in on_seat:
+				if on_seat[guest] == String(piece.name) and furniture.get_parent().has_node(guest):
+					unseen.append_array(_body_rids(furniture.get_parent().get_node(guest)))
 			query.exclude = unseen
 			for hit: Dictionary in _space.intersect_shape(query, 2):
 				embedded.append("%s in %s" % [piece.name, _level.get_path_to(hit.collider)])
@@ -1634,8 +1810,15 @@ func _test_optional_flat_dressing() -> void:
 		for node: Node in root.find_children("*", "", true, false):
 			if node is ExamineItem or node is PickupItem:
 				things += 1
-		check(item != null and item.id == find.item and not item.display_name.is_empty() and model_is_bare and things == 1,
-			"%s: it has one thing to pick up and look at (%s), and what the inspector shows of it has no collision" % [number, find.node],
+		var clues: Dictionary = flat.get("clues", {})
+		var clues_ok := true
+		for clue_node: String in clues:
+			var clue := root.get_node_or_null(clue_node) as ExamineItem
+			clues_ok = clues_ok and clue != null and clue.item != null and clue.item.id == clues[clue_node]
+		check(item != null and item.id == find.item and not item.display_name.is_empty() and model_is_bare
+			and things == 1 + clues.size() and clues_ok,
+			"%s: it has one thing to pick up and look at (%s)%s, and what the inspector shows of it has no collision"
+				% [number, find.node, (" plus the story's clue (%s)" % ", ".join(clues.keys())) if not clues.is_empty() else ""],
 			"things to pick up in the flat: %d" % things)
 		var ambience := root.get_node_or_null("Ambience") as Marker3D
 		check(ambience != null and inside.has_point(ambience.global_position),
@@ -1890,7 +2073,8 @@ func _test_blood_trail() -> void:
 		"the trail has %d marks and the hand mark, each with its blood texture" % marks.size(),
 		"; ".join(problems.slice(0, 4)))
 	# Owner, 3 Dec 2026: not there on the way in; it appears once he leaves 307
-	# with the necklace (trigger Leaving307 -> blood_trail_revealed).
+	# with the necklace (trigger Leaving307 -> left_307 -> the door slams, he
+	# turns -> blood_trail_revealed, levels/part1/scene4_sequence.gd).
 	var reveal := blood as FlagReveal
 	check(reveal != null and reveal.reveal_flag == StoryFlags.BLOOD_TRAIL_REVEALED and not blood.visible
 		and not reveal.is_revealed and reveal.flicker_seconds > reveal.reveal_delay and reveal.reveal_delay > 0.0,
@@ -1908,8 +2092,8 @@ func _test_blood_trail() -> void:
 		covers_doorway = lo.x < mid_x - 0.45 and hi.x > mid_x + 0.45 and lo.z < -0.5 and hi.z <= -0.1 and hi.z > -0.3 \
 			and lo.y <= 9.1 and hi.y > 10.5
 	check(leaving != null and covers_doorway and leaving.one_shot
-		and leaving.required_flags == [StoryFlags.HAS_NECKLACE] and leaving.set_flags == [StoryFlags.BLOOD_TRAIL_REVEALED],
-		"a one-shot trigger just outside 307's door, reached only once through the doorway: it sets blood_trail_revealed, and only once the necklace is found")
+		and leaving.required_flags == [StoryFlags.HAS_NECKLACE] and leaving.set_flags == [StoryFlags.LEFT_307],
+		"a one-shot trigger just outside 307's door, reached only once through the doorway: it sets left_307 (the slam, then the trail), and only once the necklace is found")
 	if marks.is_empty() or hand == null:
 		return
 
@@ -2042,6 +2226,57 @@ func _test_signs_are_paint() -> void:
 		% labels.size(), ", ".join(glowing.slice(0, 6)))
 
 
+## Street windows (owner, 3 Dec 2026: from the yard, the ground-floor windows
+## of G-3, G-5 and the rest looked into the empty shell behind the facade; above
+## the ground floor the shell had no floors, so a window looked into a hollow
+## up to the roof). Every opening has a window unit (frame, glazed shutters,
+## grill, sill, sunshade); every window looks into a closed room, its own bay
+## from floor to ceiling (rays in every direction from just inside it stop at
+## that bay's walls, floor or ceiling); the flats nobody enters have curtains
+## drawn, and the lobby, the flats the player enters and the lit flats have none.
+func _test_street_windows() -> void:
+	const ROOMS := ["0:0", "1:1", "2:1", "3:1", "3:2", "3:3"]    # lobby, 103, 203, 303, 305, 307
+	const LIT := ["1:2", "2:0", "4:2"]                           # 105, 201, 405 (MayaWindowLights)
+	const BAY_EDGES: Array[float] = [0.0, 9.0, 15.0, 21.0, 27.0]
+	var windows := _level.get_node("Building/Windows")
+	var units := windows.get_children().filter(
+		func(n: Node) -> bool: return n.scene_file_path.ends_with("/Window_Grilled.glb"))
+	var curtains := windows.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Curtain"))
+	check(units.size() == 40,
+		"every street window is a window: frame, glazed shutters, iron grill, sill and sunshade (%d of 40)" % units.size())
+	var open_shell: PackedStringArray = []
+	var curtain_wrong: PackedStringArray = []
+	var curtained := 0
+	for unit: Node3D in units:
+		var p := unit.global_position
+		var n := floori(p.y / 3.0)
+		var k := 0
+		while k < 3 and p.x >= BAY_EDGES[k + 1]:
+			k += 1
+		var bay := "%d:%d" % [n, k]
+		var where := "storey %d, x %.2f" % [n, p.x]
+		var has_curtain := curtains.any(func(c: Node3D) -> bool: return c.global_position.distance_to(p) < 0.01)
+		var wants_curtain := bay not in ROOMS and bay not in LIT
+		curtained += 1 if has_curtain else 0
+		if has_curtain != wants_curtain:
+			curtain_wrong.append("%s: curtain %s" % [where, "where none belongs" if has_curtain else "missing"])
+		if bay == "0:0":
+			continue    # the lobby: open to the corridor, as built
+		var floor_y := n * 3.0
+		var from := Vector3(p.x, p.y + 0.6, 8.1)
+		for dx: float in [-1.0, 0.0, 1.0]:
+			for dy: float in [-1.0, 0.0, 1.0]:
+				var hit := _hit_shell(from, Vector3(dx, dy, -1.0).normalized())
+				if hit.x < BAY_EDGES[k] - 0.01 or hit.x > BAY_EDGES[k + 1] + 0.01 or hit.y < floor_y - 0.01 \
+						or hit.y > floor_y + 2.81 or hit.z < -0.01:     # z 0..0.2: the corridor wall, or the door in it
+					open_shell.append("%s looks out to %s" % [where, hit.snapped(Vector3.ONE * 0.01)])
+	check(open_shell.is_empty(), "every street window looks into a closed room: its own flat, floor to ceiling",
+		"; ".join(open_shell.slice(0, 4)))
+	check(curtain_wrong.is_empty() and curtained == 22,
+		"the windows of the 11 flats nobody enters have curtains drawn (%d); none in the lobby, the flats the player enters or the lit ones"
+		% curtained, "; ".join(curtain_wrong.slice(0, 4)))
+
+
 ## The basement hall runs under the back yard, past the north side of the
 ## envelope the wall shader uses to tell inside faces from outside ones, so its
 ## north wall was shaded as an outside wall (plinth stone, algae, moss; found
@@ -2074,10 +2309,13 @@ func _gap(from: Vector3, a: Vector3, b: Vector3) -> float:
 
 
 ## Like _hit, but sees only the building itself (walls, floors, window glass)
-## and its doors. Furniture, props and pickups are looked through.
+## and its doors. Furniture, props and pickups are looked through. The street
+## windows are kit pieces in Building/Windows since 3 Dec 2026 (their glass was
+## a box of the walls before), and are part of the building.
 func _hit_shell(from: Vector3, direction: Vector3) -> Vector3:
 	var shell := _level.get_node("Building/Geometry/Building")
 	var doors := _level.get_node("Building/Doors")
+	var windows := _level.get_node("Building/Windows")
 	var query := PhysicsRayQueryParameters3D.create(from, from + direction * 20.0)
 	var unseen: Array[RID] = [_player.get_rid()]
 	for attempt in 24:
@@ -2086,7 +2324,7 @@ func _hit_shell(from: Vector3, direction: Vector3) -> Vector3:
 		if result.is_empty():
 			break
 		var collider: Node = result.collider
-		if collider == shell or doors.is_ancestor_of(collider):
+		if collider == shell or doors.is_ancestor_of(collider) or windows.is_ancestor_of(collider):
 			return result.position
 		unseen.append(result.rid)
 	return from + direction * 20.0
@@ -2095,6 +2333,7 @@ func _hit_shell(from: Vector3, direction: Vector3) -> Vector3:
 func _teleport(position: Vector3, yaw: float) -> void:
 	_player.global_position = position
 	_player.rotation.y = yaw
+	_player.head.rotation.x = 0.0          # level (a story beat may have left him looking down)
 	_player.velocity = Vector3.ZERO
 	await frames(3)
 

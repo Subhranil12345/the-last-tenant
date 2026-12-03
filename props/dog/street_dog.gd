@@ -1,0 +1,343 @@
+class_name StreetDog
+extends Node3D
+## A street dog (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere
+## in the streets and barking"). The model, rig and animations are
+## assets/models/animals/Dog_Street.glb (tools/blender/build_dog.py).
+##
+## What it does, inside its patch of road (`roam_area`):
+##   rest     sits or stands about, looking round
+##   wander   walks (now and then trots) somewhere else in its patch
+##   play     with its `buddy`: a play bow, then one chases the other at a run,
+##            round and round, and they swap
+##   bark     a few barks at something: the player when he comes near, its
+##            buddy, or a dog barking elsewhere on the street (they answer
+##            each other), or nothing in particular, as street dogs do at night
+##   wary     keeps a few metres from the player: if he walks up, it barks
+##            once or twice and trots off
+##
+## It never collides with anything: it keeps out of the player's way itself, and
+## its patch is chosen clear of parked vehicles and poles. It keeps clear of the
+## other dogs too (owner, 3 Dec 2026: "the dogs were going through each
+## other"): each dog's body is a line from rump to chest with a little width
+## (BODY_*), and a dog that would step into another one turns aside, or waits. It moves at the speed
+## its gait's paws move on the ground (the Blender cycles' speeds), so nothing
+## slides, and follows the ground's height with a ray.
+
+signal barked(dog: StreetDog)
+
+const GROUP := &"street_dogs"
+## Ground speed of each gait's cycle (tools/blender/build_dog.py prints them).
+const WALK_SPEED := 0.94
+const TROT_SPEED := 2.44
+const RUN_SPEED := 5.0
+const TURN_RATE := 5.0                  # rad/s
+const BLEND := 0.25
+const WARY_DISTANCE := 3.5
+const CALM_DISTANCE := 7.0
+## The body seen from above: the middle line from rump to chest (metres behind
+## and ahead of the pivot; the model is 1.06 m from tail tip to nose) and the
+## half-width round it (shoulders, legs). Two dogs keep their bodies this far
+## apart, plus GAP.
+const BODY_REAR := 0.3
+const BODY_FRONT := 0.42
+const BODY_RADIUS := 0.15
+const GAP := 0.04
+## Turns tried, in order, when the way ahead runs into another dog (radians).
+const SIDESTEPS: Array[float] = [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]
+## Seconds a wandering dog waits behind another before it gives up the walk.
+const BLOCKED_PATIENCE := 1.5
+
+enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY }
+
+## Where the dog may go: x and z of the box on the ground (its y is ignored).
+@export var roam_area: AABB = AABB(Vector3(-2, 0, -2), Vector3(4, 1, 4))
+## The dog it plays with (they share a patch), or none.
+@export var buddy: StreetDog
+## What it does when it rests: "Sit" or "Idle".
+@export var rest_animation: StringName = &"Sit"
+## Barks to pick from (one per bark).
+@export var barks: Array[AudioStream] = []
+## Seed for this dog's choices (each dog its own, so they don't move in step).
+@export var choice_seed: int = 1
+
+var state: State = State.REST
+var barks_done: int = 0
+
+var _rng := RandomNumberGenerator.new()
+var _anim: AnimationPlayer
+var _voice: AudioStreamPlayer3D
+var _target := Vector3.ZERO
+var _speed := 0.0
+var _timer := 0.0
+var _barks_left := 0
+var _bark_at := Vector3.ZERO
+var _chasing := false
+var _cooldown := 0.0
+var _blocked := 0.0
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_rng.seed = choice_seed
+	_anim = find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	_voice = $Voice
+	_anim.animation_finished.connect(_on_animation_finished)
+	for dog in get_tree().get_nodes_in_group(GROUP):
+		if dog != self:
+			(dog as StreetDog).barked.connect(_on_other_barked)
+			barked.connect((dog as StreetDog)._on_other_barked)
+	_rest(_rng.randf_range(2.0, 6.0))
+
+
+func _physics_process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	var player := _player()
+	var near := player != null and _flat(player.global_position - global_position).length() < WARY_DISTANCE
+	if near and state not in [State.WARY, State.FLEE, State.BARK]:
+		_wary(player)
+	match state:
+		State.REST, State.PLAY_BOW:
+			_timer -= delta
+			if _timer <= 0.0:
+				_next()
+		State.WANDER, State.FLEE:
+			if _move_to(_target, delta) or _blocked > BLOCKED_PATIENCE:
+				_next()
+		State.CHASE:
+			_timer -= delta
+			var goal := _target
+			if not _chasing and buddy:
+				goal = buddy.global_position
+			var caught := not _chasing and buddy != null and body_gap(buddy) < 0.15     # nose to its flank
+			if _move_to(goal, delta) and not _chasing or caught or _timer <= 0.0:
+				_end_chase()
+			elif _chasing and _flat(_target - global_position).length() < 0.6:
+				_target = _random_point(2.5)
+		State.WARY:
+			_turn_toward(player.global_position if player else _bark_at, delta)
+		State.BARK:
+			_turn_toward(_bark_at, delta)
+	_follow_ground()
+
+
+## Starts barking at `at`, `count` barks.
+func bark_at(at: Vector3, count: int) -> void:
+	state = State.BARK
+	_bark_at = at
+	_barks_left = count
+	_bark_once()
+
+
+func _bark_once() -> void:
+	_anim.play(&"Bark", 0.15)
+	_anim.seek(0.0, true)
+	if not barks.is_empty():
+		_voice.stream = barks[_rng.randi() % barks.size()]
+		_voice.pitch_scale = _rng.randf_range(0.93, 1.07) * (1.0 + 0.05 * (choice_seed % 3 - 1))
+		_voice.play(0.0)
+	barks_done += 1
+	_cooldown = 4.0
+	barked.emit(self)
+
+
+func _on_animation_finished(name: StringName) -> void:
+	if name != &"Bark":
+		return
+	_barks_left -= 1
+	if _barks_left > 0:
+		await get_tree().create_timer(_rng.randf_range(0.15, 0.5), false).timeout
+		if state in [State.BARK, State.WARY]:
+			_bark_once()
+		return
+	if state == State.WARY:
+		_flee()
+	elif state == State.BARK:
+		_rest(_rng.randf_range(2.0, 5.0))
+
+
+## Another dog barked: sometimes answer it, from wherever this one is.
+func _on_other_barked(dog: StreetDog) -> void:
+	if state in [State.REST, State.WANDER] and _cooldown <= 0.0 and _rng.randf() < 0.3:
+		await get_tree().create_timer(_rng.randf_range(0.4, 1.4), false).timeout
+		if state in [State.REST, State.WANDER]:
+			bark_at(dog.global_position, _rng.randi_range(1, 3))
+
+
+func _next() -> void:
+	var roll := _rng.randf()
+	if state == State.PLAY_BOW:
+		_start_chase()
+	elif buddy and roll < 0.35 and buddy.state in [State.REST, State.WANDER] \
+			and _flat(buddy.global_position - global_position).length() < 8.0:
+		_play_bow()
+		buddy._play_bow()
+	elif roll < 0.42 and _cooldown <= 0.0:
+		var at := global_position + Vector3(_rng.randf_range(-10, 10), 0.5, _rng.randf_range(-10, 10))
+		bark_at(at, _rng.randi_range(2, 4))
+	elif state == State.REST:
+		_wander()
+	else:
+		_rest(_rng.randf_range(3.0, 9.0))
+
+
+func _rest(seconds: float) -> void:
+	state = State.REST
+	_timer = seconds
+	_anim.play(rest_animation if _rng.randf() < 0.7 else &"Idle", 0.5)
+
+
+func _wander() -> void:
+	state = State.WANDER
+	_target = _random_point(3.0)
+	var trot := _rng.randf() < 0.25
+	_speed = TROT_SPEED if trot else WALK_SPEED
+	_anim.play(&"Trot" if trot else &"Walk", BLEND)
+
+
+func _play_bow() -> void:
+	state = State.PLAY_BOW
+	_timer = _rng.randf_range(1.2, 2.4)
+	_anim.play(&"Play", BLEND)
+
+
+func _start_chase() -> void:
+	state = State.CHASE
+	_chasing = buddy != null and choice_seed < buddy.choice_seed       # one leads, the other chases
+	_timer = _rng.randf_range(5.0, 9.0)
+	_target = _random_point(2.5)
+	_speed = RUN_SPEED
+	_anim.play(&"Run", BLEND)
+
+
+func _end_chase() -> void:
+	if buddy and buddy.state == State.CHASE and _rng.randf() < 0.4:
+		_play_bow()                        # again
+		buddy._play_bow()
+		return
+	_rest(_rng.randf_range(3.0, 7.0))
+
+
+func _wary(player: Node3D) -> void:
+	state = State.WARY
+	_bark_at = player.global_position
+	if _cooldown <= 0.0:
+		_barks_left = _rng.randi_range(1, 2)
+		_bark_once()
+	else:
+		_flee()
+
+
+func _flee() -> void:
+	var player := _player()
+	state = State.FLEE
+	_speed = TROT_SPEED
+	_anim.play(&"Trot", BLEND)
+	_target = _random_point(2.0)
+	if player:
+		var best := -1.0
+		for i in 8:
+			var p := _random_point(2.0)
+			var d := _flat(p - player.global_position).length()
+			if d > best:
+				best = d
+				_target = p
+			if d > CALM_DISTANCE:
+				break
+
+
+## Moves toward `goal` at the current gait; true once there. If the step ahead
+## would take its body into another dog's, it turns aside (the smallest turn
+## that keeps clear); if every way is blocked, it stays where it is.
+func _move_to(goal: Vector3, delta: float) -> bool:
+	var to := _flat(goal - global_position)
+	if to.length() < 0.3:
+		_blocked = 0.0
+		return true
+	_turn_toward(goal, delta)
+	var step := minf(_speed * delta, to.length())
+	var now := _gap_to_dogs(global_position, rotation.y)
+	for turn in SIDESTEPS:
+		var way := rotation.y + turn                   # where it steps
+		var facing := rotate_toward(rotation.y, way, TURN_RATE * delta)    # where it then faces
+		var next := _clamp_to_area(global_position + Vector3(-sin(way), 0.0, -cos(way)) * step)
+		var gap := _gap_to_dogs(next, facing)
+		if gap >= GAP or gap > now + 0.001:          # clear, or at least moving apart
+			rotation.y = facing
+			global_position = next
+			_blocked = 0.0
+			return false
+	_blocked += delta
+	return false
+
+
+## The space between this dog's body and `other`'s (negative: they overlap).
+func body_gap(other: StreetDog) -> float:
+	return _body_gap(global_position, rotation.y, other.global_position, other.rotation.y)
+
+
+## The smallest space between a body at `at`, turned `yaw`, and every other dog.
+func _gap_to_dogs(at: Vector3, yaw: float) -> float:
+	var smallest := INF
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var dog := node as StreetDog
+		if dog != self:
+			smallest = minf(smallest, _body_gap(at, yaw, dog.global_position, dog.rotation.y))
+	return smallest
+
+
+static func _body_gap(a: Vector3, a_yaw: float, b: Vector3, b_yaw: float) -> float:
+	var a_line := _body_line(a, a_yaw)
+	var b_line := _body_line(b, b_yaw)
+	return _segment_distance(a_line[0], a_line[1], b_line[0], b_line[1]) - 2.0 * BODY_RADIUS
+
+
+## Rump and chest of a body at `at` turned `yaw`, on the ground (x, z).
+static func _body_line(at: Vector3, yaw: float) -> PackedVector2Array:
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	var centre := Vector2(at.x, at.z)
+	return PackedVector2Array([centre - forward * BODY_REAR, centre + forward * BODY_FRONT])
+
+
+static func _segment_distance(p1: Vector2, q1: Vector2, p2: Vector2, q2: Vector2) -> float:
+	var closest := Geometry2D.get_closest_points_between_segments(p1, q1, p2, q2)
+	return closest[0].distance_to(closest[1])
+
+
+func _turn_toward(point: Vector3, delta: float) -> void:
+	var to := _flat(point - global_position)
+	if to.length() < 0.05:
+		return
+	var want := atan2(-to.x, -to.z)
+	rotation.y = rotate_toward(rotation.y, want, TURN_RATE * delta)
+
+
+func _follow_ground() -> void:
+	var space := get_world_3d().direct_space_state
+	var from := global_position + Vector3.UP * 0.8
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 2.0, 1)
+	var hit := space.intersect_ray(query)
+	if not hit.is_empty():
+		global_position.y = move_toward(global_position.y, (hit.position as Vector3).y, 1.5 * get_physics_process_delta_time())
+
+
+func _random_point(min_distance: float) -> Vector3:
+	var p := global_position
+	for i in 12:
+		p = Vector3(_rng.randf_range(roam_area.position.x, roam_area.end.x), global_position.y,
+			_rng.randf_range(roam_area.position.z, roam_area.end.z))
+		if _flat(p - global_position).length() >= min_distance:
+			break
+	return p
+
+
+func _clamp_to_area(p: Vector3) -> Vector3:
+	return Vector3(clampf(p.x, roam_area.position.x, roam_area.end.x), p.y,
+		clampf(p.z, roam_area.position.z, roam_area.end.z))
+
+
+func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+func _player() -> Node3D:
+	return get_tree().get_first_node_in_group(&"player") as Node3D

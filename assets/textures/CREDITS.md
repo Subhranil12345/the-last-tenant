@@ -36,7 +36,34 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `moss_concrete` | [concrete_moss](https://polyhaven.com/a/concrete_moss) |
 | `metal_paint_worn` | [green_metal_rust](https://polyhaven.com/a/green_metal_rust) |
 | `fabric_rexine` | [fabric_leather_02](https://polyhaven.com/a/fabric_leather_02) |
+| `curtain_maroon` | [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) |
+| `curtain_floral` | [floral_jacquard](https://polyhaven.com/a/floral_jacquard) |
+| `curtain_blue` | [rough_linen](https://polyhaven.com/a/rough_linen) |
+| `curtain_cream` | [terlenka](https://polyhaven.com/a/terlenka) |
 
 Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
 
 Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`.
+
+## People (`assets/textures/people/`)
+
+CC0 from MakeHuman's system assets (makehuman_system_assets_cc0.zip, the
+MakeHuman community; fetched by `tools/blender/fetch_mpfb.py`, copied by
+`tools/blender/build_maya.py` and `build_guard.py`). MakeHuman's code (MPFB) is
+GPL and is not part of the game; its assets are CC0.
+
+| Texture | MakeHuman asset |
+|---|---|
+| `maya_skin_albedo.png` | skins/young_caucasian_female (graded pale in `maya_skin`, shader `assets/shaders/ghost_skin.gdshader`) |
+| `maya_hair_albedo.png` | hair/long01 (tinted black in `maya_hair`) |
+| `maya_brows_albedo.png`, `maya_lashes_albedo.png` | eyebrows/eyebrow001, eyelashes/eyelashes01 |
+| `maya_eyes_albedo.png` | eyes/materials/grey_eye (whitened in `maya_eyes`) |
+| `guard_skin_albedo.png` | skins/middleage_caucasian_male (tinted brown in `guard_skin`) |
+| `guard_hair_albedo.png`, `guard_brows_albedo.png`, `guard_lashes_albedo.png` | hair/short02, eyebrows/eyebrow009, eyelashes/eyelashes02 |
+| `guard_eyes_albedo.png` | eyes/materials/brown_eye |
+| `guard_uniform_albedo.png` | clothes/male_casualsuit01, recoloured (shirt khaki, trousers navy) by `build_guard.py` |
+| `guard_uniform_normal.png` | clothes/male_casualsuit01 |
+| `guard_shoes_albedo.png` | clothes/shoes03 |
+
+Maya's salwar kameez (`maya_kameez`, `maya_salwar`) uses the Poly Haven
+`terlenka` set above (as `curtain_cream`).

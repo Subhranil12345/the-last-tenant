@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ghost_skin.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_eyes_albedo.png" id="2_albedo"]
+
+[resource]
+resource_name = "maya_eyes"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/tint = Color(0.84, 0.85, 0.87, 1)
+shader_parameter/desaturate = 1.0
+shader_parameter/whiten = 0.35
+shader_parameter/brightness = 1.0
+shader_parameter/roughness = 0.12
+shader_parameter/rim_color = Color(0.55, 0.65, 0.8, 1)
+shader_parameter/rim_strength = 0.0
+shader_parameter/rim_power = 3.0

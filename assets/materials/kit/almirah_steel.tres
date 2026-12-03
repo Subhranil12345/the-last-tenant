@@ -1,0 +1,14 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/metal_paint_worn/metal_paint_worn_albedo.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_paint_worn/metal_paint_worn_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/metal_paint_worn/metal_paint_worn_normal.jpg" id="3_normal"]
+
+[resource]
+resource_name = "almirah_steel"
+albedo_color = Color(0.62, 0.68, 0.64, 1)
+albedo_texture = ExtResource("1_albedo")
+orm_texture = ExtResource("2_orm")
+normal_enabled = true
+normal_texture = ExtResource("3_normal")
+uv1_scale = Vector3(1.4, 1.4, 1.4)

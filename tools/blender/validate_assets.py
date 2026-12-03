@@ -80,6 +80,16 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
     visual = [o for o in objs if not o.name.endswith(("_COLONLY",))]
     collision = [o for o in objs if o.name.endswith(COLLISION_SUFFIXES)]
 
+    # A rigged piece lists its armature (<Piece>_Rig): named like the rest, not measured.
+    rigs = [o for o in objs if o.type == "ARMATURE" and o.name.endswith("_Rig")]
+    # Empties a scene attaches things to (<Name>Socket: the guard's KeysSocket):
+    # named like the rest, not measured.
+    rigs += [o for o in objs if o.type == "EMPTY" and o.name.endswith("Socket")]
+    objs = [o for o in objs if o not in rigs]
+    visual = [o for o in visual if o not in rigs]
+    for o in rigs:
+        if not NAME_RE.match(o.name) or re.search(r"\.\d{3}$", o.name):
+            fails.append(f"bad name '{o.name}'")
     for o in objs:
         if not NAME_RE.match(o.name) or re.search(r"\.\d{3}$", o.name):
             fails.append(f"bad name '{o.name}'")

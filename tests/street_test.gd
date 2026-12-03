@@ -58,7 +58,85 @@ func _ready() -> void:
 	section("Signs and trees")
 	_test_signs_are_paint()
 	_test_tree_wind()
+	section("Street dogs")
+	await _test_street_dogs()
 	finish()
+
+
+## Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in
+## the streets and barking"; props/dog/street_dog.gd). With the player out of
+## the way they get on with their night: they move about, stay in their patch
+## of road and on the ground, and bark. Walk up to one and it barks at you or
+## backs off. They never collide, so they can't block a route.
+func _test_street_dogs() -> void:
+	var dogs: Array[StreetDog] = []
+	for node in get_tree().get_nodes_in_group(StreetDog.GROUP):
+		dogs.append(node as StreetDog)
+	check(dogs.size() == 3, "three street dogs: a pair on the main road, one on the back road (%d)" % dogs.size())
+	if dogs.size() != 3:
+		return
+	var anim := dogs[0].find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var cycles: Array[StringName] = [&"Idle", &"Walk", &"Trot", &"Run", &"Sit", &"Play"]
+	check(cycles.all(func(n: StringName) -> bool: return anim.has_animation(n) and anim.get_animation(n).loop_mode == Animation.LOOP_LINEAR)
+		and anim.has_animation(&"Bark") and anim.get_animation(&"Bark").loop_mode == Animation.LOOP_NONE,
+		"a dog stands, walks, trots, runs, sits, play-bows (looping) and barks")
+	check(dogs.all(func(d: StreetDog) -> bool: return d.find_children("*", "CollisionObject3D", true, false).is_empty()),
+		"the dogs never collide, so they can't block the way")
+	teleport(_player, Vector3(4.0, 0.02, 5.0), 0.0)                 # in Maya's lobby, out of their way
+	var barks_before := 0
+	for d in dogs:
+		barks_before += d.barks_done
+	var start: Array[Vector3] = []
+	var travelled: Array[float] = []
+	for d in dogs:
+		start.append(d.global_position)
+		travelled.append(0.0)
+	var strays: PackedStringArray = []
+	# They keep out of each other's bodies (owner, 3 Dec 2026: "the dogs were
+	# going through each other"): measured every physics frame, so a pass
+	# through between two samples can't hide.
+	var closest := [INF, ""]
+	var watch := func() -> void:
+		for k in dogs.size():
+			for m in range(k + 1, dogs.size()):
+				var gap := dogs[k].body_gap(dogs[m])
+				if gap < closest[0]:
+					closest[0] = gap
+					closest[1] = "%s / %s" % [dogs[k].name, dogs[m].name]
+	get_tree().physics_frame.connect(watch)
+	for i in 40:
+		await seconds(1.0)
+		for k in dogs.size():
+			var d := dogs[k]
+			var p := d.global_position
+			travelled[k] = maxf(travelled[k], Vector2(p.x - start[k].x, p.z - start[k].z).length())
+			var a := d.roam_area
+			if p.x < a.position.x - 0.05 or p.x > a.end.x + 0.05 or p.z < a.position.z - 0.05 or p.z > a.end.z + 0.05:
+				strays.append("%s at (%.1f, %.1f)" % [d.name, p.x, p.z])
+	var barks := -barks_before
+	for d in dogs:
+		barks += d.barks_done
+	check(travelled.all(func(t: float) -> bool: return t > 1.0),
+		"in 40 s each dog gets about (furthest from its start: %s m)" % [", ".join(travelled.map(func(t: float) -> String: return "%.1f" % t))])
+	get_tree().physics_frame.disconnect(watch)
+	check(strays.is_empty(), "each keeps to its patch of road", ", ".join(strays.slice(0, 4)))
+	check(closest[0] > -0.01, "no dog walks through another (closest: %.2f m between %s)" % [closest[0], closest[1]])
+	var off_ground: PackedStringArray = []
+	for d in dogs:
+		var ground := _ray(d.global_position + Vector3.UP * 0.8, d.global_position + Vector3.DOWN * 1.2).y
+		if absf(d.global_position.y - ground) > 0.06:
+			off_ground.append("%s %.2f m off" % [d.name, d.global_position.y - ground])
+	check(off_ground.is_empty(), "their feet are on the road", ", ".join(off_ground))
+	check(barks >= 2, "they bark (and answer each other): %d barks in 40 s" % barks)
+	# Walk up to the back-road dog: it barks at you or backs off.
+	var lone := dogs.filter(func(d: StreetDog) -> bool: return d.buddy == null)[0] as StreetDog
+	var lone_barks := lone.barks_done
+	var near := lone.global_position + Vector3(1.4, 0.2, 0.0)
+	teleport(_player, near, 0.0)
+	await seconds(5.0)
+	var gap := Vector2(lone.global_position.x - _player.global_position.x, lone.global_position.z - _player.global_position.z).length()
+	check(lone.barks_done > lone_barks or gap > 2.5,
+		"walk up to a dog and it barks at you or backs off (%d barks, %.1f m away)" % [lone.barks_done - lone_barks, gap])
 
 
 ## Every sign in the street is painted lettering, as bright as the lamp or torch
@@ -377,13 +455,46 @@ func _test_sky_and_ambience() -> void:
 	await frames(2)
 	check((ambience.get_node("Horn") as AudioStreamPlayer).playing, "a distant car horn sounds now and then")
 	var lowpass := AudioServer.get_bus_effect(AudioServer.get_bus_index(&"Ambience"), 0) as AudioEffectLowPassFilter
+	var weather := _level.get_node("NightWeather") as NightWeather
 	teleport(_player, Vector3(4.0, 0.02, 5.0), 0.0)                  # Maya's lobby
 	await seconds(2.0)
 	check(ambience.is_indoors and lowpass.cutoff_hz < 1000.0 and bed.volume_db < ambience.outdoor_volume_db - 8.0,
 		"inside Maya's building the night outside is quieter and muffled (%.0f Hz, %.1f dB)" % [lowpass.cutoff_hz, bed.volume_db])
+	check(is_equal_approx(env.fog_density, weather.indoor_fog_density) and is_zero_approx(env.fog_height_density - weather.indoor_height_density),
+		"inside the building the fog thins out: corridors are not misty (distance fog %.3f)" % env.fog_density)
 	teleport(_player, Vector3(4.0, 0.02, 12.0), 0.0)                 # back out in the yard
 	await seconds(2.0)
 	check(not ambience.is_indoors and lowpass.cutoff_hz > 19000.0, "back outside it opens up again")
+	check(is_equal_approx(env.fog_density, weather.outdoor_fog_density), "back outside the fog closes in again (%.3f)" % env.fog_density)
+	_test_night_weather(env)
+
+
+## The night outside is foggy and moonlit, cool and a little blue (owner,
+## 3 Dec 2026: "the weather outside should be foggy and the lighting should be
+## cool slightly bluish under the moonlight ... to make the ambience scary").
+## The sodium lamps stay warm, as pools in it, dimmed so they don't colour the
+## whole street. The fog is kept out of Maya's building.
+func _test_night_weather(env: Environment) -> void:
+	var fog := env.fog_light_color
+	var mist := env.volumetric_fog_albedo
+	check(env.fog_enabled and env.volumetric_fog_enabled and (_level.get_node("NightWeather") as NightWeather).outdoor_fog_density >= 0.015
+		and env.volumetric_fog_density >= 0.03 and env.fog_height_density > 0.0,
+		"it is foggy outside: distance fog lying thicker near the ground, and mist the lights shine through")
+	check(fog.b > fog.r * 1.4 and mist.b > mist.r and env.ambient_light_color.b > env.ambient_light_color.r * 1.5,
+		"the fog and the night's ambient light are cool, a little blue")
+	var moon := _level.get_node("Moonlight") as DirectionalLight3D
+	check(moon.light_color.b > moon.light_color.r * 1.4 and moon.light_energy >= 0.3 and moon.light_volumetric_fog_energy > 1.0,
+		"the moon gives cool blue light, strong enough to light the fog (%.2f, in the fog %.1f)" % [moon.light_energy, moon.light_volumetric_fog_energy])
+	var lamps := _level.get_node("Street/Lights").get_children().filter(
+		func(l: Node) -> bool: return String(l.name).begins_with("Streetlight"))
+	check(not lamps.is_empty() and lamps.all(func(l: OmniLight3D) -> bool:
+			return l.light_color.r > l.light_color.b and l.light_energy <= 2.0 and l.light_volumetric_fog_energy < 1.0),
+		"the %d sodium street lamps stay warm, but as pools and halos in the fog, not the colour of the whole street" % lamps.size())
+	var clear := _level.get_node("BuildingFogClear") as FogVolume
+	var box := AABB(clear.global_position - clear.size / 2.0, clear.size)
+	var building := AABB(Vector3(-2.0, -3.4, -5.533), Vector3(29.2, 18.4, 13.933))   # fetch_polyhaven BUILDING_ENVELOPE
+	check(clear.material is FogMaterial and (clear.material as FogMaterial).density < 0.0 and box.encloses(building),
+		"no fog inside Maya's building: a fog-clearing volume covers it, walls to roof")
 
 
 func _test_props() -> void:
@@ -420,9 +531,18 @@ func _test_props() -> void:
 		% [cables.loose_span_count(), cables.lowest_point()])
 	var shops := _level.get_node("Street/Facades").get_children().filter(
 		func(b: Node) -> bool: return b.scene_file_path.ends_with("_Shop.glb")).size()
-	var signs := _level.get_node("Street/Signs").get_children().filter(
-		func(l: Node) -> bool: return String(l.name).ends_with("_Sign")).size()
+	var shop_signs := _level.get_node("Street/Signs").get_children().filter(
+		func(l: Node) -> bool: return String(l.name).ends_with("_Sign"))
+	var signs := shop_signs.size()
 	check(signs == shops, "every shop's signboard has a name (%d shops)" % shops)
+	# Never two shops of the same name (owner, 3 Dec 2026).
+	var seen := {}
+	var repeated: PackedStringArray = []
+	for sign: Label3D in shop_signs:
+		if seen.has(sign.text):
+			repeated.append(sign.text)
+		seen[sign.text] = true
+	check(repeated.is_empty(), "no two shops share a name (%d names)" % seen.size(), ", ".join(repeated))
 	# A parked car blocks you at its side, exactly where it's drawn (z 21.21..22.99).
 	teleport(_player, Vector3(-30.0, ROAD_Y + 0.02, 19.5), PI)
 	await frames(3)

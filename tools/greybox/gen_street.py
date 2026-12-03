@@ -345,9 +345,18 @@ facade_counts = Counter()
 # (sunshade, hood, balcony, signboard) keeps >= 0.2 m clear of a bay's edge.
 bay_joints = {}
 street_props = []          # (node name, props-kit piece, (x, y, z), yaw)
-SHOP_NAMES = ["SHARMA GENERAL STORE", "NEW STAR TAILORS", "MOBILE REPAIRING", "GUPTA MEDICAL", "LAXMI SWEETS",
+# One name per shop, never two alike (owner, 3 Dec 2026: "some of the shop
+# names are identical which should not be the case"). Ordinary neighbourhood
+# shops: no real chains or brands, nothing that pins down a region or city
+# (still undecided), and no character's name. street_test checks they differ.
+SHOP_NAMES = ["SHARMA GENERAL STORE", "NEW STAR TAILORS", "MOBILE REPAIRING CENTRE", "GUPTA MEDICAL", "LAXMI SWEETS",
               "XEROX & PRINTING", "BALAJI HARDWARE", "FRESH DAIRY", "OM ELECTRICALS", "DEEPAK FOOTWEAR",
-              "ROYAL HAIR CUTTING", "KRISHNA KIRANA"]
+              "ROYAL HAIR CUTTING", "KRISHNA KIRANA", "GANESH TEA STALL", "SAI PHOTO STUDIO", "ANAND CLOTH HOUSE",
+              "SHREE RAM PROVISIONS", "JYOTI BEAUTY PARLOUR", "RAJU CYCLE REPAIR", "VISHAL PAINTS", "KUMAR BOOK DEPOT",
+              "HARI OM PLUMBING", "SURYA OPTICALS", "NEW INDIA BAKERY", "MOHAN WATCH CO.", "SINGH STEEL & UTENSILS",
+              "CITY DRY CLEANERS", "NEELAM FANCY STORE", "SAGAR STATIONERY", "PRIYA GIFT CENTRE", "MANGAL JEWELLERS",
+              "ASHOKA FURNITURE", "BHARAT AUTO PARTS"]
+assert len(set(SHOP_NAMES)) == len(SHOP_NAMES), "two shops share a name"
 shop_signs = []            # (name, text, (x, y, z), yaw)
 
 
@@ -410,7 +419,8 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
                     lx, lz = 1.5, 0.06
                     wx = pivot[0] + lx * _m.cos(yaw) + lz * _m.sin(yaw)
                     wz = pivot[1] - lx * _m.sin(yaw) + lz * _m.cos(yaw)
-                    shop_signs.append((f"{name}_{face}{st}_{b}_Sign", SHOP_NAMES[len(shop_signs) % len(SHOP_NAMES)],
+                    assert len(shop_signs) < len(SHOP_NAMES), "more shops than shop names"
+                    shop_signs.append((f"{name}_{face}{st}_{b}_Sign", SHOP_NAMES[len(shop_signs)],
                                        (wx, st * STOREY + 2.79, wz), yaw))
                 stats["windows"] += "Window" in piece
                 stats["lit"] += piece.endswith("_Lit")
@@ -711,10 +721,14 @@ street_props += [
 node("Lights", "Node3D", ".")
 for i, (x, y, z, shadow) in enumerate(lights):
     node(f"Streetlight{i}", "OmniLight3D", "Lights", [
-        f"position = {v3(x, y, z)}", "light_color = Color(1, 0.6, 0.28, 1)", "light_energy = 2.6",
+        # Sodium, dimmed (owner, 3 Dec 2026: the night should read cool and
+        # moonlit, foggy; the lamps are warm pools in it, not the whole picture).
+        f"position = {v3(x, y, z)}", "light_color = Color(1, 0.6, 0.28, 1)", "light_energy = 1.7",
         # Shadows only where a pole stands against a facade, never between a
         # light and a facade the player looks at.
-        f"shadow_enabled = {'true' if shadow else 'false'}", "omni_range = 17.0"])
+        f"shadow_enabled = {'true' if shadow else 'false'}", "omni_range = 17.0",
+        # A small warm halo in the fog; the moon lights the rest of it.
+        "light_volumetric_fog_energy = 0.5"])
 for road, name in ((MAIN, "RoadworksLampMain"), (BACK, "RoadworksLampBack")):  # amber warning lamps
     node(name, "OmniLight3D", "Lights", [f"position = {v3(XE + 0.3, 1.3, (road[1] + road[2]) / 2)}",
          "light_color = Color(1, 0.55, 0.1, 1)", "light_energy = 1.2", "omni_range = 5.0"])
@@ -735,6 +749,30 @@ for name, text, pos, yaw in SIGNS:
     node(name, "Label3D", "Signs", [f"position = {v3(*pos)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
                                      "pixel_size = 0.004", "font_size = 72", *LABEL_PAINT,
                                      "modulate = Color(0.9, 0.86, 0.74, 1)"])
+
+# --- Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in the
+# streets and barking"; props/dog/street_dog.tscn) --------------------------------------
+# A pair that plays together on the main road east of Maya's gate, and one that
+# mostly sits on the back road behind where the stroll starts. Each keeps to its
+# patch of road (clear of the parked car, the scooter and the toto) and to the
+# player's distance; no collision, so they never block the way.
+DOG = ext_id("PackedScene", "res://props/dog/street_dog.tscn")
+node("Dogs", "Node3D", ".")
+DOGS = [  # name, start (x, z), yaw, patch (x0, z0, x1, z1), buddy, rests by, seed
+    ("DogMainA", (18.0, 19.4), 1.2, (12.0, 17.0, 34.0, 22.2), "DogMainB", "Sit", 11),
+    ("DogMainB", (20.5, 20.6), -2.0, (12.0, 17.0, 34.0, 22.2), "DogMainA", "Idle", 23),
+    ("DogBack", (22.0, 61.0), 0.5, (14.0, 59.6, 28.0, 62.6), None, "Sit", 37),
+]
+for name, (x, z), yaw, (x0, z0, x1, z1), buddy, rest, seed in DOGS:
+    head = (f'[node name="{name}" parent="Dogs"'
+            + (' node_paths=PackedStringArray("buddy")' if buddy else "")
+            + f' instance=ExtResource("{DOG}")]')
+    props = [f"position = {v3(x, ROAD_Y, z)}", f"rotation = {v3(0, yaw, 0)}",
+             f"roam_area = AABB({x0:g}, {ROAD_Y:g}, {z0:g}, {x1 - x0:g}, 1, {z1 - z0:g})",
+             f'rest_animation = &"{rest}"', f"choice_seed = {seed}"]
+    if buddy:
+        props.append(f'buddy = NodePath("../{buddy}")')
+    nodes.append("\n".join([head, *props, ""]))
 
 # --- Crickets you can locate (night ambience, see levels/part1/night_ambience.gd) -------
 # Single crickets at the foot of walls, kerbs and the yard; each slightly

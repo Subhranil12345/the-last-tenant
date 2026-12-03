@@ -10,8 +10,8 @@ the owner's decision.]
 Writes
   assets/textures/papers/paper_<name>_albedo.jpg       one per PAPERS entry
 
-Each paper is drawn 724 x 1024 (an upright sheet, 1 : 1.414); the top of the
-image is the top of the sheet.
+Each paper is drawn 724 x 1024 (an upright sheet, 1 : 1.414; the sticky note
+keeps the top 724 x 724); the top of the image is the top of the sheet.
 """
 import pathlib
 import random
@@ -233,8 +233,33 @@ def job_sheet(seed: int) -> Image.Image:
 
 
 # name -> (what draws it, seed)
+def sticky_note(seed: int) -> Image.Image:
+    """A yellow sticky note written in black felt pen, stuck on the
+    generator-room door (owner, 3 Dec 2026: "a note like a sticky note saying
+    that the keys should be with the security"): four hasty lines, the last
+    one short and underlined twice. Square: the top W x W of the canvas."""
+    rng, grain = random.Random(seed), np.random.default_rng(seed)
+    sheet = Image.new("RGB", (W, H), (234, 212, 96))
+    sheet = lay(sheet, (196, 168, 66), noise(grain, 40, 18), 0.25)         # uneven dye
+    glue = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(glue).rectangle([0, 0, W, int(W * 0.16)], fill=255)
+    sheet = lay(sheet, (214, 190, 80), glue.filter(ImageFilter.GaussianBlur(6)), 0.35)   # the glue strip
+    ink = Image.new("L", (W * SCALE, H * SCALE), 0)
+    draw = ImageDraw.Draw(ink)
+    for i, y in enumerate((0.25, 0.36, 0.47, 0.58)):
+        scribble(draw, 0.1, 0.9 if i < 3 else 0.55, y, 30, rng, width=5)
+    for k in range(2):
+        yk = 0.615 + 0.018 * k
+        draw.line([(0.1 * W * SCALE, yk * H * SCALE), (0.58 * W * SCALE, (yk - 0.006) * H * SCALE)],
+                  fill=255, width=4 * SCALE)
+    ink = ink.resize((W, H), Image.LANCZOS)
+    sheet = lay(sheet, (24, 24, 30), ink)
+    return sheet.crop((0, 0, W, W))
+
+
 PAPERS = {
     "job_sheet": (job_sheet, 203),
+    "sticky_note": (sticky_note, 6),
 }
 
 

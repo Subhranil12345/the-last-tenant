@@ -71,6 +71,12 @@ TEXTURES = {
     # rexine (leatherette) seat / canopy covers.
     "metal_paint_worn": ("green_metal_rust", (1.0, 1.0, 1.0), False),
     "fabric_rexine": ("fabric_leather_02", (1.0, 1.0, 1.0), False),
+    # Curtains drawn across Shanti Niwas's street windows at night
+    # (tools/blender/build_window_kit.py): the cloths of ordinary homes, faded.
+    "curtain_maroon": ("quatrefoil_jacquard_fabric", (0.8, 0.72, 0.7), False),
+    "curtain_floral": ("floral_jacquard", (0.95, 0.92, 0.88), False),
+    "curtain_blue": ("rough_linen", (0.85, 0.88, 0.9), False),
+    "curtain_cream": ("terlenka", (0.9, 0.86, 0.78), False),
 }
 
 # Painted vehicle panels: a flat paint colour over the worn-steel set's ORM

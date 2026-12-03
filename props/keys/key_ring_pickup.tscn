@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interaction/pickup_item.gd" id="1_pickup"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/people/guard/Key_Ring.glb" id="3_keys"]
+[ext_resource type="Resource" path="res://story/items/generator_key.tres" id="4_item"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.3, 0.26, 0.3)
+
+[node name="KeyRingPickup" type="Node3D"]
+script = ExtResource("1_pickup")
+item = ExtResource("4_item")
+flag_on_pickup = &"has_generator_key"
+metadata/_doc = "The guard's key ring (tools/blender/build_guard.py), hanging from its origin: the top of the ring. Taking it sets has_generator_key."
+
+[node name="Keys" parent="." instance=ExtResource("3_keys")]
+
+[node name="Interactable" type="Area3D" parent="."]
+position = Vector3(0, -0.04, 0)
+script = ExtResource("2_interactable")
+prompt = "Take the keys"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape_interact")

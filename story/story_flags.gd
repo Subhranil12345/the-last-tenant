@@ -21,5 +21,36 @@ const HEARD_PUJA_SCREAM := &"heard_puja_scream"
 const DOOR_307_BREACHED := &"door_307_breached"
 const TV_SWITCHED_OFF := &"tv_switched_off"
 const HAS_NECKLACE := &"has_necklace"
+## Stepping out of 307 with the necklace: the door slams behind him, he turns
+## to it, gasping, and then the blood trail appears (owner, 3 Dec 2026).
+const LEFT_307 := &"left_307"
 ## Leaving 307 with the necklace: the blood trail appears (Scene 4).
 const BLOOD_TRAIL_REVEALED := &"blood_trail_revealed"
+## He has tried the 3rd-floor lift gate after the blood: no power.
+const LIFT_DEAD_SEEN := &"lift_dead_seen"
+## Maya's ghost on the stairs between the 2nd and 1st floors; he faints.
+const GHOST_POUNCED := &"ghost_pounced"
+## He comes to on the floor of flat 103.
+const WOKE_IN_103 := &"woke_in_103"
+## He has read the circular in 103: the generator is in the basement.
+const GENERATOR_CLUE_READ := &"generator_clue_read"
+## He has tried the generator-room door in the basement: locked (Scene 6).
+const GENERATOR_DOOR_TRIED := &"generator_door_tried"
+## He has read the sticky note on that door: the key is with the security
+## guard (owner, 3 Dec 2026). The guard's body is at the desk from then on.
+const KEY_NOTE_READ := &"key_note_read"
+## He has found the guard dead in his chair at the desk by the entrance.
+const GUARD_FOUND := &"guard_found"
+## The compound gate has slammed shut and is locked (owner, 3 Dec 2026: when
+## he finds the guard dead; the script's Scene 7 has it locked from inside).
+const GATE_LOCKED := &"gate_locked"
+## He has taken the guard's key ring with the generator-room key.
+const HAS_GENERATOR_KEY := &"has_generator_key"
+## The building's lamps have come on red (owner, 3 Dec 2026: "suddenly the
+## lights turn red in the building"). [With the mains cut: emergency lighting
+## or something else, the owner's to say.]
+const LIGHTS_RED := &"lights_red"
+## The ghost has started chasing him (after the red light; owner, 3 Dec 2026).
+const CHASE_STARTED := &"chase_started"
+## She searched the almirahs, did not find him and went: he lived through it.
+const CHASE_SURVIVED := &"chase_survived"

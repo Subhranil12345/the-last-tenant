@@ -1,0 +1,48 @@
+{
+	"_comment": "Maya's ghost (tools/blender/build_maya.py; owner, 3 Dec 2026: MakeHuman, long loose black hair, a plain off-white salwar kameez, pale skin). MakeHuman CC0 body, eyes, brows, lashes and hair (long01); the kameez and salwar made from MakeHuman's own fitting helpers; a dark ellipsoid inside the mouth. Blender axes (X across, she faces -Y, Z up), metres; feet on z = 0, rest (A) pose. Skinned on Maya_Rig (MakeHuman's game-engine rig, 53 bones) with Idle and Pounce. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"blend": "art_source/blender/people/maya.blend",
+	"glb_dir": "res://assets/models/people/maya",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Maya_Ghost": {
+			"objects": [
+				"Maya_Rig",
+				"Maya_Body",
+				"Maya_Eyes",
+				"Maya_Lashes",
+				"Maya_Brows",
+				"Maya_Hair",
+				"Maya_Kameez",
+				"Maya_Salwar",
+				"Maya_Mouth"
+			],
+			"bounds": [
+				[
+					-0.4872,
+					-0.2923,
+					0.0
+				],
+				[
+					0.4873,
+					0.1108,
+					1.605
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"maya_skin",
+				"maya_eyes",
+				"maya_lashes",
+				"maya_brows",
+				"maya_hair",
+				"maya_kameez",
+				"maya_salwar",
+				"maya_mouth"
+			],
+			"max_tris": 36000,
+			"tolerance_m": 0.01
+		}
+	}
+}

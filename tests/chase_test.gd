@@ -1,0 +1,111 @@
+extends TestSuite
+## The chase's deaths and the checkpoint (owner, 3 Dec 2026: "if the player
+## luckily hides in the correct wardrobe he survives or he dies and the game
+## restarts from the guard again which is the checkpoint"; levels/part1/
+## chase.gd, scene6_sequence.gd). building_playthrough_test walks the way he
+## lives through it; this has him die both ways and checks what the restart
+## puts back.
+##
+##   Godot_console.exe --headless --path . res://tests/chase_test.tscn
+
+const LEVEL := preload("res://levels/part1/part1.tscn")
+
+var _level: Node3D
+var _player: Player
+var _chase: Chase
+var _scene6: Scene6Sequence
+var _guard: DeadGuard
+var _checkpoint := Vector3.ZERO
+
+
+func _ready() -> void:
+	Engine.time_scale = 2.0
+	_level = LEVEL.instantiate() as Node3D
+	(_level.get_node("Prologue") as Prologue).autostart = false
+	add_child(_level)
+	_player = _level.get_node("Player") as Player
+	_chase = _level.get_node("Chase") as Chase
+	_scene6 = _level.get_node("Scene6") as Scene6Sequence
+	_guard = _level.get_node("Building/GuardBody/DeadGuard") as DeadGuard
+	await frames(5)
+
+	section("At the guard (the checkpoint)")
+	# Where the story stands when he finds the guard. Not left_307 or
+	# ghost_pounced: those play Scene 4's beats.
+	for flag: StringName in [StoryFlags.MESSAGE_READ, StoryFlags.POWER_OUT, StoryFlags.SPRINT_UNLOCKED,
+			StoryFlags.DOOR_307_BREACHED, StoryFlags.HAS_NECKLACE, StoryFlags.BLOOD_TRAIL_REVEALED,
+			StoryFlags.LIFT_DEAD_SEEN, StoryFlags.WOKE_IN_103, StoryFlags.GENERATOR_CLUE_READ,
+			StoryFlags.GENERATOR_DOOR_TRIED, StoryFlags.KEY_NOTE_READ]:
+		GameState.set_flag(flag)
+	_player.global_position = Vector3(5.0, 0.02, 4.6)
+	await frames(3)
+	GameState.set_flag(StoryFlags.GUARD_FOUND)
+	await _until(func() -> bool: return GameState.objective == "Take the guard's keys" and not _player.is_input_locked(), 15.0)
+	_checkpoint = _player.global_position
+	check(GameState.objective == "Take the guard's keys", "the guard found: the checkpoint is where he stands")
+
+	section("Caught in the open")
+	await _take_keys()
+	check(GameState.has_flag(StoryFlags.CHASE_STARTED), "the keys taken, she comes")
+	await _until(func() -> bool: return _scene6.deaths == 1, 40.0)
+	check(_scene6.deaths == 1, "standing still in the lobby, she catches him: he dies")
+	await _until(func() -> bool: return GameState.objective == "Take the guard's keys" and not _player.is_input_locked(), 15.0)
+	_check_restart("after dying in the open")
+
+	section("Found in the almirah she opens")
+	_chase.forced_search = [2, 0]
+	await _take_keys()
+	var almirah := _level.get_node("Building/Almirahs/Almirah2") as Almirah
+	_player.global_position = almirah.global_position + almirah.global_basis.z * 0.8 + Vector3.UP * 0.02
+	_player.rotation.y = almirah.global_rotation.y           # facing it
+	_player.head.rotation.x = deg_to_rad(-15.0)
+	await frames(4)
+	_player.interactor.try_interact(_player)
+	await _until(func() -> bool: return almirah.occupant == _player, 5.0)
+	check(almirah.occupant == _player, "he hides in the almirah she will open first")
+	await _until(func() -> bool: return _scene6.deaths == 2, 60.0)
+	check(_scene6.deaths == 2 and _chase.opened.size() >= 1 and _chase.opened[0] == 2,
+		"she comes down, opens his almirah first: he dies (opened %s)" % [_chase.opened])
+	await _until(func() -> bool: return GameState.objective == "Take the guard's keys" and not _player.is_input_locked(), 15.0)
+	_check_restart("after dying in the almirah")
+	check(almirah.occupant == null and not almirah.is_open
+		and not (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled and _player.is_physics_processing(),
+		"the almirah is shut and empty again, and he has his body back")
+	finish()
+
+
+## What the restart puts back: the keys on the guard's belt, the lamps as they
+## were, the chase over, him where the checkpoint was.
+func _check_restart(when: String) -> void:
+	var lamp := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
+	var ghost := _level.get_node("MayaGhost") as MayaGhost
+	check(not GameState.has_flag(StoryFlags.HAS_GENERATOR_KEY) and not GameState.has_item(&"generator_key")
+		and _guard.has_node(^"Keys"), "%s: the keys are back on the guard's belt" % when)
+	check(not GameState.has_flag(StoryFlags.LIGHTS_RED) and not lamp.is_red and not lamp.visible,
+		"%s: the lamps are as they were (out, with the power)" % when)
+	check(not GameState.has_flag(StoryFlags.CHASE_STARTED) and not ghost.visible and _chase.state == Chase.State.IDLE,
+		"%s: the chase is over, she is gone" % when)
+	check(_player.global_position.distance_to(_checkpoint) < 0.05 and GameState.has_flag(StoryFlags.GATE_LOCKED),
+		"%s: he is back at the guard (the gate still locked)" % when)
+
+
+func _take_keys() -> void:
+	var keys := _guard.get_node("Keys") as Node3D
+	var stand := keys.global_position - _guard.global_basis.x * 0.75
+	_player.global_position = Vector3(stand.x, _guard.global_position.y + 0.02, stand.z)
+	await frames(3)
+	var look := keys.global_position + Vector3.DOWN * 0.03 - _player.head.global_position
+	_player.rotation.y = atan2(-look.x, -look.z)
+	_player.head.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())
+	await frames(4)
+	if _player.interactor.try_interact(_player):
+		await frames(4)
+		_player.inspector.close()
+	_player.head.rotation.x = 0.0
+	await _until(func() -> bool: return GameState.objective == "Run! Hide somewhere!", 10.0)
+
+
+func _until(condition: Callable, timeout: float) -> void:
+	var deadline := Time.get_ticks_msec() + int(timeout * 1000.0 / Engine.time_scale)
+	while not condition.call() and Time.get_ticks_msec() < deadline:
+		await frames(1)

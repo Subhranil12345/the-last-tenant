@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/pause_menu.gd" id="2_pause"]
+[ext_resource type="Shader" path="res://ui/screen_blur.gdshader" id="3_blur"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_prompt"]
 font_size = 26
@@ -43,6 +44,11 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.25, 0.27, 0.3, 1)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("3_blur")
+shader_parameter/amount = 0.0
+shader_parameter/heart_rate = 1.9
+
 [node name="GameUI" type="CanvasLayer"]
 layer = 10
 
@@ -55,6 +61,28 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
+
+[node name="ScreenBlur" type="ColorRect" parent="HUD"]
+visible = false
+material = SubResource("ShaderMaterial_blur")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Blackout" type="ColorRect" parent="HUD"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+metadata/_doc = "Story fades and blackouts (Events.screen_fade_requested). Under the subtitles, so lines still read in the dark."
 
 [node name="Crosshair" type="ColorRect" parent="HUD"]
 layout_mode = 1

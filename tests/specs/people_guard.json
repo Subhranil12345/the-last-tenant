@@ -1,0 +1,92 @@
+{
+	"_comment": "The night guard, dead in his chair (tools/blender/build_guard.py; owner, 3 Dec 2026). MakeHuman CC0 body, eyes, brows, lashes, hair (short02), suit (male_casualsuit01, recoloured as a uniform) and shoes (shoes03), posed, applied (static) and joined into one mesh, Guard_Body (a material per part) in the lobby chair's own frame (clutter kit Chair_Wooden: seat 0.447 m). Collider: two hulls (from the seat up, below it). Empties KeysSocket (his key ring) and FaceSocket (between his eyes). His beret lies on the floor by the chair (no collision). The key ring (owner, 3 Dec 2026: 'a better looking key'): a split ring, a long brass flat key (the generator room's), a steel door key, a small brass padlock key and a red tag painted 'GEN. ROOM'; the pickup and inspector model (no collision). Organic, so 1 cm tolerance.",
+	"blend": "art_source/blender/people/guard.blend",
+	"glb_dir": "res://assets/models/people/guard",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Guard_Dead": {
+			"objects": [
+				"Guard_Body",
+				"Guard_Body_Collision_COLONLY",
+				"KeysSocket",
+				"FaceSocket"
+			],
+			"bounds": [
+				[
+					-0.3904,
+					-0.6645,
+					0.0
+				],
+				[
+					0.3903,
+					0.2676,
+					1.3362
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"guard_skin",
+				"guard_uniform",
+				"guard_shoes",
+				"guard_eyes",
+				"guard_lashes",
+				"guard_brows",
+				"guard_hair",
+				"guard_mouth"
+			],
+			"max_tris": 44000,
+			"tolerance_m": 0.01
+		},
+		"Guard_Beret": {
+			"objects": [
+				"Guard_Beret"
+			],
+			"bounds": [
+				[
+					-0.5495,
+					-0.0577,
+					0.0005
+				],
+				[
+					-0.3048,
+					0.1805,
+					0.0443
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"guard_beret"
+			],
+			"max_tris": 600,
+			"tolerance_m": 0.01
+		},
+		"Key_Ring": {
+			"objects": [
+				"Key_Ring"
+			],
+			"bounds": [
+				[
+					-0.0171,
+					-0.0018,
+					-0.0808
+				],
+				[
+					0.0321,
+					0.0018,
+					0.0011
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"key_steel",
+				"key_brass",
+				"key_tag",
+				"key_tag_paint"
+			],
+			"max_tris": 6000,
+			"tolerance_m": 0.0005
+		}
+	}
+}

@@ -21,3 +21,8 @@ signal inspect_ended(item: ItemData)
 signal camera_shake_requested(trauma: float)
 ## Stutter the phone torch for `duration` seconds (only if it is on).
 signal flashlight_flicker_requested(duration: float)
+## Fade the whole screen to black (true) or back (false) over `seconds` (0 = cut).
+signal screen_fade_requested(to_black: bool, seconds: float)
+## Blur the view (fear, panic: it swims, doubles and darkens at the edges with
+## the heartbeat) to `amount` (0 = clear, 1 = barely see) over `seconds`.
+signal screen_blur_requested(amount: float, seconds: float)

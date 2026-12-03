@@ -1,0 +1,4 @@
+# Third-party tools fetched for asset builds (e.g. MPFB, GPL code with CC0
+# assets): downloaded by the tools that use them, never committed.
+*
+!.gitignore

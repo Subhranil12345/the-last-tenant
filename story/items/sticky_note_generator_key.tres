@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/sticky_note_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"sticky_note_generator_key"
+display_name = "Sticky note"
+description = "Stuck on the generator-room door, in black felt pen:
+\"GEN. ROOM KEY IS WITH SECURITY. Ask the night guard at the gate.\"
+[DRAFT note text: for the owner's review]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 2.6
+inspect_rotation_degrees = Vector3(0, 0, 0)

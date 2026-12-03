@@ -54,6 +54,11 @@ func add_item(item_id: StringName) -> void:
 	item_added.emit(item_id)
 
 
+## Takes an item away again (a checkpoint restart puts it back where it was).
+func remove_item(item_id: StringName) -> void:
+	_items.erase(item_id)
+
+
 func has_item(item_id: StringName) -> bool:
 	return item_id in _items
 

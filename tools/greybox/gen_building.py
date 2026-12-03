@@ -251,6 +251,14 @@ line("lift_1", "[Still nothing. The lift isn't working.]", duration=2.2)
 # Scene 4 of the script: "The lift is waiting on the third floor, but the power
 # is still out." Said the first time the 3rd floor's lift gate is tried.
 line("lift3_0", "Still no power...")
+# Scene 6 of the script: the generator-room door in the basement is locked.
+line("gen_locked_0", "You're kidding me...", delay=0.3)
+line("gen_locked_1", "Where the hell is the key?", delay=0.6)
+# Scene 7 of the script: the main gate, locked from inside. Owner, 3 Dec 2026:
+# it slams shut when he finds the guard dead; he says these when he tries it.
+line("gate_locked_0", "What?", delay=0.2)
+line("gate_locked_1", "I came through here. It was open.", delay=0.5)
+line("gate_locked_2", "Who the hell locked this?", delay=0.6)
 line("cut_0", "[The lights click off]", duration=1.6, delay=0.2)
 line("cut_1", "Oh, you've got to be kidding me.")
 line("cut_2", "Third floor. Great.")
@@ -306,6 +314,40 @@ def shaft_lining(g, y0, y1, door):
 ramps = []      # (name, lane, start_z, dir, base_y, risers)
 doors = []      # (name, label, hinge(x,y,z), yaw, open_angle, props)
 labels = []     # (text, pos, yaw, size)
+street_windows = []     # (storey, bay, centre x, sill y): a window unit in each (see "Street windows")
+
+
+# --- Flats nobody enters ---------------------------------------------------------
+# Owner, 3 Dec 2026: from the yard, the street-side windows of G-3, G-5 and the
+# rest looked into the empty shell behind the facade: no flats are built there,
+# and above the ground floor not even floors, so a window looked into a hollow
+# up to the roof. Every bay with no room in it (no flat the player enters, not
+# the lobby) is now closed as a dark, empty flat: a floor slab where nothing
+# else supplies one, and a party wall wherever both sides are such flats (a
+# room builds its own). The windows of these flats have their curtains drawn
+# (see "Street windows"); the three with a lit window keep their glowing
+# stand-in (MayaWindowLights in levels/part1/part1.tscn), now inside a room of
+# their own. building_test checks that every street window looks into a closed room.
+def room_at(n, bay):
+    """A room the player can be in behind this bay's windows (lobby or a flat)."""
+    return (n == 0 and bay == 0) or flat_at(n, bay)
+
+
+def slab_supplied(n, bay):
+    """Something already builds the floor of this bay at storey n (n >= 1): the
+    lobby's ceiling, a flat's own floor, or the ceiling of a flat below it."""
+    return (n == 1 and bay == 0) or flat_at(n, bay) or flat_at(n - 1, bay)
+
+
+def bay_x(bay):
+    """x from the west wall's line to the east wall's line of a street bay (the
+    party walls included, as a slab under them)."""
+    return (0.0 if bay == 0 else PARTY_WALLS[bay - 1][0]), (END_X if bay == len(FLATS_X) - 1 else PARTY_WALLS[bay][1])
+
+
+def lit_bay(n, bay):
+    """A flat with a lit window (LIT_FLATS): 105 is storey 1, bay 2 (x05)."""
+    return any(int(num[0]) == n and (int(num[1:]) - 1) // 2 == bay for num in LIT_FLATS)
 
 for n in STOREYS:
     y = n * STOREY
@@ -457,8 +499,15 @@ for n in STOREYS:
         wall_x(g, "StreetFacade", cursor, END_X + T, y, top, SOUTH_FACADE, SOUTH_FACADE + T, rest)
         assert placed + len(rest) == len(windows), f"storey {n}: a window straddles a room's edge"
         for wx0, wx1, wy0, wy1 in windows:
-            if wy0 > y:  # glass, not the entrance
-                box(g, "WindowGlass", wx0, wx1, wy0, wy1, SOUTH_FACADE + 0.08, SOUTH_FACADE + 0.12, "glass")
+            if wy0 > y:  # a window unit (Windows/ below), not the entrance
+                cx = (wx0 + wx1) / 2
+                street_windows.append((n, next(k for k, (a, b) in enumerate(FLATS_X) if a <= cx < b), cx, wy0))
+        # Flats nobody enters: closed as dark rooms (see "Flats nobody enters").
+        for k in range(len(FLATS_X)):
+            if n >= 1 and not slab_supplied(n, k):
+                box(g, "EmptyFlatSlab", *bay_x(k), y - SLAB, y, 0.2, SOUTH_FACADE, "floor")
+            if k + 1 < len(FLATS_X) and not room_at(n, k) and not room_at(n, k + 1):
+                box(g, "EmptyFlatPartyWall", *PARTY_WALLS[k], y, top - SLAB, 0.2, SOUTH_FACADE, "wall")
         box(g, "WestFacade", -T, 0.0, y, top, 0.2, SOUTH_FACADE, "lobby_wall" if n == 0 else "wall")
         box(g, "EastFacade", END_X, END_X + T, y, top, 0.2, SOUTH_FACADE, "flat_wall" if n == 3 else "wall")
 
@@ -515,6 +564,12 @@ for n in STOREYS:
         for px in (9.0, 15.0):
             box(g, "Pillar", px - 0.2, px + 0.2, y, top, -1.8, -2.2, "basement_wall")
         doors.append(("Door_GeneratorRoom", "ELECTRICAL / GENERATOR ROOM", (21.1, y, -1.5), 0.0, -100.0, "generator"))
+        # Owner, 3 Dec 2026: after searching the almirahs the ghost "goes back
+        # and shuts the outside door behind": the basement's door, between the
+        # stair landing and the hall (until then the landing was open to it).
+        # It stands open into the hall; she pulls it shut as she leaves.
+        wall_z(g, "HallDoorWall", 0.2, CORR_N, y, top, CORE_X1, CORE_X1 + T, [(-0.3, -1.3, y, y + DOOR_H)], "basement_wall")
+        doors.append(("Door_Basement", "", (CORE_X1 + T / 2, y, -0.3), 0.0, -100.0, "basement"))
         labels.append(("GENERATOR ROOM", (20.98, y + 2.35, -2.0), -math.pi / 2, 48))
 
     # Locked grill gate stopping the climb above the 3rd floor.
@@ -1016,10 +1071,16 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
     if door_finish(y, kind):
         props.append(f'finish = ExtResource("{door_finish(y, kind)}")')
     if kind == "gate":
-        props += ["start_angle_degrees = 35.0", "push_open_on_contact = true"]
+        props += ["start_angle_degrees = 35.0", "push_open_on_contact = true",
+                  f'slam_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/gate_slam.wav")}")',
+                  f"first_locked_lines = {line_array('gate_locked_0', 'gate_locked_1', 'gate_locked_2')}"]
     elif name == "Door_307":
         props += ["locked = true", "breachable = true", 'breach_flag = &"door_307_breached"',
                   f"first_locked_lines = {line_array('locked_0')}"]
+    elif name == "Door_GeneratorRoom":
+        props += ["locked = true", f"first_locked_lines = {line_array('gen_locked_0', 'gen_locked_1')}"]
+    elif name == "Door_Basement":
+        props += [f"start_angle_degrees = {angle:g}", "push_open_on_contact = true"]
     elif label in OPTIONAL_FLATS:
         props += [f"start_angle_degrees = {angle * AJAR:g}", "push_open_on_contact = true"]
         if OPTIONAL_FLATS[label]["door"] == "after_307":
@@ -1029,6 +1090,40 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
         if kind in ("south", "north") and label not in LIT_FLATS:
             props += ["padlocked = true"]
     tail.append("\n".join([f'[node name="{name}" parent="Doors" instance=ExtResource("{DOOR}")]', *props, ""]))
+
+# Owner, 3 Dec 2026: on the locked generator-room door, "a note like a sticky
+# note saying that the keys should be with the security" (the script's Scene 6
+# has that note in a maintenance area). It is stuck on the leaf, on the hall's
+# side (-X), at 1.5 m, toward the hinge (the handle is at the other edge), so
+# it rattles with the door. [Its text: story/items/sticky_note_generator_key.tres, DRAFT.]
+STICKY = ext_id("PackedScene", "res://props/decor/sticky_note.tscn")
+LEAF = (0.05, 2.08, 0.98)                       # props/door/door.gd PANEL_SIZE: the panel's middle is 1.04 m up
+tail.append("\n".join([
+    f'[node name="StickyNote" parent="Doors/Door_GeneratorRoom/Hinge/Panel" instance=ExtResource("{STICKY}")]',
+    f"transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, {-LEAF[0] / 2:.4f}, {1.5 - LEAF[1] / 2:.4f}, 0.12)",
+    f'item = ExtResource("{ext_id("Resource", "res://story/items/sticky_note_generator_key.tres")}")', ""]))
+
+# Street windows (owner, 3 Dec 2026; tools/blender/build_window_kit.py): every
+# opening in the street facade gets a window like the neighbours': wooden
+# frame and glazed shutters, iron grill, sill and sunshade, dark night glass.
+# Pivot on the outer face at the sill, so no turn is needed. The windows of
+# flats nobody enters have curtains drawn (one fabric per flat, now and then
+# a pair left a hand's width apart); the lobby, the flats the player enters
+# and the lit flats get none (their insides are what shows, or a lit stand-in).
+WINDOW = ext_id("PackedScene", "res://assets/models/windows/Window_Grilled.glb")
+FABRICS = ("Maroon", "Floral", "Blue", "Cream")
+CURTAINS = {(parted, f): ext_id("PackedScene", f"res://assets/models/windows/Curtain_{'Parted' if parted else 'Closed'}_{f}.glb")
+            for parted in (False, True) for f in FABRICS}
+tail.append('[node name="Windows" type="Node3D" parent="."]\n')
+for i, (n, k, cx, sill) in enumerate(street_windows):
+    where = f"{n}_{round(cx * 100):04d}"
+    pos = f"position = {v3(cx, sill, SOUTH_FACADE + T)}"
+    tail.append("\n".join([f'[node name="Window{where}" parent="Windows" instance=ExtResource("{WINDOW}")]', pos, ""]))
+    if not room_at(n, k) and not lit_bay(n, k):
+        fabric = FABRICS[(3 * n + 5 * k) % len(FABRICS)]
+        parted = (n + 2 * k + i) % 4 == 1
+        tail.append("\n".join([f'[node name="Curtain{where}" parent="Windows" instance=ExtResource("{CURTAINS[(parted, fabric)]}")]',
+                               pos, ""]))
 
 # Painted signs: flat numbers over the doors, floor numbers by the lift, the
 # generator room. Paint, not light (owner, 3 Dec 2026: the signs "are glowing
@@ -1115,7 +1210,7 @@ for name, (x, y, z), yaw, rng, energy, state, n in light_specs:
         "distance_fade_enabled = true", "distance_fade_begin = 22.0", "distance_fade_shadow = 12.0",
         "distance_fade_length = 6.0",
         f"omni_range = {rng}", f'script = ExtResource("{LIGHT}")',
-        f"flicker = {'true' if state == 'flicker' else 'false'}",
+        f"flicker = {'true' if state == 'flicker' else 'false'}", 'red_flag = &"lights_red"',
         f'lit_mesh = NodePath("../../Fixtures/{name}/{FITTINGS[fitting][0]}")', ""]))
 
 # --- Inside the optional flats ------------------------------------------------------
@@ -1161,6 +1256,12 @@ PIPE_R, PIPE_OFF = 0.018, 0.012
 RISER_X = 10.3      # the x03 flats' water riser, on the corridor wall of their kitchens
 
 
+# Seats whose arms and back stand above them: the top of the seat's collider
+# over the piece's base (a ray down between the arms; the painted seat is 2 mm
+# under it), so what lies there rests on it.
+SEAT_TOPS = {"Bench_Painted": 0.6535}
+
+
 def piece_box(piece, yaw=0.0):
     """Extent of a kit piece turned by yaw, measured from its pivot in Godot
     axes: (x0, x1), (y0, y1), (z0, z1). Unlike footprint() it does not take
@@ -1196,7 +1297,7 @@ class Dressing:
         self.fans = []          # (name, (x, z))
         self.tubes = []         # (name, (x, z), yaw): dead tube lights
         self.finds = []         # (name, scene, item, kit piece, (x, y, z), yaw): things to look at
-        self.shelved = {}       # a piece on a board of steel shelves -> the name of those shelves
+        self.shelved = {}       # a piece on a board of steel shelves or on a seat -> the name of what holds it
         self.ambience = None    # (x, y, z)
 
     def solid(self, name, x0, x1, y0, y1, z0, z1, mat):
@@ -1274,6 +1375,12 @@ class Dressing:
 
     def top(self, name):
         return self.extent(name)[1][1]
+
+    def seat(self, name):
+        """Height of the seat of the placed piece `name` (its arms and back
+        stand higher, so top() is not where things lie)."""
+        _, piece, (_, y, _), _ = self.find(name)
+        return y + SEAT_TOPS[piece]
 
     def check(self):
         """Nothing that stands is outside the flat or inside another piece,
@@ -1397,6 +1504,16 @@ def dress_103():
     # x 12.83..13.98, z < 1.08; the walk runs down the room at x 12.9..13.5.
     d.put("ShoeRack", "Shoe_Rack", y, x=14.6, n=north)                           # beside the door
     d.put("Bench", "Bench_Painted", y, SIDEWAYS, w=hall, z=1.2)
+    # Owner, 3 Dec 2026: he comes to in 103 and finds here that the generator
+    # is in the basement: a residents' circular on a clipboard, sent round for
+    # signatures and left on the bench by the door. [Its text is a DRAFT for the
+    # owner's review: story/items/notice_generator_flat_103.tres.]
+    # It lies on the seat, between the arms (owner, 3 Dec 2026: it floated
+    # at the height of the arms and the back).
+    (bx0, bx1), _, (bz0, bz1) = d.extent("Bench")
+    d.finds.append(("Circular", JOB_SHEET, "res://story/items/notice_generator_flat_103.tres", "Clipboard",
+                    ((bx0 + bx1) / 2, d.seat("Bench"), (bz0 + bz1) / 2 + 0.15), SIDEWAYS + 0.2))
+    d.shelved["Circular"] = "Bench"
     d.hung.append(("Clock", "Clock_Wall", (hall + 0.002, y + 2.0, 1.2), SIDEWAYS))
     d.put("Bookshelf", "Bookshelf_Worn", y, SIDEWAYS, w=hall, z=4.3)             # between the two doorways
     d.put("Sofa", "Sofa_Painted", y, -SIDEWAYS, e=east, z=3.6)
@@ -1683,14 +1800,127 @@ trigger("Scream", (1.5, 7.6 + 1.2, (MID_Z0 + MID_Z1) / 2), (3.0, 2.4, 1.4), [
 trigger("DoorSounds307", (24.0, 10.2, -0.8), (5.0, 2.4, 1.6), [
     'required_flags = Array[StringName]([&"heard_puja_scream"])',
     'blocking_flags = Array[StringName]([&"door_307_breached"])', f"lines = {line_array('door_0')}"])
-# Scene 4 begins as he steps out of 307 with the necklace: the blood trail
-# appears (see "The blood trail"). The box lies in the corridor just outside
-# 307's door (x 25..26; the wall is z 0..0.2), 0.2 m clear of the wall, so the
-# player's 0.3 m capsule reaches it only once he is through the doorway
-# (centre at z ~0.1). On the way in has_necklace is not set yet: nothing.
+# Scene 4 begins as he steps out of 307 with the necklace. Owner, 3 Dec 2026:
+# the door slams shut behind him, he turns to it gasping, and only then does
+# the blood trail appear (levels/part1/scene4_sequence.gd sets
+# blood_trail_revealed; see "The blood trail"). The box lies in the corridor
+# just outside 307's door (x 25..26; the wall is z 0..0.2), 0.2 m clear of the
+# wall, so the player's 0.3 m capsule reaches it only once he is through the
+# doorway (centre at z ~0.1). On the way in has_necklace is not set yet: nothing.
 trigger("Leaving307", (25.5, 9.0 + 1.2, -0.45), (1.2, 2.4, 0.5), [
     'required_flags = Array[StringName]([&"has_necklace"])',
-    'set_flags = Array[StringName]([&"blood_trail_revealed"])'])
+    'set_flags = Array[StringName]([&"left_307"])'])
+# Owner, 3 Dec 2026: going down, "at the junction between the first and second
+# floor", Maya's ghost rushes at him and he faints (scene4_sequence.gd); later
+# the same day: whether or not he has tried the lift on the 3rd floor. The box
+# covers the lane-A half of the 1st floor's mid landing (y 4.6): the way down
+# from there. Coming up, the blood flag isn't set yet.
+MID_LANDING_1 = STOREY + 1.6
+trigger("StairsGhost", ((LANE_A[0] + LANE_A[1]) / 2, MID_LANDING_1 + 1.0, (MID_Z0 + MID_Z1) / 2),
+        (LANE_A[1] - LANE_A[0], 2.0, MID_Z0 - MID_Z1), [
+    'required_flags = Array[StringName]([&"blood_trail_revealed"])',
+    'blocking_flags = Array[StringName]([&"ghost_pounced"])',
+    'set_flags = Array[StringName]([&"ghost_pounced"])'])
+# Owner, 3 Dec 2026: from the basement he goes back to the security desk and
+# finds the guard dead in his chair (levels/part1/scene6_sequence.gd). The body
+# is there once he has read the note on the generator-room door (the GuardBody
+# FlagReveal); in the script's Scene 7 the chair is still empty. The trigger
+# takes the 2.2 m round the chair, so he is close when he takes it in.
+GUARD = ext_id("PackedScene", "res://props/people/dead_guard.tscn")
+_, _, (chair_x, _, chair_z), chair_yaw = next(c for c in clutter if c[0] == "G_DeskChair")
+tail.append("\n".join([
+    '[node name="GuardBody" type="Node3D" parent="."]', f'script = ExtResource("{REVEAL}")',
+    'reveal_flag = &"key_note_read"', "",
+    f'[node name="DeadGuard" parent="GuardBody" instance=ExtResource("{GUARD}")]',
+    f"position = {v3(chair_x, 0.0, chair_z)}", f"rotation = Vector3(0, {chair_yaw:.6f}, 0)", ""]))
+trigger("GuardFound", (chair_x, 1.2, chair_z), (4.4, 2.4, 4.4), [
+    'required_flags = Array[StringName]([&"key_note_read"])',
+    'blocking_flags = Array[StringName]([&"guard_found"])',
+    'set_flags = Array[StringName]([&"guard_found"])'])
+# Where the beat stands things: she comes from the foot of that flight, on the
+# 1st floor's landing; he comes to on the floor of 103's front room, facing
+# the bench by the door (where the residents' circular lies).
+tail.append('[node name="Story" type="Node3D" parent="."]\n')
+# GhostWatch: the head of that flight, where he is when she comes (the mid
+# wall would hide the flight from where the trigger first catches him).
+# The chase (owner, 3 Dec 2026: "the ghost should start chasing the player
+# should come from the corridor of the ground floor keep a wardrobe or a few
+# wardrobes down outside the generator room so that the player can hide
+# there"; levels/part1/chase.gd).
+#   Almirahs/   five steel almirahs (props/almirah) in the basement hall by the
+#               generator room: four against the north wall, one against the
+#               south wall; old ones carried down to the basement
+#   Story/ChaseWays/  the ways the ghost can go: a Marker3D per place, its
+#               metadata "links" the places she can walk to from it in a
+#               straight line (building_test checks every link is clear):
+#               every landing and flight from the basement to the 3rd floor,
+#               the corridors, the flats' doors, the lobby and the yard, the
+#               basement hall and the front of each almirah
+#   Story/GhostChaseStart  where she comes from: the far end of the ground
+#               floor's corridor, facing back along it
+#   Story/GhostExit        where she goes: through the basement door to the
+#               stair landing
+ALMIRAH = ext_id("PackedScene", "res://props/almirah/almirah.tscn")
+ALMIRAH_D = 0.568                              # its depth with the handles (tests/specs/almirah.json)
+ALMIRAHS = [(x, -5.98 + 0.28, 0.0) for x in (14.2, 15.3, 16.4, 17.5)] + [(15.4, 1.98 - 0.288, math.pi)]
+tail.append('[node name="Almirahs" type="Node3D" parent="."]\n')
+for i, (x, z, yaw) in enumerate(ALMIRAHS):
+    tail.append("\n".join([f'[node name="Almirah{i}" parent="Almirahs" instance=ExtResource("{ALMIRAH}")]',
+                           f"position = {v3(x, -STOREY, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+
+ways = {}            # name -> (x, y, z)
+links = []           # (a, b)
+
+
+def way(name, at, *to):
+    ways[name] = at
+    links.extend((name, t) for t in to)
+
+
+for n in range(-1, 4):
+    y = n * STOREY
+    way(f"L{n}", (1.5, y, -0.8))
+    if n >= 0:                                 # the corridor, landing to dead end
+        way(f"C{n}_6", (6.0, y, -0.8), f"L{n}")
+        for a, b in ((6, 12), (12, 18), (18, 24)):
+            way(f"C{n}_{b}", (float(b), y, -0.8), f"C{n}_{a}")
+    if n < 3:                                  # the flights up to the next floor
+        way(f"A{n}", ((LANE_A[0] + LANE_A[1]) / 2, y, LANDING_Z), f"L{n}")
+        way(f"MA{n}", ((LANE_A[0] + LANE_A[1]) / 2, y + 1.6, (MID_Z0 + MID_Z1) / 2), f"A{n}")
+        way(f"MB{n}", ((LANE_B[0] + LANE_B[1]) / 2, y + 1.6, (MID_Z0 + MID_Z1) / 2), f"MA{n}")
+        way(f"B{n}", ((LANE_B[0] + LANE_B[1]) / 2, y + STOREY, LANE_B_EXT_Z), f"MB{n}", f"L{n + 1}")
+for flat, x, n, corridor in (("103", 13.5, 1, "C1_12"), ("203", 13.5, 2, "C2_12"), ("303", 13.5, 3, "C3_12"),
+                             ("305", 19.5, 3, "C3_18"), ("307", 25.5, 3, "C3_24")):
+    way(f"D{flat}", (x, n * STOREY, -0.5), corridor)            # in front of the flat's door
+    way(f"F{flat}", (x, n * STOREY, 0.8), f"D{flat}")           # just inside it
+way("Lobby1", (3.0, 0.0, 1.2), "L0", "C0_6")
+way("Lobby2", (5.0, 0.0, 4.0), "Lobby1")
+way("Entrance", (4.0, 0.0, 7.4), "Lobby2")
+way("Yard1", (4.0, 0.0, 9.6), "Entrance")
+way("Yard2", (3.6, 0.0, 12.8), "Yard1")
+way("HallDoor", (3.9, -STOREY, -0.8), "L-1")
+for a, b in ((3.9, 6), (6, 9.5), (9.5, 12), (12, 15), (15, 18)):
+    way(f"H{b}", (float(b), -STOREY, -0.8), "HallDoor" if a == 3.9 else f"H{a}")
+way("GenDoor", (20.2, -STOREY, -1.9), "H18")
+for i, (x, z, yaw) in enumerate(ALMIRAHS):     # in front of each almirah, 0.75 m out
+    front = z + (0.28 + 0.75) * (1.0 if yaw == 0.0 else -1.0)
+    way(f"Almirah{i}", (x, -STOREY, front))
+links += [("Almirah0", "H12"), ("Almirah0", "Almirah1"), ("Almirah1", "Almirah2"), ("Almirah2", "Almirah3"),
+          ("Almirah3", "H18"), ("Almirah4", "H15")]
+tail.append('[node name="ChaseWays" type="Node3D" parent="Story"]\n')
+for name, (x, y, z) in ways.items():
+    near = sorted({b for a, b in links if a == name} | {a for a, b in links if b == name})
+    tail.append("\n".join([f'[node name="{name}" type="Marker3D" parent="Story/ChaseWays"]', f"position = {v3(x, y, z)}",
+                           "metadata/links = PackedStringArray(" + ", ".join(f'"{t}"' for t in near) + ")", ""]))
+for name, (x, y, z), yaw in (("GhostChaseStart", (24.5, 0.0, -0.8), math.pi / 2), ("GhostExit", (1.2, -STOREY, -0.8), 0.0)):
+    tail.append("\n".join([f'[node name="{name}" type="Marker3D" parent="Story"]', f"position = {v3(x, y, z)}",
+                           f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+
+for name, (x, y, z), yaw in (("GhostStart", ((LANE_A[0] + LANE_A[1]) / 2, STOREY, -1.25), 0.0),
+                             ("GhostWatch", ((LANE_A[0] + LANE_A[1]) / 2, MID_LANDING_1, MID_Z0 - 0.55), math.pi),
+                             ("WakeIn103", (13.3, STOREY, 5.6), 0.0)):
+    tail.append("\n".join([f'[node name="{name}" type="Marker3D" parent="Story"]', f"position = {v3(x, y, z)}",
+                           f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
 
 
 # Dialogue sub-resources.

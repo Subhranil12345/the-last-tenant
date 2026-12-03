@@ -1,0 +1,83 @@
+{
+	"_comment": "The steel almirah the player hides in (tools/blender/build_almirah.py; owner, 3 Dec 2026: wardrobes outside the generator room to hide in from the ghost). Two-door steel almirah, 0.92 x 0.56 x 1.98 m, louvred vents at eye height, hanging space inside. Blender axes (X across, front -Y, Z up), metres. The carcass: pivot on the floor in the middle, a box collider. Each door its own model with its hinge line at its origin (props/almirah/almirah.tscn hangs them at x -/+0.456, y -0.271 of the carcass), each with a box collider.",
+	"blend": "art_source/blender/almirah/almirah.blend",
+	"glb_dir": "res://assets/models/almirah",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Almirah_Steel": {
+			"objects": [
+				"Almirah_Steel",
+				"Almirah_Steel_Collision_COLONLY",
+				"HideSocket"
+			],
+			"bounds": [
+				[
+					-0.46,
+					-0.262,
+					0.0
+				],
+				[
+					0.46,
+					0.28,
+					1.98
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"almirah_steel",
+				"chrome"
+			],
+			"max_tris": 300
+		},
+		"Almirah_Steel_DoorL": {
+			"objects": [
+				"Almirah_Steel_DoorL",
+				"Almirah_Steel_DoorL_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					0.0,
+					-0.017,
+					0.084
+				],
+				[
+					0.45,
+					0.008,
+					1.976
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"almirah_steel",
+				"chrome"
+			],
+			"max_tris": 400
+		},
+		"Almirah_Steel_DoorR": {
+			"objects": [
+				"Almirah_Steel_DoorR",
+				"Almirah_Steel_DoorR_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.45,
+					-0.017,
+					0.084
+				],
+				[
+					0.0,
+					0.008,
+					1.976
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"almirah_steel",
+				"chrome"
+			],
+			"max_tris": 400
+		}
+	}
+}

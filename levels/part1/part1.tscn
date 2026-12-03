@@ -15,6 +15,128 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_horn_2.wav" id="13_horn2"]
 [ext_resource type="Script" path="res://props/lights/powered_light.gd" id="14_powered"]
 [ext_resource type="Resource" path="res://levels/street/colony_map.tres" id="90_map"]
+[ext_resource type="Script" path="res://levels/part1/night_weather.gd" id="15_weather"]
+[ext_resource type="Script" path="res://levels/part1/scene4_sequence.gd" id="16_scene4"]
+[ext_resource type="PackedScene" path="res://props/ghost/maya_ghost.tscn" id="17_ghost"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_slam.wav" id="18_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/gasp.wav" id="19_gasp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/breath_scared_loop.wav" id="20_breath"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ear_ring.wav" id="21_ring"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ghost_scream.wav" id="22_scream"]
+[ext_resource type="Script" path="res://levels/part1/scene6_sequence.gd" id="23_scene6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lights_red_on.wav" id="24_lights"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/laugh_manic.wav" id="25_laugh"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pant_loop.wav" id="26_pant"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_1.wav" id="27_step1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_2.wav" id="28_step2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_3.wav" id="29_step3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_4.wav" id="30_step4"]
+[ext_resource type="Script" path="res://levels/part1/chase.gd" id="31_chase"]
+
+[sub_resource type="Resource" id="Line_s4_blood_0"]
+script = ExtResource("8_line")
+text = "Blood..."
+duration = 1.6
+delay_before = 0.4
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s4_blood_1"]
+script = ExtResource("8_line")
+text = "Puja? PUJA!"
+duration = 1.8
+delay_before = 0.6
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s4_blood_2"]
+script = ExtResource("8_line")
+text = "No. No, no, no... please be okay."
+duration = 2.6
+delay_before = 0.8
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s4_lift_0"]
+script = ExtResource("8_line")
+text = "Generator... where the hell is the generator?"
+duration = 2.8
+delay_before = 0.6
+metadata/source = "Part I script, Scene 4"
+
+[sub_resource type="Resource" id="Line_s4_wake_0"]
+script = ExtResource("8_line")
+text = "Ugh... fuck..."
+duration = 2
+delay_before = 0.8
+metadata/source = "Part I script, Scene 9"
+
+[sub_resource type="Resource" id="Line_s4_wake_1"]
+script = ExtResource("8_line")
+text = "How the hell..."
+duration = 1.8
+delay_before = 1
+metadata/source = "Part I script, Scene 9"
+
+[sub_resource type="Resource" id="Line_s4_wake_2"]
+script = ExtResource("8_line")
+text = "How did I get in here?"
+duration = 2
+delay_before = 0.8
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review (the script: 'How did I get down here?', waking in the basement)"
+
+[sub_resource type="Resource" id="Line_s4_wake_3"]
+script = ExtResource("8_line")
+text = "Puja..."
+duration = 1.6
+delay_before = 1.4
+metadata/source = "Part I script, Scene 9"
+
+[sub_resource type="Resource" id="Line_s4_notice_0"]
+script = ExtResource("8_line")
+text = "Of course. Basement."
+duration = 2
+delay_before = 0.5
+metadata/source = "Part I script, Scene 4"
+
+[sub_resource type="Resource" id="Line_s6_note_0"]
+script = ExtResource("8_line")
+text = "Security? There was nobody at that desk..."
+duration = 2.6
+delay_before = 0.4
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s6_guard_0"]
+script = ExtResource("8_line")
+text = "Uncle...?"
+duration = 1.4
+delay_before = 0.3
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s6_guard_1"]
+script = ExtResource("8_line")
+text = "Oh god. Oh god, no..."
+duration = 2
+delay_before = 0.8
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s6_guard_2"]
+script = ExtResource("8_line")
+text = "He's dead..."
+duration = 1.8
+delay_before = 0.9
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s6_guard_3"]
+script = ExtResource("8_line")
+text = "What the hell is happening in this building?"
+duration = 2.6
+delay_before = 1
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+
+[sub_resource type="Resource" id="Line_s6_escape_0"]
+script = ExtResource("8_line")
+text = "Is it... gone?"
+duration = 1.8
+delay_before = 0.2
+metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
 
 [sub_resource type="Resource" id="Line_stroll_0"]
 script = ExtResource("8_line")
@@ -96,6 +218,11 @@ size = Vector3(29.6, 20, 18.6)
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("9_sky")
+shader_parameter/zenith_color = Color(0.005, 0.008, 0.02, 1)
+shader_parameter/horizon_color = Color(0.032, 0.042, 0.062, 1)
+shader_parameter/moon_color = Color(0.86, 0.92, 1, 1)
+shader_parameter/halo_energy = 0.55
+shader_parameter/cloud_color = Color(0.055, 0.065, 0.085, 1)
 
 [sub_resource type="Sky" id="NightSky"]
 sky_material = SubResource("SkyMaterial")
@@ -105,14 +232,32 @@ radiance_size = 1
 background_mode = 2
 sky = SubResource("NightSky")
 ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.5, 0.62, 1)
-ambient_light_energy = 0.05
+ambient_light_color = Color(0.34, 0.45, 0.7, 1)
+ambient_light_energy = 0.2
 tonemap_mode = 3
 ssao_enabled = true
 glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.1, 0.13, 0.19, 1)
+fog_sun_scatter = 0.12
+fog_density = 0.022
+fog_aerial_perspective = 0.35
+fog_sky_affect = 0.25
+fog_height = 1.5
+fog_height_density = 0.2
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.012
+volumetric_fog_density = 0.05
+volumetric_fog_albedo = Color(0.78, 0.84, 0.95, 1)
+volumetric_fog_emission = Color(0.01, 0.014, 0.024, 1)
+volumetric_fog_anisotropy = 0.35
+volumetric_fog_length = 96.0
+volumetric_fog_ambient_inject = 0.6
 volumetric_fog_sky_affect = 0.1
+adjustment_enabled = true
+adjustment_saturation = 0.8
+
+[sub_resource type="FogMaterial" id="FogClear"]
+density = -1.0
 
 [node name="Part1" type="Node3D"]
 script = ExtResource("1_director")
@@ -123,8 +268,9 @@ environment = SubResource("Env")
 [node name="Moonlight" type="DirectionalLight3D" parent="."]
 position = Vector3(0, 30, 0)
 rotation = Vector3(-0.52348, -3.11850, 0)
-light_color = Color(0.55, 0.62, 0.85, 1)
-light_energy = 0.06
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 0.35
+light_volumetric_fog_energy = 2.2
 shadow_enabled = true
 
 [node name="Street" parent="." instance=ExtResource("2_street")]
@@ -169,6 +315,71 @@ monitorable = false
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NightAmbience/IndoorArea"]
 position = Vector3(12.6, 6, -0.9)
 shape = SubResource("Shape_Indoors")
+
+[node name="NightWeather" type="Node" parent="." node_paths=PackedStringArray("world", "indoor_area")]
+script = ExtResource("15_weather")
+world = NodePath("../WorldEnvironment")
+indoor_area = NodePath("../NightAmbience/IndoorArea")
+
+[node name="BuildingFogClear" type="FogVolume" parent="."]
+position = Vector3(12.6, 5.6, 1.12)
+size = Vector3(29.6, 19.2, 14.64)
+material = SubResource("FogClear")
+
+[node name="MayaGhost" parent="." instance=ExtResource("17_ghost")]
+scream = ExtResource("22_scream")
+
+[node name="Scene4" type="Node" parent="." node_paths=PackedStringArray("player", "door_307", "lift_gate", "ghost", "ghost_start", "ghost_watch", "wake_point", "door_103")]
+script = ExtResource("16_scene4")
+player = NodePath("../Player")
+door_307 = NodePath("../Building/Doors/Door_307")
+lift_gate = NodePath("../Building/Lift/Gates/Gate_Floor3")
+ghost = NodePath("../MayaGhost")
+ghost_start = NodePath("../Building/Story/GhostStart")
+ghost_watch = NodePath("../Building/Story/GhostWatch")
+wake_point = NodePath("../Building/Story/WakeIn103")
+door_103 = NodePath("../Building/Doors/Door_103")
+slam_sound = ExtResource("18_slam")
+gasp_sound = ExtResource("19_gasp")
+breath_sound = ExtResource("20_breath")
+ring_sound = ExtResource("21_ring")
+lines_after_blood = Array[ExtResource("8_line")]([SubResource("Line_s4_blood_0"), SubResource("Line_s4_blood_1"), SubResource("Line_s4_blood_2")])
+lines_after_lift = Array[ExtResource("8_line")]([SubResource("Line_s4_lift_0")])
+lines_waking = Array[ExtResource("8_line")]([SubResource("Line_s4_wake_0"), SubResource("Line_s4_wake_1"), SubResource("Line_s4_wake_2"), SubResource("Line_s4_wake_3")])
+lines_after_notice = Array[ExtResource("8_line")]([SubResource("Line_s4_notice_0")])
+metadata/_doc = "Owner, 3 Dec 2026: 307 door slams, he turns gasping, blood, the dead lift, Maya's ghost on the stairs, he comes to in 103 (levels/part1/scene4_sequence.gd). Lines with metadata/draft are not in the script."
+
+[node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "basement_door", "almirahs")]
+script = ExtResource("31_chase")
+ghost = NodePath("../MayaGhost")
+player = NodePath("../Player")
+ways = NodePath("../Building/Story/ChaseWays")
+start_marker = NodePath("../Building/Story/GhostChaseStart")
+exit_marker = NodePath("../Building/Story/GhostExit")
+basement_door = NodePath("../Building/Doors/Door_Basement")
+almirahs = NodePath("../Building/Almirahs")
+footstep_sounds = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
+metadata/_doc = "Maya's ghost chases him after the red light; he can hide in the basement's almirahs; she searches two (levels/part1/chase.gd). Owner, 3 Dec 2026."
+
+[node name="Scene6" type="Node" parent="." node_paths=PackedStringArray("player", "generator_door", "guard", "compound_gate", "ghost", "chase", "basement_door", "almirahs")]
+script = ExtResource("23_scene6")
+player = NodePath("../Player")
+generator_door = NodePath("../Building/Doors/Door_GeneratorRoom")
+guard = NodePath("../Building/GuardBody/DeadGuard")
+compound_gate = NodePath("../Building/Doors/Gate_Compound")
+ghost = NodePath("../MayaGhost")
+chase = NodePath("../Chase")
+basement_door = NodePath("../Building/Doors/Door_Basement")
+almirahs = NodePath("../Building/Almirahs")
+gasp_sound = ExtResource("19_gasp")
+breath_sound = ExtResource("20_breath")
+lights_sound = ExtResource("24_lights")
+laugh_sound = ExtResource("25_laugh")
+pant_sound = ExtResource("26_pant")
+lines_after_note = Array[ExtResource("8_line")]([SubResource("Line_s6_note_0")])
+lines_guard = Array[ExtResource("8_line")]([SubResource("Line_s6_guard_0"), SubResource("Line_s6_guard_1"), SubResource("Line_s6_guard_2"), SubResource("Line_s6_guard_3")])
+lines_after_escape = Array[ExtResource("8_line")]([SubResource("Line_s6_escape_0")])
+metadata/_doc = "Owner, 3 Dec 2026: the generator room locked, the sticky note (key with security), the guard dead in his chair, the compound gate slamming shut, his keys, the red lights, Maya's ghost chasing him, the almirahs, death and the checkpoint at the guard (levels/part1/scene6_sequence.gd). Lines with metadata/draft are not in the script."
 
 [node name="MayaWindowLights" type="Node3D" parent="."]
 

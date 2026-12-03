@@ -10,6 +10,9 @@ var _tutorial_token: int = 0
 var _subtitle_token: int = 0
 var _objective_token: int = 0
 
+@onready var _blackout: ColorRect = $Blackout
+@onready var _blur: ColorRect = $ScreenBlur
+var _blur_tween: Tween
 @onready var _crosshair: Control = $Crosshair
 @onready var _interaction_prompt: Label = $InteractionPrompt
 @onready var _subtitles: RichTextLabel = $Subtitles
@@ -24,6 +27,9 @@ var _objective_token: int = 0
 func _ready() -> void:
 	for node: CanvasItem in [_interaction_prompt, _subtitles, _tutorial, _objective, _inspect_info]:
 		node.modulate.a = 0.0
+	_blackout.modulate.a = 0.0
+	Events.screen_fade_requested.connect(_on_screen_fade_requested)
+	Events.screen_blur_requested.connect(_on_screen_blur_requested)
 	Events.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 	Events.subtitle_shown.connect(_on_subtitle_shown)
 	Events.subtitles_cleared.connect(_on_subtitles_cleared)
@@ -101,3 +107,30 @@ func _on_inspect_ended(_item: ItemData) -> void:
 
 func _fade(node: CanvasItem, fade_in: bool) -> void:
 	create_tween().tween_property(node, "modulate:a", 1.0 if fade_in else 0.0, FADE_SECONDS)
+
+
+## Story fades: to black (a faint, a cut) and back (coming to).
+func _on_screen_fade_requested(to_black: bool, seconds: float) -> void:
+	var target := 1.0 if to_black else 0.0
+	if seconds <= 0.0:
+		_blackout.modulate.a = target
+		return
+	create_tween().tween_property(_blackout, "modulate:a", target, seconds)
+
+
+## Blurs the view (the rect over the 3D view, under the HUD's text) to
+## `amount` over `seconds`; hidden while clear, so it costs nothing then.
+func _on_screen_blur_requested(amount: float, seconds: float) -> void:
+	var material := _blur.material as ShaderMaterial
+	if _blur_tween and _blur_tween.is_valid():
+		_blur_tween.kill()
+	_blur.visible = true
+	if seconds <= 0.0:
+		material.set_shader_parameter(&"amount", amount)
+		_blur.visible = amount > 0.0
+		return
+	var from: float = material.get_shader_parameter(&"amount")
+	_blur_tween = create_tween()
+	_blur_tween.tween_method(func(a: float) -> void: material.set_shader_parameter(&"amount", a), from, amount, seconds)
+	if amount <= 0.0:
+		_blur_tween.tween_callback(_blur.hide)

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/job_sheet_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"notice_generator_flat_103"
+display_name = "Residents' circular"
+description = "A circular from the residents' association, sent round the flats for signatures and never collected. Two signatures, then nothing.
+\"During power cuts the building's generator, in the basement, supplies the stairs and corridors. Please do not use the lift.\"
+[DRAFT clue text: for the owner's review]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.0
+inspect_rotation_degrees = Vector3(78, 0, 0)

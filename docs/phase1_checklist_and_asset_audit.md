@@ -102,7 +102,22 @@ Capture numbers refer to `docs/snapshots/phase1/before/`.
   crown shades as one volume. Trunk, branches and leaves sway together in a
   night breeze (`assets/shaders/tree_wind.gdshaderinc`); nothing below
   2.4 m moves. Captures: `docs/snapshots/trees_signs/before/` and `after/`.
-- The Phase 1 baseline in `docs/snapshots/phase1/before/` predates both fixes
+- **Street windows and the empty flats behind them.** The street facade's 40
+  windows were bare holes with near-clear greybox glass. Behind every bay
+  except the lobby and the five real flats (103, 203, 303, 305, 307) was an
+  empty shell; above the ground floor it had no floors, so a window looked
+  into a hollow up to the roof. Now:
+  - each window is a unit from `tools/blender/build_window_kit.py` (wooden
+    frame with two glazed shutters, iron grill, sill, sunshade, dark night glass);
+  - the 11 flats nobody enters, not counting the three with a lit window,
+    have curtains drawn in one of four CC0 fabrics, now and then left a hand's
+    width apart;
+  - those bays are closed as dark rooms (7 floor slabs, 7 party walls).
+
+  Unchanged: building dimensions, openings, the real flats and 307 (its
+  glowing stand-in stays until Scene 7), and the three lit flats' stand-ins.
+  Captures: `docs/snapshots/facade_windows/before/` and `after/`.
+- The Phase 1 baseline in `docs/snapshots/phase1/before/` predates these fixes
   (any capture with a flat number, floor number, sign or yard tree in view).
   It is re-taken before step 1 starts, so each step's comparison shows only
   that step.

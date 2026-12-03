@@ -49,7 +49,8 @@ CATEGORIES = [
     ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
                              ("phone + prologue (Scene 0)", godot_scene("prologue_test"), 600)]),
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
-                          ("building playthrough", godot_scene("building_playthrough_test"), 600)]),
+                          ("building playthrough", godot_scene("building_playthrough_test"), 600),
+                          ("chase: dying and the checkpoint", godot_scene("chase_test"), 600)]),
 ]
 
 LINE = re.compile(r"^  (ok|FAIL|SKIP)  (.*)$")

@@ -1,0 +1,220 @@
+{
+	"_comment": "Shanti Niwas's street windows (tools/blender/build_window_kit.py; owner, 3 Dec 2026: from the yard the windows were bare holes onto the empty shell of unbuilt flats). Sizes from the greybox opening (1.2 x 1.2 m through a 0.2 m wall) and ordinary Indian fittings: a 5 cm wooden frame 6 cm deep with two glazed shutters, an iron grill with bars every 12 cm just inside the outer face, a concrete sill 6 cm out and a sunshade 45 cm out, 1.6 m wide; curtains on a rod 7 cm inside the wall, 1.5 m of gathered cloth from 2 cm over the rod to 12 cm under the sill, the pleats 2.5 cm deep (3.5 cm on a parted pair; their crests as sampled, 1 cm apart, reach 0.3098 and 0.3195). Blender axes (X along the wall, Y into the building, Z up), metres; pivot: the middle of the opening's sill line on the wall's outer face. The window collides as its mesh (COL; the player stops at the grill); its glass is a separate object that is solid too (COL), like the greybox pane it replaces. Curtains hang inside rooms nobody enters: visual only (_Detail, NONE).",
+	"blend": "art_source/blender/windows/window_kit.blend",
+	"glb_dir": "res://assets/models/windows",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Window_Grilled": {
+			"objects": [
+				"Window_Grilled_COL",
+				"Window_Grilled_Glass_COL"
+			],
+			"bounds": [
+				[
+					-0.8,
+					-0.45,
+					-0.05
+				],
+				[
+					0.8,
+					0.14,
+					1.33
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"building_wall",
+				"glass_window_night"
+			],
+			"max_tris": 400
+		},
+		"Curtain_Closed_Maroon": {
+			"objects": [
+				"Curtain_Closed_Maroon_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3098,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_maroon",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1300
+		},
+		"Curtain_Closed_Floral": {
+			"objects": [
+				"Curtain_Closed_Floral_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3098,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_floral",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1300
+		},
+		"Curtain_Closed_Blue": {
+			"objects": [
+				"Curtain_Closed_Blue_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3098,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_blue",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1300
+		},
+		"Curtain_Closed_Cream": {
+			"objects": [
+				"Curtain_Closed_Cream_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3098,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_cream",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1300
+		},
+		"Curtain_Parted_Maroon": {
+			"objects": [
+				"Curtain_Parted_Maroon_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3195,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_maroon",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1100
+		},
+		"Curtain_Parted_Floral": {
+			"objects": [
+				"Curtain_Parted_Floral_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3195,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_floral",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1100
+		},
+		"Curtain_Parted_Blue": {
+			"objects": [
+				"Curtain_Parted_Blue_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3195,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_blue",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1100
+		},
+		"Curtain_Parted_Cream": {
+			"objects": [
+				"Curtain_Parted_Cream_Detail"
+			],
+			"bounds": [
+				[
+					-0.85,
+					0.2,
+					-0.12
+				],
+				[
+					0.85,
+					0.3195,
+					1.36
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"curtain_cream",
+				"iron_painted_rusty"
+			],
+			"max_tris": 1100
+		}
+	}
+}

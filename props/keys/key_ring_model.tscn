@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/people/guard/Key_Ring.glb" id="1_keys"]
+
+[node name="KeyRingModel" type="Node3D"]
+metadata/_doc = "The guard's key ring as the item inspector shows it: turned about its middle (the model's origin is the top of the ring, where it hangs)."
+
+[node name="Keys" parent="." instance=ExtResource("1_keys")]
+position = Vector3(0, 0.03, 0)

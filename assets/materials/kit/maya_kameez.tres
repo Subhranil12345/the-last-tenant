@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ghost_cloth.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/curtain_cream/curtain_cream_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/curtain_cream/curtain_cream_normal.jpg" id="3_normal"]
+
+[resource]
+resource_name = "maya_kameez"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/uv_scale = 3.7635
+shader_parameter/cloth = Color(0.6, 0.6, 0.58, 1)
+shader_parameter/grime = Color(0.3, 0.27, 0.22, 1)
+shader_parameter/stain = Color(0.42, 0.34, 0.25, 1)
+shader_parameter/grime_amount = 0.6
+shader_parameter/hem_height = 0.6
+shader_parameter/stain_amount = 0.45

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/maya_captures.gd" id="1"]
+
+[node name="MayaCaptures" type="Node3D"]
+script = ExtResource("1")

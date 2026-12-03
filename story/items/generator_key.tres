@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/keys/key_ring_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"generator_key"
+display_name = "The guard's keys"
+description = "His key ring, off his belt: a long brass key, a steel one, a little brass padlock key, and a red plastic tag.
+On the tag, in white paint: \"GEN. ROOM\". [DRAFT tag text: for the owner's review]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 3.2
+inspect_rotation_degrees = Vector3(0, 0, 0)

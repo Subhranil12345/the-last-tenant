@@ -149,12 +149,15 @@ func close() -> void:
 
 
 ## Story use: the door bangs shut behind the player and (optionally) locks.
-func slam_shut(lock_it: bool = true) -> void:
+## `seen`: he saw it happen, so the door already shows "Locked"; false (it
+## slammed out of his sight, like the compound gate): he finds out by trying
+## it, and its first_locked_lines play then.
+func slam_shut(lock_it: bool = true, seen: bool = true) -> void:
 	is_open = false
 	is_ajar = false
 	locked = lock_it
 	breachable = false
-	_has_tried_locked = true
+	_has_tried_locked = seen
 	_swing_to(0.0, 0.14, Tween.TRANS_EXPO, Tween.EASE_IN)
 	_play(slam_sound)
 	Events.camera_shake_requested.emit(0.5)

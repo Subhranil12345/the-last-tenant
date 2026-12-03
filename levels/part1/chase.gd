@@ -1,0 +1,338 @@
+class_name Chase
+extends Node
+## Maya's ghost chases him (owner, 3 Dec 2026: "the ghost should start chasing
+## the player should come from the corridor of the ground floor keep a wardrobe
+## or a few wardrobes down outside the generator room so that the player can
+## hide there and the ghost will open lets say 2 out 5 of them to search for
+## the player after chasing and then it goes back and shuts the outside door
+## behind if the player luckily hides in the correct wardrobe he survives or he
+## dies"). levels/part1/scene6_sequence.gd starts it and deals with the outcome.
+##
+##   chase   She comes from GhostChaseStart (the far end of the ground floor's
+##           corridor) at a run: straight at him while she can see him on her
+##           own floor, else along the building's ways (Story/ChaseWays: a
+##           Marker3D per place, metadata "links") to the place nearest him.
+##           Within catch_distance she has him: `caught`.
+##   search  He has shut himself in an almirah (Almirahs/): she walks down to
+##           them and opens search_count of them, picked at random
+##           (`forced_search` for tests). If he is in one of those: `caught`.
+##           If he steps out where she can see him, she runs at him again.
+##   leave   None of them: she walks back out through the basement door to the
+##           stair landing, pulls the door shut behind her and is gone:
+##           `escaped`.
+
+signal caught
+signal escaped
+
+enum State { IDLE, CHASE, SEARCH, LEAVE }
+
+@export var ghost: MayaGhost
+@export var player: Player
+## Story/ChaseWays.
+@export var ways: Node3D
+@export var start_marker: Marker3D
+@export var exit_marker: Marker3D
+@export var basement_door: Door
+## Almirahs/: Almirah0..4 (the ways' "Almirah<n>" stand in front of each).
+@export var almirahs: Node3D
+## A little under his sprint (3.3 m/s): running flat out he gains on her.
+@export var run_speed: float = 2.9
+@export var walk_speed: float = 1.1
+@export var catch_distance: float = 0.85
+@export var sight_distance: float = 14.0
+@export var search_count: int = 2
+## Tests only: the almirahs (indices) she opens, in this order. Empty: at random.
+@export var forced_search: Array[int] = []
+@export var footstep_sounds: Array[AudioStream] = []
+@export var step_every_run: float = 0.32
+@export var step_every_walk: float = 0.62
+
+var state: State = State.IDLE
+## The almirahs she opened in this search, in order.
+var opened: Array[int] = []
+
+var _places: Dictionary[StringName, Vector3] = {}
+var _links: Dictionary[StringName, PackedStringArray] = {}
+var _path := PackedVector3Array()
+var _replan: float = 0.0
+var _step_timer: float = 0.0
+var _moved: bool = false
+var _steps: AudioStreamPlayer3D
+var _rng := RandomNumberGenerator.new()
+var _run_id: int = 0          # a restart ends a search or a leaving still under way
+
+
+func _ready() -> void:
+	set_physics_process(false)
+	_rng.randomize()
+	_steps = AudioStreamPlayer3D.new()
+	_steps.bus = &"SFX"
+	_steps.unit_size = 8.0
+	_steps.max_db = 3.0
+	ghost.add_child(_steps)
+	for marker: Node3D in ways.get_children():
+		_places[marker.name] = marker.global_position
+		_links[marker.name] = marker.get_meta(&"links", PackedStringArray())
+	for a: StringName in _links.keys():               # both ways
+		for b in _links[a]:
+			if not _links[StringName(b)].has(String(a)):
+				_links[StringName(b)].append(String(a))
+	for almirah in _almirahs():
+		almirah.hidden.connect(_on_hidden)
+
+
+## She comes, running.
+func start() -> void:
+	_run_id += 1
+	opened.clear()
+	ghost.appear(start_marker.global_position, player.global_position)
+	ghost.play(&"Run")
+	_path.clear()
+	state = State.CHASE
+	set_physics_process(true)
+
+
+## Gone, as before she came (a checkpoint restart).
+func stop() -> void:
+	_run_id += 1
+	state = State.IDLE
+	set_physics_process(false)
+	_path.clear()
+	opened.clear()
+	_steps.stop()
+	ghost.vanish()
+
+
+func is_hidden() -> bool:
+	return _almirahs().any(func(a: Almirah) -> bool: return a.occupant != null)
+
+
+func _physics_process(delta: float) -> void:
+	_moved = false
+	if state == State.CHASE:
+		_chase(delta)
+	_footsteps(delta)
+
+
+func _chase(delta: float) -> void:
+	if is_hidden():
+		return                                             # the almirah's signal starts the search
+	if _sees_player():
+		_path.clear()
+		_step_toward(player.global_position, run_speed, delta)
+	else:
+		_replan -= delta
+		if _replan <= 0.0 or _path.is_empty():
+			_path = _route(ghost.global_position, player.global_position)
+			_path.append(player.global_position)
+			_replan = 0.4
+		_follow(run_speed, delta)
+	if _reached_player():
+		_got_him()
+
+
+func _got_him() -> void:
+	state = State.IDLE
+	set_physics_process(false)
+	_steps.stop()
+	caught.emit()
+
+
+func _on_hidden(_by: Player) -> void:
+	if state == State.CHASE:
+		_search()
+
+
+func _search() -> void:
+	var run := _run_id
+	state = State.SEARCH
+	ghost.play(&"Walk")
+	var picks: Array[int] = forced_search.duplicate()
+	if picks.is_empty():
+		var all: Array[int] = []
+		for i in _almirahs().size():
+			all.append(i)
+		for i in mini(search_count, all.size()):
+			picks.append(all.pop_at(_rng.randi_range(0, all.size() - 1)))
+	for index in picks:
+		var almirah := _almirahs()[index]
+		if not await _walk_to(_places[StringName("Almirah%d" % index)], run):
+			return
+		ghost.face(almirah.global_position)
+		ghost.play(&"Idle")
+		await get_tree().create_timer(0.7, false).timeout
+		if run != _run_id or state != State.SEARCH:
+			return
+		var found := await almirah.search_open()
+		opened.append(index)
+		if found:
+			_got_him()
+			return
+		await get_tree().create_timer(1.3, false).timeout
+		if run != _run_id or state != State.SEARCH:
+			return
+		ghost.play(&"Walk")
+	state = State.LEAVE
+	if not await _walk_to(exit_marker.global_position, run):
+		return
+	basement_door.slam_shut(false)                       # behind her
+	ghost.vanish()
+	_steps.stop()
+	state = State.IDLE
+	set_physics_process(false)
+	escaped.emit()
+
+
+## Walks along the ways to `goal`. False if she stopped on the way: a
+## restart, or he stepped out where she could see him (then she runs at him).
+func _walk_to(goal: Vector3, run: int) -> bool:
+	_path = _route(ghost.global_position, goal)
+	_path.append(goal)
+	while not _path.is_empty():
+		await get_tree().physics_frame
+		if run != _run_id or state == State.IDLE:
+			return false
+		if not is_hidden() and _sees_player():
+			state = State.CHASE
+			ghost.play(&"Run")
+			return false
+		_follow(walk_speed, get_physics_process_delta_time())
+	return true
+
+
+func _follow(speed: float, delta: float) -> void:
+	while not _path.is_empty():
+		var next := _path[0]
+		if Vector2(next.x - ghost.global_position.x, next.z - ghost.global_position.z).length() < 0.2:
+			_path.remove_at(0)
+			continue
+		_step_toward(next, speed, delta)
+		return
+
+
+## A step toward `target` on the ground: on a flight she rises and falls with
+## its slope (the stairs' ramps).
+func _step_toward(target: Vector3, speed: float, delta: float) -> void:
+	var at := ghost.global_position
+	var to := Vector3(target.x - at.x, 0.0, target.z - at.z)
+	if to.length() < 0.001:
+		return
+	var step := minf(speed * delta, to.length())
+	var next := at + to.normalized() * step
+	next.y = _ground(next, at.y)
+	ghost.global_position = next
+	ghost.face(next + to)
+	_moved = true
+
+
+func _ground(p: Vector3, fallback: float) -> float:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, fallback + 0.75, p.z), Vector3(p.x, fallback - 1.0, p.z), 1)
+	query.exclude = [player.get_rid()]
+	var hit := ghost.get_world_3d().direct_space_state.intersect_ray(query)
+	return (hit.position as Vector3).y if not hit.is_empty() else fallback
+
+
+func _sees_player() -> bool:
+	var at := ghost.global_position
+	var him := player.global_position
+	if absf(him.y - at.y) > 0.9 or Vector2(him.x - at.x, him.z - at.z).length() > sight_distance:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.4, player.head.global_position, 1)
+	query.exclude = [player.get_rid()]
+	return ghost.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _reached_player() -> bool:
+	var at := ghost.global_position
+	var him := player.global_position
+	return absf(him.y - at.y) < 1.0 and Vector2(him.x - at.x, him.z - at.z).length() < catch_distance
+
+
+## The places to walk through from `from` to `to`, shortest first (Dijkstra
+## over the ways), from the place nearest each.
+func _route(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var a := _nearest(from)
+	var b := _nearest(to)
+	var dist: Dictionary[StringName, float] = {a: 0.0}
+	var prev: Dictionary[StringName, StringName] = {}
+	var open: Array[StringName] = [a]
+	while not open.is_empty():
+		var best := 0
+		for i in open.size():
+			if dist[open[i]] < dist[open[best]]:
+				best = i
+		var here: StringName = open.pop_at(best)
+		if here == b:
+			break
+		for n in _links[here]:
+			var there := StringName(n)
+			var d := dist[here] + _places[here].distance_to(_places[there])
+			if not dist.has(there) or d < dist[there]:
+				dist[there] = d
+				prev[there] = here
+				if not open.has(there):
+					open.append(there)
+	var path := PackedVector3Array()
+	var step := b
+	while true:
+		path.insert(0, _places[step])
+		if step == a or not prev.has(step):
+			break
+		step = prev[step]
+	# Not back to a place she has already passed, nor on past the one before
+	# the goal: the nearest place is often behind her (or beyond the goal).
+	if path.size() >= 2 and _past(from, path[0], path[1]):
+		path.remove_at(0)
+	if path.size() >= 2 and _past(to, path[path.size() - 1], path[path.size() - 2]):
+		path.remove_at(path.size() - 1)
+	return path
+
+
+## True if `p` lies beyond `a` on the way from `a` to `b` (on the ground).
+func _past(p: Vector3, a: Vector3, b: Vector3) -> bool:
+	return Vector2(p.x - a.x, p.z - a.z).dot(Vector2(b.x - a.x, b.z - a.z)) > 0.0
+
+
+## The place nearest `p` on its own floor that can be walked to straight.
+func _nearest(p: Vector3) -> StringName:
+	var best: StringName = &""
+	var best_d := INF
+	var space := ghost.get_world_3d().direct_space_state
+	for name: StringName in _places:
+		var q := _places[name]
+		var d := p.distance_to(q) + absf(p.y - q.y) * 3.0
+		if d >= best_d:
+			continue
+		var query := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.9, q + Vector3.UP * 0.9, 1)
+		query.exclude = [player.get_rid()]
+		if absf(p.y - q.y) < 1.2 and space.intersect_ray(query).is_empty():
+			best = name
+			best_d = d
+	if best == &"":                                       # nothing in sight: the nearest at all
+		for name: StringName in _places:
+			var d := p.distance_to(_places[name])
+			if d < best_d:
+				best = name
+				best_d = d
+	return best
+
+
+func _footsteps(delta: float) -> void:
+	if not _moved or footstep_sounds.is_empty():
+		_step_timer = minf(_step_timer, 0.05)
+		return
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		_step_timer = step_every_run if state == State.CHASE else step_every_walk
+		_steps.stream = footstep_sounds[_rng.randi_range(0, footstep_sounds.size() - 1)]
+		_steps.pitch_scale = _rng.randf_range(0.94, 1.06)
+		_steps.volume_db = 0.0 if state == State.CHASE else -5.0
+		_steps.play()
+
+
+func _almirahs() -> Array[Almirah]:
+	var list: Array[Almirah] = []
+	for node in almirahs.get_children():
+		if node is Almirah:
+			list.append(node as Almirah)
+	return list

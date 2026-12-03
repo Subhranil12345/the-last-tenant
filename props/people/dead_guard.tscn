@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/people/dead_guard.gd" id="1_guard"]
+[ext_resource type="PackedScene" path="res://assets/models/people/guard/Guard_Dead.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/models/people/guard/Guard_Beret.glb" id="10_beret"]
+[ext_resource type="PackedScene" path="res://props/keys/key_ring_pickup.tscn" id="3_keys"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_albedo.png" id="4_drops_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_normal.png" id="5_drops_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_1_orm.png" id="6_drops_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_albedo.png" id="7_floor_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_normal.png" id="8_floor_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/blood/blood_drops_3_orm.png" id="9_floor_orm"]
+
+[node name="DeadGuard" type="Node3D"]
+script = ExtResource("1_guard")
+metadata/_doc = "The night guard, dead in his chair (props/people/dead_guard.gd). Stands where the lobby chair (clutter kit Chair_Wooden) stands, with the chair's turn. Restrained blood (owner, 3 Dec 2026 for the trail: drag smear, drips, one hand mark): a little on his face, drops on the floor under his right hand. His beret (its own model) lies by the chair."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Beret" parent="." instance=ExtResource("10_beret")]
+
+[node name="Keys" parent="." instance=ExtResource("3_keys")]
+position = Vector3(-0.292, 0.557, 0.027)
+
+[node name="BloodFace" type="Decal" parent="."]
+position = Vector3(-0.077, 1.29, -0.07)
+size = Vector3(0.11, 0.26, 0.12)
+texture_albedo = ExtResource("4_drops_albedo")
+texture_normal = ExtResource("5_drops_normal")
+texture_orm = ExtResource("6_drops_orm")
+modulate = Color(1, 1, 1, 0.75)
+normal_fade = 0.4
+
+[node name="BloodFloor" type="Decal" parent="."]
+position = Vector3(-0.31, 0, 0.06)
+rotation = Vector3(0, 0.7, 0)
+size = Vector3(0.36, 0.1, 0.36)
+texture_albedo = ExtResource("7_floor_albedo")
+texture_normal = ExtResource("8_floor_normal")
+texture_orm = ExtResource("9_floor_orm")
+modulate = Color(1, 1, 1, 0.9)
+normal_fade = 0.5

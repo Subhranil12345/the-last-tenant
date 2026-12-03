@@ -52,6 +52,9 @@ import kit_lib as kit  # noqa: E402
 from fetch_polyhaven_models import MODELS, SOURCES, material_name  # noqa: E402
 
 KIT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "interior"
+# Optional piece names after the kit: rebuild only those GLBs (the kit's .blend
+# is then not saved, since it would hold only them).
+ONLY = sys.argv[sys.argv.index("--") + 2:] if "--" in sys.argv else []
 GLB_DIR = kit.ROOT / "assets" / "models" / KIT
 BLEND = kit.ROOT / "art_source" / "blender" / KIT / f"{KIT}_kit.blend"
 
@@ -374,11 +377,32 @@ def loose_parts(obj: bpy.types.Object) -> list[list[Vector]]:
     return parts
 
 
+# Seats with arms and a back, welded into one part: one hull would roof the
+# seat over. Piece -> (arm, seat, back): the vertices up to the seat's top
+# (z = `seat`) get one hull (seat, frame and legs); above it each arm
+# (|x| > `arm`) gets one, and the back (y > `back`, across the whole width)
+# one. The bench (103's front room, 307): its single hull lay 8 to 24 cm over
+# the seat (owner's screenshot, 3 Dec 2026: the circular "floating in the air
+# slightly", because it lay on that roof).
+SEAT_SPLITS = {"Bench_Painted": (0.54, 0.655, 0.225)}
+
+
+def split_seat(part: list[Vector], arm: float, seat: float, back: float) -> list[list[Vector]]:
+    """The part's vertices: up to the seat; above it the left arm, the right
+    arm and the back (the back's hull overlaps the arms' at the corners)."""
+    high = [p for p in part if p.z > seat]
+    return [[p for p in part if p.z <= seat], [p for p in high if p.x < -arm], [p for p in high if p.x > arm],
+            [p for p in high if p.y > back]]
+
+
 def hull_collider(piece: str, obj: bpy.types.Object, coll, whole: bool = False) -> bpy.types.Object:
     """Convex hull of every loose part, joined into one collider mesh.
     whole: one hull around the whole piece instead."""
     bm = bmesh.new()
-    for part in ([[v.co.copy() for v in obj.data.vertices]] if whole else loose_parts(obj)):
+    parts = [[v.co.copy() for v in obj.data.vertices]] if whole else loose_parts(obj)
+    if piece in SEAT_SPLITS:
+        parts = [group for part in parts for group in split_seat(part, *SEAT_SPLITS[piece])]
+    for part in parts:
         if len(part) < 4:
             continue
         verts = [bm.verts.new(p) for p in part]
@@ -468,6 +492,8 @@ def main() -> None:
     kit.reset_scene()
     built: list[list[bpy.types.Object]] = []
     for piece, (pivot, collider) in PIECES.items():
+        if ONLY and piece not in ONLY:
+            continue
         source, keep = SUBSETS.get(piece, (piece, None))
         asset_id = MODELS[source][0]
         coll = kit.collection(f"{KIT.capitalize()}/{piece}")
@@ -508,6 +534,8 @@ def main() -> None:
         kit.offset(objects, (i % 5) * SPACING_M, (i // 5) * SPACING_M)
     # Image data from the glTF import stays packed only as references to
     # art_source; the .blend is for inspection, the GLBs carry no images.
+    if ONLY:
+        return
     BLEND.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     print(f"saved {BLEND.relative_to(kit.ROOT)}")

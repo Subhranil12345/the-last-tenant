@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/almirah/almirah.gd" id="1_almirah"]
+[ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel.glb" id="2_model"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="3_interactable"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/almirah_door.wav" id="4_door"]
+[ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel_DoorL.glb" id="5_door_l"]
+[ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel_DoorR.glb" id="6_door_r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.9, 1.6, 0.36)
+
+[node name="Almirah" type="Node3D"]
+script = ExtResource("1_almirah")
+door_sound = ExtResource("4_door")
+metadata/_doc = "A steel almirah to hide in (props/almirah/almirah.gd; owner, 3 Dec 2026). Pivot on the floor in its middle; its front faces +Z. Its doors hang on HingeL/HingeR (each door model has its hinge line at its origin). Collision: a box round the carcass, one round each door."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="HingeL" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.456, 0, 0.271)
+
+[node name="DoorL" parent="HingeL" instance=ExtResource("5_door_l")]
+
+[node name="HingeR" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.456, 0, 0.271)
+
+[node name="DoorR" parent="HingeR" instance=ExtResource("6_door_r")]
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.46)
+script = ExtResource("3_interactable")
+prompt = "Hide in the almirah"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape_interact")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+bus = &"SFX"
