@@ -5861,7 +5861,10 @@ rotation = Vector3(0, 1.5708, 0)
 text = "GATE CLOSED\n11 PM - 5 AM"
 pixel_size = 0.004
 font_size = 72
-modulate = Color(0.95, 0.9, 0.75, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.9, 0.86, 0.74, 1)
 
 [node name="ColonyGateBack" type="Label3D" parent="Signs"]
 position = Vector3(-41.96, 1.75, 61.2)
@@ -5869,7 +5872,10 @@ rotation = Vector3(0, 1.5708, 0)
 text = "GATE CLOSED\n11 PM - 5 AM"
 pixel_size = 0.004
 font_size = 72
-modulate = Color(0.95, 0.9, 0.75, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.9, 0.86, 0.74, 1)
 
 [node name="RoadClosedMain" type="Label3D" parent="Signs"]
 position = Vector3(61.95, 0.6, 18.825)
@@ -5877,7 +5883,10 @@ rotation = Vector3(0, -1.5708, 0)
 text = "ROAD CLOSED\nWORK IN PROGRESS"
 pixel_size = 0.004
 font_size = 72
-modulate = Color(0.95, 0.9, 0.75, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.9, 0.86, 0.74, 1)
 
 [node name="RoadClosedBack" type="Label3D" parent="Signs"]
 position = Vector3(61.95, 0.6, 60.2)
@@ -5885,7 +5894,10 @@ rotation = Vector3(0, -1.5708, 0)
 text = "ROAD CLOSED"
 pixel_size = 0.004
 font_size = 72
-modulate = Color(0.95, 0.9, 0.75, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.9, 0.86, 0.74, 1)
 
 [node name="MayaNameBoard" type="Label3D" parent="Signs"]
 position = Vector3(6, 1.4, 14.25)
@@ -5893,7 +5905,10 @@ rotation = Vector3(0, 0, 0)
 text = "SHANTI NIWAS\nAPARTMENTS"
 pixel_size = 0.004
 font_size = 72
-modulate = Color(0.95, 0.9, 0.75, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.9, 0.86, 0.74, 1)
 
 [node name="Crickets" type="Node3D" parent="."]
 
@@ -6419,8 +6434,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "SHARMA GENERAL STORE"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="WestBlock3_s0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-39, 2.79, 58.26)
@@ -6428,8 +6445,10 @@ rotation = Vector3(0, 0, 0)
 text = "NEW STAR TAILORS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="WestBlock3_s0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-33, 2.79, 58.26)
@@ -6437,8 +6456,10 @@ rotation = Vector3(0, 0, 0)
 text = "MOBILE REPAIRING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="WestBlock3_s0_4_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-27, 2.79, 58.26)
@@ -6446,8 +6467,10 @@ rotation = Vector3(0, 0, 0)
 text = "GUPTA MEDICAL"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerNorth0_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-16, 2.79, 25.14)
@@ -6455,8 +6478,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "LAXMI SWEETS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerNorth2_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-0.5, 2.79, 25.14)
@@ -6464,8 +6489,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "XEROX & PRINTING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerNorth2_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(5.5, 2.79, 25.14)
@@ -6473,8 +6500,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "BALAJI HARDWARE"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerWest0_w0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-18.06, 2.79, 36)
@@ -6482,8 +6511,10 @@ rotation = Vector3(0, -1.570796, 0)
 text = "FRESH DAIRY"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerWest0_w0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-18.06, 2.79, 42)
@@ -6491,8 +6522,10 @@ rotation = Vector3(0, -1.570796, 0)
 text = "OM ELECTRICALS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerSouth_s0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-8, 2.79, 58.26)
@@ -6500,8 +6533,10 @@ rotation = Vector3(0, 0, 0)
 text = "DEEPAK FOOTWEAR"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerSouth_s0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-2, 2.79, 58.26)
@@ -6509,8 +6544,10 @@ rotation = Vector3(0, 0, 0)
 text = "ROYAL HAIR CUTTING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="InnerEast0_e0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(8.06, 2.79, 36)
@@ -6518,8 +6555,10 @@ rotation = Vector3(0, 1.570796, 0)
 text = "KRISHNA KIRANA"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockNorth0_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(17, 2.79, 25.14)
@@ -6527,8 +6566,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "SHARMA GENERAL STORE"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockNorth2_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(34, 2.79, 25.14)
@@ -6536,8 +6577,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "NEW STAR TAILORS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockNorth4_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(53, 2.79, 25.14)
@@ -6545,8 +6588,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "MOBILE REPAIRING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockNorth4_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(59, 2.79, 25.14)
@@ -6554,8 +6599,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "GUPTA MEDICAL"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockSouth0_s0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(25, 2.79, 58.26)
@@ -6563,8 +6610,10 @@ rotation = Vector3(0, 0, 0)
 text = "LAXMI SWEETS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockSouth0_s0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(31, 2.79, 58.26)
@@ -6572,8 +6621,10 @@ rotation = Vector3(0, 0, 0)
 text = "XEROX & PRINTING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockSouth2_s0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(50.5, 2.79, 58.26)
@@ -6581,8 +6632,10 @@ rotation = Vector3(0, 0, 0)
 text = "BALAJI HARDWARE"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="EastBlockSouth2_s0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(56.5, 2.79, 58.26)
@@ -6590,8 +6643,10 @@ rotation = Vector3(0, 0, 0)
 text = "FRESH DAIRY"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth1_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-27, 2.79, 64.14)
@@ -6599,8 +6654,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "OM ELECTRICALS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth1_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-21, 2.79, 64.14)
@@ -6608,8 +6665,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "DEEPAK FOOTWEAR"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth3_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(-4, 2.79, 64.14)
@@ -6617,8 +6676,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "ROYAL HAIR CUTTING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth3_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(2, 2.79, 64.14)
@@ -6626,8 +6687,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "KRISHNA KIRANA"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth5_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(19, 2.79, 64.14)
@@ -6635,8 +6698,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "SHARMA GENERAL STORE"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth5_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(25, 2.79, 64.14)
@@ -6644,8 +6709,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "NEW STAR TAILORS"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth7_n0_0_Sign" type="Label3D" parent="Signs"]
 position = Vector3(43, 2.79, 64.14)
@@ -6653,8 +6720,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "MOBILE REPAIRING"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="BackSouth7_n0_2_Sign" type="Label3D" parent="Signs"]
 position = Vector3(49, 2.79, 64.14)
@@ -6662,8 +6731,10 @@ rotation = Vector3(0, 3.141593, 0)
 text = "GUPTA MEDICAL"
 pixel_size = 0.0022
 font_size = 48
+shaded = true
+double_sided = false
 outline_size = 0
-modulate = Color(1, 0.93, 0.7, 1)
+modulate = Color(0.92, 0.86, 0.66, 1)
 
 [node name="OverheadCables" type="MeshInstance3D" parent="."]
 script = ExtResource("32_overhead_cables")

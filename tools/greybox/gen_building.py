@@ -1030,13 +1030,18 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
             props += ["padlocked = true"]
     tail.append("\n".join([f'[node name="{name}" parent="Doors" instance=ExtResource("{DOOR}")]', *props, ""]))
 
+# Painted signs: flat numbers over the doors, floor numbers by the lift, the
+# generator room. Paint, not light (owner, 3 Dec 2026: the signs "are glowing
+# which should not be the case"): shaded, so they are only as bright as the
+# lamps or the torch on them; one-sided; no outline. building_test checks it.
+LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
 tail.append('[node name="Signs" type="Node3D" parent="."]\n')
 for i, (text, (x, y, z), yaw, size) in enumerate(labels):
     tail.append("\n".join([
         f'[node name="Sign{i:02d}" type="Label3D" parent="Signs"]',
         f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-        "pixel_size = 0.004", f'text = "{text}"', f"font_size = {size}",
-        "modulate = Color(0.85, 0.8, 0.65, 1)", ""]))
+        "pixel_size = 0.004", f'text = "{text}"', f"font_size = {size}", *LABEL_PAINT,
+        "modulate = Color(0.78, 0.74, 0.62, 1)", ""]))
 
 # Lights wired to the building power (off after the power cut). Every lamp is
 # a fitting on the ceiling (in Fixtures/). One that works has an omni light of

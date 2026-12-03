@@ -217,8 +217,11 @@ def cylinder(name: str, centre_xy, radius: float, z0: float, z1: float, mat: str
 
 # --- Export --------------------------------------------------------------------
 
-def export_glb(objects: list[bpy.types.Object], path: pathlib.Path) -> None:
-    """Exports only `objects`, positioned at their pivots (world origin)."""
+def export_glb(objects: list[bpy.types.Object], path: pathlib.Path, **options) -> None:
+    """Exports only `objects`, positioned at their pivots (world origin).
+
+    `options` go to the glTF exporter as they are (e.g. export_vertex_color="ACTIVE"
+    for a mesh whose vertex colours carry data a Godot shader reads)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in objects:
@@ -234,6 +237,7 @@ def export_glb(objects: list[bpy.types.Object], path: pathlib.Path) -> None:
         export_materials="EXPORT",
         export_cameras=False,
         export_lights=False,
+        **options,
     )
 
 

@@ -727,9 +727,14 @@ SIGNS = [("ColonyGateMain", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75,
          ("RoadClosedMain", "ROAD CLOSED\\nWORK IN PROGRESS", (XE - 0.05, 0.6, 18.825), -1.5708),
          ("RoadClosedBack", "ROAD CLOSED", (XE - 0.05, 0.6, 60.2), -1.5708),
          ("MayaNameBoard", "SHANTI NIWAS\\nAPARTMENTS", ((NAME_BOARD[0] + NAME_BOARD[1]) / 2, 1.4, NAME_BOARD[5] + 0.01), 0.0)]
+# Painted lettering, not lights (owner, 3 Dec 2026: the signs "are glowing which
+# should not be the case"): shaded, so a sign is only as bright as the street
+# lamp or torch on it; one-sided; no outline. street_test checks every Label3D.
+LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
 for name, text, pos, yaw in SIGNS:
     node(name, "Label3D", "Signs", [f"position = {v3(*pos)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
-                                     "pixel_size = 0.004", "font_size = 72", "modulate = Color(0.95, 0.9, 0.75, 1)"])
+                                     "pixel_size = 0.004", "font_size = 72", *LABEL_PAINT,
+                                     "modulate = Color(0.9, 0.86, 0.74, 1)"])
 
 # --- Crickets you can locate (night ambience, see levels/part1/night_ambience.gd) -------
 # Single crickets at the foot of walls, kerbs and the yard; each slightly
@@ -795,8 +800,8 @@ for name, piece, (x, y, z), yaw in street_props:
     nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
 for name, text, (x, y, z), yaw in shop_signs:
     node(name, "Label3D", "Signs", [f"position = {v3(x, y, z)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
-                                     "pixel_size = 0.0022", "font_size = 48", "outline_size = 0",
-                                     "modulate = Color(1, 0.93, 0.7, 1)"])
+                                     "pixel_size = 0.0022", "font_size = 48", *LABEL_PAINT,
+                                     "modulate = Color(0.92, 0.86, 0.66, 1)"])
 CABLES = ext_id("Script", "res://levels/street/overhead_cables.gd")
 node("OverheadCables", "MeshInstance3D", ".", [f'script = ExtResource("{CABLES}")',
      "attach_points = PackedVector3Array(" + ", ".join(f"{x:.7g}, {y:.7g}, {z:.7g}" for x, y, z in cable_points) + ")",

@@ -36,6 +36,7 @@ func _ready() -> void:
 	_test_floor_finishes()
 	_test_basement_is_closed()
 	_test_basement_is_shaded_inside()
+	_test_signs_are_paint()
 	_test_optional_flats()
 	_test_optional_flat_dressing()
 	_test_padlocked_doors()
@@ -2023,6 +2024,22 @@ func _blocked_along(route: Array) -> PackedStringArray:
 			for hit: Dictionary in _space.intersect_shape(query, 1):
 				blocked.append("%s at %s" % [_level.get_path_to(hit.collider), _round(at)])
 	return blocked
+
+
+## Flat numbers, floor numbers and the generator-room sign are paint on the
+## wall (owner, 3 Dec 2026: they glowed; "it does not look natural"): shaded,
+## so after the power cut they show only in the torch beam; one-sided; no
+## outline (which made them read as on-screen text). The lift's floor dials
+## are included.
+func _test_signs_are_paint() -> void:
+	var labels := _level.get_node("Building").find_children("*", "Label3D", true, false)
+	var glowing: PackedStringArray = []
+	for label: Label3D in labels:
+		if not label.shaded or label.double_sided or label.outline_size > 0:
+			glowing.append("%s (%s)" % [label.name, label.text])
+	check(labels.size() >= 46 and glowing.is_empty(),
+		"every sign in the building is paint, lit only by the lamps and torch on it (%d labels: shaded, one-sided, no outline)"
+		% labels.size(), ", ".join(glowing.slice(0, 6)))
 
 
 ## The basement hall runs under the back yard, past the north side of the

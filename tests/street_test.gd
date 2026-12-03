@@ -55,7 +55,61 @@ func _ready() -> void:
 	await _test_route()
 	section("Maya's windows")
 	_test_maya_windows()
+	section("Signs and trees")
+	_test_signs_are_paint()
+	_test_tree_wind()
 	finish()
+
+
+## Every sign in the street is painted lettering, as bright as the lamp or torch
+## on it (owner, 3 Dec 2026: the signs glowed; "it does not look natural"). An
+## unshaded Label3D draws at full brightness in the dark, and its default
+## outline makes it read as on-screen text.
+func _test_signs_are_paint() -> void:
+	var labels := _level.get_node("Street").find_children("*", "Label3D", true, false)
+	var glowing: PackedStringArray = []
+	for label: Label3D in labels:
+		if not label.shaded or label.double_sided or label.outline_size > 0:
+			glowing.append(String(label.name))
+	check(labels.size() >= 30 and glowing.is_empty(),
+		"every street sign is paint, lit only by the lamps and torch on it (%d signs: shaded, one-sided, no outline)"
+		% labels.size(), ", ".join(glowing.slice(0, 6)))
+
+
+## The yard trees move in a breeze (owner, 3 Dec 2026). The bending happens on
+## the GPU (assets/shaders/tree_wind.gdshaderinc), so this checks how it is set
+## up; tests/trees_signs_captures.tscn measures the motion in renders.
+func _test_tree_wind() -> void:
+	var foliage := load("res://assets/shaders/tree_foliage.gdshader") as Shader
+	var bark := load("res://assets/shaders/tree_bark.gdshader") as Shader
+	var trees := _level.get_node("Street/Props").get_children().filter(
+		func(n: Node) -> bool: return n.scene_file_path.ends_with("Tree_Jacaranda.glb"))
+	var wrong: PackedStringArray = []
+	var winds: Array = []
+	var lowest := INF
+	var wind_data := true
+	for tree: Node3D in trees:
+		for mesh: MeshInstance3D in tree.find_children("*", "MeshInstance3D", true, false):
+			var canopy := String(mesh.name).ends_with("_Canopy_Detail")
+			var material := mesh.get_active_material(0) as ShaderMaterial
+			if material == null or material.shader != (foliage if canopy else bark):
+				wrong.append("%s/%s" % [tree.name, mesh.name])
+				continue
+			winds.append([material.get_shader_parameter(&"wind_strength"), material.get_shader_parameter(&"wind_direction"),
+				material.get_shader_parameter(&"bend_start"), material.get_shader_parameter(&"bend_height"),
+				material.get_shader_parameter(&"sway_amplitude"), material.get_shader_parameter(&"branch_amplitude")])
+			if canopy:
+				lowest = minf(lowest, (mesh.global_transform * mesh.get_aabb()).position.y - tree.global_position.y)
+				wind_data = wind_data and (mesh.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR) != 0
+	check(trees.size() == 2 and wrong.is_empty() and winds.size() == 6,
+		"both yard trees' leaves, branches and trunk are drawn with the wind shaders", ", ".join(wrong))
+	var shared := not winds.is_empty() and winds.all(func(w: Array) -> bool: return w == winds[0])
+	check(shared and winds[0][0] != null and float(winds[0][0]) > 0.0,
+		"leaves, branches and trunk share one wind, so the leaves stay on their twigs (%s)" % (str(winds[0]) if winds else "none"))
+	var start := float(winds[0][2]) if shared and winds[0][2] != null else 0.0
+	check(start >= 2.2, "the wind bends nothing below %.1f m: the trunk the player can touch keeps matching its collision" % start)
+	check(lowest >= 2.2, "no leaf card hangs below %.2f m (over the 2 m compound wall and the player's head)" % lowest)
+	check(wind_data, "the leaf cards carry their flutter data (vertex colour) for the shader")
 
 
 func _test_spawn() -> void:

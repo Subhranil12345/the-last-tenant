@@ -4629,7 +4629,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "B"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign01" type="Label3D" parent="Signs"]
 position = Vector3(20.98, -0.65, -2)
@@ -4637,7 +4640,10 @@ rotation = Vector3(0, -1.570796, 0)
 pixel_size = 0.004
 text = "GENERATOR ROOM"
 font_size = 48
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign02" type="Label3D" parent="Signs"]
 position = Vector3(0.01, 1.75, -0.12)
@@ -4645,7 +4651,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "G"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign03" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 2.35, -0.01)
@@ -4653,7 +4662,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "G-3"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign04" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 2.35, -0.01)
@@ -4661,7 +4673,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "G-5"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign05" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 2.35, -0.01)
@@ -4669,7 +4684,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "G-7"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign06" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 2.35, -1.59)
@@ -4677,7 +4695,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "G-2"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign07" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 2.35, -1.59)
@@ -4685,7 +4706,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "G-4"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign08" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 2.35, -1.59)
@@ -4693,7 +4717,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "G-6"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign09" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 2.35, -1.59)
@@ -4701,7 +4728,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "G-8"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign10" type="Label3D" parent="Signs"]
 position = Vector3(0.01, 4.75, -0.12)
@@ -4709,7 +4739,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "1"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign11" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 5.35, -0.01)
@@ -4717,7 +4750,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "101"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign12" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 5.35, -0.01)
@@ -4725,7 +4761,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "103"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign13" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 5.35, -0.01)
@@ -4733,7 +4772,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "105"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign14" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 5.35, -0.01)
@@ -4741,7 +4783,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "107"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign15" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 5.35, -1.59)
@@ -4749,7 +4794,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "102"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign16" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 5.35, -1.59)
@@ -4757,7 +4805,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "104"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign17" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 5.35, -1.59)
@@ -4765,7 +4816,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "106"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign18" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 5.35, -1.59)
@@ -4773,7 +4827,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "108"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign19" type="Label3D" parent="Signs"]
 position = Vector3(0.01, 7.75, -0.12)
@@ -4781,7 +4838,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "2"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign20" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 8.35, -0.01)
@@ -4789,7 +4849,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "201"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign21" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 8.35, -0.01)
@@ -4797,7 +4860,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "203"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign22" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 8.35, -0.01)
@@ -4805,7 +4871,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "205"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign23" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 8.35, -0.01)
@@ -4813,7 +4882,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "207"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign24" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 8.35, -1.59)
@@ -4821,7 +4893,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "202"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign25" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 8.35, -1.59)
@@ -4829,7 +4904,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "204"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign26" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 8.35, -1.59)
@@ -4837,7 +4915,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "206"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign27" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 8.35, -1.59)
@@ -4845,7 +4926,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "208"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign28" type="Label3D" parent="Signs"]
 position = Vector3(0.01, 10.75, -0.12)
@@ -4853,7 +4937,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "3"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign29" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 11.35, -0.01)
@@ -4861,7 +4948,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "301"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign30" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 11.35, -0.01)
@@ -4869,7 +4959,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "303"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign31" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 11.35, -0.01)
@@ -4877,7 +4970,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "305"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign32" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 11.35, -0.01)
@@ -4885,7 +4981,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "307"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign33" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 11.35, -1.59)
@@ -4893,7 +4992,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "302"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign34" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 11.35, -1.59)
@@ -4901,7 +5003,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "304"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign35" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 11.35, -1.59)
@@ -4909,7 +5014,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "306"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign36" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 11.35, -1.59)
@@ -4917,7 +5025,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "308"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign37" type="Label3D" parent="Signs"]
 position = Vector3(0.01, 13.75, -0.12)
@@ -4925,7 +5036,10 @@ rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
 text = "4"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign38" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 14.35, -0.01)
@@ -4933,7 +5047,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "401"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign39" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 14.35, -0.01)
@@ -4941,7 +5058,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "403"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign40" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 14.35, -0.01)
@@ -4949,7 +5069,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "405"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign41" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 14.35, -0.01)
@@ -4957,7 +5080,10 @@ rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
 text = "407"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign42" type="Label3D" parent="Signs"]
 position = Vector3(7.5, 14.35, -1.59)
@@ -4965,7 +5091,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "402"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign43" type="Label3D" parent="Signs"]
 position = Vector3(13.5, 14.35, -1.59)
@@ -4973,7 +5102,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "404"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign44" type="Label3D" parent="Signs"]
 position = Vector3(19.5, 14.35, -1.59)
@@ -4981,7 +5113,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "406"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Sign45" type="Label3D" parent="Signs"]
 position = Vector3(25.5, 14.35, -1.59)
@@ -4989,7 +5124,10 @@ rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
 text = "408"
 font_size = 64
-modulate = Color(0.85, 0.8, 0.65, 1)
+shaded = true
+double_sided = false
+outline_size = 0
+modulate = Color(0.78, 0.74, 0.62, 1)
 
 [node name="Fixtures" type="Node3D" parent="."]
 

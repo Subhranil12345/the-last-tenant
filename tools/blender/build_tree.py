@@ -6,10 +6,26 @@ comes at about 3.9 million triangles (every leaf modelled). This script makes
 a street-prop version of it at a mature street tree's size:
 
   * the trunk and branches are the model's own, decimated;
-  * the leaves are replaced by leaf cards: clusters of the real leaves are
-    rendered (albedo and alpha, no lighting) into a 2 x 2 atlas, and crossed
-    cards carry it wherever the source model has leaves, with normals turned
-    out from the crown so the canopy shades as one volume.
+  * the leaves are replaced by leaf cards: the densest clusters of the real
+    leaves are rendered into a 2 x 2 atlas (their colour, darkened where the
+    leaves shade each other, so a card has depth of its own), and three cards
+    (two crossed upright, one tipped flat, for looking up into the crown)
+    carry it wherever the source model has leaves.
+
+Rework of 3 Dec 2026 (owner: "these trees dont look nice", and the leaves
+should show the wind):
+  * every card vertex gets a normal pointing out of the crown (per vertex, not
+    per card), and Godot's tree_foliage.gdshader shades both faces of a card
+    with it, so the canopy shades smoothly as one volume (before, neighbouring
+    cards and the back faces of cards shaded differently: a patchwork);
+  * cards are larger and overlap (fuller crown, fewer holes);
+  * the atlas edges are no longer brightened (straight alpha was divided by
+    alpha, as if premultiplied);
+  * vertex colours carry data for the wind: r a random number per card
+    (flutter phase, slight tint), g how much it flutters, b how open it is
+    (1 at the crown's skin, less deep inside, where it is shaded darker).
+  The trunk and branches take tree_bark.gdshader: the same wind bends the
+  whole tree above 2.4 m (assets/shaders/tree_wind.gdshaderinc).
 
 Run from the project root (after python tools/models/fetch_polyhaven_models.py urban):
   "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" --background --factory-startup \
@@ -45,11 +61,15 @@ PIECE = "Tree_Jacaranda"
 SCALE = 0.36                 # 24 x 18 x 20 m source -> about 8.7 x 6.5 x 7.1 m
 TRUNK_TRIS = 7000
 BRANCH_TRIS = 14000
-CELL_M = 0.42                # leaf-card grid (after scaling)
-CARD_M = 0.78                # card size
-MIN_LEAVES = 40              # leaf faces a cell needs to get a card
+CELL_M = 0.55                # leaf-card grid (after scaling)
+CARD_M = 1.15                # card size: leaves at their real size (2 x CLUSTER_R x SCALE)
+MIN_LEAVES = 70              # leaf faces a cell needs to get cards
+FLAT_CARD = 0.8              # the tipped card, relative to CARD_M
 ATLAS_PX = 1024              # per cluster; the atlas is 2 x 2 of them
-CLUSTER_R = 1.4              # metres (source scale) of leaves rendered per cluster
+CLUSTER_R = 1.6              # metres (source scale) of leaves rendered per cluster
+LOWEST_LEAVES = 2.9         # no cards lower than this (m): the source has a few low shoots that
+                             # hung down to the compound wall and into the player's face
+SHADE_MIN = 0.5              # darkest a leaf in a cluster render gets (in its neighbours' shade)
 CARD_MATERIAL = "tree_leaf_cards"
 GLB = kit.ROOT / "assets" / "models" / "trees" / f"{PIECE}.glb"
 ATLAS = kit.ROOT / "assets" / "textures" / CARD_MATERIAL / f"{CARD_MATERIAL}_albedo.png"
@@ -153,8 +173,45 @@ def unlit_leaf_material(source: bpy.types.Material) -> bpy.types.Material:
     return mat
 
 
+def dense_clusters(centres: np.ndarray, count: int, radius: float) -> list[np.ndarray]:
+    """Centres of the `count` densest patches of the outer crown, well apart.
+
+    Dense patches fill a card; the sparse ones the old atlas used left most of
+    each card empty (holes in the crown)."""
+    middle = centres.mean(axis=0)
+    reach = np.linalg.norm((centres - middle)[:, :2], axis=1)
+    outer = centres[reach > np.percentile(reach, 50)]
+    keys, inverse, counts = np.unique(np.floor(outer / radius).astype(np.int64), axis=0,
+                                      return_inverse=True, return_counts=True)
+    inverse = inverse.ravel()
+    picks: list[np.ndarray] = []
+    for cell in np.argsort(-counts):
+        centre = outer[inverse == cell].mean(axis=0)
+        if all(np.linalg.norm(centre - p) > 3.0 * radius for p in picks):
+            picks.append(centre)
+        if len(picks) == count:
+            break
+    return picks
+
+
+def render_tile(path: pathlib.Path) -> np.ndarray:
+    bpy.context.scene.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(str(path))
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(ATLAS_PX, ATLAS_PX, 4)
+    bpy.data.images.remove(img)
+    path.unlink()
+    return px
+
+
 def render_atlas(leaves: bpy.types.Object) -> None:
-    """Four clusters of real leaves, seen from the side, into a 2 x 2 atlas."""
+    """Four dense clusters of real leaves, seen from outside the crown, into a 2 x 2 atlas.
+
+    Each cluster is rendered twice: flat (the leaves' own colour) and lit by a
+    sun from above with soft sky light, where leaves in their neighbours'
+    shade come out darker. The tile is the flat colour times how lit each
+    leaf is (relative to the best-lit leaves), so a card has depth of its own
+    without the render's light direction showing."""
     scene = bpy.context.scene
     engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
     scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in engines else "BLENDER_EEVEE_NEXT"
@@ -163,54 +220,74 @@ def render_atlas(leaves: bpy.types.Object) -> None:
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
     scene.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.new("AtlasSky")
+    scene.world = world
+    try:
+        world.use_nodes = True
+    except AttributeError:
+        pass
+    background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    background.inputs["Color"].default_value = (0.6, 0.62, 0.65, 1.0)
+    background.inputs["Strength"].default_value = 0.6
+    sun = bpy.data.objects.new("AtlasSun", bpy.data.lights.new("AtlasSun", "SUN"))
+    sun.data.energy = 3.0
+    sun.data.angle = math.radians(10.0)
+    scene.collection.objects.link(sun)
     cam = bpy.data.objects.new("AtlasCam", bpy.data.cameras.new("AtlasCam"))
     scene.collection.objects.link(cam)
     scene.camera = cam
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = CLUSTER_R * 2.0
-    unlit = unlit_leaf_material(leaves.data.materials[0])
+    source = leaves.data.materials[0]
+    source.use_transparent_shadow = True
+    unlit = unlit_leaf_material(source)
     centres = leaf_centres(leaves)
-    middle = centres.mean(axis=0)
-    # Clusters from the outer crown (where a card stands), spread round the tree.
-    reach = np.linalg.norm((centres - middle)[:, :2], axis=1)
-    outer = np.nonzero(reach > np.percentile(reach, 70))[0]
-    tiles = []
+    middle = Vector(centres.mean(axis=0))
     tmp = kit.ROOT / "art_source" / "blender" / "trees"
     tmp.mkdir(parents=True, exist_ok=True)
-    for k in range(4):
-        pick = centres[outer[rng.randrange(len(outer))]]
-        cluster = cluster_object(leaves, pick, CLUSTER_R)
-        cluster.data.materials[0] = unlit
-        side = Vector((math.cos(k * 1.7), math.sin(k * 1.7), 0.0))
-        cam.location = side * 10.0
-        cam.rotation_euler = (-side).to_track_quat("-Z", "Z").to_euler()
-        for o in scene.objects:
-            o.hide_render = o not in (cluster, cam)
-        path = tmp / f"_cluster_{k}.png"
-        scene.render.filepath = str(path)
-        bpy.ops.render.render(write_still=True)
-        tiles.append(path)
-        bpy.data.objects.remove(cluster)
     atlas = np.zeros((ATLAS_PX * 2, ATLAS_PX * 2, 4), dtype=np.float32)
-    for k, path in enumerate(tiles):
-        img = bpy.data.images.load(str(path))
-        px = np.array(img.pixels[:], dtype=np.float32).reshape(ATLAS_PX, ATLAS_PX, 4)
+    for k, pick in enumerate(dense_clusters(centres, 4, CLUSTER_R)):
+        cluster = cluster_object(leaves, pick, CLUSTER_R)
+        out = Vector(pick) - middle
+        out.z = 0.0
+        side = out.normalized() if out.length > 1e-3 else Vector((1.0, 0.0, 0.0))
+        cam.location = side * 10.0          # the cluster is built about the origin
+        cam.rotation_euler = (-side).to_track_quat("-Z", "Z").to_euler()
+        light_dir = (-0.45 * side + Vector((0.0, 0.0, -1.0))).normalized()   # from above, a little from the front
+        sun.rotation_euler = light_dir.to_track_quat("-Z", "Y").to_euler()
+        for o in scene.objects:
+            o.hide_render = o not in (cluster, cam, sun)
+        lit = render_tile(tmp / f"_cluster_{k}_lit.png")
+        cluster.data.materials[0] = unlit
+        flat = render_tile(tmp / f"_cluster_{k}_flat.png")
+        bpy.data.objects.remove(cluster)
+        lum_lit = lit[..., :3].mean(axis=-1)
+        lum_flat = flat[..., :3].mean(axis=-1)
+        light = lum_lit / np.maximum(lum_flat, 0.02)
+        solid = flat[..., 3] > 0.5
+        if solid.any():
+            light = light / max(float(np.percentile(light[solid], 90)), 1e-3)
+        # Best-lit leaves keep their colour; the most shaded get SHADE_MIN of it.
+        light = SHADE_MIN + (1.0 - SHADE_MIN) * np.clip(light, 0.0, 1.0) ** 0.7
+        tile = flat.copy()
+        tile[..., :3] = flat[..., :3] * light[..., None]
         row, col = divmod(k, 2)
-        atlas[row * ATLAS_PX:(row + 1) * ATLAS_PX, col * ATLAS_PX:(col + 1) * ATLAS_PX] = px
-        bpy.data.images.remove(img)
-        path.unlink()
-    # Bleed colour into the clear pixels so cut-out edges don't go dark.
+        atlas[row * ATLAS_PX:(row + 1) * ATLAS_PX, col * ATLAS_PX:(col + 1) * ATLAS_PX] = tile
+        print(f"  cluster {k}: {solid.mean() * 100:.0f}% of the tile is leaf")
+    # Fill the clear pixels with the leaves' mean colour so mipmaps don't darken
+    # the cut-out edges. (The render's alpha is straight, not premultiplied: the
+    # colour of a part-covered pixel is kept as it is.)
     rgb, alpha = atlas[..., :3], atlas[..., 3:]
-    mean = (rgb * alpha).sum(axis=(0, 1)) / max(alpha.sum(), 1.0)
-    atlas[..., :3] = np.where(alpha > 0.02, rgb / np.maximum(alpha, 1e-3) * (alpha > 0.02), mean)
-    atlas[..., :3] = np.clip(atlas[..., :3], 0.0, 1.0)
-    out = bpy.data.images.new("tree_leaf_cards_albedo", ATLAS_PX * 2, ATLAS_PX * 2, alpha=True)
-    out.pixels = atlas.ravel()
+    mean = (rgb * alpha).sum(axis=(0, 1)) / max(float(alpha.sum()), 1.0)
+    atlas[..., :3] = np.clip(np.where(alpha > 0.02, rgb, mean), 0.0, 1.0)
+    out_img = bpy.data.images.new("tree_leaf_cards_albedo", ATLAS_PX * 2, ATLAS_PX * 2, alpha=True)
+    out_img.pixels = atlas.ravel()
     ATLAS.parent.mkdir(parents=True, exist_ok=True)
-    out.filepath_raw = str(ATLAS)
-    out.file_format = "PNG"
-    out.save()
-    bpy.data.objects.remove(cam)
+    out_img.filepath_raw = str(ATLAS)
+    out_img.file_format = "PNG"
+    out_img.save()
+    for o in (cam, sun):
+        bpy.data.objects.remove(o)
     for o in scene.objects:
         o.hide_render = False
 
@@ -239,43 +316,70 @@ def clean(obj: bpy.types.Object) -> None:
 
 
 def leaf_cards(leaves: bpy.types.Object, coll) -> bpy.types.Object:
-    """Crossed cards wherever the scaled source has leaves, UVs on one atlas tile each."""
+    """Cards wherever the scaled source has leaves, UVs on one atlas tile each.
+
+    Per cell: two upright cards crossed at right angles, and one tipped nearly
+    flat (seen from below, when the player looks up into the crown). Normals
+    point out of the crown at every vertex, so the canopy shades smoothly as
+    one volume. Vertex colour: r random (per card), g flutter, b openness."""
     centres = leaf_centres(leaves)
     cells: dict[tuple, list] = {}
     for c in centres:
         cells.setdefault(tuple(np.floor(c / CELL_M).astype(int)), []).append(c)
-    crown = centres.mean(axis=0)
+    lo, hi = np.percentile(centres, 2, axis=0), np.percentile(centres, 98, axis=0)
+    crown = Vector((lo + hi) / 2)
+    radii = Vector(np.maximum((hi - lo) / 2, 0.5))
+
+    def depth(p: Vector) -> float:
+        """0 at the crown's centre, 1 at its skin (ellipsoid)."""
+        d = p - crown
+        return math.sqrt((d.x / radii.x) ** 2 + (d.y / radii.y) ** 2 + (d.z / radii.z) ** 2)
+
+    def outward(p: Vector) -> Vector:
+        d = p - crown
+        n = Vector((d.x / radii.x ** 2, d.y / radii.y ** 2, d.z / radii.z ** 2))
+        return (n.normalized() + Vector((0.0, 0.0, 0.35))).normalized()
+
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
+    colour = bm.loops.layers.float_color.new("WindData")
     normals = []
     count = 0
     for key, members in sorted(cells.items()):
         if len(members) < MIN_LEAVES:
             continue
         centre = Vector(np.mean(members, axis=0))
-        tile = rng.randrange(4)
-        u0, v0 = (tile % 2) * 0.5, (1 - tile // 2) * 0.5      # image row 0 is the bottom
+        if centre.z < LOWEST_LEAVES:
+            continue
+        openness = min(max((depth(centre) - 0.3) / 0.65, 0.0), 1.0)
         yaw = rng.uniform(0, math.pi)
-        out = (centre - Vector(crown) + Vector((0, 0, 0.8))).normalized()
-        for turn in (0.0, math.pi / 2):
-            rot = Matrix.Rotation(yaw + turn, 3, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 3, "X")
-            half = CARD_M * rng.uniform(0.85, 1.15) / 2
+        planes = [Matrix.Rotation(yaw + turn, 3, "Z") @ Matrix.Rotation(rng.uniform(-0.35, 0.35), 3, "X")
+                  for turn in (0.0, math.pi / 2)]
+        planes.append(Matrix.Rotation(rng.uniform(0, math.tau), 3, "Z")
+                      @ Matrix.Rotation(math.pi / 2 - rng.uniform(0.25, 0.5), 3, "X"))
+        for i, rot in enumerate(planes):
+            tile = rng.randrange(4)
+            u0, v0 = (tile % 2) * 0.5, (1 - tile // 2) * 0.5      # image row 0 is the bottom
+            half = CARD_M * (FLAT_CARD if i == 2 else 1.0) * rng.uniform(0.85, 1.15) / 2
             corners = [rot @ Vector((x * half, 0.0, z * half)) + centre for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-            verts = [bm.verts.new(c) for c in corners]
-            face = bm.faces.new(verts)
+            face = bm.faces.new([bm.verts.new(c) for c in corners])
+            data = (rng.random(), 0.35 + 0.65 * openness, 0.35 + 0.65 * openness, 1.0)
             for loop, (du, dv) in zip(face.loops, ((0, 0), (0.5, 0), (0.5, 0.5), (0, 0.5))):
                 loop[uv_layer].uv = (u0 + du, v0 + dv)
-                normals.append(out)
+                loop[colour] = data
+                normals.append(outward(loop.vert.co))
             face.smooth = True
         count += 1
     mesh = bpy.data.meshes.new(f"{PIECE}_Canopy_Detail")
     bm.to_mesh(mesh)
     bm.free()
     mesh.normals_split_custom_set(normals)
+    mesh.color_attributes.active_color = mesh.color_attributes["WindData"]
+    mesh.color_attributes.render_color_index = mesh.color_attributes.active_color_index
     mesh.materials.append(kit.material(CARD_MATERIAL))
     obj = bpy.data.objects.new(mesh.name, mesh)
     coll.objects.link(obj)
-    print(f"  {count} leaf-card clusters ({count * 4} triangles)")
+    print(f"  {count} leaf-card clusters ({count * 6} triangles)")
     return obj
 
 
@@ -315,7 +419,7 @@ def main() -> None:
         objects.append(obj)
     objects.append(cards)
     GLB.parent.mkdir(parents=True, exist_ok=True)
-    kit.export_glb(objects, GLB)
+    kit.export_glb(objects, GLB, export_vertex_color="ACTIVE")
     for o in objects:
         o.data.calc_loop_triangles()
         vs = [v.co for v in o.data.vertices]
@@ -327,4 +431,5 @@ def main() -> None:
     print("TREE DONE")
 
 
-main()
+if __name__ == "__main__":
+    main()

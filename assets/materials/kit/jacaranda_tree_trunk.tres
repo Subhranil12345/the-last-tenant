@@ -1,14 +1,19 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_albedo.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_orm.jpg" id="2_orm"]
-[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_normal.jpg" id="3_normal"]
+[ext_resource type="Shader" path="res://assets/shaders/tree_bark.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_orm.jpg" id="3_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/jacaranda_tree_trunk/jacaranda_tree_trunk_normal.jpg" id="4_normal"]
 
 [resource]
 resource_name = "jacaranda_tree_trunk"
-cull_mode = 2
-albedo_color = Color(1, 1, 1, 1)
-albedo_texture = ExtResource("1_albedo")
-orm_texture = ExtResource("2_orm")
-normal_enabled = true
-normal_texture = ExtResource("3_normal")
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/orm_texture = ExtResource("3_orm")
+shader_parameter/normal_texture = ExtResource("4_normal")
+shader_parameter/wind_strength = 1.0
+shader_parameter/wind_direction = Vector2(0.8, 0.6)
+shader_parameter/bend_start = 2.4
+shader_parameter/bend_height = 4.8
+shader_parameter/sway_amplitude = 0.22
+shader_parameter/branch_amplitude = 0.05

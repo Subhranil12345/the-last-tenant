@@ -1,5 +1,5 @@
 {
-	"_comment": "Street trees (tools/blender/build_tree.py): Poly Haven's CC0 jacaranda_tree, scaled 0.36 to a mature street tree and made game-ready (trunk and branches decimated, leaves replaced by leaf cards that carry renders of the real leaves). Bounds are the built tree's, with a 15 cm tolerance like the props kit's tree: decimation moves the outline by a few centimetres from run to run of the decimator. Blender axes (X width, Y depth, Z up), metres; pivot = the trunk's foot on the ground. The trunk collides as its own mesh (_COL); branches and leaf cards are overhead, visual only (_Detail).",
+	"_comment": "Street trees (tools/blender/build_tree.py): Poly Haven's CC0 jacaranda_tree, scaled 0.36 to a mature street tree and made game-ready (trunk and branches decimated, leaves replaced by leaf cards that carry renders of the real leaves; reworked 3 Dec 2026: larger cards, three per cell, none below 2.9 m at their centre, wind data in the vertex colours). Bounds are the built tree's, with a 15 cm tolerance like the props kit's tree: decimation moves the outline by a few centimetres from run to run of the decimator. Blender axes (X width, Y depth, Z up), metres; pivot = the trunk's foot on the ground. The trunk collides as its own mesh (_COL); branches and leaf cards are overhead, visual only (_Detail).",
 	"blend": "art_source/blender/trees/trees.blend",
 	"glb_dir": "res://assets/models/trees",
 	"material_library": "assets/materials/kit",
@@ -8,7 +8,7 @@
 	"pieces": {
 		"Tree_Jacaranda": {
 			"objects": ["Tree_Jacaranda_COL", "Tree_Jacaranda_Branches_Detail", "Tree_Jacaranda_Canopy_Detail"],
-			"bounds": [[-4.72, -3.78, 0], [4.32, 3.51, 7.22]],
+			"bounds": [[-5.08, -4.02, 0], [4.54, 3.92, 7.44]],
 			"collision": "COL",
 			"materials": ["jacaranda_tree_trunk", "jacaranda_tree_branches", "tree_leaf_cards"],
 			"max_tris": 45000,

@@ -90,6 +90,23 @@ Capture numbers refer to `docs/snapshots/phase1/before/`.
 | Compound gate | The flat's wooden door leaf in the wall opening | A wooden house door as a compound gate. The leaf is 2.08 m tall in a 2.0 m wall, so it stands 8 cm above the wall top | 20, 21, 29 |
 | Name board | A grey box with a floating "SHANTI NIWAS APARTMENTS" label | Greybox | 20, 22, 23 |
 
+**Fixed since the audit, at the owner's request (3 Dec 2026, outside Phase 1):**
+- **Signs no longer glow.** Every painted sign was an unshaded Label3D with an
+  outline, so it drew at full brightness in the dark and read as on-screen
+  text: the flat numbers, the floor numbers by the lift, "GENERATOR ROOM",
+  the name board, the shop boards and the street notices. All 79 are now
+  shaded paint (one-sided, no outline), only as bright as the lamp or torch
+  on them. The name board and the generator-room label are still the
+  floating stand-ins that steps 8 and 6 replace.
+- **Yard trees reworked, with wind.** Leaf cards are larger and fuller, and the
+  crown shades as one volume. Trunk, branches and leaves sway together in a
+  night breeze (`assets/shaders/tree_wind.gdshaderinc`); nothing below
+  2.4 m moves. Captures: `docs/snapshots/trees_signs/before/` and `after/`.
+- The Phase 1 baseline in `docs/snapshots/phase1/before/` predates both fixes
+  (any capture with a flat number, floor number, sign or yard tree in view).
+  It is re-taken before step 1 starts, so each step's comparison shows only
+  that step.
+
 **Found during the audit, outside Phase 1's list:**
 - **The grill gate above the 3rd floor** (`UpperGate`) is still a grey box,
   on the landing where Scene 4's plan will hang. The lift kit's collapsible
