@@ -37,6 +37,16 @@ tested and why. Individual suites live in `tests/` and run headless with
 [`docs/blender_production_brief.md`](docs/blender_production_brief.md).
 `levels/kit_test/architecture_kit_test.tscn` shows the kit assembled.
 
+### Not in git
+
+Some files are regenerated or re-downloaded rather than committed (see
+`.gitignore`): the Poly Haven source models (`python
+tools/models/fetch_polyhaven_models.py`, needed only to rebuild the kits),
+Blender preview renders, the review screenshots in `docs/snapshots/` (run the
+`tests/*_captures.tscn` scenes) and third-party tools under
+`art_source/thirdparty/`. Binary files go through Git LFS: run
+`git lfs install` once before cloning.
+
 ## Project layout
 
 Feature-based: each scene lives next to its script.

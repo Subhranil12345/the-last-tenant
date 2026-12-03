@@ -36,5 +36,14 @@ CLAUDE.md
 .claude/
 PROGRESS.md
 
-# Re-downloadable Poly Haven source over GitHub's 100 MB limit (fetch: tools/models/fetch_polyhaven_models.py urban)
-art_source/polyhaven/jacaranda_tree/*.bin
+# Re-downloadable or regenerated, so not kept in git (the files stay on disk):
+# - Poly Haven CC0 source models: python tools/models/fetch_polyhaven_models.py
+#   (the game-ready pieces built from them are in assets/models/ and the .blend kits)
+art_source/polyhaven/
+# - Blender preview renders: the build scripts' --preview option
+art_source/blender/**/previews/
+# - Review screenshots: the capture scenes, tests/*_captures.tscn
+#   (earlier baselines remain in git history)
+docs/snapshots/
+# - Third-party downloads waiting for a licence check before they are used
+art_source/incoming/
