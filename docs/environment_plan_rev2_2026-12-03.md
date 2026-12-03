@@ -1,10 +1,20 @@
-# Shanti Niwas: revised narrative, clue map and production plan (rev 2)
+# Shanti Niwas: revised narrative, clue map and production plan (rev 2.1)
 
 This revision follows the owner's feedback of 3 Dec 2026 on
 `docs/environment_review_2026-12-03.md`. That review is kept unchanged as the
 record; **this document supersedes its sections 2, 3 and 5.** Nothing here
 has been implemented except the documentation update the owner asked for
 (section 1).
+
+**Rev 2.1** (owner feedback on rev 2, 3 Dec 2026) is applied below:
+- the power rule clarified;
+- Phase 1 back to PROPOSED for owner approval;
+- the door count checked against the generator;
+- the Scene 6 note's wording;
+- the approvals for the 303 tape, the 307 curtain and the self-talk drafts.
+
+The change log is in section 2.1. The Phase 1 detail is now in
+`docs/phase1_checklist_and_asset_audit.md`.
 
 ## Labels
 
@@ -65,14 +75,45 @@ already there, and now matches.
 | Scene 4: plan on the 3rd-floor landing first, wider notices in the lobby | 3.1 and the clue map |
 | No new connections to Maya, Puja or the entities | Removed one that came close: 305's line about a light. Nothing in any flat or common area refers to Maya, Puja, 307's events or any entity |
 
+### 2.1 What changed in rev 2.1 (owner feedback on rev 2)
+
+| Owner feedback | Where it is applied |
+|---|---|
+| The four flat directions are approved. Names, final clue texts and dialogue remain subject to review | Section 3. Nothing connects the flats to Maya, Puja or the entities |
+| Clarify the power rule: mains is unavailable after the power cut; battery devices, gravity-fed water, the phone torch and other non-mains sources remain possible | The power rule below, reworded to match |
+| Decide separately whether 305's kerosene lantern is only a prop or an interactive light source | Question 2 in section 7; the options are set out there |
+| Check the number of flat doors against the generator; do not assume 39 | Checked: the generator places 41 doors, of which **39 are flat doors** (the other two are the generator-room door and the compound gate). Breakdown: checklist, section 1 |
+| Phase 1 is proposed for owner approval, not approved | Section 5's heading |
+| Scene 6 note: "Generator-room key with the night security guard." | 3.6 and S6 |
+| 303 tape approved: footsteps approaching, stopping at a door, three slow knocks, then silence; no identifiable voice or laughter | 3.3 and F303-1. The tube buzz in rev 2 is removed, so the tape is exactly what was approved |
+| 307: a real curtain replaces the glowing stand-in when Scene 7 is implemented | 3.5 |
+| Self-talk approved as drafts, with one final dialogue review before implementation | Every self-talk heading in section 3 |
+| Names, city, necklace engraving and the fourth-floor mystery stay unresolved | Unchanged |
+| A detailed implementation checklist and asset audit first | `docs/phase1_checklist_and_asset_audit.md` |
+| No Phase 3 until the clue texts, interactions and dialogue are reviewed | Section 5, Phase 3 |
+
 ## 3. Room-by-room narrative (APPROVED directions; details PROPOSED)
 
-### Power and sound rule
+### Power rule (owner, 3 Dec 2026)
 
-Every flat and the basement are reached after the power cut. So:
-- lights come only from the phone torch and battery fittings;
-- sounds come only from things that work without mains power (gravity-fed
-  water, battery devices, the building settling, other people).
+**After the power cut, mains electricity is unavailable.** Battery devices,
+gravity-fed water, the phone torch and other non-mains sources are still
+possible.
+- **When it applies:** the stairs trigger the cut, so every flat and the
+  basement are reached after it.
+- **Light:** from the phone torch and battery fittings (the basement's
+  emergency lights), and from anything else that needs no mains.
+- **Sound:** from things that work without mains:
+  - gravity-fed water;
+  - battery devices;
+  - the building settling;
+  - other people.
+- **What is cut:** the building's supply. As built, the street lights and the
+  neighbouring buildings keep their power.
+- **Open against the rule:** in the canon, 307's television plays and the
+  Scene 7 window glows while the mains is off. Whether that is impossible
+  from the start or has an ordinary cause is the owner's call: see question 3
+  in section 7.
 
 ### 3.1 Flat 103: the retired couple and the old building community (APPROVED)
 
@@ -102,7 +143,7 @@ Every flat and the basement are reached after the power cut. So:
   - People left in ordinary ways.
   - Keys go to the watchman. This connects to the key board (3.6); it says
     nothing about Maya, Puja or the entities.
-- **Self-talk (DRAFT, needs approval):**
+- **Self-talk (DRAFT, approved as a draft; one final dialogue review before implementation):**
   - "Packed up their whole life... and left the pots."
   - On the photo: "Everyone used to know each other here."
 - **Sound:** the flat's quiet; the street through the window. No event.
@@ -141,7 +182,7 @@ Every flat and the basement are reached after the power cut. So:
   - the roof tank;
   - another flat;
   - something else.
-- **Self-talk (DRAFT):**
+- **Self-talk (DRAFT, approved as a draft; one final dialogue review before implementation):**
   - "Someone gave up halfway."
   - On the sheet: "Dry... then where's all this water coming from?"
 - **Sound:** gravity-fed drips (no power needed) with an irregular rhythm,
@@ -153,7 +194,7 @@ Every flat and the basement are reached after the power cut. So:
 
 - **Who:** a retired electronics repairman, `[name TBD]`, living alone. He
   recorded the corridor at night on a pocket cassette recorder (battery).
-- **The ring of chairs and its continuity (PROPOSED, needs approval).**
+- **The ring of chairs and its continuity (direction APPROVED; the written clue PROPOSED, subject to review).**
   - **Built now:** seven seats stand on a ring of eight places, each turned
     to the stool in the middle. The eighth place, toward the door, is empty.
     The seven: a rocking chair, a workshop stool, a school chair, a wooden
@@ -174,10 +215,12 @@ Every flat and the basement are reached after the power cut. So:
   wanting to be watched.
 - **Thing to look at (BUILT): the cassette player (APPROVED).**
   - Turned over, a strip of tape on it reads "Corridor. Nights."
-  - **Play (PROPOSED interaction):** about 30 seconds of a corridor at night.
-    A tube buzzes, then footsteps approach, stop at a door, three slow knocks,
-    silence, and the tape ends.
-  - Nothing else: no voice, no laughter, nothing identifiable.
+  - **The recording (APPROVED, owner 3 Dec 2026):** footsteps approaching,
+    stopping at a door, three slow knocks, then silence. Under it, only the
+    tape's own hiss.
+  - Nothing else: no identifiable voice, no laughter.
+  - **How it is played (PROPOSED):** an interaction on the cassette player,
+    about 30 seconds long. Waits for the Phase 3 review of interactions.
   - Who walked, and whose door, are not stated.
 - **His notebook (PROPOSED addition)** on the windowsill by the shared wall.
   Entries by time only, no dates:
@@ -186,7 +229,7 @@ Every flat and the basement are reached after the power cut. So:
   - "Set out all eight seats. Played the tape. They heard it too."
   - "Came back late. They had all gone. The folding chair by the door was
     turned to face the door."
-- **Self-talk (DRAFT):**
+- **Self-talk (DRAFT, approved as a draft; one final dialogue review before implementation):**
   - "He was recording the corridor... why?"
   - After the tape: "...right outside a door."
 - **Sound:** the tape (battery player). Otherwise silence, and the same
@@ -204,7 +247,9 @@ Every flat and the basement are reached after the power cut. So:
 - **State (BUILT, all kept):**
   - both street windows blocked from inside (the cupboard; the sofa on its
     end);
-  - the desk with the kerosene lantern and flask, its chair on its back;
+  - the desk with the kerosene lantern and flask, its chair on its back (the
+    lantern: a prop or a light the player can use? Owner's call, question 2
+    in section 7; until then, an unlit prop);
   - packing half done, the bookshelf emptied into cartons;
   - a made bed, water put by in cans;
   - an alarm clock on a stool.
@@ -224,7 +269,7 @@ Every flat and the basement are reached after the power cut. So:
   - The power failed often (the lantern, "lights went again").
   - The windows say she was afraid of something outside, or of being seen.
     Both readings stay open.
-- **Self-talk (DRAFT):**
+- **Self-talk (DRAFT, approved as a draft; one final dialogue review before implementation):**
   - "She was leaving... and just stopped?"
   - On the glasses: "Who leaves without their glasses?"
 - **Sound:** the battery alarm clock (BUILT) ticking in the bedroom. Nothing
@@ -240,13 +285,11 @@ Every flat and the basement are reached after the power cut. So:
 The forced door, the TV, the bare cot, the one chair and the necklace stay as
 they are, and nothing is added.
 
-**One canon question for the owner.** Scene 7 says "a warm light glows behind
-its curtains". From the street that is drawn now by a glowing stand-in panel,
-not a curtain. Building a real curtain would replace the stand-in rather than
-add an object, and would also be what Scene 7 shows from inside. **Owner's
-call:**
-- (a) keep the stand-in; or
-- (b) replace it with a real curtain when Scene 7 is built.
+**307's window (APPROVED, owner 3 Dec 2026).** Scene 7 says "a warm light
+glows behind its curtains". From the street that is drawn now by a glowing
+stand-in panel. When Scene 7 is implemented, a real curtain replaces the
+stand-in. It is a replacement, not an added object. Nothing changes before
+then.
 
 **The necklace (PROPOSED, material only):** a little more highlight on the
 gold, so the pendant catches the torch from the bedroom door. Engraving:
@@ -293,9 +336,9 @@ tags. The difference between hooks is the clue, and needs no interaction:
 
 **Basement maintenance corner (CANON need, Scene 6):**
 - a workbench and a log book;
-- the note pinned above: the generator-room key is with the night security
-  guard. The substance is canon; exact wording PROPOSED: "Gen. room key with
-  night guard. Ask at gate.";
+- the note pinned above, wording APPROVED (owner, 3 Dec 2026): "Generator-room
+  key with the night security guard." It goes in with its interaction in
+  Phase 2;
 - the log's last pages list power cuts at night, more often toward the end,
   and the last entry is unfinished.
 
@@ -329,7 +372,7 @@ established or only suggested.
 | ID | Where | The player finds | Suggests | Essential | Related | Status | Link |
 |---|---|---|---|---|---|---|---|
 | S4 | 3rd-floor landing | Building plan with the generator room in the basement | Go to the basement | **Yes** (Scene 4) | L6 | CANON need; placement owner-prioritised | Confirmed |
-| S6 | Basement maintenance corner | Note: generator-room key is with the night guard | Go back to the desk | **Yes** (Scene 6) | K1, B1 | CANON need; wording PROPOSED | Confirmed |
+| S6 | Basement maintenance corner | Note: "Generator-room key with the night security guard." | Go back to the desk | **Yes** (Scene 6) | K1, B1 | CANON need; wording APPROVED | Confirmed |
 | L1 | Watchman's desk | Register open on tonight's page, ordinary entries | A staffed, everyday building | No | — | PROPOSED | — |
 | K1 | Key board | 103 key present; 305 and GEN. ROOM hooks empty | Who handed keys in and who didn't; the guard has the generator key | No | F103-2, F305-1, S6 | PROPOSED | Suggestive |
 | L2 | Lobby noticeboard | Water off for riser repair | The society knew about the leak | No | F203-1 | PROPOSED | Suggestive |
@@ -340,7 +383,7 @@ established or only suggested.
 | F103-2 | 103 cupboard note | Movers; keys to the watchman | An ordinary departure | No | K1 | PROPOSED | Suggestive |
 | F203-1 | 203 job sheet | Pipe dry; nothing in 303; no key to look further; only at night | A leak with no found source | No | L2, F303-2 | APPROVED (text PROPOSED) | Source OPEN |
 | F203-2 | 203 folder | Four complaints, each shorter | Nobody listened | No | L2 | PROPOSED | Suggestive |
-| F303-1 | 303 tape | Footsteps approach, stop at a door, three knocks | Something walked the corridor at night | No | F303-2 | APPROVED | OPEN who and whose door |
+| F303-1 | 303 tape | Footsteps approach, stop at a door, three slow knocks, silence | Something walked the corridor at night | No | F303-2 | APPROVED (content); interaction PROPOSED | OPEN who and whose door |
 | F303-2 | 303 notebook | Times of sounds; eight seats set out; the folding chair turned to the door | Another resident noticed and tried to prove it | No | F303-1, F303-3 | PROPOSED | — |
 | F303-3 | 303 room | Seven seats, the eighth place (by the door) empty | The folding chair is gone | No | F303-2 | BUILT + PROPOSED continuity | OPEN where it went |
 | F303-4 | 303 portraits and cupboard | Turned away | Grief or fear | No | — | BUILT | OPEN |
@@ -361,7 +404,12 @@ established or only suggested.
 - **K1:** the empty 305 hook could mean she never left, or that she simply
   forgot.
 
-## 5. Visual production order (Phase 1: visual quick wins, owner-approved)
+## 5. Visual production order (Phase 1: PROPOSED for owner approval)
+
+The owner approved the general direction on 3 Dec 2026, subject to the
+rev 2.1 corrections. The step-by-step detail, counts, asset audit and
+decisions are in `docs/phase1_checklist_and_asset_audit.md`, which governs
+where it differs from the table below.
 
 **Constraints on every step:**
 - building dimensions, door sizes and hinge positions unchanged;
@@ -376,12 +424,12 @@ established or only suggested.
 
 | # | Step | Where | Reuse | New | Collision and navigation | Tests |
 |---|---|---|---|---|---|---|
-| 1 | **Door frames** (wooden frame and architrave) | All 39 flat doors and the generator-room door | Door scene and hinge unchanged; `wood_dark_varnished` and `wood_paint_peeling` materials | Props kit piece `Door_Frame` (architrave on both wall faces and the head; the 1 m opening is not narrowed); placed by `gen_building.py` with each door | Visual only, under 3 cm proud of the wall; outside the swing | Frame centred on every opening; does not narrow it; swing clear; z-fight audit |
+| 1 | **Door frames** (wooden frame and architrave) | The 39 flat doors (count checked against the generator; the generator-room door gets a steel frame in step 6) | Door scene and hinge unchanged; `wood_dark_varnished` and `wood_paint_peeling` materials | Props kit piece `Door_Frame` (architrave on both wall faces and the head; the 1 m opening is not narrowed); placed by `gen_building.py` with each door | Visual only, under 3 cm proud of the wall; outside the swing | Frame centred on every opening; does not narrow it; swing clear; z-fight audit |
 | 2 | **Peeling-paint rework** | 2nd to 4th floors, basement | The two existing CC0 wood sets | `door_paint.gdshader`: paint over wood, peeling only at the lock rail, the bottom rail and the edges; per-door paint colour, peel amount and texture offset through `Door.finish` | None (material) | No two doors identical; varnished floors unchanged |
 | 3 | **Electrical fittings and surface conduit** | Every corridor, landing, the lobby | Lamp positions from `FLOOR_LIGHTS`; tube and dome fittings | New "fittings" kit: Indian modular switchboard, PVC conduit runs, meter board (sealed meters on vacated flats) | Visual only, under 4 cm proud; clear of door frames and clutter | Conduit reaches every tube; boards on walls; nothing in a door's way |
 | 4 | **Staircase handrails** | Every flight, basement to 3rd | Builder tubes; `iron_painted_rusty` / `metal_paint_worn` | Wall-mounted pipe rail at 0.9 m, worn bright where hands go | Collides (it stands in the stairs). The 1.4 m flight width is re-measured below and above the rail; every flight walk test must still pass | Flights walked; rail continuous; clear width noted |
 | 5 | **Lobby noticeboard and desk props** | Lobby | Household kit thermos; Poly Haven CC0 `stationery_supplies` (pens), `binder_notebook` (try as the register first) | Noticeboard (frame, board, pinned papers); key board with hooks and tags; newspaper; register (only if the notebook reads wrong); papers from the existing `make_placeholder_papers.py`, extended to set approved text | Desk items on the desk; boards on walls | On surfaces; the entrance path clear |
-| 6 | **Basement landmarks** (+ Scene 6 corner) | Basement | Poly Haven CC0 `modular_chainlink_fence` (cage), `tool_cart` / `WoodenTable_03` (bench), urban kit junction boxes; household kit notebook (log) | Pump and pipe header, main electrical panel, battery emergency light (props kit + battery-lit light, not on the building power), stencil sign and arrow decals | Landmarks against walls; the hall's route stays open | Route to the generator door walked; emergency lights lit after the power cut |
+| 6 | **Basement landmarks** (+ Scene 6 corner; the generator-room door becomes the script's metal door) | Basement | Poly Haven CC0 `modular_chainlink_fence` (cage), `tool_cart` (bench), urban kit junction boxes; household kit notebook (log) | Pump and pipe header, main electrical panel, battery emergency light (props kit + battery-lit light, not on the building power), stencil sign and arrow decals | Landmarks against walls; the hall's route stays open | Route to the generator door walked; emergency lights lit after the power cut |
 | 7 | **Steel compound gate** | Compound gate | `door.gd` (it already opens ajar and pushes open); the padlock bolt pieces for Scene 7's lock | Gate leaves (two, one opening), steel posts | Same opening and hinge | Arrival route unchanged; gate pushes open |
 | 8 | **Shanti Niwas name board** | Compound wall | Bracket lamp style from the street props | A painted steel board with lettering texture; its bulb on the building power | Visual only | Readable from the main road at night; dark after the power cut |
 
@@ -391,7 +439,8 @@ established or only suggested.
 - the Scene 7 gate lock.
 
 **Phase 3 (approved flat stories):** the texts, additions and sounds in
-section 3, after the owner approves the proposed details.
+section 3. Not started until the owner has reviewed the exact clue texts,
+interactions and dialogue.
 
 **Phase 4 (street life):** dustbin, AC units, laundry lines, wall adverts.
 
@@ -419,7 +468,7 @@ section 3, after the owner approves the proposed details.
 like the clutter):
 - `stationery_supplies` (pens);
 - `modular_chainlink_fence` (storage cage);
-- `tool_cart` or `WoodenTable_03` (workbench);
+- `tool_cart` (workbench). `WoodenTable_03` is rejected in the asset audit: it is a drawer cabinet;
 - `binder_notebook` (register and log, if it reads right).
 
 Each is to be checked against the scene before it is chosen.
@@ -456,18 +505,50 @@ basement's still air.
 
 ## 7. Still waiting on the owner
 
-1. **Go for Phase 1** (section 5, steps 1 to 8)?
-2. **The details in section 3:** approve them flat by flat (texts, additions,
-   the 303 chair continuity), or amend.
-3. **307's window:** keep the glowing stand-in, or a real curtain when Scene 7
-   is built (3.5)?
-4. **The Scene 6 note's exact wording** (3.6).
-5. **The self-talk lines marked DRAFT.**
+1. **Phase 1:** the checklist's decisions D1 to D9
+   (`docs/phase1_checklist_and_asset_audit.md`, section 4).
+2. **305's kerosene lantern: a prop or an interactive light source?**
+   - (a) **An unlit prop (recommended).** It says the power often failed
+     without giving the player a second light. The phone torch stays the only
+     light, as the GDD has it ("Primary light source during the power cut"),
+     and the darkness of Scenes 5 to 12 is kept. Nothing to build.
+   - (b) **A light the player can light and carry.** It needs:
+     - matches;
+     - a carried-light system;
+     - flame and smoke;
+     - tests.
+
+     305 opens after 307, so the lantern could light Scenes 5 to 7 and the
+     basement and weaken their scares.
+   - (c) **Found already lit.** It would say someone was there recently. That
+     is a new story connection, so not without a separate decision.
+3. **The television under the power rule.** In the canon, 307's television
+   plays during the power cut, and the GDD says it "should look and sound
+   physically plausible before becoming impossible". With the mains off, a
+   television playing is not plausible unless something powers it. Options:
+   - (a) **It is impossible from the start**, and the protagonist, in the
+     moment, does not notice. The GDD's "physically plausible" line would
+     then need rewording. Nothing is built.
+   - (b) **A home inverter** (the battery backup common in Indian homes) in
+     307 powers it, so it is plausible until it turns itself back on. That
+     adds an object to 307 and suggests someone kept the flat powered.
+   - The same question applies to the Scene 7 window light.
+   - **No recommendation:** this is the owner's story call. Nothing changes
+     until it is decided.
+
+**Approved on 3 Dec 2026** (rev 2.1):
+- the four flat directions;
+- the 303 tape's content;
+- 307's real curtain at Scene 7;
+- the self-talk as drafts;
+- the Scene 6 note's wording.
 
 **Still deferred or open:**
-- names and setting;
+- names and setting (no city);
 - the necklace engraving;
+- the fourth-floor mystery;
 - "the light across";
 - the changing slippers;
 - whose photographs hang in the building;
-- what the TV shows besides static.
+- what the TV shows besides static;
+- the exact clue texts, interactions and dialogue (Phase 3 review).

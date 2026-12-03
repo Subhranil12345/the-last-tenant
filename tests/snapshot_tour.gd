@@ -20,7 +20,7 @@ var _count: int = 0
 
 
 func _ready() -> void:
-	_out = ProjectSettings.globalize_path("res://docs/snapshots/%s/" % Time.get_date_string_from_system())
+	_out = ProjectSettings.globalize_path(_default_out())
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out = arg.trim_prefix("--out=").trim_suffix("/") + "/"
@@ -175,12 +175,21 @@ func _save(file: String, caption: String) -> void:
 	_index.append("| %s | %s |" % [name, caption])
 
 
+## Where the PNGs go when no --out= is given.
+func _default_out() -> String:
+	return "res://docs/snapshots/%s/" % Time.get_date_string_from_system()
+
+
+## Title and first paragraph of the folder's README.md.
+func _index_heading() -> String:
+	return ("# The Last Tenant: snapshots, %s\n\n" % Time.get_date_string_from_system()
+		+ "In-game captures (Godot 4.7, 1600 x 900) taken by tests/snapshot_tour.tscn. "
+		+ "Placeholder art and greybox remain in places; night lighting is the game's own.")
+
+
 func _write_index() -> void:
 	var f := FileAccess.open(_out + "README.md", FileAccess.WRITE)
-	f.store_string("# The Last Tenant: snapshots, %s\n\n" % Time.get_date_string_from_system()
-		+ "In-game captures (Godot 4.7, 1600 x 900) taken by tests/snapshot_tour.tscn. "
-		+ "Placeholder art and greybox remain in places; night lighting is the game's own.\n\n"
-		+ "| File | What it shows |\n|---|---|\n" + "\n".join(_index) + "\n")
+	f.store_string(_index_heading() + "\n\n| File | What it shows |\n|---|---|\n" + "\n".join(_index) + "\n")
 	f.close()
 
 
