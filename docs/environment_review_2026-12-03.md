@@ -1,5 +1,8 @@
 # Shanti Niwas: environment review and narrative proposals
 
+> Sections 2, 3 and 5 are superseded by `docs/environment_plan_rev2_2026-12-03.md`
+> (owner feedback of 3 Dec 2026). Kept unchanged below as the record.
+
 Response to the "Complete Environment Review, Visual Improvement & Narrative
 Expansion Brief" (3 Dec 2026). Review and planning only: nothing in this
 document has been implemented, and nothing in the story has changed.
