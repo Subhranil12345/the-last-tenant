@@ -35,3 +35,6 @@ test_reports/
 CLAUDE.md
 .claude/
 PROGRESS.md
+
+# Re-downloadable Poly Haven source over GitHub's 100 MB limit (fetch: tools/models/fetch_polyhaven_models.py urban)
+art_source/polyhaven/jacaranda_tree/*.bin

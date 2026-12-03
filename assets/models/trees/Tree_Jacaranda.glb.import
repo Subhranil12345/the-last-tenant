@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b5jvfjfr2preo"
-path="res://.godot/imported/Tree_Neem.glb-0cacf02748f70c65363df3dc9525698c.scn"
+uid="uid://bcfw7s1i32v6g"
+path="res://.godot/imported/Tree_Jacaranda.glb-81acf00ef1db0dfd8a7b6d78d60ffb99.scn"
 
 [deps]
 
-source_file="res://assets/models/props/Tree_Neem.glb"
-dest_files=["res://.godot/imported/Tree_Neem.glb-0cacf02748f70c65363df3dc9525698c.scn"]
+source_file="res://assets/models/trees/Tree_Jacaranda.glb"
+dest_files=["res://.godot/imported/Tree_Jacaranda.glb-81acf00ef1db0dfd8a7b6d78d60ffb99.scn"]
 
 [params]
 

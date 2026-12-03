@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_horn_1.wav" id="12_horn1"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_horn_2.wav" id="13_horn2"]
 [ext_resource type="Script" path="res://props/lights/powered_light.gd" id="14_powered"]
+[ext_resource type="Resource" path="res://levels/street/colony_map.tres" id="90_map"]
 
 [sub_resource type="Resource" id="Line_stroll_0"]
 script = ExtResource("8_line")
@@ -138,6 +139,7 @@ bus = &"SFX"
 [node name="Phone" parent="." node_paths=PackedStringArray("player", "held_phone") instance=ExtResource("5_phone")]
 player = NodePath("../Player")
 held_phone = NodePath("../Player/Head/Camera3D/HeldPhone")
+map_data = ExtResource("90_map")
 
 [node name="Prologue" type="Node" parent="." node_paths=PackedStringArray("phone")]
 script = ExtResource("6_prologue")

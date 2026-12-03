@@ -351,7 +351,7 @@ func _test_props() -> void:
 	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)
 		+ kinds.get("Junction_Box", 0) + kinds.get("Switch_Box", 0), "Poly Haven street pieces come from the urban kit (%d)" % urban.size())
 	check(kinds.get("Electric_Pole_Light", 0) >= 7 and kinds.get("Streetlight_Bracket", 0) >= 8
-		and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Neem", 0) == 2,
+		and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Jacaranda", 0) == 2,
 		"concrete poles with lamp arms, wall brackets on the narrow roads, rooftop water tanks and the yard's neem trees are placed")
 	check(kinds.get("Junction_Box", 0) >= 7 and kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0) >= 3
 		and kinds.get("Switch_Box", 0) >= 3, "junction boxes on the poles, switch boxes and utility cabinets at their feet")

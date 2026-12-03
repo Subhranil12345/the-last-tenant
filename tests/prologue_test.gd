@@ -1,7 +1,9 @@
 extends TestSuite
 ## Scene 0 prologue + phone: the stroll, Puja's message (trigger, banner,
-## reading pauses the player, put away / take out again), story flags and the
-## order of every line. Real input events for the phone.
+## reading pauses the player, put away / take out again), her bubbles
+## arriving one by one after "typing", the shared location opening a map
+## with the route to the building, story flags and the order of every line.
+## Real input events for the phone.
 ##
 ##   Godot_console.exe --headless --path . res://tests/prologue_test.tscn
 
@@ -24,6 +26,9 @@ var _phone: Phone
 var _prologue: Prologue
 var _lines: Array[String] = []
 var _flags: Array[StringName] = []
+## (item index, bubbles on screen, game seconds since the phone came out) per arrival.
+var _arrivals: Array[Array] = []
+var _opened_at: float = 0.0
 
 
 func _ready() -> void:
@@ -38,8 +43,12 @@ func _ready() -> void:
 	await _test_stroll()
 	section("Message arrives")
 	await _test_message_arrives()
+	section("Her message arrives as she writes it")
+	await _test_typing()
 	section("Reading pauses the player")
 	await _test_reading()
+	section("The shared location opens a map")
+	await _test_map()
 	section("Putting the phone away")
 	await _test_put_away()
 	section("Taking it out again")
@@ -63,6 +72,13 @@ func _load_level() -> void:
 	_player = _level.get_node("Player")
 	_phone = _level.get_node("Phone")
 	_prologue = _level.get_node("Prologue")
+	_arrivals.clear()
+	_phone.opened.connect(func() -> void:
+		if _opened_at == 0.0:
+			_opened_at = _game_seconds())
+	_phone.item_arrived.connect(func(_m: PhoneMessage, index: int) -> void:
+		_arrivals.append([index, _phone.displayed_text().split("\n\n", false).size(), _game_seconds()]))
+	_opened_at = 0.0
 	await frames(4)
 
 
@@ -92,9 +108,40 @@ func _test_message_arrives() -> void:
 		"the phone has one unread message from Puja")
 	check((_phone.get_node("Banner") as Control).visible, "a notification banner shows")
 	check((_phone.get_node("Buzz") as AudioStreamPlayer).playing, "the phone buzzes")
+	check((_phone.get_node("%BannerPreview") as Label).text == _phone.messages[0].bubbles[0],
+		"the banner shows her first bubble")
 	await _wait_until(func() -> bool: return _phone.is_open, _prologue.take_out_delay + 2.0)
 	check(_phone.is_open, "he takes the phone out to read it")
 	check(_lines.has("[Phone buzzes]"), "the buzz is captioned for subtitles")
+	await frames(2)
+	check(_phone.displayed_text() == _phone.messages[0].bubbles[0] and _phone.displays_typing()
+		and _phone.displayed_location().is_empty(),
+		"only her first bubble is there yet, and she is typing ('Puja is typing...')")
+
+
+func _test_typing() -> void:
+	var message := _phone.messages[0]
+	var items := message.bubbles.size() + 1
+	await _wait_until(func() -> bool: return not _phone.is_delivering(), 60.0)
+	check(not _phone.is_delivering() and _phone.delivered == items, "the rest of her message arrives while he reads (%d items)" % _phone.delivered)
+	var order_ok := _arrivals.size() == items - 1
+	for k in _arrivals.size():
+		var arrival: Array = _arrivals[k]
+		var bubbles_shown := mini(int(arrival[0]) + 1, message.bubbles.size())
+		order_ok = order_ok and int(arrival[0]) == k + 1 and int(arrival[1]) == bubbles_shown
+	check(order_ok, "one at a time, in order: each bubble joins the thread on its own, then the location (%s)" % [_arrivals])
+	var waits: Array[float] = []
+	var last := _opened_at
+	for arrival: Array in _arrivals:
+		waits.append(float(arrival[2]) - last)
+		last = float(arrival[2])
+	# Bubble 2 (the long one) takes longest to type; each wait is at least the typing time.
+	var typed := waits.size() == items - 1 and waits[0] >= _phone.typing_seconds(message, 1) - 0.15
+	for k in range(1, waits.size()):
+		typed = typed and waits[k] >= _phone.typing_seconds(message, k + 1) + _phone.gap_after_item - 0.15
+	check(typed and waits[0] > waits[1], "each one waits for her to type it, longer for a longer text (%s s)"
+		% [waits.map(func(w: float) -> String: return "%.1f" % w)])
+	check(not _phone.displays_typing(), "the typing bubble is gone once she has sent everything")
 
 
 func _test_reading() -> void:
@@ -135,6 +182,42 @@ func _test_reading() -> void:
 	check(not GameState.has_flag(StoryFlags.MESSAGE_READ), "message_read waits until he puts the phone away")
 
 
+func _test_map() -> void:
+	var hint := (_phone.get_node("%ReadHint") as Label).text
+	check(_phone.get_node("ScreenViewport").find_child("OpenInMaps", true, false) != null and hint.contains("Open map"),
+		"the location card says it opens in Maps, and the hint names the key (%s)" % hint)
+	await _press(&"interact")
+	check(_phone.is_open and _phone.is_map_open and _phone.map_title() == "Shanti Niwas Apartments",
+		"the interact key opens the map on Shanti Niwas Apartments")
+	var route := _phone.map_route()
+	var at := Vector2(_player.global_position.x, _player.global_position.z)
+	var through_gate := false
+	for p in route:
+		through_gate = through_gate or p.distance_to(Vector2(3.5, 14.1)) < 0.5
+	check(route.size() >= 4 and route[0].distance_to(at) < 0.01 and route[route.size() - 1].distance_to(Vector2(4.0, 9.0)) < 0.5
+		and through_gate, "the route runs from where he stands, by the roads, through the compound gate to the building (%d points, %.0f m)"
+		% [route.size(), PhoneMapData.path_length(route)])
+	var on_roads := true
+	for k in range(1, route.size() - 2):
+		var p := route[k]
+		var on_any := false
+		for r: Rect2 in _phone.map_data.roads:
+			on_any = on_any or r.grow(0.1).has_point(p)
+		on_roads = on_roads and on_any
+	check(on_roads, "every turn of the route is on a road")
+	var display := _phone.get_node("ScreenViewport/Display") as Control
+	check(not display.visible and (_phone.get_node("%ReadHint") as Label).text.contains("Back to chat"),
+		"the map takes the whole screen; the hint says how to go back")
+	await _press(&"interact")
+	check(_phone.is_open and not _phone.is_map_open and display.visible and _phone.displayed_text() == APPROVED_MESSAGE,
+		"the interact key goes back to the chat")
+	await _click()
+	check(_phone.is_map_open, "a left click on the location card opens the map too")
+	await _click()
+	check(_phone.is_open and not _phone.is_map_open, "and another click goes back")
+	check(not GameState.has_flag(StoryFlags.MESSAGE_READ), "looking at the map changes no story state")
+
+
 func _test_put_away() -> void:
 	var lines_before := _lines.size()
 	await _press(&"phone")
@@ -163,9 +246,13 @@ func _test_put_away() -> void:
 func _test_reread() -> void:
 	await _press(&"phone")
 	check(_phone.is_open and _player.is_input_locked(), "the phone key takes it out again to re-read")
-	check(_phone.displayed_text() == APPROVED_MESSAGE, "the same message is still there")
+	check(_phone.displayed_text() == APPROVED_MESSAGE and _phone.displayed_location() == "Shanti Niwas Apartments"
+		and not _phone.displays_typing(), "the same message is still there, all of it, no typing again")
 	await _press(&"interact")
-	check(not _phone.is_open and not _player.is_input_locked(), "the interact key also puts it away")
+	check(_phone.is_map_open, "the map opens again from the card")
+	await _press(&"phone")
+	check(not _phone.is_open and not _phone.is_map_open and not _player.is_input_locked(),
+		"the phone key puts it away from the map too")
 	check(_flags.count(StoryFlags.MESSAGE_READ) == 1 and GameState.objective == "Go to Shanti Niwas Apartments",
 		"re-reading changes no flags or objective")
 	var before := _player.global_position
@@ -187,7 +274,20 @@ func _test_early_trigger() -> void:
 	await _wait_until(func() -> bool: return _phone.is_open, _prologue.take_out_delay + 2.0)
 	check(_phone.is_open, "he takes the phone out")
 	await _press(&"phone")
-	check(GameState.has_flag(StoryFlags.MESSAGE_READ) and not _player.is_input_locked(), "reading it works the same way")
+	check(not _phone.is_open and _phone.is_delivering() and not GameState.has_flag(StoryFlags.MESSAGE_READ),
+		"put away while she is still typing: not read yet")
+	var buzzes := [0]
+	_phone.item_arrived.connect(func(_m: PhoneMessage, _i: int) -> void:
+		if (_phone.get_node("Buzz") as AudioStreamPlayer).playing and (_phone.get_node("Banner") as Control).visible:
+			buzzes[0] += 1)
+	await _wait_until(func() -> bool: return not _phone.is_delivering(), 60.0)
+	check(not _phone.is_delivering() and buzzes[0] == _arrivals.size() and _phone.has_unread
+		and (_phone.get_node("%BannerPreview") as Label).text == "Shared a location: Shanti Niwas Apartments",
+		"the rest still arrives in his pocket, each with a buzz and the banner (%d)" % buzzes[0])
+	await _press(&"phone")
+	check(_phone.is_open and _phone.displayed_text() == APPROVED_MESSAGE, "taken out again, it is all there")
+	await _press(&"phone")
+	check(GameState.has_flag(StoryFlags.MESSAGE_READ) and not _player.is_input_locked(), "put away now, it is read")
 	var west := _level.get_node("Street/Triggers/MessageWestLane") as StoryTrigger
 	check(not west.can_fire(), "the other lane's trigger can't deliver it a second time")
 	check(_phone.messages.size() == 1, "exactly one message received")
@@ -202,6 +302,20 @@ func _press(action: StringName) -> void:
 		event.pressed = pressed
 		Input.parse_input_event(event)
 		await frames(2)
+
+
+## A left mouse click through the real input pipeline.
+func _click() -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await frames(2)
+
+
+func _game_seconds() -> float:
+	return Time.get_ticks_msec() / 1000.0 * Engine.time_scale
 
 
 ## Polls until cond() is true or `game_seconds` of game time pass.

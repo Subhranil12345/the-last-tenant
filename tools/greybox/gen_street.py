@@ -278,11 +278,15 @@ def lit(*key) -> bool:
     return zlib.crc32(repr(key).encode()) % 100 < 32  # ~a third of windows lit
 
 
+MAP_BLOCKS = []      # (x0, x1, z0, z1) of every block, for the phone's map (colony_map.tres)
+
+
 def facade_mass(root, name, x0, x1, z0, z1, height, faces, shop_face=None, recess=True):
     """A building block. `faces`: which sides face a street ("n", "s", "e", "w")
     and get windows. `shop_face`: ground floor gets closed rolling shutters.
     recess=False (distant blocks): panes stand 3 cm proud instead of being cut
     in - cheaper, and nobody gets close enough to tell."""
+    MAP_BLOCKS.append((x0, x1, z0, z1))
     m = combiner(name, f"{root}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour_of(name).lower()}")
     storeys = int(height // STOREY)
@@ -364,6 +368,7 @@ def bay_kind(name, face, storey, bay, shop):
 
 def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     """A building block on a street frontage, faced with the facade kit."""
+    MAP_BLOCKS.append((x0, x1, z0, z1))
     colour = colour_of(name)
     m = combiner(name, f"{SOLID}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
@@ -609,6 +614,7 @@ for x in (-64.0, -94.0, 84.0, 114.0):      # distant blocks: no bays, brackets b
 # tools/blender/build_interior_kit.py -- urban) -------------------------------------
 PROPS_DIR = "res://assets/models/props"
 URBAN_DIR = "res://assets/models/urban"
+TREES_DIR = "res://assets/models/trees"
 URBAN_PIECES = {"Car_Covered", "Utility_Box_Single", "Utility_Box_Double", "Junction_Box", "Switch_Box"}
 for i, (x, y, z, yaw) in enumerate(lamp_heads):
     street_props.append((f"Lamp{i}", "Streetlight_Lamp", (x, y, z), yaw))
@@ -696,8 +702,9 @@ street_props += [
     ("ParkedScooter0", "Scooter_Commuter", (1.0, ROAD_Y, 59.75), 3.0),
     ("ParkedScooter1", "Scooter_Commuter", (-9.5, ROAD_Y, 22.75), 0.1),
     # Neem trees in Maya's yard, either side of her building (clear of 307's window).
-    ("MayaYardTreeWest", "Tree_Neem", (-3.6, 0.0, 12.0), 0.6),
-    ("MayaYardTreeEast", "Tree_Neem", (30.2, 0.0, 12.0), 2.1),
+    # Street trees: the game-ready CC0 jacaranda (tools/blender/build_tree.py; owner, 3 Dec 2026).
+    ("MayaYardTreeWest", "Tree_Jacaranda", (-3.6, 0.0, 12.0), 0.6),
+    ("MayaYardTreeEast", "Tree_Jacaranda", (30.2, 0.0, 12.0), 2.1),
 ]
 
 # --- Lights (not on the building's power: the street stays lit) ---------------------
@@ -783,7 +790,7 @@ for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRem
 # --- Props, signs and cables -----------------------------------------------------------
 node("Props", "Node3D", ".")
 for name, piece, (x, y, z), yaw in street_props:
-    kit_dir = URBAN_DIR if piece in URBAN_PIECES else PROPS_DIR
+    kit_dir = URBAN_DIR if piece in URBAN_PIECES else (TREES_DIR if piece.startswith("Tree_") else PROPS_DIR)
     head = f'[node name="{name}" parent="Props" instance=ExtResource("{ext_id("PackedScene", f"{kit_dir}/{piece}.glb")}")]'
     nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
 for name, text, (x, y, z), yaw in shop_signs:
@@ -817,6 +824,49 @@ out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.it
 out += [""] + subs + ['[node name="Street" type="Node3D"]', ""] + nodes
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
+
+# --- The phone's map (player/phone/phone_map_data.gd) ---------------------------
+# Puja's shared location opens a map on his phone (owner, 3 Dec 2026): these
+# streets from above, in world metres (x, z), north up. Roads and lanes,
+# their footpaths, every block, the shut colony gates and the dug-up road,
+# Maya's building (Shanti Niwas) with its yard, and the walking network:
+# road and lane centre lines, the compound gate, the building's door.
+MAP_OUT = ROOT / "levels" / "street" / "colony_map.tres"
+MAIN_C, BACK_C = (MAIN[1] + MAIN[2]) / 2, (BACK[1] + BACK[2]) / 2
+WL_C, EL_C = (WL[1] + WL[2]) / 2, (EL[1] + EL[2]) / 2
+MAYA_GATE_X = 3.5                       # the compound gate's opening (levels/building: Gate_Compound)
+
+
+def r2(x0, x1, z0, z1):
+    return f"Rect2({x0:g}, {z0:g}, {x1 - x0:g}, {z1 - z0:g})"
+
+
+map_roads = [(FAR_W, FAR_E, MAIN[1], MAIN[2]), (FAR_W, FAR_E, BACK[1], BACK[2]),
+             (WL[1], WL[2], MAIN[3], BACK[0]), (EL[1], EL[2], MAIN[3], BACK[0])]
+map_pavements = [(FAR_W, FAR_E, MAIN[0], MAIN[3]), (FAR_W, FAR_E, BACK[0], BACK[3]),
+                 (WL[0], WL[3], MAIN[3], BACK[0]), (EL[0], EL[3], MAIN[3], BACK[0])]
+map_closures = [(XW - 0.6, XW + 0.6, MAIN[1], MAIN[2]), (XW - 0.6, XW + 0.6, BACK[1], BACK[2]),
+                (TRENCH[0], TRENCH[1], MAIN[1], MAIN[2]), (TRENCH[0], TRENCH[1], BACK[1], BACK[2])]
+MAYA_BLOCK = (-0.2, 27.2, -5.6, MAYA_FACADE[1])
+MAYA_YARD = (-0.2, 27.2, MAYA_FACADE[1], MAIN[0])
+nodes = [(XW + 1, BACK_C), (WL_C, BACK_C), (EL_C, BACK_C), (XE - 1, BACK_C),
+         (XW + 1, MAIN_C), (WL_C, MAIN_C), (MAYA_GATE_X, MAIN_C), (EL_C, MAIN_C), (XE - 1, MAIN_C),
+         (MAYA_GATE_X, 14.1), (4.0, 9.0)]
+edges = [0, 1, 1, 2, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8, 1, 5, 2, 7, 6, 9, 9, 10]
+map_lines = [
+    '[gd_resource type="Resource" script_class="PhoneMapData" format=3]', "",
+    '[ext_resource type="Script" path="res://player/phone/phone_map_data.gd" id="1_map"]', "",
+    "[resource]", 'script = ExtResource("1_map")',
+    "roads = Array[Rect2]([" + ", ".join(r2(*r) for r in map_roads) + "])",
+    "pavements = Array[Rect2]([" + ", ".join(r2(*r) for r in map_pavements) + "])",
+    "blocks = Array[Rect2]([" + ", ".join(r2(*b) for b in MAP_BLOCKS) + "])",
+    "closures = Array[Rect2]([" + ", ".join(r2(*r) for r in map_closures) + "])",
+    f"destination_block = {r2(*MAYA_BLOCK)}", f"destination_grounds = {r2(*MAYA_YARD)}",
+    'destination_name = "Shanti Niwas Apartments"',
+    "nodes = PackedVector2Array(" + ", ".join(f"{x:g}, {z:g}" for x, z in nodes) + ")",
+    "edges = PackedInt32Array(" + ", ".join(str(e) for e in edges) + ")",
+    f"destination_node = {len(nodes) - 1}", ""]
+MAP_OUT.write_text("\n".join(map_lines), encoding="utf-8", newline="\n")
 print(f"wrote {OUT.relative_to(ROOT)}: {stats['boxes']} boxes, {stats['windows']} windows "
       f"({stats['lit']} lit), {len(lights)} streetlights, {len(kit_nodes)} street kit pieces:")
 for piece, count in sorted(kit_counts.items()):

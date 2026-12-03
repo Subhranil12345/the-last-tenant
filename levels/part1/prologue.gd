@@ -9,7 +9,10 @@ extends Node
 ##      into a trigger in group "prologue_message_now" (heading for the main
 ##      road early). Sets message_received; the phone buzzes.
 ##   -> notification_lines, then he takes the phone out (reading pauses him)
-##   -> first time it's put away: message_read, objective, after_reading_lines
+##   -> the rest of her message arrives as he reads (Phone: typing, bubbles,
+##      the shared location, which opens a map)
+##   -> first time it's put away with all of it there: message_read,
+##      objective, after_reading_lines
 ##   -> arrival at the building: Street/Triggers/Arrival (requires message_read)
 
 const EARLY_TRIGGER_GROUP := &"prologue_message_now"
@@ -57,7 +60,7 @@ func deliver_message() -> void:
 		return
 	has_delivered = true
 	Voice.stop()  # cuts the stroll short if the player got ahead of it
-	phone.closed.connect(_on_first_read, CONNECT_ONE_SHOT)
+	phone.closed.connect(_on_closed)
 	GameState.set_flag(StoryFlags.MESSAGE_RECEIVED)
 	phone.receive(message)
 	Voice.play(notification_lines)
@@ -68,7 +71,12 @@ func deliver_message() -> void:
 		phone.open()
 
 
-func _on_first_read() -> void:
+## Read means read to the end: put away while she is still typing, it waits
+## for the next time he puts the phone away.
+func _on_closed() -> void:
+	if phone.is_delivering():
+		return
+	phone.closed.disconnect(_on_closed)
 	GameState.set_flag(StoryFlags.MESSAGE_READ)
 	GameState.set_objective(objective_after_reading)
 	Voice.play(after_reading_lines)

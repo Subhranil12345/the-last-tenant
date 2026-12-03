@@ -9,7 +9,7 @@ Outputs:
   art_source/blender/props/props_kit.blend      editable source
 
 Street props (stage 5): Motorcycle_Commuter, Scooter_Commuter, Toto_ERickshaw,
-Tree_Neem, Electric_Pole, Electric_Pole_Light, Streetlight_Bracket,
+Electric_Pole, Electric_Pole_Light, Streetlight_Bracket,
 Streetlight_Lamp, Water_Tank (see below). The parked car is the urban kit's
 CC0 Poly Haven Car_Covered (tools/blender/build_interior_kit.py -- urban).
 
@@ -373,21 +373,6 @@ def toto():
     return name, boxed(name, [b.build(name, coll)], coll)
 
 
-def neem_tree():
-    """Neem tree: trunk (collides) + canopy (`_Detail`, overhead, no collision)."""
-    name = "Tree_Neem"
-    coll = kit.collection("Props/Trees")
-    trunk = Builder()
-    trunk.cyl((0, 0, 1.6), 0.24, 3.2, "z", "tree_bark", 12, radius_top=0.16)
-    trunk.cyl((0.35, 0.1, 3.45), 0.1, 1.2, "x", "tree_bark", 8)                 # limbs
-    trunk.cyl((-0.3, -0.15, 3.6), 0.09, 1.1, "y", "tree_bark", 8)
-    canopy = Builder()
-    for (x, y, z, r) in ((0, 0, 4.6, 1.9), (1.2, 0.5, 4.2, 1.4), (-1.1, -0.4, 4.3, 1.5), (0.3, -1.1, 4.9, 1.3),
-                         (-0.4, 1.0, 5.1, 1.3), (0.2, 0.2, 5.6, 1.2)):
-        canopy.blob((x, y, z), r, "tree_leaves", (1.0, 1.0, 0.72))
-    return name, [trunk.build(f"{name}_COL", coll), canopy.build(f"{name}_Canopy_Detail", coll)]
-
-
 POLE_H = 9.0
 # Where the lamp head (Streetlight_Lamp, top 0.12 above its pivot) hangs off
 # each bracket: the bracket arm's end, relative to the piece's pivot. Godot's
@@ -497,7 +482,7 @@ def water_tank():
     return name, [b.build(name, coll)]
 
 
-STREET_PROPS = [motorcycle, scooter, toto, neem_tree, electric_pole, electric_pole_light,
+STREET_PROPS = [motorcycle, scooter, toto, electric_pole, electric_pole_light,
                 streetlight_bracket, streetlight_lamp, water_tank]
 
 

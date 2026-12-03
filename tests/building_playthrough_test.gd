@@ -161,7 +161,9 @@ func _read_message() -> void:
 		await get_tree().process_frame
 	if not check(phone.is_open, "Puja's message arrives and he takes the phone out"):
 		return
-	await seconds(1.5)
+	while phone.is_delivering() and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame     # she is still typing: read to the end
+	await seconds(1.0)
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
 		event.action = &"phone"

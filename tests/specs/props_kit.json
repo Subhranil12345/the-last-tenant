@@ -130,31 +130,6 @@
 			],
 			"max_tris": 16000
 		},
-		"Tree_Neem": {
-			"objects": [
-				"Tree_Neem_COL",
-				"Tree_Neem_Canopy_Detail"
-			],
-			"bounds": [
-				[
-					-2.6,
-					-2.4,
-					0
-				],
-				[
-					2.6,
-					2.3,
-					6.46
-				]
-			],
-			"collision": "COL",
-			"materials": [
-				"tree_bark",
-				"tree_leaves"
-			],
-			"max_tris": 3000,
-			"tolerance_m": 0.15
-		},
 		"Electric_Pole": {
 			"objects": [
 				"Electric_Pole_COL"

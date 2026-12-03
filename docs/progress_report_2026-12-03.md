@@ -89,6 +89,34 @@ All automated tests pass after these too: Blender asset audit 163 checks,
 GLB import 1,387, collision 314, gameplay unit tests 140, story regression
 71 (4 skipped: scenes not built yet).
 
+8. **Puja's message arrives as she writes it.** The notification shows her
+   first line. When he takes the phone out, the rest arrives one bubble at
+   a time, each after a "Puja is typing..." bubble whose length depends on
+   the text, then her shared location. If he puts the phone away early,
+   the rest keeps arriving with a buzz and the banner, and the message only
+   counts as read once all of it has arrived.
+9. **The shared location opens a map.** The location card says "Tap to open
+   in Maps". Interact or a left click opens a map drawn from the real street
+   layout: blocks, roads, lanes, the shut colony gates, the dug-up road,
+   Shanti Niwas Apartments with its yard. It shows where he stands and
+   which way he faces, the walking route by the roads through the compound
+   gate, and the distance. Interact goes back to the chat; the phone key
+   puts it away.
+10. **Trees remodelled.** No CC0 neem exists, so the street trees are now
+    Poly Haven's CC0 jacaranda (also common on Indian streets), made
+    game-ready. The source is about 3.9 million triangles. Its trunk and
+    branches are decimated, and its leaves are replaced by leaf cards that
+    carry renders of the real leaves. The result is a 7 m tree of about 42k
+    triangles.
+11. **Snapshots.** `docs/snapshots/2026-12-03/` holds 33 in-game captures
+    of everything above, with a captioned index (README.md). The camera tour
+    that takes them (`tests/snapshot_tour.tscn`) can be rerun for every
+    report.
+
+All automated tests pass after these as well: Blender asset audit 164
+checks, GLB import 1,388, collision 314, gameplay unit tests 159, story
+regression 71.
+
 ## Next up (suggested)
 
 - A steel compound gate and a steel generator-room door (they still use the

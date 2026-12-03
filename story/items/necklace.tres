@@ -10,5 +10,5 @@ display_name = "Puja's necklace"
 description = "The anniversary necklace you gave her. She wore it almost every day.
 A small engraving on the back. [Engraving text: TBD]"
 inspect_scene = ExtResource("2_model")
-inspect_scale = 1.0
+inspect_scale = 1.8
 inspect_rotation_degrees = Vector3(80, 0, 0)

@@ -77,6 +77,10 @@ URBAN_MODELS = {
     "Utility_Box_Single": ("utility_box_01", "1k"),
     "Utility_Box_Double": ("utility_box_02", "1k"),
     "Cable_Set": ("modular_electric_cables", "1k"),
+    # Street trees (owner, 3 Dec 2026: "the trees need to be remodelled"): no
+    # CC0 neem exists; the jacaranda, common on Indian streets too, scaled
+    # down to a mature street tree (build_interior_kit.py SCALES).
+    "Tree_Jacaranda": ("jacaranda_tree", "1k"),
 }
 # Common-area clutter (corridors, landings, lobby, basement): the things
 # people leave outside their doors in an old Indian apartment block, plus a
