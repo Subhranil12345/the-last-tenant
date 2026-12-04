@@ -34,6 +34,8 @@ const EXPECTED_LINES: Array[String] = [
 	"Still no power...", "Generator... where the hell is the generator?",
 	"Ugh... fuck...", "How the hell...", "How did I get in here?", "Puja...",
 	"Of course. Basement.",
+	# Owner, 4 Dec 2026 (levels/part1/scene5_sequence.gd): the script's Scene 5, leaving the 1st floor
+	"What was that?", "Must be someone on the second floor...", "Whatever. I need to find that generator.",
 	# Owner's sequence, 3 Dec 2026 (levels/part1/scene6_sequence.gd): the door's lines are the script's Scene 6
 	"You're kidding me...", "Where the hell is the key?",
 	"Security? There was nobody at that desk...",
@@ -49,7 +51,7 @@ const EXPECTED_OBJECTIVES: Array[String] = [
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"message_received", &"message_read", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
 	&"left_307", &"blood_trail_revealed", &"lift_dead_seen", &"ghost_pounced", &"woke_in_103", &"generator_clue_read",
-	&"generator_door_tried", &"key_note_read", &"guard_found", &"gate_locked", &"has_generator_key", &"lights_red",
+	&"sound_above_heard", &"generator_door_tried", &"key_note_read", &"guard_found", &"gate_locked", &"has_generator_key", &"lights_red",
 	&"chase_started", &"chase_survived",
 ]
 
@@ -100,9 +102,9 @@ func _ready() -> void:
 		"expected %s, actual %s" % [EXPECTED_OBJECTIVES, _objectives])
 	check(_flags == EXPECTED_FLAGS, "story flags are set in order",
 		"expected %s, actual %s" % [EXPECTED_FLAGS, _flags])
-	for scene in ["Scene 5 as scripted (the 2nd-floor sound), Scenes 7-9 (the gate, 307's window, 307 again)",
-			"Scenes 10-12 (the generator room, Puja's call, the chase)", "Part I ending"]:
-		skip(scene, "not built yet - waiting on story decisions")
+	for scene in ["The generator room and starting the generator (owner's plan, Phase 4)",
+			"Puja's call, the final chase (owner's plan, Phase 5: its design is reviewed first)", "Part I ending"]:
+		skip(scene, "not built yet")
 	finish()
 
 
@@ -161,6 +163,7 @@ func _build_route() -> void:
 		["up to the door", Vector3(13.75, 3.0, 0.75)],
 		["out into the 1st-floor corridor", Vector3(13.5, 3.0, -0.8)],
 		["west along the corridor to the landing", Vector3(2.3, 3.0, -0.8)],
+		["Scene 5: a creak and a footstep from the floor above", _check_sound_above],
 	]
 	for n: int in [1, 0]:  # 1st -> ground -> basement
 		var y := n * 3.0
@@ -341,6 +344,16 @@ func _check_ghost_and_waking() -> void:
 		and not ghost.visible, "he came to on the floor of 103's front room and got up (%s)" % _round(p))
 
 
+## Scene 5 (owner, 4 Dec 2026; levels/part1/scene5_sequence.gd): onto the 1st
+## floor's landing after 103, a creak and a footstep come from the floor above.
+## It never stops him: he walks on down while he talks.
+func _check_sound_above() -> void:
+	var scene5 := _level.get_node("Scene5") as Scene5Sequence
+	check(GameState.has_flag(StoryFlags.SOUND_ABOVE_HEARD) and not _player.is_input_locked()
+		and scene5.source.global_position.y > _player.global_position.y + 2.5,
+		"on the 1st floor's landing a sound comes from the floor above, and he keeps control")
+
+
 ## Owner, 3 Dec 2026 (levels/part1/scene6_sequence.gd). Tries the door low on
 ## its latch side (the note is up by the hinge): locked, its lines.
 func _try_generator_door() -> void:
@@ -411,7 +424,8 @@ func _take_keys_and_chase_starts() -> void:
 	if picked:
 		await frames(4)
 		_player.inspector.close()
-	var lamp := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
+	var lamp := _level.get_node("Building/Emergency/Lobby/Light") as PoweredLight
+	var mains := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
 	var blur := get_node("/root/UI/HUD/ScreenBlur") as CanvasItem
 	var ghost := _level.get_node("MayaGhost") as MayaGhost
 	var start := (_level.get_node("Building/Story/GhostChaseStart") as Node3D).global_position
@@ -426,7 +440,8 @@ func _take_keys_and_chase_starts() -> void:
 		await frames(1)
 	check(picked and GameState.has_flag(StoryFlags.HAS_GENERATOR_KEY) and GameState.has_flag(StoryFlags.LIGHTS_RED),
 		"he takes the guard's key ring: the lamps come on")
-	check(red_seen, "the lobby lamp burns red with the power out")
+	check(red_seen and not mains.visible and not mains.is_red,
+		"the lobby's emergency lamp burns red with the power out; its mains lamp stays dark")
 	check(blurred, "his sight swims (the screen blurs)")
 	check(came and GameState.has_flag(StoryFlags.CHASE_STARTED) and not _player.is_input_locked(),
 		"Maya's ghost comes out of the ground floor's corridor; he has control: run, hide")

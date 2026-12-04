@@ -21,7 +21,10 @@ the necklace are shaped in tools/blender/vehicle_parts.py (no CC0 download
 fits: owner, 3 Dec 2026).
 
 Building fittings: Lamp_Dome, the dome ceiling lamp of the 1st-floor corridor
-(the game's fitting is props/lights/dome_light.tscn, which makes its glass glow).
+(the game's fitting is props/lights/dome_light.tscn, which makes its glass glow);
+Lamp_Emergency, the battery twin-spot emergency lamp (props/lights/
+emergency_light.tscn); Gate_Chain, the chain and padlock that lock the compound
+gate once it has slammed.
 
 Phone_Smartphone: the protagonist's phone, held in first person (reading
 messages, flashlight). Generic and unbranded: 75 x 160 x 8 mm slab with
@@ -623,6 +626,172 @@ def lamp_dome():
     return name, [pan.build(name, coll), glass.build(f"{name}_Glass", coll)]
 
 
+# The battery emergency lamp (owner, 4 Dec 2026, Phase 2: "battery emergency
+# light fittings"; docs/part1_revised_design_2026-12-04.md, section 7): the
+# common wall-mounted twin-spot kind, an off-white box with two round lamp
+# heads tilted down on short necks.
+EMERGENCY_HALF_W, EMERGENCY_DEPTH, EMERGENCY_HALF_H = 0.16, 0.075, 0.06
+EMERGENCY_HEAD_X, EMERGENCY_HEAD_R, EMERGENCY_HEAD_LEN = 0.105, 0.034, 0.05
+EMERGENCY_HEAD_BACK = (-0.03, 0.125)              # y, z of the back of each head
+EMERGENCY_TILT = 35.0                              # degrees down from straight out
+EMERGENCY_LENS_R, EMERGENCY_LENS_PROUD = 0.03, 0.003
+
+
+def emergency_head_axes() -> tuple[Vector, Vector]:
+    """The heads' axis (out of the lens) and the direction square to it that
+    points down and toward the wall (a tube's ring has a vertex on it)."""
+    tilt = math.radians(EMERGENCY_TILT)
+    return (Vector((0.0, -math.cos(tilt), -math.sin(tilt))), Vector((0.0, math.sin(tilt), -math.cos(tilt))))
+
+
+def lamp_emergency():
+    """Battery emergency lamp, twin spot: the box (32 x 7.5 x 12 cm) holds the
+    battery, with a dark grille, a switch and an amber charge light on its
+    front; two lamp heads (6.8 cm across) on short necks on top, tilted 35
+    degrees down from straight out. `<name>_Glass` is the two lenses, an
+    object of its own so that the game can make them glow and go dark
+    (props/lights/emergency_light.tscn). Pivot: the centre of the box's back,
+    on the wall; the lamp stands out toward -Y (Godot +Z). Overhead (mounted
+    above head height): no collision. Bounds (emergency_bounds()): the box
+    (X +-0.16, Y 0 at the back, Z -0.06 at the bottom), the lenses' upper
+    rims in front (Y), the heads' backs on top (Z)."""
+    name = "Lamp_Emergency"
+    coll = kit.collection("Props/Lighting")
+    body = Builder()
+    body.box((-EMERGENCY_HALF_W, -EMERGENCY_DEPTH, -EMERGENCY_HALF_H), (EMERGENCY_HALF_W, 0.0, EMERGENCY_HALF_H),
+             "lamp_enamel_white")
+    body.box((-0.1, -EMERGENCY_DEPTH - 0.0015, -0.036), (0.1, -EMERGENCY_DEPTH, -0.012), "vehicle_black_matte")  # grille
+    body.box((-0.145, -EMERGENCY_DEPTH - 0.004, -0.032), (-0.125, -EMERGENCY_DEPTH, -0.016), "lamp_housing_grey")  # switch
+    body.cyl((0.13, -EMERGENCY_DEPTH - 0.0015, -0.024), 0.0035, 0.003, "y", "lamp_indicator_amber", 8)        # charge light
+    axis, down = emergency_head_axes()
+    glass = Builder()
+    for side in (-1, 1):
+        back = Vector((side * EMERGENCY_HEAD_X, *EMERGENCY_HEAD_BACK))
+        front = back + axis * EMERGENCY_HEAD_LEN
+        body.tube([Vector((side * EMERGENCY_HEAD_X, -0.035, EMERGENCY_HALF_H - 0.005)),
+                   Vector((side * EMERGENCY_HEAD_X, -0.04, back.z - 0.01))], 0.01, "lamp_housing_grey", 12)   # neck
+        body.tube([back, front], EMERGENCY_HEAD_R, "lamp_enamel_white", 16, up=down)                       # head
+        glass.tube([front - axis * 0.002, front + axis * EMERGENCY_LENS_PROUD], EMERGENCY_LENS_R,
+                   "lamp_off_glass", 16, up=down)                                                          # lens
+    return name, [body.build(name, coll), glass.build(f"{name}_Glass", coll)]
+
+
+def emergency_bounds() -> tuple[Vector, Vector]:
+    """What sets the emergency lamp's bounds (tests/specs/props_kit.json)."""
+    axis, down = emergency_head_axes()
+    back = Vector((0.0, *EMERGENCY_HEAD_BACK))
+    lens_rim = back + axis * (EMERGENCY_HEAD_LEN + EMERGENCY_LENS_PROUD) - down * EMERGENCY_LENS_R
+    head_top = back - down * EMERGENCY_HEAD_R
+    return (Vector((-EMERGENCY_HALF_W, lens_rim.y, -EMERGENCY_HALF_H)), Vector((EMERGENCY_HALF_W, 0.0, head_top.z)))
+
+
+# The chain on the compound gate (owner, 4 Dec 2026, Phase 2: "a physical
+# chain and padlock on the compound gate"; docs/part1_revised_design_
+# 2026-12-04.md, section 5). It is there only once the gate has slammed. A
+# heavy steel chain is wound round the neck of the gate's lever handle, its
+# two strands pulled round the corner of the opening's jamb to an eye bolt in
+# the compound wall beside it, and a padlock holds them there. Pivot: the
+# centre of the eye bolt's plate, on the wall's face, which the piece stands
+# out of toward -Y (Godot +Z). +X runs along the wall toward the gate's lever
+# (in the building it is turned to face the yard, so +X is west).
+CHAIN_LEVER = Vector((0.27, 0.045, 0.03))     # the lever's neck: 27 cm along, 4.5 cm behind the wall's face, 3 cm up
+CHAIN_LOOP_R = 0.026                          # the loop round the neck (centreline)
+CHAIN_JAMB = Vector((0.175, -0.022, -0.012))  # where both strands are pulled round the jamb's corner
+CHAIN_PITCH = 0.022                           # a link's inside length
+CHAIN_WIRE = 0.0035                           # wire radius (7 mm steel)
+CHAIN_LINK_R = 0.0085                         # the link's end arcs (centreline): 10 mm inside
+CHAIN_LINK_H = 0.006                          # half its straight sides
+EYE_RING = Vector((0.0, -0.045, 0.0))         # the eye bolt's ring, out from its plate
+EYE_RING_R, EYE_WIRE = 0.016, 0.0045
+
+
+def chain_link(b: Builder, centre: Vector, along: Vector, across: Vector, mat: str) -> None:
+    """One oval link: its long axis `along`, lying in the plane of `along`
+    and `across` (both unit, square to each other)."""
+    normal = along.cross(across)
+    path = []
+    for end in (1.0, -1.0):                   # the centreline: two half circles joined by the straights
+        for i in range(6):
+            a = math.pi * i / 5.0 - math.pi / 2.0
+            path.append((end * (CHAIN_LINK_H + CHAIN_LINK_R * math.cos(a)), end * CHAIN_LINK_R * math.sin(a)))
+    rings = []
+    for k, (u, v) in enumerate(path):
+        (pu, pv), (nu, nv) = path[k - 1], path[(k + 1) % len(path)]
+        tangent = along * (nu - pu) + across * (nv - pv)
+        out = normal.cross(tangent).normalized()
+        if out.dot(along * u + across * v) < 0.0:
+            out = -out
+        centre_k = centre + along * u + across * v
+        rings.append([b.bm.verts.new(centre_k + (out * math.cos(2 * math.pi * s / 6) + normal * math.sin(2 * math.pi * s / 6))
+                                     * CHAIN_WIRE) for s in range(6)])
+    n = len(rings)
+    faces = [b.bm.faces.new((rings[k][s], rings[(k + 1) % n][s], rings[(k + 1) % n][(s + 1) % 6], rings[k][(s + 1) % 6]))
+             for k in range(n) for s in range(6)]
+    b._tag(faces, mat)
+
+
+def chain_along(b: Builder, points: list[Vector], mat: str, flip: int = 0) -> None:
+    """Links one pitch apart along a polyline, each a quarter turn from the
+    one before."""
+    lengths = [0.0]
+    for p, q in zip(points, points[1:]):
+        lengths.append(lengths[-1] + (q - p).length)
+    s, k = CHAIN_PITCH / 2.0, flip
+    while s <= lengths[-1] - CHAIN_PITCH / 2.0 + 1e-9:
+        i = max(j for j in range(len(points) - 1) if lengths[j] <= s)
+        t = (points[i + 1] - points[i]).normalized()
+        centre = points[i] + t * (s - lengths[i])
+        ref = Vector((0.0, 1.0, 0.0)) if abs(t.y) < 0.9 else Vector((0.0, 0.0, 1.0))
+        flat = (ref - t * ref.dot(t)).normalized()
+        chain_link(b, centre, t, t.cross(flat).normalized() if k % 2 else flat, mat)
+        s += CHAIN_PITCH
+        k += 1
+
+
+def chain_strand(start: Vector, via: Vector, end: Vector, sag: float) -> list[Vector]:
+    """A strand pulled round `via`, sagging a little between its ends."""
+    pts = []
+    for p, q in ((start, via), (via, end)):
+        for i in range(8):
+            f = i / 8.0
+            pts.append(p.lerp(q, f) - Vector((0.0, 0.0, sag * 4.0 * f * (1.0 - f))))
+    return pts + [end]
+
+
+def gate_chain():
+    """The chain and padlock that lock the compound gate: a loop of heavy
+    chain round the neck of the gate's lever handle, its two strands pulled
+    round the jamb's corner to an eye bolt in the wall, and a 60 mm brass
+    padlock through the eye. Pivot and axes: see CHAIN_LEVER above. Where it
+    sits it is on the gate and in its opening, clear of the leaf (whose face
+    to the yard is 7.5 cm behind the wall's): visual only (`_Detail`, no
+    collision), like the door's hardware. Bounds: the eye's plate and the
+    padlock (X right, Z bottom), the loop round the lever (X left, Y back,
+    Z top), the padlock's body (Y front)."""
+    name = "Gate_Chain"
+    coll = kit.collection("Props/DoorHardware")
+    b = Builder()
+    steel = "steel_stainless"
+    loop = [CHAIN_LEVER + Vector((math.cos(a), 0.0, math.sin(a))) * CHAIN_LOOP_R
+            for a in (math.radians(-60.0 + 360.0 * i / 24.0) for i in range(25))]
+    chain_along(b, loop, steel)
+    for side, start_deg in ((-1, -60.0), (1, -120.0)):
+        start = CHAIN_LEVER + Vector((math.cos(math.radians(start_deg)), 0.0, math.sin(math.radians(start_deg)))) * CHAIN_LOOP_R
+        end = EYE_RING + Vector((side * 0.012, 0.0, -EYE_RING_R - 0.004))
+        chain_along(b, chain_strand(start, CHAIN_JAMB + Vector((0.0, 0.0, side * 0.009)), end, 0.02), steel, flip=1)
+    # The eye bolt: a plate on the wall, a shank, the ring (square to the strands).
+    b.box((-0.03, -0.004, -0.03), (0.03, 0.0, 0.03), "iron_painted_rusty")
+    b.cyl((0.0, -0.0175, 0.0), 0.006, 0.027, "y", "iron_painted_rusty", 10)
+    b.torus(EYE_RING, EYE_RING_R, EYE_WIRE, "x", "iron_painted_rusty", 16, 6)
+    # The padlock: its shackle through the eye's bottom, the body below it.
+    shackle = EYE_RING + Vector((0.0, 0.0, -EYE_RING_R - 0.006))
+    b.torus(shackle, 0.013, 0.0035, "y", "chrome", 16, 6)
+    b.box((-0.03, EYE_RING.y - 0.0125, shackle.z - 0.062), (0.03, EYE_RING.y + 0.0125, shackle.z - 0.01), "brass_worn")
+    b.box((-0.004, EYE_RING.y - 0.0135, shackle.z - 0.05), (0.004, EYE_RING.y - 0.0125, shackle.z - 0.035),
+          "vehicle_black_matte")                                              # keyhole
+    return name, [b.build(f"{name}_Detail", coll)]
+
+
 # --- Flat doors --------------------------------------------------------------------
 # Owner, 3 Dec 2026: the flat doors were a plain slab. Now an old Indian
 # six-panel wooden door: stiles, rails and a centre muntin full thickness,
@@ -709,7 +878,7 @@ def door_fittings():
     return name, [b.build(f"{name}_Detail", coll)]     # _Detail: imported into group visual_only
 
 
-BUILDING_PROPS = [lamp_dome, door_panelled, door_fittings]
+BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_chain]
 
 
 def main() -> None:

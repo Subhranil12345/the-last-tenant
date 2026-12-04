@@ -14,7 +14,9 @@ extends Node
 ##      bang; his breathing goes, and he says so. "Take the guard's keys". Tried
 ##      later, the gate says the script's Scene 7 lines. THE CHECKPOINT.
 ##   4. He takes the key ring off the guard's belt (has_generator_key): the
-##      building's lamps come on red (lights_red), a woman's manic laughter, and
+##      battery emergency lamps come on red, dead ones too, from the far end of
+##      the ground floor's corridor toward him (lights_red; owner, 4 Dec 2026:
+##      only the emergency lamps, never the mains ones), a woman's manic laughter, and
 ##      Maya's ghost comes running out of the ground floor's corridor at him
 ##      (chase_started; levels/part1/chase.gd). His sight swims, he pants. "Run!
 ##      Hide somewhere!"
@@ -153,7 +155,7 @@ func _lights_go_red() -> void:
 	_breath.stop()
 	Voice.stop()                                         # whatever he was saying, he stops
 	player.lock_input(LOCK)
-	GameState.set_flag(StoryFlags.LIGHTS_RED)            # every working lamp comes on, red
+	GameState.set_flag(StoryFlags.LIGHTS_RED)            # the emergency lamps turn red, one after another
 	_lights.play()
 	Events.flashlight_flicker_requested.emit(0.5)
 	player.add_trauma(0.3)

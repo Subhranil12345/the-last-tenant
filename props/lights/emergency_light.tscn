@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/Lamp_Emergency.glb" id="1_model"]
+[ext_resource type="Script" path="res://props/lights/powered_light.gd" id="2_light"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+resource_name = "emergency_lens_glow"
+albedo_color = Color(0.86, 0.9, 0.92, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.82, 0.92, 1, 1)
+emission_energy_multiplier = 2.0
+
+[node name="EmergencyLight" instance=ExtResource("1_model")]
+metadata/_doc = "Battery emergency lamp, twin spot (assets/models/props/Lamp_Emergency.glb). Origin = the middle of its back, on the wall; it faces +Z. Its Light is a PoweredLight on battery: dark while the mains is on, weak and cool once it is cut, dark always if `dead` (a flat battery); red on lights_red, dead or not (owner, 4 Dec 2026). The lenses (Lamp_Emergency_Glass) glow with it."
+
+[node name="Lamp_Emergency_Glass" parent="." index="1"]
+material_override = SubResource("Mat_glow")
+cast_shadow = 0
+
+[node name="Light" type="OmniLight3D" parent="." node_paths=PackedStringArray("lit_mesh")]
+position = Vector3(0, -0.05, 0.25)
+light_color = Color(0.82, 0.9, 1, 1)
+light_energy = 0.45
+shadow_enabled = true
+distance_fade_enabled = true
+distance_fade_begin = 22.0
+distance_fade_shadow = 12.0
+distance_fade_length = 6.0
+omni_range = 7.0
+script = ExtResource("2_light")
+lit_mesh = NodePath("../Lamp_Emergency_Glass")
+battery = true
+red_flag = &"lights_red"
+red_energy = 3.0

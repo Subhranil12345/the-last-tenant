@@ -49,6 +49,9 @@ func _ready() -> void:
 	_test_lift()
 	_test_blood_trail()
 	_test_scene6_beat()
+	_test_emergency_lamps()
+	_test_scene5_setting()
+	await _test_lamp_states()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
 	await _test_every_flight()
@@ -66,7 +69,8 @@ func _ready() -> void:
 ## from the hall; the guard's body is at the desk only once the note has been
 ## read, in the desk's chair, his key ring at his hip, his collider clear of
 ## the desk; a trigger round the desk; the footsteps' way down the stairs;
-## every working lamp turns red on lights_red, power or no power.
+## the compound gate's chain; on lights_red only the battery emergency lamps
+## turn red, never the mains lamps (owner, 4 Dec 2026).
 func _test_scene6_beat() -> void:
 	var door := _level.get_node("Building/Doors/Door_GeneratorRoom") as Door
 	var said := door.first_locked_lines.map(func(l: DialogueLine) -> String: return l.text)
@@ -125,24 +129,186 @@ func _test_scene6_beat() -> void:
 
 	_test_chase_setting()
 
-	var lamps := _level.get_node("Building/Lights").get_children()
-	check(lamps.all(func(l: Node) -> bool: return l is PoweredLight and (l as PoweredLight).red_flag == StoryFlags.LIGHTS_RED),
-		"every working lamp in the building turns red on lights_red (%d)" % lamps.size())
-	var omni: Node = OmniLight3D.new()                    # PoweredLight extends the abstract Light3D
-	omni.set_script(load("res://props/lights/powered_light.gd"))
-	var lamp := omni as PoweredLight
-	lamp.red_flag = &"test_red"
-	add_child(lamp)
-	var had_power_out := GameState.has_flag(StoryFlags.POWER_OUT)
-	GameState.set_flag(StoryFlags.POWER_OUT)
-	var off := not lamp.visible
-	GameState.set_flag(&"test_red")
-	check(off and lamp.is_red and lamp.visible and lamp.light_color.r > 0.9 and lamp.light_color.g < 0.2,
-		"with the power out a lamp is dark; on its red flag it burns red all the same")
-	GameState.set_flag(&"test_red", false)
-	GameState.set_flag(StoryFlags.POWER_OUT, had_power_out)
-	lamp.queue_free()
+	_test_gate_chain()
+	var mains := _level.get_node("Building/Lights").get_children()
+	var mains_only := func(l: Node) -> bool: return l is PoweredLight and (l as PoweredLight).red_flag.is_empty() and not (l as PoweredLight).battery
+	check(mains.all(mains_only), "no mains lamp turns red (%d mains lamps)" % mains.size())
 
+
+## Battery emergency lamps (owner, 4 Dec 2026, Phase 2; tools/greybox/
+## gen_building.py EMERGENCY_LAMPS): the twin-spot kind, on walls on the way
+## from the ground floor's corridor down to the basement, above head height;
+## on battery, some flat; every one turns red on lights_red, one after another
+## from the far end of the ground floor's corridor, all before she runs (0.7 s).
+const EMERGENCY_LAMPS := {
+	"CorridorEnd": {"storey": 0, "dead": true, "delay": 0.0},
+	"Lobby": {"storey": 0, "dead": false, "delay": 0.3},
+	"StairHead": {"storey": 0, "dead": false, "delay": 0.4},
+	"BasementLanding": {"storey": -1, "dead": true, "delay": 0.5},
+	"BasementHall": {"storey": -1, "dead": false, "delay": 0.6},
+}
+
+
+func _test_emergency_lamps() -> void:
+	var fittings := _level.get_node("Building/Emergency")
+	var wrong: PackedStringArray = []
+	for lamp_name: String in EMERGENCY_LAMPS:
+		var spec: Dictionary = EMERGENCY_LAMPS[lamp_name]
+		var fitting := fittings.get_node_or_null(lamp_name) as Node3D
+		if fitting == null or fitting.scene_file_path != "res://props/lights/emergency_light.tscn":
+			wrong.append("%s: missing" % lamp_name)
+			continue
+		var light := fitting.get_node("Light") as PoweredLight
+		var out := fitting.global_basis.z
+		var wall := _hit(fitting.global_position + out * 0.05, -out)
+		var behind := (fitting.global_position + out * 0.05).distance_to(wall) - 0.05
+		var floor_y := int(spec.storey) * 3.0
+		var box := _visual_aabb(fitting)
+		if absf(behind) > 0.002:
+			wrong.append("%s: its back is %.3f m off the wall" % [lamp_name, behind])
+		if box.position.y < floor_y + 2.2 or box.end.y > floor_y + 2.8 - 0.01:
+			wrong.append("%s: from %.2f to %.2f m up" % [lamp_name, box.position.y - floor_y, box.end.y - floor_y])
+		if not light.battery or light.dead != bool(spec.dead) or light.red_flag != StoryFlags.LIGHTS_RED \
+				or not is_equal_approx(light.red_delay, float(spec.delay)) or light.red_delay >= 0.7:
+			wrong.append("%s: battery %s, flat %s, red on %s after %.2f s" % [lamp_name, light.battery, light.dead,
+				light.red_flag, light.red_delay])
+		if light.global_position.distance_to(fitting.global_position) > 0.4 or light.lit_mesh != fitting.get_node("Lamp_Emergency_Glass"):
+			wrong.append("%s: its light is not at its lenses" % lamp_name)
+	check(fittings.get_child_count() == EMERGENCY_LAMPS.size() and wrong.is_empty(),
+		"%d battery emergency lamps hang on walls above head height, ground floor to basement, 2 of them flat; red in turn from the far end of the corridor"
+		% EMERGENCY_LAMPS.size(), "; ".join(wrong))
+
+
+## The lamps' states (props/lights/powered_light.gd), on lamps made for the
+## test: a mains lamp, a battery lamp, a flat one, one the story switches on,
+## one that turns red late.
+func _test_lamp_states() -> void:
+	var made: Array[PoweredLight] = []
+	for setup: Dictionary in [{}, {"battery": true}, {"battery": true, "dead": true}, {"lit_flag": &"test_lit"},
+			{"battery": true, "red_delay": 0.3}]:
+		var omni: Node = OmniLight3D.new()                    # PoweredLight extends the abstract Light3D
+		omni.set_script(load("res://props/lights/powered_light.gd"))
+		var lamp := omni as PoweredLight
+		lamp.red_flag = &"test_red"
+		for key: String in setup:
+			lamp.set(key, setup[key])
+		add_child(lamp)
+		made.append(lamp)
+	var mains := made[0]
+	var battery := made[1]
+	var flat := made[2]
+	var story := made[3]
+	var late := made[4]
+	var had_power_out := GameState.has_flag(StoryFlags.POWER_OUT)
+	GameState.set_flag(StoryFlags.POWER_OUT, false)
+	check(mains.visible and story.visible and not battery.visible and not flat.visible and not late.visible,
+		"with the mains on, the mains lamps burn and the battery lamps are dark")
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	check(not mains.visible and not story.visible and battery.visible and late.visible and not flat.visible,
+		"the mains cut: the mains lamps go out, the battery lamps come on, a flat one stays dark")
+	GameState.set_flag(&"test_lit")
+	check(story.visible and story.is_powered, "a lamp's story flag lights it with the mains cut (307's, after the gate)")
+	GameState.set_flag(&"test_red")
+	var red := func(l: PoweredLight) -> bool: return l.is_red and l.visible and l.light_color.r > 0.9 and l.light_color.g < 0.2
+	check(red.call(mains) and red.call(battery) and red.call(flat) and not late.is_red,
+		"on its red flag a lamp burns red, power or none, flat battery or not; one with a delay waits")
+	await seconds(0.45)
+	check(red.call(late), "and turns red after its delay")
+	GameState.set_flag(&"test_red", false)
+	check(not made.any(func(l: PoweredLight) -> bool: return l.is_red) and battery.visible and not flat.visible
+		and not mains.visible and story.visible, "the red taken back (a restart), each lamp is as the power and the story leave it")
+	GameState.set_flag(&"test_lit", false)
+	GameState.set_flag(StoryFlags.POWER_OUT, had_power_out)
+	for lamp in made:
+		lamp.queue_free()
+
+
+## The chain and padlock on the compound gate (owner, 4 Dec 2026, Phase 2;
+## tools/blender/build_props_kit.py gate_chain): there once the gate has
+## slammed; its loop round the neck of the gate's lever (yard side); clear of
+## the gate's leaf and in front of the wall where it runs past the jamb.
+func _test_gate_chain() -> void:
+	var reveal := _level.get_node("Building/GateChain") as FlagReveal
+	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
+	check(reveal.reveal_flag == StoryFlags.GATE_LOCKED and reveal.visible == GameState.has_flag(StoryFlags.GATE_LOCKED),
+		"the chain and padlock are on the compound gate only once it has slammed (gate_locked)")
+	var chain := reveal.get_node("Chain") as Node3D
+	var closed := gate.global_transform * Transform3D(Basis.IDENTITY, gate.panel.position)   # the leaf shut
+	var neck_a := closed * Vector3(-Door.PANEL_SIZE.x / 2.0 - 0.004, -0.06, -0.38)            # the lever, yard side (Door_Fittings)
+	var neck_b := closed * Vector3(-Door.PANEL_SIZE.x / 2.0 - 0.05, -0.06, -0.38)
+	var loop := chain.global_transform * Vector3(0.27, 0.03, -0.045)                         # CHAIN_LEVER
+	var off := Geometry3D.get_closest_point_to_segment(loop, neck_a, neck_b).distance_to(loop)
+	check(off < 0.003, "its loop goes round the neck of the gate's lever handle (%.1f mm off its axis)" % (off * 1000.0))
+	var leaf_face := (closed * Vector3(-Door.PANEL_SIZE.x / 2.0, 0.0, 0.0)).z
+	var wall_face := _hit(Vector3(4.6, 0.95, 13.5), Vector3.BACK).z
+	var jamb := _hit(Vector3(3.6, 0.95, 14.1), Vector3.RIGHT).x
+	var into_leaf := 0
+	var into_wall := 0
+	for mesh: MeshInstance3D in chain.find_children("*", "MeshInstance3D", true, false):
+		for v: Vector3 in mesh.mesh.get_faces():
+			var w := mesh.global_transform * v
+			if w.z > leaf_face - 0.003:
+				into_leaf += 1
+			if w.x > jamb + 0.0005 and w.z > wall_face + 0.0005:
+				into_wall += 1
+	check(into_leaf == 0 and into_wall == 0 and absf(wall_face - 14.0) < 0.001 and absf(jamb - 4.0) < 0.001,
+		"it keeps out of the gate's leaf and runs in front of the wall past the jamb (%d, %d points in)" % [into_leaf, into_wall])
+
+
+## 307's window (owner, 4 Dec 2026, Phase 2: "a real curtain lit through the
+## fabric"): drawn cream curtains on both its bedroom windows, seen from the
+## room and from the street, clear of its furniture; a lamp on the bedroom
+## ceiling that the story lights again once the gate has slammed; the old
+## glowing panel gone.
+func _test_307_window() -> void:
+	var wrong: PackedStringArray = []
+	var furniture := _level.get_node("Building/Furniture307").get_children()
+	for curtain_name: String in ["Curtain3_2250", "Curtain3_2550"]:
+		var curtain := _level.get_node_or_null("Building/Windows/" + curtain_name) as Node3D
+		if curtain == null or curtain.scene_file_path != "res://props/decor/curtain_backlit.tscn":
+			wrong.append("%s: not the backlit curtain" % curtain_name)
+			continue
+		var cloth := (curtain.get_node("Curtain_Closed_Cream_Detail") as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+		var code := cloth.shader.code if cloth and cloth.shader else ""
+		if not ("cull_disabled" in code and "BACKLIGHT" in code and "FRONT_FACING" in code):
+			wrong.append("%s: its cloth is not seen from both sides, or lets no light through" % curtain_name)
+		if not curtain.find_children("*", "CollisionObject3D", true, false).is_empty():
+			wrong.append("%s: collides" % curtain_name)
+		var box := _visual_aabb(curtain)
+		for piece: Node in furniture:
+			if box.intersects(_visual_aabb(piece)):
+				wrong.append("%s: into the %s" % [curtain_name, piece.name])
+	check(wrong.is_empty(), "307's bedroom windows have real curtains drawn: both sides show, the light comes through, nothing runs into them",
+		"; ".join(wrong))
+	var light := _level.get_node("MayaWindowLights/Flat307") as PoweredLight
+	var fitting := _level.get_node("Building/Flat307Lamp") as Node3D
+	var p := light.global_position
+	check(light.lit_flag == StoryFlags.GATE_LOCKED and light.lit_mesh == fitting.get_node("Lamp_Dome_Glass")
+		and light.glow_through.size() == 2 and light.glow_through.all(func(m: MeshInstance3D) -> bool: return m.get_parent().name.begins_with("Curtain3_2"))
+		and fitting.global_position.y - p.y > 0.1 and fitting.global_position.y - p.y < 0.25
+		and p.x > 21.0 and p.x < 27.0 and p.z > 4.4 and p.z < 8.2 and _level.get_node_or_null("MayaWindowLights/Flat307Curtains") == null,
+		"307's light hangs under a lamp on its bedroom ceiling, lit again once the gate slams; the glowing panel is gone")
+
+
+## Scene 5 (owner, 4 Dec 2026, Phase 2; levels/part1/scene5_sequence.gd): the
+## 1st floor's landing listens once he has come to in 103 and read the
+## circular; the sound comes from the 2nd floor, above it; the script's lines.
+func _test_scene5_setting() -> void:
+	var trigger := _level.get_node("Building/Triggers/SoundAbove") as StoryTrigger
+	var shape := (trigger.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var lo := trigger.global_position - shape.size / 2.0
+	var hi := trigger.global_position + shape.size / 2.0
+	check(trigger.required_flags == [StoryFlags.WOKE_IN_103, StoryFlags.GENERATOR_CLUE_READ]
+		and trigger.blocking_flags == [StoryFlags.SOUND_ABOVE_HEARD] and trigger.set_flags == [StoryFlags.SOUND_ABOVE_HEARD]
+		and lo.x < 0.01 and hi.x > 2.99 and lo.z < -1.59 and hi.z > -0.01 and absf(lo.y - 3.0) < 0.01,
+		"Scene 5 listens on the whole 1st-floor landing, once he has come to in 103 and read the circular")
+	var scene5 := _level.get_node("Scene5") as Scene5Sequence
+	var source := _level.get_node("Building/Story/SoundAbove") as Node3D
+	var said := (scene5.lines_heard + scene5.lines_moving_on).map(func(l: DialogueLine) -> String: return l.text)
+	check(scene5.source == source and source.global_position.y > 6.0 and source.global_position.y < 6.5
+		and scene5.creak_sound != null and scene5.step_sound != null
+		and said == ["What was that?", "Must be someone on the second floor...", "Whatever. I need to find that generator."],
+		"the creak and the footstep come from the 2nd floor; he says the script's Scene 5 lines", ", ".join(said))
 
 ## The chase (owner, 3 Dec 2026; levels/part1/chase.gd): five almirahs in the
 ## basement by the generator room, against its walls, each a hiding place; the
@@ -2256,7 +2422,7 @@ func _test_street_windows() -> void:
 		var bay := "%d:%d" % [n, k]
 		var where := "storey %d, x %.2f" % [n, p.x]
 		var has_curtain := curtains.any(func(c: Node3D) -> bool: return c.global_position.distance_to(p) < 0.01)
-		var wants_curtain := bay not in ROOMS and bay not in LIT
+		var wants_curtain := (bay not in ROOMS and bay not in LIT) or bay == "3:3"     # 307: owner, 4 Dec 2026
 		curtained += 1 if has_curtain else 0
 		if has_curtain != wants_curtain:
 			curtain_wrong.append("%s: curtain %s" % [where, "where none belongs" if has_curtain else "missing"])
@@ -2272,9 +2438,10 @@ func _test_street_windows() -> void:
 					open_shell.append("%s looks out to %s" % [where, hit.snapped(Vector3.ONE * 0.01)])
 	check(open_shell.is_empty(), "every street window looks into a closed room: its own flat, floor to ceiling",
 		"; ".join(open_shell.slice(0, 4)))
-	check(curtain_wrong.is_empty() and curtained == 22,
-		"the windows of the 11 flats nobody enters have curtains drawn (%d); none in the lobby, the flats the player enters or the lit ones"
+	check(curtain_wrong.is_empty() and curtained == 24,
+		"the windows of the 11 flats nobody enters and 307's bedroom have curtains drawn (%d); none in the lobby, the other flats the player enters or the lit ones"
 		% curtained, "; ".join(curtain_wrong.slice(0, 4)))
+	_test_307_window()
 
 
 ## The basement hall runs under the back yard, past the north side of the

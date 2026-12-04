@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/windows/Curtain_Closed_Cream.glb" id="1_model"]
+[ext_resource type="Material" path="res://props/decor/curtain_cream_backlit.tres" id="2_cloth"]
+
+[node name="CurtainBacklit" instance=ExtResource("1_model")]
+metadata/_doc = "A drawn cream curtain (windows kit Curtain_Closed_Cream) that a lamp in the room shows through: its cloth is seen from both sides (a room the player enters, the street) and lets light through (backlight). Owner, 4 Dec 2026: 307's bedroom windows. Visual only, like every curtain."
+
+[node name="Curtain_Closed_Cream_Detail" parent="." index="0"]
+surface_material_override/0 = ExtResource("2_cloth")

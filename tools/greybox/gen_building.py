@@ -615,10 +615,13 @@ F307_FLOOR, F307_CEILING = 9.0, 11.8
 FURNITURE_307 = [
     # Bedroom. The iron cot along the east wall, head (its +Z after yaw pi)
     # to the street wall; nightstand at its head under the east window.
-    ("Bed", "Bed_IronCot", (26.53, F307_FLOOR, 7.12), math.pi),
+    # (4 Dec 2026: the cot and the chair stand a few cm further from the
+    # street wall than before, clear of the curtains now drawn across its
+    # windows; see "Street windows".)
+    ("Bed", "Bed_IronCot", (26.53, F307_FLOOR, 7.04), math.pi),
     ("Nightstand", "Nightstand_Painted", (25.79, F307_FLOOR, 7.86), math.pi),
     ("Cabinet", "Cabinet_Painted", (21.385, F307_FLOOR, 6.55), math.pi / 2),
-    ("BedroomChair", "Chair_Monobloc", (22.55, F307_FLOOR, 7.72), math.pi + 0.35),
+    ("BedroomChair", "Chair_Monobloc", (22.55, F307_FLOOR, 7.62), math.pi + 0.35),
     ("BedroomFan", "Fan_Ceiling", (24.0, F307_CEILING, 6.3), 0.0),
     # Front room. A small table against the party wall with the haunted TV
     # on it (Props/TV, below), a chair facing it, a bench along the east wall
@@ -1114,6 +1117,8 @@ WINDOW = ext_id("PackedScene", "res://assets/models/windows/Window_Grilled.glb")
 FABRICS = ("Maroon", "Floral", "Blue", "Cream")
 CURTAINS = {(parted, f): ext_id("PackedScene", f"res://assets/models/windows/Curtain_{'Parted' if parted else 'Closed'}_{f}.glb")
             for parted in (False, True) for f in FABRICS}
+CURTAIN_307 = ext_id("PackedScene", "res://props/decor/curtain_backlit.tscn")
+FLAT_307_BAY = (3, 3)                       # storey, bay: x 21..27
 tail.append('[node name="Windows" type="Node3D" parent="."]\n')
 for i, (n, k, cx, sill) in enumerate(street_windows):
     where = f"{n}_{round(cx * 100):04d}"
@@ -1123,6 +1128,13 @@ for i, (n, k, cx, sill) in enumerate(street_windows):
         fabric = FABRICS[(3 * n + 5 * k) % len(FABRICS)]
         parted = (n + 2 * k + i) % 4 == 1
         tail.append("\n".join([f'[node name="Curtain{where}" parent="Windows" instance=ExtResource("{CURTAINS[(parted, fabric)]}")]',
+                               pos, ""]))
+    elif (n, k) == FLAT_307_BAY:
+        # 307's bedroom (owner, 4 Dec 2026, Phase 2: "replace the 307 glowing
+        # stand-in with a real curtain lit through the fabric"): closed cream
+        # curtains on both its windows, seen from the room and from the
+        # street, which its lamp (Flat307Lamp) shows through.
+        tail.append("\n".join([f'[node name="Curtain{where}" parent="Windows" instance=ExtResource("{CURTAIN_307}")]',
                                pos, ""]))
 
 # Painted signs: flat numbers over the doors, floor numbers by the lift, the
@@ -1156,7 +1168,8 @@ for i, (text, (x, y, z), yaw, size) in enumerate(labels):
 # In the story as built the power is cut before the player leaves the ground
 # floor, so above it the fittings are what shows, by torch; what the lamps do
 # shows only while the building has power. building_test checks all of it
-# against its own copy of the table (_test_building_lights).
+# against its own copy of the table (_test_building_lights). The mains lamps
+# never turn red (owner, 4 Dec 2026): only the emergency lamps below do.
 CEIL = STOREY - SLAB   # ceiling height above a floor
 TUBE_LIGHT = (0.88, 1.0, 0.86)      # old tubes: a greenish white
 BULB_LIGHT = (1.0, 0.82, 0.58)      # a bulb behind opal glass
@@ -1210,8 +1223,49 @@ for name, (x, y, z), yaw, rng, energy, state, n in light_specs:
         "distance_fade_enabled = true", "distance_fade_begin = 22.0", "distance_fade_shadow = 12.0",
         "distance_fade_length = 6.0",
         f"omni_range = {rng}", f'script = ExtResource("{LIGHT}")',
-        f"flicker = {'true' if state == 'flicker' else 'false'}", 'red_flag = &"lights_red"',
+        f"flicker = {'true' if state == 'flicker' else 'false'}",
         f'lit_mesh = NodePath("../../Fixtures/{name}/{FITTINGS[fitting][0]}")', ""]))
+
+# Battery emergency lamps (owner, 4 Dec 2026, Phase 2: "battery emergency
+# light fittings" and "restrict the red event to the emergency lights, not all
+# 18 mains lamps"; docs/part1_revised_design_2026-12-04.md, section 7). The
+# common wall-mounted twin-spot kind (props/lights/emergency_light.tscn), on
+# the way from the ground floor's corridor down to the basement: they come on,
+# weak and cool, when the mains goes; some batteries are flat. When he takes
+# the guard's keys (lights_red) every one of them turns red, the flat ones
+# too, which wiring cannot do; the mains lamps stay dark. The red runs from
+# the far end of the ground-floor corridor, where she comes from, toward him
+# and on down (red_delay), and is all through before she starts to run
+# (Scene6Sequence: 0.7 s). The upper floors have none: there the torch is all.
+# Each hangs on a wall with its box's middle 2.45 m above the floor (out of
+# reach, under the 2.8 m ceilings). building_test checks this table.
+#   name, wall point (x, y, z), the way it faces (yaw), flat battery, red delay
+EMERGENCY = ext_id("PackedScene", "res://props/lights/emergency_light.tscn")
+EMERGENCY_UP = 2.45
+EMERGENCY_LAMPS = [
+    ("CorridorEnd", (END_X, EMERGENCY_UP, -0.8), -math.pi / 2, True, 0.0),       # over the end window, facing west
+    ("Lobby", (9.0, EMERGENCY_UP, 6.2), -math.pi / 2, False, 0.3),             # the lobby's east wall, by the desk
+    ("StairHead", (4.2, EMERGENCY_UP, CORR_N), 0.0, False, 0.4),               # the corridor's north wall by the stairs down
+    ("BasementLanding", (1.5, EMERGENCY_UP - STOREY, 0.0), math.pi, True, 0.5),  # the landing's south wall
+    ("BasementHall", (12.0, EMERGENCY_UP - STOREY, -6.0), 0.0, False, 0.6),     # the hall's north wall, by the almirahs
+]
+tail.append('[node name="Emergency" type="Node3D" parent="."]\n')
+for name, (x, y, z), yaw, flat, delay in EMERGENCY_LAMPS:
+    tail.append("\n".join([
+        f'[node name="{name}" parent="Emergency" instance=ExtResource("{EMERGENCY}")]',
+        f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)", "",
+        f'[node name="Light" parent="Emergency/{name}" index="2"]',
+        f"dead = {'true' if flat else 'false'}", f"red_delay = {delay}", ""]))
+
+# 307's bedroom lamp (owner, 4 Dec 2026, Phase 2; see "Street windows" for its
+# curtains): a bulb behind an opal dome on the ceiling, between the bedroom's
+# doorway side and the fan. levels/part1/part1.tscn's MayaWindowLights/Flat307
+# is its light: lit with the mains on arrival, and again, by itself, once the
+# compound gate has slammed (the script's Scene 7: "Every window is dark
+# except apartment 307. A warm light glows behind its curtains").
+FLAT_307_LAMP = (24.0, 3 * STOREY + CEIL, 5.2)
+tail.append("\n".join([f'[node name="Flat307Lamp" parent="." instance=ExtResource("{DOME}")]',
+                       f"position = {v3(FLAT_307_LAMP[0], FLAT_307_LAMP[1] - TUBE_GAP, FLAT_307_LAMP[2])}", ""]))
 
 # --- Inside the optional flats ------------------------------------------------------
 # What stands in the rooms the player may walk into (owner, 2 Dec 2026;
@@ -1821,6 +1875,17 @@ trigger("StairsGhost", ((LANE_A[0] + LANE_A[1]) / 2, MID_LANDING_1 + 1.0, (MID_Z
     'required_flags = Array[StringName]([&"blood_trail_revealed"])',
     'blocking_flags = Array[StringName]([&"ghost_pounced"])',
     'set_flags = Array[StringName]([&"ghost_pounced"])'])
+# Owner, 4 Dec 2026, Phase 2 ("Scene 5: a subtle optional sound from the floor
+# above"; docs/part1_revised_design_2026-12-04.md, section 1): back on the 1st
+# floor's landing after 103, on his way down to the basement, a creak and a
+# heavy footstep come from the floor above (levels/part1/scene5_sequence.gd).
+# The box takes the whole landing (x 0..3, z 0..-1.6), so he crosses it on any
+# way down; until he has come to in 103 and read the circular it does nothing
+# (the circular read on the way up is not enough).
+trigger("SoundAbove", (CORE_X1 / 2, STOREY + 1.2, LANDING_Z / 2), (CORE_X1, 2.4, -LANDING_Z), [
+    'required_flags = Array[StringName]([&"woke_in_103", &"generator_clue_read"])',
+    'blocking_flags = Array[StringName]([&"sound_above_heard"])',
+    'set_flags = Array[StringName]([&"sound_above_heard"])'])
 # Owner, 3 Dec 2026: from the basement he goes back to the security desk and
 # finds the guard dead in his chair (levels/part1/scene6_sequence.gd). The body
 # is there once he has read the note on the generator-room door (the GuardBody
@@ -1833,6 +1898,20 @@ tail.append("\n".join([
     'reveal_flag = &"key_note_read"', "",
     f'[node name="DeadGuard" parent="GuardBody" instance=ExtResource("{GUARD}")]',
     f"position = {v3(chair_x, 0.0, chair_z)}", f"rotation = Vector3(0, {chair_yaw:.6f}, 0)", ""]))
+# Owner, 4 Dec 2026 (Phase 2): once the gate has slammed it is held by a heavy
+# chain and a padlock that were not there when he came in (tools/blender/
+# build_props_kit.py gate_chain; docs/part1_revised_design_2026-12-04.md,
+# section 5): wound round the neck of the gate's lever on the yard side,
+# pulled round the jamb's corner and padlocked to an eye bolt in the wall,
+# 15 cm past the opening (x 3..4), level with the lever. [Who put it there:
+# OPEN.] building_test checks where it sits.
+GATE_CHAIN = ext_id("PackedScene", "res://assets/models/props/Gate_Chain.glb")
+GATE_CHAIN_AT = (4.15, 0.95, 14.0)            # the eye bolt's plate on the wall's yard face
+tail.append("\n".join([
+    '[node name="GateChain" type="Node3D" parent="."]', f'script = ExtResource("{REVEAL}")',
+    'reveal_flag = &"gate_locked"', "",
+    f'[node name="Chain" parent="GateChain" instance=ExtResource("{GATE_CHAIN}")]',
+    f"position = {v3(*GATE_CHAIN_AT)}", f"rotation = Vector3(0, {math.pi:.6f}, 0)", ""]))
 trigger("GuardFound", (chair_x, 1.2, chair_z), (4.4, 2.4, 4.4), [
     'required_flags = Array[StringName]([&"key_note_read"])',
     'blocking_flags = Array[StringName]([&"guard_found"])',
@@ -1918,7 +1997,10 @@ for name, (x, y, z), yaw in (("GhostChaseStart", (24.5, 0.0, -0.8), math.pi / 2)
 
 for name, (x, y, z), yaw in (("GhostStart", ((LANE_A[0] + LANE_A[1]) / 2, STOREY, -1.25), 0.0),
                              ("GhostWatch", ((LANE_A[0] + LANE_A[1]) / 2, MID_LANDING_1, MID_Z0 - 0.55), math.pi),
-                             ("WakeIn103", (13.3, STOREY, 5.6), 0.0)):
+                             ("WakeIn103", (13.3, STOREY, 5.6), 0.0),
+                             # Scene 5: where the creak and the footstep come from, on the floor above
+                             # the 1st floor's landing (the 2nd floor's corridor, by its landing).
+                             ("SoundAbove", (3.6, 2 * STOREY + 0.1, -0.8), 0.0)):
     tail.append("\n".join([f'[node name="{name}" type="Marker3D" parent="Story"]', f"position = {v3(x, y, z)}",
                            f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
 

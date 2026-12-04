@@ -137,6 +137,24 @@ func _test_street_dogs() -> void:
 	var gap := Vector2(lone.global_position.x - _player.global_position.x, lone.global_position.z - _player.global_position.z).length()
 	check(lone.barks_done > lone_barks or gap > 2.5,
 		"walk up to a dog and it barks at you or backs off (%d barks, %.1f m away)" % [lone.barks_done - lone_barks, gap])
+	# Turning on the spot swings the whole body round: a dog turning to bark at
+	# something past the dog beside it must not swing into it (the roaming
+	# check above caught one doing so, -0.22 m, on 4 Dec 2026).
+	var a := dogs.filter(func(d: StreetDog) -> bool: return d.buddy != null)[0] as StreetDog
+	var b := a.buddy
+	var mid := a.roam_area.get_center()
+	a.global_position = Vector3(mid.x, a.global_position.y, mid.z)
+	a.rotation.y = 0.0
+	b.global_position = a.global_position + Vector3(0.36, 0.0, 0.0)  # side by side, 6 cm apart
+	b.rotation.y = 0.0
+	a.call(&"_rest", 60.0)
+	b.call(&"_rest", 60.0)
+	a.bark_at(a.global_position + Vector3(4.0, 0.0, 0.0), 2)        # past b, to the east
+	var tightest := INF
+	for i in 60:
+		await frames(1)
+		tightest = minf(tightest, a.body_gap(b))
+	check(tightest > -0.01, "a dog turning on the spot to bark past another doesn't swing into it (closest %.2f m)" % tightest)
 
 
 ## Every sign in the street is painted lettering, as bright as the lamp or torch
@@ -569,13 +587,25 @@ func _test_maya_windows() -> void:
 	# albedo whatever its emission is: the curtains were as bright after the
 	# power cut as before it (found in renders, 2 Dec 2026). The glow has to
 	# come from the emission alone, over a dark cloth.
+	# (307's is a real curtain now, lit through by a lamp on its bedroom
+	# ceiling: owner, 4 Dec 2026. Its lit_mesh is that lamp's glass.)
 	var still_bright: PackedStringArray = []
 	for light: PoweredLight in lights:
+		if light.name == &"Flat307":
+			continue
 		var cloth := light.lit_mesh.material_override as StandardMaterial3D
 		if cloth.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or cloth.albedo_color.get_luminance() > 0.15:
 			still_bright.append(String(light.name))
 	check(still_bright.is_empty(), "a curtain without power has nothing bright left to show (dark cloth, lit only by its glow)",
 		", ".join(still_bright))
+	# Scene 7: once the gate has slammed, only 307 is lit again, the power still out.
+	var flat_307 := _level.get_node("MayaWindowLights/Flat307") as PoweredLight
+	GameState.set_flag(StoryFlags.GATE_LOCKED)
+	check(flat_307.is_powered and flat_307.visible and (flat_307.lit_mesh.material_override as StandardMaterial3D).emission_energy_multiplier > 0.5
+		and lights.all(func(l: Node) -> bool: return l == flat_307 or not (l as PoweredLight).is_powered),
+		"once the gate has slammed, 307's window alone is lit again, the power still out")
+	GameState.set_flag(StoryFlags.GATE_LOCKED, false)
+	check(not flat_307.is_powered, "(and dark again when the flag is taken back)")
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:

@@ -13,9 +13,13 @@ extends Node
 ##      StairsGhost sets ghost_pounced), Maya's ghost rushes up the flight at
 ##      him. He faints: black.
 ##   6. He comes to on the floor of flat 103 (woke_in_103), dizzy, and gets up
-##      slowly as it clears ("Find clues in room 103"). A
-##      residents' circular there says the generator is in the basement
-##      (generator_clue_read once he has looked at it).
+##      slowly as it clears. A residents' circular there says the generator is
+##      in the basement (generator_clue_read whenever he looks at it). 103
+##      stands open from the start, so he may have read it on the way up: that
+##      read plays no line and leaves the objective alone. Owner, 4 Dec 2026:
+##      on coming to, read already: one recall line, "Go down to the
+##      basement". Not yet: "Find clues in room 103", and reading it then says
+##      "Of course. Basement." The objective moves on either way; no line twice.
 ## Lines marked DRAFT in levels/part1/part1.tscn are not in the script: they
 ## wait for the owner's dialogue review. Sounds are placeholders.
 
@@ -51,6 +55,8 @@ const LOCK := &"scene4"
 @export var lines_after_lift: Array[DialogueLine] = []
 @export var lines_waking: Array[DialogueLine] = []
 @export var lines_after_notice: Array[DialogueLine] = []
+## On coming to in 103, if he read the circular on the way up.
+@export var lines_recall: Array[DialogueLine] = []
 
 @export_group("Timing")
 @export var turn_seconds: float = 0.7
@@ -165,15 +171,27 @@ func _on_ghost_reached() -> void:
 	await player.get_up(wake_seconds)
 	player.set_dizzy(0.0, 3.0)
 	player.unlock_input(LOCK)
-	GameState.set_objective("Find clues in room 103")
+	if GameState.has_flag(StoryFlags.GENERATOR_CLUE_READ):    # read on the way up: he remembers it
+		_to_the_basement(lines_recall)
+	else:
+		GameState.set_objective("Find clues in room 103")
 
 
-## 6: the circular, looked at and put back.
+## 6: the circular, looked at and put back. The first read is remembered.
+## Before he comes to in 103 that is all: he is racing to the scream. After,
+## it sends him down. (He cannot read it while he lies there: his input is
+## locked, and with it the interactor.)
 func _on_inspect_ended(item: ItemData) -> void:
-	if item and item.id == notice_item_id and not GameState.has_flag(StoryFlags.GENERATOR_CLUE_READ):
-		GameState.set_flag(StoryFlags.GENERATOR_CLUE_READ)
-		Voice.play(lines_after_notice)
-		GameState.set_objective("Go down to the basement")
+	if not item or item.id != notice_item_id or GameState.has_flag(StoryFlags.GENERATOR_CLUE_READ):
+		return
+	GameState.set_flag(StoryFlags.GENERATOR_CLUE_READ)
+	if GameState.has_flag(StoryFlags.WOKE_IN_103):
+		_to_the_basement(lines_after_notice)
+
+
+func _to_the_basement(lines: Array[DialogueLine]) -> void:
+	Voice.play(lines)
+	GameState.set_objective("Go down to the basement")
 
 
 func _door_centre() -> Vector3:

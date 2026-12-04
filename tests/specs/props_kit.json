@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for every props kit piece, written from real-world sizes, NOT generated from the assets: a generic smartphone (75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump); a 100-125 cc commuter motorcycle (1.98 long to the front tyre and the rear plate, bar ends 0.72 apart, mirrors 1.06 high); a 110 cc scooter (1.76 x 0.70, mirrors 1.15 high); a CNG auto-rickshaw (bumper to hood back 2.62, hood 1.30 wide and 1.75 high); a neem tree (trunk r 0.24, canopy ~5.2 m across, 6.5 m tall: organic, so a 15 cm tolerance); a 9 m concrete pole with a 1.7 m crossarm, and the same pole with a streetlight bracket reaching 1.95 m over the road and a coil of spare cable (0.58 m across) on its back; a wall streetlight bracket reaching 1.5 m out; a sodium lamp head 0.56 x 0.24; a 1000 L rooftop tank on a 1.2 m platform.; a two-burner LPG stove (60 x 30 cm body, knobs 2 cm proud of the front, gas inlet 3 cm out of the back, pan supports 11.2 cm up); a 10 inch sliding door bolt with a 55 mm padlock, right- and left-handed (plate 24.5 x 5 cm, rod thrown 6 cm past it, padlock 4.05 cm proud and 12.3 cm below the rod); a 15 litre plastic bucket, red and blue (30 cm across the rim, 29 cm high, the handle's lugs 1.2 cm proud of the rim on either side); a dome ceiling lamp (brass ring 26 cm across, the opal glass 8.5 cm below the ceiling at its lowest). Each builder's docstring names the parts that set its bounds. Blender axes (X length, Y width, Z up), metres. Pivot: centre of the footprint on the ground (wall bracket: centre of its wall plate's back; door bolt: on the door's surface, under the rod; dome lamp: centre of its back, on the ceiling, so it reaches down to Z -0.085). Hand-held, overhead and rooftop props never collide (collision NONE); parked vehicles collide as their exact bounding box (COLONLY); poles collide as their mesh (COL), the lit pole's fittings are an overhead/pole-hugging _Detail. The stove collides as its bounding box (a pot stands on its pan supports); the door bolt sits inside the door's recess and is a visual-only _Detail, like the door handle. The plastic buckets are round, so they collide as their convex hull: a bounding box would stand 6 cm proud of them at its corners. The parked car is the urban kit's (tests/specs/urban_kit.json).",
+	"_comment": "Expected values for every props kit piece, written from real-world sizes, NOT generated from the assets: a generic smartphone (75 x 160 x 8 mm body, screen 3.5 mm inset and 1.2 mm proud, 1.5 mm camera bump); a 100-125 cc commuter motorcycle (1.98 long to the front tyre and the rear plate, bar ends 0.72 apart, mirrors 1.06 high); a 110 cc scooter (1.76 x 0.70, mirrors 1.15 high); a CNG auto-rickshaw (bumper to hood back 2.62, hood 1.30 wide and 1.75 high); a neem tree (trunk r 0.24, canopy ~5.2 m across, 6.5 m tall: organic, so a 15 cm tolerance); a 9 m concrete pole with a 1.7 m crossarm, and the same pole with a streetlight bracket reaching 1.95 m over the road and a coil of spare cable (0.58 m across) on its back; a wall streetlight bracket reaching 1.5 m out; a sodium lamp head 0.56 x 0.24; a 1000 L rooftop tank on a 1.2 m platform.; a two-burner LPG stove (60 x 30 cm body, knobs 2 cm proud of the front, gas inlet 3 cm out of the back, pan supports 11.2 cm up); a 10 inch sliding door bolt with a 55 mm padlock, right- and left-handed (plate 24.5 x 5 cm, rod thrown 6 cm past it, padlock 4.05 cm proud and 12.3 cm below the rod); a 15 litre plastic bucket, red and blue (30 cm across the rim, 29 cm high, the handle's lugs 1.2 cm proud of the rim on either side); a dome ceiling lamp (brass ring 26 cm across, the opal glass 8.5 cm below the ceiling at its lowest). Each builder's docstring names the parts that set its bounds. Blender axes (X length, Y width, Z up), metres. Pivot: centre of the footprint on the ground (wall bracket: centre of its wall plate's back; door bolt: on the door's surface, under the rod; dome lamp: centre of its back, on the ceiling, so it reaches down to Z -0.085). Hand-held, overhead and rooftop props never collide (collision NONE); parked vehicles collide as their exact bounding box (COLONLY); poles collide as their mesh (COL), the lit pole's fittings are an overhead/pole-hugging _Detail. The stove collides as its bounding box (a pot stands on its pan supports); the door bolt sits inside the door's recess and is a visual-only _Detail, like the door handle. The plastic buckets are round, so they collide as their convex hull: a bounding box would stand 6 cm proud of them at its corners. The parked car is the urban kit's (tests/specs/urban_kit.json). A battery twin-spot emergency lamp (box 32 x 7.5 x 12 cm, two lamp heads 6.8 cm across tilted 35 degrees down: the lenses' rims 9.06 cm out from the wall, the heads' backs 15.3 cm above the box's middle). The chain and padlock on the compound gate (7 mm steel chain, links 22 mm inside, a loop round the lever's neck 27 cm along the wall from the eye bolt, a 60 x 25 x 52 mm padlock): its links are sampled along their path, so its bounds are the built ones, checked against the parts that set them (build_props_kit.gate_chain). Both are visual only (collision NONE): the lamp hangs above head height, the chain is door hardware.",
 	"blend": "art_source/blender/props/props_kit.blend",
 	"glb_dir": "res://assets/models/props",
 	"material_library": "assets/materials/kit",
@@ -400,6 +400,33 @@
 			],
 			"max_tris": 1500
 		},
+		"Lamp_Emergency": {
+			"objects": [
+				"Lamp_Emergency",
+				"Lamp_Emergency_Glass"
+			],
+			"bounds": [
+				[
+					-0.16,
+					-0.09062,
+					-0.06
+				],
+				[
+					0.16,
+					0.0,
+					0.15285
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"lamp_enamel_white",
+				"vehicle_black_matte",
+				"lamp_housing_grey",
+				"lamp_indicator_amber",
+				"lamp_off_glass"
+			],
+			"max_tris": 800
+		},
 		"Necklace_Heart": {
 			"objects": [
 				"Necklace_Heart"
@@ -467,6 +494,32 @@
 				"lamp_off_glass"
 			],
 			"max_tris": 1000
+		},
+		"Gate_Chain": {
+			"objects": [
+				"Gate_Chain_Detail"
+			],
+			"bounds": [
+				[
+					-0.03,
+					-0.0655,
+					-0.084
+				],
+				[
+					0.30794,
+					0.05698,
+					0.06818
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"steel_stainless",
+				"iron_painted_rusty",
+				"chrome",
+				"brass_worn",
+				"vehicle_black_matte"
+			],
+			"max_tris": 6000
 		}
 	}
 }

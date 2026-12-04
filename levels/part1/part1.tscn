@@ -32,6 +32,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_3.wav" id="29_step3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_4.wav" id="30_step4"]
 [ext_resource type="Script" path="res://levels/part1/chase.gd" id="31_chase"]
+[ext_resource type="Script" path="res://levels/part1/scene5_sequence.gd" id="32_scene5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/creak_above.wav" id="33_creak"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="34_heavy_step"]
 
 [sub_resource type="Resource" id="Line_s4_blood_0"]
 script = ExtResource("8_line")
@@ -95,6 +98,32 @@ text = "Of course. Basement."
 duration = 2
 delay_before = 0.5
 metadata/source = "Part I script, Scene 4"
+
+[sub_resource type="Resource" id="Line_s4_recall_0"]
+script = ExtResource("8_line")
+text = "The circular... the generator's in the basement."
+duration = 2.8
+delay_before = 0.6
+metadata/draft = "Not in the script (owner, 4 Dec 2026, Phase 1): only if he read 103's circular on the way up, before 307. For the dialogue review"
+
+[sub_resource type="Resource" id="Line_s5_0"]
+script = ExtResource("8_line")
+text = "What was that?"
+duration = 1.8
+metadata/source = "Part I script, Scene 5"
+
+[sub_resource type="Resource" id="Line_s5_1"]
+script = ExtResource("8_line")
+text = "Must be someone on the second floor..."
+duration = 2.6
+delay_before = 0.8
+metadata/source = "Part I script, Scene 5"
+
+[sub_resource type="Resource" id="Line_s5_2"]
+script = ExtResource("8_line")
+text = "Whatever. I need to find that generator."
+duration = 2.6
+metadata/source = "Part I script, Scene 5"
 
 [sub_resource type="Resource" id="Line_s6_note_0"]
 script = ExtResource("8_line")
@@ -206,9 +235,6 @@ size = Vector2(4.2, 1.2)
 
 [sub_resource type="QuadMesh" id="Curtain_Flat201"]
 size = Vector2(5.7, 1.2)
-
-[sub_resource type="QuadMesh" id="Curtain_Flat307"]
-size = Vector2(4.2, 1.2)
 
 [sub_resource type="QuadMesh" id="Curtain_Flat405"]
 size = Vector2(4.2, 1.2)
@@ -347,7 +373,17 @@ lines_after_blood = Array[ExtResource("8_line")]([SubResource("Line_s4_blood_0")
 lines_after_lift = Array[ExtResource("8_line")]([SubResource("Line_s4_lift_0")])
 lines_waking = Array[ExtResource("8_line")]([SubResource("Line_s4_wake_0"), SubResource("Line_s4_wake_1"), SubResource("Line_s4_wake_2"), SubResource("Line_s4_wake_3")])
 lines_after_notice = Array[ExtResource("8_line")]([SubResource("Line_s4_notice_0")])
+lines_recall = Array[ExtResource("8_line")]([SubResource("Line_s4_recall_0")])
 metadata/_doc = "Owner, 3 Dec 2026: 307 door slams, he turns gasping, blood, the dead lift, Maya's ghost on the stairs, he comes to in 103 (levels/part1/scene4_sequence.gd). Lines with metadata/draft are not in the script."
+
+[node name="Scene5" type="Node" parent="." node_paths=PackedStringArray("source")]
+script = ExtResource("32_scene5")
+source = NodePath("../Building/Story/SoundAbove")
+creak_sound = ExtResource("33_creak")
+step_sound = ExtResource("34_heavy_step")
+lines_heard = Array[ExtResource("8_line")]([SubResource("Line_s5_0"), SubResource("Line_s5_1")])
+lines_moving_on = Array[ExtResource("8_line")]([SubResource("Line_s5_2")])
+metadata/_doc = "Owner, 4 Dec 2026 (Phase 2): Scene 5, a creak and a heavy footstep from the floor above as he leaves the 1st floor after 103; the script's Scene 5 lines; no laugh, no figure (levels/part1/scene5_sequence.gd)."
 
 [node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "basement_door", "almirahs")]
 script = ExtResource("31_chase")
@@ -413,20 +449,18 @@ cast_shadow = 0
 mesh = SubResource("Curtain_Flat201")
 material_override = SubResource("CurtainGlow")
 
-[node name="Flat307" type="OmniLight3D" parent="MayaWindowLights" node_paths=PackedStringArray("lit_mesh")]
-position = Vector3(24, 11.2, 5.2)
+[node name="Flat307" type="OmniLight3D" parent="MayaWindowLights" node_paths=PackedStringArray("lit_mesh", "glow_through")]
+position = Vector3(24, 11.62, 5.2)
 light_color = Color(1, 0.78, 0.5, 1)
 light_energy = 1.8
 shadow_enabled = true
 omni_range = 6.0
 script = ExtResource("14_powered")
-lit_mesh = NodePath("../Flat307Curtains")
-
-[node name="Flat307Curtains" type="MeshInstance3D" parent="MayaWindowLights"]
-position = Vector3(24, 10.5, 8.18)
-cast_shadow = 0
-mesh = SubResource("Curtain_Flat307")
-material_override = SubResource("CurtainGlow")
+lit_mesh = NodePath("../../Building/Flat307Lamp/Lamp_Dome_Glass")
+lit_flag = &"gate_locked"
+glow_through = [NodePath("../../Building/Windows/Curtain3_2250/Curtain_Closed_Cream_Detail"), NodePath("../../Building/Windows/Curtain3_2550/Curtain_Closed_Cream_Detail")]
+glow_through_energy = 1.0
+metadata/_doc = "307's bedroom lamp (Building/Flat307Lamp), seen through its drawn curtains (Building/Windows/Curtain3_*; props/decor/curtain_backlit.tscn): lit with the mains on arrival, and again by itself once the compound gate slams (gate_locked; script Scene 7). Owner, 4 Dec 2026."
 
 [node name="Flat405" type="OmniLight3D" parent="MayaWindowLights" node_paths=PackedStringArray("lit_mesh")]
 position = Vector3(18, 14.2, 5.2)

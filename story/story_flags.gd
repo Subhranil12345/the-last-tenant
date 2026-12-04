@@ -32,8 +32,14 @@ const LIFT_DEAD_SEEN := &"lift_dead_seen"
 const GHOST_POUNCED := &"ghost_pounced"
 ## He comes to on the floor of flat 103.
 const WOKE_IN_103 := &"woke_in_103"
-## He has read the circular in 103: the generator is in the basement.
+## He has read the circular in 103: the generator is in the basement. 103
+## stands open from the start, so this can come on the way up, before 307; it
+## sends him to the basement only once he has come to in 103 (owner, 4 Dec
+## 2026; Scene4Sequence).
 const GENERATOR_CLUE_READ := &"generator_clue_read"
+## Scene 5: on the 1st floor's landing after 103, a creak and a heavy footstep
+## from the floor above (owner, 4 Dec 2026; Scene5Sequence).
+const SOUND_ABOVE_HEARD := &"sound_above_heard"
 ## He has tried the generator-room door in the basement: locked (Scene 6).
 const GENERATOR_DOOR_TRIED := &"generator_door_tried"
 ## He has read the sticky note on that door: the key is with the security

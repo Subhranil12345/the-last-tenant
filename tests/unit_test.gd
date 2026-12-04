@@ -382,7 +382,101 @@ func _story_tests() -> void:
 	GameState.set_objective("A")
 	GameState.set_objective("B")
 	check(objectives == ["", "A", "B"], "objectives update in order, without duplicates (%s)" % [objectives])
-	skip("optional encounters don't block progression", "Scene 5 optional scare not built yet")
+	await _optional_encounter_tests()
+
+
+## Scene 5's sound from the floor above (owner, 4 Dec 2026: "a subtle optional
+## sound"): it never takes control away or changes the objective, its lines
+## come in order (the last one not once he is at the generator door), and
+## nothing in the building waits for it.
+func _optional_encounter_tests() -> void:
+	await _fresh_level()
+	var run := await _run_scene5(false)
+	check(run.heard == ["heard", "moving on"]
+		and run.sounds == ["creak_above.wav -4", "footstep_heavy.wav 0", "footstep_heavy.wav -12"],
+		"the optional sound above: creak, step, his lines in order, the faint step (%s, %s)" % [run.heard, run.sounds])
+	check(run.from_source, "the sounds come from the source above him, not from the player")
+	check(not run.locked and run.moved > 0.3,
+		"it never takes control away: he walks on through it (%.2f m)" % run.moved)
+	check(run.objective == "Go down to the basement" and run.flags == [StoryFlags.SOUND_ABOVE_HEARD],
+		"it changes no objective and sets no other flag (%s, %s)" % [run.objective, run.flags])
+
+	await _fresh_level()
+	run = await _run_scene5(true)
+	check(run.heard == ["heard"], "once he has reached the generator door it does not send him on to it (%s)" % [run.heard])
+
+	var building := (load("res://levels/building/building_greybox.tscn") as PackedScene).instantiate()
+	var waits_on: Array[String] = []
+	var sound_above: StoryTrigger = null
+	for node in building.find_children("*", "", true, false):
+		if node is StoryTrigger and StoryFlags.SOUND_ABOVE_HEARD in (node as StoryTrigger).required_flags:
+			waits_on.append(node.name)
+		if node is StoryTrigger and StoryFlags.SOUND_ABOVE_HEARD in (node as StoryTrigger).set_flags:
+			sound_above = node
+		if node is Door and (node as Door).unlock_flag == StoryFlags.SOUND_ABOVE_HEARD:
+			waits_on.append(node.name)
+		if node is FlagReveal and (node as FlagReveal).reveal_flag == StoryFlags.SOUND_ABOVE_HEARD:
+			waits_on.append(node.name)
+	check(waits_on.is_empty(), "no trigger, door or reveal in the building waits for it, so missing it blocks nothing (%s)" % [waits_on])
+	check(sound_above != null and sound_above.objective.is_empty() and not sound_above.hold_player_during_lines
+		and is_zero_approx(sound_above.hold_player_seconds),
+		"its trigger in the building holds nobody and sets no objective")
+	building.free()
+
+
+## Runs Scene5Sequence in the sandbox with the player walking. `at_door`: he
+## reaches the generator door while it plays.
+func _run_scene5(at_door: bool) -> Dictionary:
+	var source := Marker3D.new()
+	_level.add_child(source)
+	source.global_position = _player.global_position + Vector3(0.0, 3.5, 0.0)
+	var scene5 := Scene5Sequence.new()
+	scene5.source = source
+	scene5.creak_sound = load("res://assets/audio/sfx/creak_above.wav")
+	scene5.step_sound = load("res://assets/audio/sfx/footstep_heavy.wav")
+	var heard_line := DialogueLine.new()
+	heard_line.text = "heard"
+	heard_line.duration = 1.0
+	var moving_on_line := DialogueLine.new()
+	moving_on_line.text = "moving on"
+	moving_on_line.duration = 1.0
+	scene5.lines_heard = [heard_line]
+	scene5.lines_moving_on = [moving_on_line]
+	_level.add_child(scene5)
+	var audio := scene5.find_children("*", "AudioStreamPlayer3D", false, false)[0] as AudioStreamPlayer3D
+
+	var run := {heard = [], flags = [], sounds = [], from_source = true, locked = false, moved = 0.0, objective = ""}
+	var record_line := func(line: DialogueLine) -> void: run.heard.append(line.text)
+	var record_flag := func(flag: StringName, _value: bool) -> void: run.flags.append(flag)
+	Voice.line_started.connect(record_line)
+	GameState.set_objective("Go down to the basement")
+	GameState.flag_changed.connect(record_flag)
+	var start := _player.global_position
+	var timer := get_tree().create_timer(9.0)          # the whole of it, and a little more
+	GameState.set_flag(StoryFlags.SOUND_ABOVE_HEARD)
+	var walk_frames := 30
+	Input.action_press(&"move_forward")
+	while timer.time_left > 0.0:
+		await get_tree().physics_frame
+		walk_frames -= 1
+		if walk_frames == 0:
+			Input.action_release(&"move_forward")
+		run.locked = run.locked or _player.is_input_locked()
+		if audio.stream:
+			var sound := "%s %d" % [audio.stream.resource_path.get_file(), roundi(audio.volume_db)]
+			if run.sounds.is_empty() or run.sounds.back() != sound:
+				run.sounds.append(sound)
+				run.from_source = run.from_source and audio.global_position.distance_to(source.global_position) < 0.01
+		if at_door and run.heard.size() == 1 and not GameState.has_flag(StoryFlags.GENERATOR_DOOR_TRIED):
+			GameState.flag_changed.disconnect(record_flag)
+			GameState.set_flag(StoryFlags.GENERATOR_DOOR_TRIED)
+			GameState.flag_changed.connect(record_flag)
+	Input.action_release(&"move_forward")
+	run.moved = Vector2(_player.global_position.x - start.x, _player.global_position.z - start.z).length()
+	run.objective = GameState.objective
+	Voice.line_started.disconnect(record_line)
+	GameState.flag_changed.disconnect(record_flag)
+	return run
 
 
 # --- Props -------------------------------------------------------------------

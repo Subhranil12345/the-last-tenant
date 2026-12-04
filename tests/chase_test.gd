@@ -47,6 +47,7 @@ func _ready() -> void:
 	section("Caught in the open")
 	await _take_keys()
 	check(GameState.has_flag(StoryFlags.CHASE_STARTED), "the keys taken, she comes")
+	_check_red("the keys taken")
 	await _until(func() -> bool: return _scene6.deaths == 1, 40.0)
 	check(_scene6.deaths == 1, "standing still in the lobby, she catches him: he dies")
 	await _until(func() -> bool: return GameState.objective == "Take the guard's keys" and not _player.is_input_locked(), 15.0)
@@ -85,8 +86,32 @@ func _check_restart(when: String) -> void:
 		"%s: the lamps are as they were (out, with the power)" % when)
 	check(not GameState.has_flag(StoryFlags.CHASE_STARTED) and not ghost.visible and _chase.state == Chase.State.IDLE,
 		"%s: the chase is over, she is gone" % when)
-	check(_player.global_position.distance_to(_checkpoint) < 0.05 and GameState.has_flag(StoryFlags.GATE_LOCKED),
-		"%s: he is back at the guard (the gate still locked)" % when)
+	check(_player.global_position.distance_to(_checkpoint) < 0.05 and GameState.has_flag(StoryFlags.GATE_LOCKED)
+		and (_level.get_node("Building/GateChain") as FlagReveal).visible,
+		"%s: he is back at the guard (the gate still locked, its chain on)" % when)
+	var wrong: PackedStringArray = []
+	for fitting: Node in _level.get_node("Building/Emergency").get_children():
+		var light := fitting.get_node("Light") as PoweredLight
+		if light.is_red or light.visible == light.dead:
+			wrong.append("%s (%s, %s)" % [fitting.name, "red" if light.is_red else ("lit" if light.visible else "dark"),
+				"dead" if light.dead else "working"])
+	check(wrong.is_empty(), "%s: the emergency lamps are back as the power cut left them (working ones lit white, flat ones dark)" % when,
+		", ".join(wrong))
+
+
+## Owner, 4 Dec 2026: the keys taken, every emergency lamp is red within the
+## sweep (0.7 s), the flat ones too; no mains lamp is.
+func _check_red(when: String) -> void:
+	var not_red: PackedStringArray = []
+	for fitting: Node in _level.get_node("Building/Emergency").get_children():
+		var light := fitting.get_node("Light") as PoweredLight
+		if not (light.is_red and light.visible and light.light_color.g < 0.2):
+			not_red.append(String(fitting.name))
+	var mains_red := _level.get_node("Building/Lights").get_children().filter(
+		func(l: Node) -> bool: return (l as PoweredLight).is_red or (l as PoweredLight).visible)
+	check(not_red.is_empty() and mains_red.is_empty(),
+		"%s: every emergency lamp burns red, the flat ones too; the mains lamps stay dark" % when,
+		"not red: %s; mains lit: %s" % [", ".join(not_red), mains_red.map(func(l: Node) -> String: return String(l.name))])
 
 
 func _take_keys() -> void:
