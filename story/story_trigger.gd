@@ -91,6 +91,8 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _on_flag_changed(_flag: StringName, _value: bool) -> void:
+	if not monitoring:
+		return                      # switched off (fired, or not live yet): nothing can be inside
 	for body in get_overlapping_bodies():
 		if body is Player:
 			try_fire(body as Player)

@@ -5,6 +5,7 @@ extends Control
 @onready var _quit_button: Button = %QuitButton
 @onready var _sensitivity_slider: HSlider = %SensitivitySlider
 @onready var _volume_slider: HSlider = %VolumeSlider
+@onready var _voice_volume_slider: HSlider = %VoiceVolumeSlider
 @onready var _subtitles_check: CheckBox = %SubtitlesCheck
 @onready var _invert_y_check: CheckBox = %InvertYCheck
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	hide()
 	_sensitivity_slider.value = Settings.mouse_sensitivity
 	_volume_slider.value = Settings.master_volume
+	_voice_volume_slider.value = Settings.voice_volume
 	_subtitles_check.button_pressed = Settings.subtitles_enabled
 	_invert_y_check.button_pressed = Settings.invert_y
 
@@ -21,6 +23,9 @@ func _ready() -> void:
 	_sensitivity_slider.value_changed.connect(func(v: float) -> void: Settings.mouse_sensitivity = v)
 	_volume_slider.value_changed.connect(func(v: float) -> void:
 		Settings.master_volume = v
+		Settings.apply())
+	_voice_volume_slider.value_changed.connect(func(v: float) -> void:
+		Settings.voice_volume = v
 		Settings.apply())
 	_subtitles_check.toggled.connect(func(on: bool) -> void: Settings.subtitles_enabled = on)
 	_invert_y_check.toggled.connect(func(on: bool) -> void: Settings.invert_y = on)

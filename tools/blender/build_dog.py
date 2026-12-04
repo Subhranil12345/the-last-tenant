@@ -40,6 +40,7 @@ Animations (Godot loops the ones named "-loop"):
   Sit-loop    2 s   sitting up, breathing, looking about
   Play-loop   1.2 s play bow: chest down, rump up, tail going
   Bark        0.7 s one bark: head thrust, jaw open, chest braced
+  Howl        4 s   sitting, muzzle raised to the sky, jaw open, then down
 Speeds are the ground speed the cycle's paws move at: the game moves the dog
 at that speed, so nothing slides. (Godot: props/dog/street_dog.gd)
 
@@ -587,6 +588,34 @@ def animate(rig) -> dict:
         level_toes(rig, f)
     finish_action(rig, act, frames)
 
+    # Howl: sitting, the muzzle lifted to the sky, jaw a little open, ears
+    # back, the chest heaving with it, a faint tremble; then the head comes
+    # down. 4 s, played once (owner, 4 Dec 2026: "we can add dog howling
+    # sounds too with the dogs"; assets/audio/animals/dog_howl_*.wav).
+    act = new_action(rig, "Howl")
+    frames = 120
+    for f in range(frames + 1):
+        t = f / FPS
+        up = min(1.0, t / 0.5) if t < 3.3 else max(0.0, 1.0 - (t - 3.3) / 0.7)
+        up = up * up * (3 - 2 * up)
+        for leg, (kind, side) in LEGS.items():
+            name = f"IK_{kind}.{side}"
+            if kind == "Front":
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["front"])), rot=(0, 0, 0))
+            else:
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"], 0, 0))
+        key(rig, f, "Hips", loc=SIT["hips_loc"], rot=(SIT["hips_rot"], 0, 0))
+        key(rig, f, "Spine", rot=(SIT["spine"], 0, 0))
+        key(rig, f, "Chest", loc=(0, 0, 0.006 * up * sin(tau * t / 1.6)), rot=(SIT["chest"] + 5 * up, 0, 0))
+        key(rig, f, "Neck", rot=(SIT["neck"] + 38 * up, 0, 0))
+        key(rig, f, "Head", rot=(SIT["head"] + 24 * up + 1.2 * up * sin(tau * 5.6 * t), 0, 0))
+        key(rig, f, "Jaw", rot=(-9 * up, 0, 0))
+        key(rig, f, "Ear.L", rot=(-22 * up, 0, 0))
+        key(rig, f, "Ear.R", rot=(-22 * up, 0, 0))
+        tail_wag(f, t, 0, 1, lift=SIT["tail_lift"])
+        level_toes(rig, f)
+    finish_action(rig, act, frames)
+
     # Play bow: chest down on the forearms, rump up, tail going; 1.2 s.
     act = new_action(rig, "Play-loop")
     frames = 36
@@ -667,8 +696,13 @@ def preview(rig, folder: pathlib.Path) -> None:
         coat.node_tree.links.new(attr.outputs["Color"], bsdf.inputs["Base Color"])
         bsdf.inputs["Roughness"].default_value = 0.8
     views = {"side": ((2.2, 0.05, 0.45), (0, 0.05, 0.38)), "front": ((1.3, 1.6, 0.6), (0, 0.05, 0.38))}
+    only = None                                   # -- --preview-actions Howl,Sit-loop: just those
+    if "--preview-actions" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--preview-actions") + 1].split(","))
     for track in rig.animation_data.nla_tracks:
         act = track.strips[0].action
+        if only and act.name not in only:
+            continue
         rig.animation_data.action = act
         frames = int(act.frame_end)
         for k, f in enumerate(np.linspace(0, frames, 4, endpoint=False).astype(int) if frames > 4 else [0]):
@@ -747,7 +781,8 @@ def finish(mesh_obj, rig, args, vertex_colours: bool) -> None:
     for name, v in speeds.items():
         print(f"  {name}: {v:.2f} m/s")
     if "--preview" in args:
-        preview(rig, pathlib.Path(args[args.index("--preview") + 1]))
+        folder = pathlib.Path(args[args.index("--preview") + 1])
+        preview(rig, folder if folder.is_absolute() else kit.ROOT / folder)     # not the drive root
     mesh_obj.data.calc_loop_triangles()
     vs = [v.co for v in mesh_obj.data.vertices]
     print(f"  {mesh_obj.name}: {len(mesh_obj.data.loop_triangles)} tris, "

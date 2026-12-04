@@ -10,8 +10,9 @@ extends CharacterBody3D
 signal footstep(sprinting: bool)
 
 @export_group("Movement")
-## A slow, careful walk (owner: 2.2 felt too fast) and a heavy run.
-@export var walk_speed: float = 1.45
+## A careful walk (owner: 2.2 felt too fast; 1.45 then felt "very slow",
+## 4 Dec 2026: "increase the walking speed by like 10%") and a heavy run.
+@export var walk_speed: float = 1.6
 @export var sprint_speed: float = 3.3
 ## How quickly the player reaches target speed (higher = snappier).
 @export var acceleration: float = 7.0
@@ -28,10 +29,11 @@ signal footstep(sprinting: bool)
 ## Vertical bob in metres (side sway is half of it). Kept small: a big
 ## bob reads as a bouncing camera, not a person walking.
 @export var bob_amplitude: float = 0.018
-## Metres per full bob cycle (two footsteps). A grown man's stride: ~1.5 m
-## at this walk (just under 2 steps a second), ~2.3 m running (just under 3).
-## Longer strides = a slower bob at the same speed.
-@export var stride_length: float = 1.5
+## Metres per full bob cycle (two footsteps). A grown man's stride: ~1.65 m
+## at this walk (just under 2 steps a second: the 10% faster walk of 4 Dec
+## 2026 comes from longer steps, so the bob keeps the pace the owner liked),
+## ~2.3 m running (just under 3). Longer strides = a slower bob at the same speed.
+@export var stride_length: float = 1.65
 @export var sprint_stride_length: float = 2.3
 @export var sprint_bob_multiplier: float = 1.7
 

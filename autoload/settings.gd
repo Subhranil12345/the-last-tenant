@@ -10,6 +10,8 @@ var mouse_sensitivity: float = 1.0
 var invert_y: bool = false
 ## Linear 0..1 volume for the Master bus.
 var master_volume: float = 0.8
+## Linear 0..1 volume for the spoken lines (the Voice bus; VoiceDistant sends into it).
+var voice_volume: float = 1.0
 var subtitles_enabled: bool = true
 
 
@@ -25,6 +27,7 @@ func load_settings() -> void:
 	mouse_sensitivity = float(cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 	invert_y = bool(cfg.get_value("controls", "invert_y", invert_y))
 	master_volume = float(cfg.get_value("audio", "master_volume", master_volume))
+	voice_volume = float(cfg.get_value("audio", "voice_volume", voice_volume))
 	subtitles_enabled = bool(cfg.get_value("accessibility", "subtitles", subtitles_enabled))
 
 
@@ -33,6 +36,7 @@ func save_settings() -> void:
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "voice_volume", voice_volume)
 	cfg.set_value("accessibility", "subtitles", subtitles_enabled)
 	cfg.save(SAVE_PATH)
 
@@ -40,4 +44,7 @@ func save_settings() -> void:
 ## Pushes the current values to the engine and notifies listeners.
 func apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(master_volume))
+	var voice_bus := AudioServer.get_bus_index(&"Voice")
+	if voice_bus >= 0:
+		AudioServer.set_bus_volume_db(voice_bus, linear_to_db(voice_volume))
 	changed.emit()

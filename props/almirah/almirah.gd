@@ -16,7 +16,11 @@ signal came_out(player: Player)
 const LOCK := &"almirah"
 ## Degrees the doors swing open (the left one one way, the right the other).
 @export var open_degrees: float = 105.0
+## Opening: the handle, the rods, the hinge's creak (tools/audio/gen_scene6_sfx.py).
 @export var door_sound: AudioStream
+## Shutting: the creak, the door meeting the frame, the rods locking. Falls
+## back to `door_sound` if empty.
+@export var close_sound: AudioStream
 
 ## Who is inside, or null.
 var occupant: Player
@@ -113,9 +117,10 @@ func swing(open: bool, seconds: float) -> void:
 	if open == is_open:
 		return
 	is_open = open
-	if door_sound:
-		_audio.stream = door_sound
-		_audio.pitch_scale = 1.1 if open else 0.95
+	var sound := door_sound if open or close_sound == null else close_sound
+	if sound:
+		_audio.stream = sound
+		_audio.pitch_scale = randf_range(0.96, 1.04)      # never twice exactly alike
 		_audio.play()
 	var angle := deg_to_rad(open_degrees) if open else 0.0
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if open else Tween.EASE_IN)

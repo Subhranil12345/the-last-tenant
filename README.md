@@ -47,6 +47,15 @@ Blender preview renders, the review screenshots in `docs/snapshots/` (run the
 `art_source/thirdparty/`. Binary files go through Git LFS: run
 `git lfs install` once before cloning.
 
+### Voices (ElevenLabs)
+
+The spoken lines are ElevenLabs recordings in `assets/audio/voice/`, made by
+`python tools/audio/gen_voices.py` from `tools/audio/voice_script.json` (the
+cast and each line's delivery). Making or remaking them needs `pip install
+elevenlabs` and the project's ElevenLabs key in `.env` (git-ignored; never
+commit it; `npx -y @elevenlabs/cli@latest onboard init` creates it). Playing
+the game and running the tests need neither.
+
 ## Project layout
 
 Feature-based: each scene lives next to its script.

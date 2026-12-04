@@ -60,7 +60,11 @@ BLEND = kit.ROOT / "art_source" / "blender" / "windows" / "window_kit.blend"
 
 W, H, WALL = 1.2, 1.2, 0.2            # the opening, and the wall it is cut through
 X0, X1 = -W / 2, W / 2
-WOOD, IRON, PLASTER = "wood_dark_varnished", "iron_painted_rusty", "building_wall"
+WOOD, IRON = "wood_dark_varnished", "iron_painted_rusty"
+# The sill and the sunshade: bare cast concrete, not the wall's plaster (owner,
+# 5 Dec 2026: "the sunshades cannot have the same texture right over the
+# windows"). [PROPOSED]
+CHAJJA = "concrete_chajja"
 GLASS = "glass_window_night"
 FABRICS = ("Maroon", "Floral", "Blue", "Cream")
 
@@ -92,9 +96,9 @@ def window_grilled():
     for h in (H / 3, 2 * H / 3):
         box.add((X0, 0.015, h - 0.015), (X1, 0.02, h + 0.015), IRON)
     # Concrete sill outside, and the sunshade with its drip lip.
-    box.add((X0 - 0.08, -0.06, -0.05), (X1 + 0.08, 0.0, 0.0), PLASTER)
-    box.add((-0.8, -0.45, H + 0.05), (0.8, 0.0, H + 0.13), PLASTER)
-    box.add((-0.8, -0.45, H + 0.01), (0.8, -0.41, H + 0.05), PLASTER)
+    box.add((X0 - 0.08, -0.06, -0.05), (X1 + 0.08, 0.0, 0.0), CHAJJA)
+    box.add((-0.8, -0.45, H + 0.05), (0.8, 0.0, H + 0.13), CHAJJA)
+    box.add((-0.8, -0.45, H + 0.01), (0.8, -0.41, H + 0.05), CHAJJA)
     main = box.build(f"{name}_COL", coll)
     glass = kit.BoxMesh().add((X0 + fw, 0.108, fw), (X1 - fw, 0.112, H - fw), GLASS).build(f"{name}_Glass_COL", coll)
     return name, [main, glass]

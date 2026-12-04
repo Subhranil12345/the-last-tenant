@@ -15,16 +15,24 @@ Pivot: bottom-left of the facade plane. X along the facade, Z up, the
 building behind (+Y, Godot -Z); projections (sunshades, sills, balconies,
 signboards) stand in front (-Y). Dimensions follow the greybox: storey 3 m,
 windows 1.2 x 1.2 at 0.9 sill recessed 0.15, shop shutters 2.6 x 2.7
-recessed 0.25.
+recessed 0.25. A ground-floor opening that reaches the ground (door, shop)
+has a floor across its recess (THRESHOLD high): the building block's slot is
+open underneath, so without it you look down past the shutter into the void
+(owner, 4 Dec 2026: "below the doors of the building and the shutters there
+are gaps that show the void").
 
 Bays (Indian residential street):
   Window      grilled window, wooden frame, concrete sunshade (chajja), sill
   Window_Lit  same, curtains lit warm from inside
   Balcony     glazed door, balcony slab with an iron railing, sunshade
-  Door        ground-floor entrance: panelled wooden door, door hood
-  Shop        rolling shutter (closed for the night), signboard above
+  Door        ground-floor entrance: panelled wooden door, door hood, kota
+              stone threshold
+  Shop        rolling shutter (closed for the night), signboard above, kota
+              stone step in front of it
   Plain       plain wall with a small bathroom ventilator
-Each in four pastel plaster colours. Collision: `_COL` (exact) for the whole
+Each in the wall finishes below. The sunshades and window sills are bare cast
+concrete (CHAJJA), not the wall's plaster (owner, 5 Dec 2026: "the sunshades
+cannot have the same texture right over the windows"). [PROPOSED] Collision: `_COL` (exact) for the whole
 bay including grills, railings and shutters, so nothing can be walked into
 deeper than it's drawn; glass is a separate `_Glass` object behind them.
 """
@@ -42,6 +50,9 @@ DEPTH = 0.3
 # tools/textures/fetch_polyhaven.py WEATHERED).
 COLOURS = ("Cream", "Pink", "Blue", "Mint", "Ochre", "Cement", "Brick")
 WOOD, IRON = "wood_dark_varnished", "iron_painted_rusty"
+STONE = "stone_kota"
+CHAJJA = "concrete_chajja"   # sunshades and sills: weathered cast concrete
+THRESHOLD = 0.04          # top of a door's threshold / a shop's step above the pavement
 
 OUT = kit.ROOT / "assets" / "models" / "facade"
 BLEND = kit.ROOT / "art_source" / "blender" / "facade" / "facade_kit.blend"
@@ -82,10 +93,10 @@ def grill(box: kit.BoxMesh, x0, x1, z0, z1) -> None:
         box.add((x0, 0.015, h - 0.015), (x1, 0.02, h + 0.015), IRON)
 
 
-def sunshade(box: kit.BoxMesh, plaster, x0, x1, z, projection) -> None:
-    """Chajja: thin concrete ledge over an opening, sloping drip edge."""
-    box.add((x0, -projection, z), (x1, 0, z + 0.08), plaster)
-    box.add((x0, -projection, z - 0.04), (x1, -projection + 0.04, z), plaster)    # drip lip
+def sunshade(box: kit.BoxMesh, x0, x1, z, projection) -> None:
+    """Chajja: thin cast-concrete ledge over an opening, sloping drip edge."""
+    box.add((x0, -projection, z), (x1, 0, z + 0.08), CHAJJA)
+    box.add((x0, -projection, z - 0.04), (x1, -projection + 0.04, z), CHAJJA)     # drip lip
 
 
 def window(colour: str, lit: bool):
@@ -97,8 +108,8 @@ def window(colour: str, lit: bool):
     wall_with_opening(box, plaster, x0, x1, z0, z1, 0.15)
     frame(box, x0, x1, z0, z1, 0.10, 0.14, mullion=True)
     grill(box, x0, x1, z0, z1)
-    sunshade(box, plaster, x0 - 0.2, x1 + 0.2, z1 + 0.05, 0.45)
-    box.add((x0 - 0.05, -0.05, z0 - 0.05), (x1 + 0.05, 0, z0), plaster)           # sill
+    sunshade(box, x0 - 0.2, x1 + 0.2, z1 + 0.05, 0.45)
+    box.add((x0 - 0.05, -0.05, z0 - 0.05), (x1 + 0.05, 0, z0), CHAJJA)            # sill
     main = box.build(f"{name}_COL", coll)
     glass = kit.BoxMesh().add((x0 + 0.05, 0.142, z0 + 0.05), (x1 - 0.05, 0.146, z1 - 0.05),
                               "glass_lit_warm" if lit else "glass_night_dark").build(f"{name}_Glass", coll)
@@ -128,7 +139,7 @@ def balcony(colour: str):
         for j in range(1, 6):
             cy = -out + out * j / 6
             box.add((xa, cy - 0.008, 0.0), (xa + 0.016, cy + 0.008, 0.96), IRON)
-    sunshade(box, plaster, 0.2, 2.8, 2.25, 0.6)
+    sunshade(box, 0.2, 2.8, 2.25, 0.6)
     main = box.build(f"{name}_COL", coll)
     glass = kit.BoxMesh().add((x0 + 0.05, 0.142, 0.05), (x1 - 0.05, 0.146, z1 - 0.05),
                               "glass_night_dark").build(f"{name}_Glass", coll)
@@ -146,7 +157,8 @@ def door(colour: str):
     for pz0, pz1 in ((0.15, 0.95), (1.1, 1.95)):                                    # raised panels
         box.add((x0 + 0.16, 0.18, pz0), (x1 - 0.16, 0.2, pz1), WOOD)
     box.add((x1 - 0.2, 0.17, 1.0), (x1 - 0.12, 0.2, 1.06), IRON)                    # handle plate
-    sunshade(box, plaster, x0 - 0.2, x1 + 0.2, 2.3, 0.6)
+    sunshade(box, x0 - 0.2, x1 + 0.2, 2.3, 0.6)
+    box.add((x0, 0, 0), (x1, 0.2, THRESHOLD), STONE)                                # threshold, up to the leaf
     return name, [box.build(f"{name}_COL", coll)]
 
 
@@ -163,9 +175,10 @@ def shop(colour: str):
         box.add((x0, 0.235, z + 0.03), (x1, 0.25, z + rib - 0.03), IRON)
         z += rib
     box.add((x0, 0.2, 0.0), (x1, 0.25, 0.12), IRON)                                 # bottom bar
-    box.add((x1 - 0.5, 0.19, 0.02), (x1 - 0.4, 0.2, 0.1), IRON)                     # padlock hasp
+    box.add((x1 - 0.5, 0.19, THRESHOLD + 0.01), (x1 - 0.4, 0.2, 0.115), IRON)       # padlock hasp, above the step
     box.add((x0, 0.2, z1 - 0.15), (x1, 0.25, z1), IRON)                             # shutter box
     box.add((0.1, -0.05, 2.72), (2.9, 0.0, 2.86), "signboard_paint")                # signboard (blank), clear of a balcony slab above (2.88)
+    box.add((x0, 0, 0), (x1, 0.2, THRESHOLD), STONE)                                # step, up to the bottom bar
     return name, [box.build(f"{name}_COL", coll)]
 
 

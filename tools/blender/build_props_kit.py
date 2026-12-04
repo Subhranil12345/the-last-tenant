@@ -24,7 +24,8 @@ Building fittings: Lamp_Dome, the dome ceiling lamp of the 1st-floor corridor
 (the game's fitting is props/lights/dome_light.tscn, which makes its glass glow);
 Lamp_Emergency, the battery twin-spot emergency lamp (props/lights/
 emergency_light.tscn); Gate_Chain, the chain and padlock that lock the compound
-gate once it has slammed.
+gate once it has slammed; Gate_Steel and Gate_Steel_Fittings, the compound's
+steel pedestrian gate (props/door/steel_gate.tscn).
 
 Phone_Smartphone: the protagonist's phone, held in first person (reading
 messages, flashlight). Generic and unbranded: 75 x 160 x 8 mm slab with
@@ -688,13 +689,15 @@ def emergency_bounds() -> tuple[Vector, Vector]:
 # The chain on the compound gate (owner, 4 Dec 2026, Phase 2: "a physical
 # chain and padlock on the compound gate"; docs/part1_revised_design_
 # 2026-12-04.md, section 5). It is there only once the gate has slammed. A
-# heavy steel chain is wound round the neck of the gate's lever handle, its
+# heavy steel chain is wound round the stem of the knob on the gate's bolt
+# (gate_steel_fittings; it was the flat door's lever handle until the gate
+# became steel, 4 Dec 2026, and the knob took the lever's place), its
 # two strands pulled round the corner of the opening's jamb to an eye bolt in
 # the compound wall beside it, and a padlock holds them there. Pivot: the
 # centre of the eye bolt's plate, on the wall's face, which the piece stands
-# out of toward -Y (Godot +Z). +X runs along the wall toward the gate's lever
+# out of toward -Y (Godot +Z). +X runs along the wall toward the gate's knob
 # (in the building it is turned to face the yard, so +X is west).
-CHAIN_LEVER = Vector((0.27, 0.045, 0.03))     # the lever's neck: 27 cm along, 4.5 cm behind the wall's face, 3 cm up
+CHAIN_LEVER = Vector((0.27, 0.045, 0.03))     # the knob's stem: 27 cm along, 4.5 cm behind the wall's face, 3 cm up
 CHAIN_LOOP_R = 0.026                          # the loop round the neck (centreline)
 CHAIN_JAMB = Vector((0.175, -0.022, -0.012))  # where both strands are pulled round the jamb's corner
 CHAIN_PITCH = 0.022                           # a link's inside length
@@ -760,13 +763,13 @@ def chain_strand(start: Vector, via: Vector, end: Vector, sag: float) -> list[Ve
 
 def gate_chain():
     """The chain and padlock that lock the compound gate: a loop of heavy
-    chain round the neck of the gate's lever handle, its two strands pulled
+    chain round the stem of the knob on the gate's bolt, its two strands pulled
     round the jamb's corner to an eye bolt in the wall, and a 60 mm brass
     padlock through the eye. Pivot and axes: see CHAIN_LEVER above. Where it
     sits it is on the gate and in its opening, clear of the leaf (whose face
     to the yard is 7.5 cm behind the wall's): visual only (`_Detail`, no
     collision), like the door's hardware. Bounds: the eye's plate and the
-    padlock (X right, Z bottom), the loop round the lever (X left, Y back,
+    padlock (X right, Z bottom), the loop round the knob's stem (X left, Y back,
     Z top), the padlock's body (Y front)."""
     name = "Gate_Chain"
     coll = kit.collection("Props/DoorHardware")
@@ -878,7 +881,88 @@ def door_fittings():
     return name, [b.build(f"{name}_Detail", coll)]     # _Detail: imported into group visual_only
 
 
-BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_chain]
+# --- The compound gate -------------------------------------------------------------
+# Owner, 4 Dec 2026: "the main gate should be like a steel gate". An Indian
+# compound's pedestrian gate in mild steel: a frame of 40 x 50 mm hollow
+# section, pressed sheet below the middle rail, 16 mm square bars above it
+# that run through the top rail into spear tips, a band of rings under the top
+# rail, ball caps on the stiles. Old grey paint gone to rust (Poly Haven
+# rusty_metal_04, CC0). Same axes, pivot and bounding box as Door_Panelled
+# (0.05 x 0.98 x 2.08 m), so props/door/steel_gate.tscn keeps the door's
+# collider: X thickness (-X faces the yard in the building), Y width (+Y the
+# free edge, the hinge axis 1 cm past -Y), Z height.
+GATE_FRAME_X, GATE_STILE = 0.025, 0.04
+GATE_BARS = [-0.35 + 0.1 * i for i in range(8)]                 # bar centres, 10 cm apart
+GATE_BAR = 0.008                                                # half a 16 mm square bar
+GATE_MID = (-0.08, -0.04)                                       # the middle rail: 0.96..1.00 m up
+GATE_TOP = (0.84, 0.88)                                         # the top rail: 1.88..1.92 m up
+GATE_BAND = (0.70, 0.72)                                        # the flat bar under the rings
+GATE_HINGE_Y = -0.50                                            # the hinge axis (door.tscn: the panel's middle is 0.5 m from it)
+GATE_HINGES = (-0.75, 0.65)                                     # knuckle centres
+GATE_KNOB = Vector((-0.078, 0.38, -0.06))                       # the bolt's knob, yard side; the chain loops round its stem
+
+
+def gate_steel():
+    """The gate's leaf. Bounds: frame faces X +-0.025, stiles' outer edges
+    Y +-0.49, bottom rail Z -1.04, spear tips Z 1.04."""
+    name = "Gate_Steel"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    paint = "iron_painted_rusty"
+    x, w = GATE_FRAME_X, DOOR_W2
+    inner = w - GATE_STILE
+    rails = [(-1.04, -1.0), GATE_MID, GATE_TOP]                                    # bottom, middle and top rails
+    cuts = sorted({z for r in rails for z in r})
+    for y0, y1 in ((-w, -inner), (inner, w)):                                       # stiles, cut where the rails meet them
+        for z0, z1 in zip(cuts, cuts[1:]):
+            b.box((-x, y0, z0), (x, y1, z1), paint)
+    for z0, z1 in rails:
+        b.box((-x, -inner, z0), (x, inner, z1), paint)
+    bmesh.ops.remove_doubles(b.bm, verts=b.bm.verts[:], dist=1e-5)                  # one welded frame:
+    kit._remove_internal_faces(b.bm)                                                # no faces hidden in the joints
+    b.box((-0.001, -inner, -1.0), (0.001, inner, GATE_MID[0]), paint)               # 2 mm sheet below the middle rail
+    for z in (-0.77, -0.54, -0.31):                                                 # its pressed ribs, both faces
+        b.box((-0.006, -inner + 0.02, z - 0.012), (0.006, inner - 0.02, z + 0.012), paint)
+    for y in GATE_BARS:                                                             # bars, through the top rail
+        b.box((-GATE_BAR, y - GATE_BAR, GATE_MID[1]), (GATE_BAR, y + GATE_BAR, 0.96), paint)
+        b.cyl((0.0, y, 1.0), 0.016, 0.08, "z", paint, segments=4, radius_top=0.0)  # spear tip, 0.96..1.04
+    b.box((-0.006, -inner, GATE_BAND[0]), (0.006, inner, GATE_BAND[1]), paint)    # flat bar under the rings
+    edges = [-inner] + [e for y in GATE_BARS for e in (y - GATE_BAR, y + GATE_BAR)] + [inner]
+    ring_z = (GATE_BAND[1] + GATE_TOP[0]) / 2.0
+    for y0, y1 in zip(edges[::2], edges[1::2]):                                     # a ring in each gap
+        b.torus(((0.0), (y0 + y1) / 2.0, ring_z), (y1 - y0) / 2.0 - 0.005, 0.005, "x", paint, 16, 4)
+    for y in (-w + GATE_STILE / 2.0, w - GATE_STILE / 2.0):                         # ball caps on the stiles
+        b.lathe((0.0, y, GATE_TOP[1]), [(0.0, 0.0), (0.012, 0.002), (0.018, 0.015), (0.02, 0.025), (0.018, 0.035),
+                                        (0.011, 0.044), (0.0, 0.047)], paint, 16)
+    return name, [b.build(name, coll)]
+
+
+def gate_steel_fittings():
+    """The gate's hardware: two pin hinges on the hinge axis, welded to the
+    stile; on the yard face of the middle rail a sliding bolt (back plate,
+    two straps, the rod drawn back) with a stem and knob to work it, whose
+    stem the chain loops round once the gate is locked (gate_chain). Visual
+    only (`_Detail`): it reaches past the collider. Same axes as Gate_Steel."""
+    name = "Gate_Steel_Fittings"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    paint, steel = "iron_painted_rusty", "steel_stainless"
+    for z in GATE_HINGES:
+        b.cyl((0.0, GATE_HINGE_Y, z), 0.013, 0.09, "z", paint, 16)                  # knuckle round the pin
+        b.box((-0.005, GATE_HINGE_Y, z - 0.03), (0.005, -DOOR_W2, z + 0.03), paint)  # strap to the stile
+    face, kz = -GATE_FRAME_X, GATE_KNOB.z
+    b.box((face - 0.002, 0.30, kz - 0.02), (face, 0.47, kz + 0.02), paint)          # back plate
+    for y0 in (0.31, 0.44):                                                          # straps the rod slides in
+        b.box((face - 0.015, y0, kz - 0.018), (face, y0 + 0.02, kz + 0.018), paint)
+    rod_x = face - 0.0075
+    b.cyl((rod_x, 0.40, kz), 0.0065, 0.17, "y", steel, 12)                           # the rod, 0.315..0.485
+    knob_back = GATE_KNOB.x + 0.006
+    b.cyl(((rod_x + knob_back) / 2.0, GATE_KNOB.y, kz), 0.006, rod_x - knob_back, "x", steel, 12)   # stem, rod to knob
+    b.cyl(GATE_KNOB, 0.012, 0.012, "x", steel, 16)                                  # the knob, X -0.084..-0.072
+    return name, [b.build(f"{name}_Detail", coll)]     # _Detail: imported into group visual_only
+
+
+BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_chain, gate_steel, gate_steel_fittings]
 
 
 def main() -> None:

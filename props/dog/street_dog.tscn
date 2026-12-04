@@ -6,10 +6,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_bark_2.wav" id="4_bark2"]
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_bark_3.wav" id="5_bark3"]
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_bark_4.wav" id="6_bark4"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_1.wav" id="7_howl1"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_2.wav" id="8_howl2"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_3.wav" id="9_howl3"]
 
 [node name="StreetDog" type="Node3D"]
 script = ExtResource("1_dog")
 barks = Array[AudioStream]([ExtResource("3_bark1"), ExtResource("4_bark2"), ExtResource("5_bark3"), ExtResource("6_bark4")])
+howls = Array[AudioStream]([ExtResource("7_howl1"), ExtResource("8_howl2"), ExtResource("9_howl3")])
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
 

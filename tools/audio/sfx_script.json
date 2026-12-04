@@ -1,0 +1,37 @@
+{
+	"_comment": "Sound effects made with ElevenLabs text-to-sound (tools/audio/gen_sfx.py), on the owner's paid plan (Starter, commercial licence). Owner, 5 Dec 2026: 'we need to change the heavy breathing sounds, we need to add door opening with a creak like in horror movies and also the sound for slamming the door open'. PROPOSED: the owner picks by ear. Each sound is rendered `variants` times for the audition (docs/snapshots/sfx_audition_el/index.html); `pick` (1-based) is the take the game uses, copied to assets/audio/sfx/<name>.wav. `loop`: ElevenLabs makes it loop seamlessly. Bump `take` for new variants of the same prompt.",
+	"model": "eleven_text_to_sound_v2",
+	"output_format": "wav_44100",
+	"sounds": {
+		"breath_heavy_loop": {
+			"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
+			"duration": 8.0, "loop": true, "prompt_influence": 0.5, "variants": 3, "pick": 3,
+			"use": "his breathing after the blood trail (Scene 4) and over the guard (Scene 6); replaces breath_scared_loop.wav (synthesised)"
+		},
+		"pant_heavy_loop": {
+			"prompt": "Close-up exhausted panting of a young man after running for his life, fast heavy terrified breaths, no voice, no words",
+			"duration": 6.0, "loop": true, "prompt_influence": 0.5, "variants": 3, "pick": 2,
+			"use": "his panting in the chase (Scene 6); replaces pant_loop.wav (synthesised)"
+		},
+		"door_creak_open": {
+			"prompt": "Old wooden apartment door slowly creaking open, long eerie rusty hinge creak, horror movie, no music",
+			"duration": 2.5, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 1,
+			"use": "every wooden door opening (props/door/door.tscn open_sound)"
+		},
+		"door_close": {
+			"prompt": "Old wooden door pushed shut, soft wooden thud and a metal latch click, quiet indoor corridor",
+			"duration": 1.2, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 1,
+			"use": "every wooden door closing (props/door/door.tscn close_sound)"
+		},
+		"door_pound": {
+			"prompt": "A fist pounding once hard on a closed wooden apartment door, one heavy thud, indoor corridor",
+			"duration": 0.8, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 3,
+			"use": "each blow when he forces a door (307; props/door/door.tscn impact_sound)"
+		},
+		"door_burst_open": {
+			"prompt": "A locked wooden door forced open violently, the frame cracks and splinters and the door slams open against the wall with a loud bang, horror movie",
+			"duration": 2.0, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 3,
+			"use": "the door slamming open when he breaks it in (307; props/door/door.tscn breach_sound)"
+		}
+	}
+}

@@ -28,6 +28,7 @@ func _ready() -> void:
 	await _lift_tests()
 	await _flag_reveal_tests()
 	_zfight_audit_tests()
+	await _voice_tests()
 	finish()
 
 
@@ -954,3 +955,135 @@ func _zfight_audit_tests() -> void:
 		"one that overlaps the slab only by a corner 2 cm square is")
 	check(_zfight_report(0.0, 0.0, Vector3.ZERO, 2.0, false, 0.695).is_empty(),
 		"by a corner 5 mm square (0.25 cm2) it is not: too small to see")
+
+
+# --- Voice ---------------------------------------------------------------------
+
+## Silence of `length` seconds: a stand-in recording with an exact length.
+func _recording(length: float) -> AudioStreamWAV:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	var data := PackedByteArray()
+	data.resize(int(length * 22050.0) * 2)
+	wav.data = data
+	return wav
+
+
+## The spoken lines (owner, 5 Dec 2026: ElevenLabs voices for every subtitle):
+## a line finds its recording by speaker and text, captions never speak, the
+## subtitle stays up until the voice ends, Puja's distant cry goes through the
+## muffled bus, and the voice volume works.
+func _voice_tests() -> void:
+	section("Voice")
+	if _level:
+		_level.free()
+		_level = null
+	Voice.stop()
+	var long_take := _recording(2.0)
+	var short_take := _recording(0.5)
+	var cry := _recording(1.0)
+	var fixture := VoiceIndex.new()
+	fixture.lines = {
+		VoiceIndex.key("", "A voiced line."): long_take,
+		VoiceIndex.key("", "Hi."): short_take,
+		VoiceIndex.key("", "[A caption]"): short_take,
+		VoiceIndex.key("Puja (distant)", "HELP!"): cry,
+	}
+	VoiceIndex.use(fixture)
+
+	var voiced := DialogueLine.make("A voiced line.")
+	var own := DialogueLine.make("A voiced line.")
+	own.audio = short_take
+	var caption := DialogueLine.make("[A caption]")
+	var silent := DialogueLine.make("Nobody recorded this one.")
+	var other_speaker := DialogueLine.make("A voiced line.", "Puja (distant)")
+	check(voiced.get_audio() == long_take, "a line plays the recording of its speaker and text")
+	check(own.get_audio() == short_take, "a line's own audio comes before the voice index")
+	check(caption.get_audio() == null, "a [sound caption] is never voiced, even if the index has it")
+	check(silent.get_audio() == null and other_speaker.get_audio() == null,
+		"a line nobody recorded, or the same words from another speaker, plays silent")
+
+	check(is_equal_approx(voiced.get_duration(), 2.0 + DialogueLine.VOICE_TAIL),
+		"an untimed voiced line's subtitle lasts its recording plus the tail (%.2f s)" % voiced.get_duration())
+	var timed_short := DialogueLine.make("A voiced line.", "", 1.0)
+	var timed_long := DialogueLine.make("A voiced line.", "", 3.0)
+	check(is_equal_approx(timed_short.get_duration(), 2.0 + DialogueLine.VOICE_TAIL)
+		and is_equal_approx(timed_long.get_duration(), 3.0),
+		"a timed line is never shorter than its voice (1.0 -> %.2f s; 3.0 -> %.2f s)"
+			% [timed_short.get_duration(), timed_long.get_duration()])
+	check(is_equal_approx(DialogueLine.make("Hi.").get_duration(), DialogueLine.MIN_DURATION),
+		"a short voiced line stays up long enough to read (%.2f s)" % DialogueLine.make("Hi.").get_duration())
+	check(is_equal_approx(silent.get_duration(), maxf(DialogueLine.MIN_DURATION,
+			silent.text.length() * DialogueLine.SECONDS_PER_CHARACTER)),
+		"an unvoiced line keeps its estimated reading time")
+
+	var player := Voice._player as AudioStreamPlayer
+	var shown: Array[String] = []
+	var on_shown := func(_speaker: String, text: String, _duration: float) -> void: shown.append(text)
+	Events.subtitle_shown.connect(on_shown)
+	Voice.play([voiced])
+	await frames(2)
+	check(player.stream == long_take and player.playing and player.bus == &"Voice" and shown == ["A voiced line."],
+		"Voice plays the line's recording on the Voice bus with its subtitle",
+		"stream %s, playing %s, bus %s, shown %s" % [player.stream, player.playing, player.bus, shown])
+	await seconds(1.8)
+	var still_up := Voice.is_playing
+	await seconds(0.8)
+	check(still_up and not Voice.is_playing, "the subtitle stays up until the voice ends, then clears")
+
+	var puja := DialogueLine.make("HELP!", "Puja (distant)")
+	Voice.play([puja])
+	await frames(2)
+	var distant := AudioServer.get_bus_index(&"VoiceDistant")
+	var effects: Array[String] = []
+	if distant >= 0:
+		for i in AudioServer.get_bus_effect_count(distant):
+			effects.append(AudioServer.get_bus_effect(distant, i).get_class())
+	check(player.stream == cry and player.bus == &"VoiceDistant", "a (distant) speaker plays through VoiceDistant",
+		"stream %s, bus %s" % [player.stream, player.bus])
+	check(distant >= 0 and AudioServer.get_bus_send(distant) == &"Voice"
+		and effects.has("AudioEffectLowPassFilter") and effects.has("AudioEffectReverb"),
+		"VoiceDistant muffles (low-pass), adds the room (reverb) and sends into Voice, so the voice volume covers it",
+		"effects %s" % [effects])
+	var compressed_bus := AudioServer.get_bus_index(&"Voice")
+	var squeeze: AudioEffectCompressor = null
+	if compressed_bus >= 0:
+		for i in AudioServer.get_bus_effect_count(compressed_bus):
+			if AudioServer.get_bus_effect(compressed_bus, i) is AudioEffectCompressor and AudioServer.is_bus_effect_enabled(compressed_bus, i):
+				squeeze = AudioServer.get_bus_effect(compressed_bus, i) as AudioEffectCompressor
+	check(squeeze != null and squeeze.ratio > 1.0 and squeeze.gain > 0.0,
+		"the Voice bus evens out whispers and shouts (compressor with make-up gain), so a whisper is not lost under the ambience")
+	Voice.stop()
+	await frames(1)
+	check(not player.playing, "stopping the dialogue stops the voice too")
+
+	Voice.play([voiced, caption])
+	await seconds(2.0 + DialogueLine.VOICE_TAIL + 0.2)
+	check(Voice.is_playing and not player.playing, "a caption after a voiced line plays no voice")
+	Voice.stop()
+
+	var before := Settings.voice_volume
+	Settings.voice_volume = 0.5
+	Settings.apply()
+	var voice_bus := AudioServer.get_bus_index(&"Voice")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(voice_bus), linear_to_db(0.5)),
+		"the voice volume setting drives the Voice bus")
+	Settings.voice_volume = before
+	Settings.apply()
+	Events.subtitle_shown.disconnect(on_shown)
+
+	VoiceIndex.use_default()
+	var real := VoiceIndex.shared()
+	if real == null:
+		skip("the game's recorded voices load", "no voices generated yet: tools/audio/gen_voices.py")
+	else:
+		var bad: Array[String] = []
+		for k: String in real.lines:
+			var stream := real.lines[k] as AudioStream
+			if stream == null or stream.get_length() < 0.3:
+				bad.append(k)
+		check(not real.lines.is_empty() and bad.is_empty(),
+			"the game's %d recorded voices load and none is empty" % real.lines.size(), "bad: %s" % [bad])
+		var sandbox_cry := DialogueLine.make("HELP!", "Puja (distant)")
+		check(sandbox_cry.get_audio() != null, "Puja's cry finds its recording")

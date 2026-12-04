@@ -20,13 +20,6 @@ text = "[The lights click off]"
 duration = 1.6
 delay_before = 0.4
 
-[sub_resource type="Resource" id="Line_cut_1"]
-script = ExtResource("7_line")
-speaker = ""
-text = "Oh, you've got to be kidding me."
-duration = 0
-delay_before = 0
-
 [sub_resource type="Resource" id="Line_cut_2"]
 script = ExtResource("7_line")
 speaker = ""
@@ -48,13 +41,6 @@ text = "Pu... Puja?"
 duration = 0
 delay_before = 0.5
 
-[sub_resource type="Resource" id="Line_scream_2"]
-script = ExtResource("7_line")
-speaker = ""
-text = "That's Puja! I need to hurry!"
-duration = 0
-delay_before = 0
-
 [sub_resource type="Resource" id="Line_door_0"]
 script = ExtResource("7_line")
 speaker = ""
@@ -69,19 +55,12 @@ text = "PUJA! OPEN THE DOOR! IT'S ME!"
 duration = 2.2
 delay_before = 0
 
-[sub_resource type="Resource" id="Line_neck_0"]
-script = ExtResource("7_line")
-speaker = ""
-text = "No way..."
-duration = 0
-delay_before = 0.3
-
 [sub_resource type="Resource" id="Line_neck_1"]
 script = ExtResource("7_line")
 speaker = ""
 text = "Why is this here?"
 duration = 0
-delay_before = 0
+delay_before = 0.3
 
 [sub_resource type="Environment" id="Env"]
 background_mode = 1
@@ -397,7 +376,7 @@ switched_off_flag = &"tv_switched_off"
 [node name="Necklace" parent="." instance=ExtResource("5_necklace")]
 position = Vector3(4.75, 3, -22.9)
 rotation = Vector3(0, 0.6, 0)
-lines_after_inspect = Array[ExtResource("7_line")]([SubResource("Line_neck_0"), SubResource("Line_neck_1")])
+lines_after_inspect = Array[ExtResource("7_line")]([SubResource("Line_neck_1")])
 
 [node name="Triggers" type="Node3D" parent="."]
 
@@ -405,7 +384,7 @@ lines_after_inspect = Array[ExtResource("7_line")]([SubResource("Line_neck_0"), 
 position = Vector3(0, 1.25, -8.6)
 script = ExtResource("6_trigger")
 set_flags = Array[StringName]([&"power_out"])
-lines = Array[ExtResource("7_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_1"), SubResource("Line_cut_2")])
+lines = Array[ExtResource("7_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_2")])
 tutorial_prompt = "Press {flashlight} for your phone flashlight"
 tutorial_duration = 5.0
 
@@ -418,7 +397,7 @@ script = ExtResource("6_trigger")
 required_flags = Array[StringName]([&"power_out"])
 set_flags = Array[StringName]([&"heard_puja_scream", &"sprint_unlocked"])
 objective = "Get to apartment 307"
-lines = Array[ExtResource("7_line")]([SubResource("Line_scream_0"), SubResource("Line_scream_1"), SubResource("Line_scream_2")])
+lines = Array[ExtResource("7_line")]([SubResource("Line_scream_0"), SubResource("Line_scream_1")])
 interrupt_dialogue = true
 hold_player_during_lines = true
 tutorial_prompt = "Hold {sprint} to sprint"

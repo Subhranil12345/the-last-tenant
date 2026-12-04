@@ -1,0 +1,542 @@
+{
+	"him_05a9511e2d8f_d15b35c3.mp3": {
+		"speaker": "",
+		"text": "Who the hell locked this?",
+		"tags": "[scared] [angry]",
+		"spoken": "[scared] [angry] Who the hell locked this?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3172114872,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 42,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_gate_locked_2"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_26c4fea96c1b_3bc8f0ef.mp3": {
+		"speaker": "",
+		"text": "God, we're both so fucking stupid.",
+		"tags": "[exasperated] [sighs]",
+		"spoken": "[exasperated] [sighs] God, we're both so fucking stupid.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3090881201,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 56,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_read_3"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_2f66c58f85a3_5fbf43bc.mp3": {
+		"speaker": "",
+		"text": "You're kidding me...",
+		"tags": "[exasperated]",
+		"spoken": "[exasperated] You're kidding me...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2320885293,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 34,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_gen_locked_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_2f8dfe0fc25c_0ce1d423.mp3": {
+		"speaker": "",
+		"text": "Just let her be okay. That's all.",
+		"tags": "[worried] [quietly]",
+		"spoken": "[worried] [quietly] Just let her be okay. That's all.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1299383289,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 53,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_read_4"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_325730edca15_371bb1c2.mp3": {
+		"speaker": "",
+		"text": "Right... this is it.",
+		"tags": "[nervous] [quietly]",
+		"spoken": "[nervous] [quietly] Right... this is it.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2169834820,
+		"take": 2,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_arrive_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_325730edca15_b4cc0cac.mp3": {
+		"speaker": "",
+		"text": "Right... this is it.",
+		"tags": "[nervous] [quietly]",
+		"spoken": "[nervous] [quietly] Right... this is it.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 4026052012,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_arrive_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_4c8c2cb9fd3a_fb1c7e92.mp3": {
+		"speaker": "",
+		"text": "This one as well.",
+		"tags": "[mutters]",
+		"spoken": "[mutters] This one as well.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2689131285,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 27,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_roadworks_back"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_57956f0167c5_ecc26ce8.mp3": {
+		"speaker": "",
+		"text": "Oh, you've got to be kidding me.",
+		"tags": "[exasperated]",
+		"spoken": "[exasperated] Oh, you've got to be kidding me.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 906870716,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 46,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_cut_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_592c8d698c46_8a1ee2f8.mp3": {
+		"speaker": "",
+		"text": "No. No, no, no... please be okay.",
+		"tags": "[crying] [desperate]",
+		"spoken": "[crying] [desperate] No. No, no, no... please be okay.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.25,
+		"similarity_boost": 0.8,
+		"seed": 445313633,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 54,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_blood_2 (DRAFT)"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_5ca1643b5e37_bbd42ef1.mp3": {
+		"speaker": "",
+		"text": "No way...",
+		"tags": "[whispers] [shocked]",
+		"spoken": "[whispers] [shocked] No way...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 240501759,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 30,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_neck_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_5ca1643b5e37_d48e9145.mp3": {
+		"speaker": "",
+		"text": "No way...",
+		"tags": "[whispers] [shocked]",
+		"spoken": "[whispers] [shocked] No way...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3899921490,
+		"take": 2,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 30,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_neck_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_5ce8650fc3ef_b3b97fd7.mp3": {
+		"speaker": "",
+		"text": "Don't come looking for me. Yeah. Of course.",
+		"tags": "[bitter] [sarcastic]",
+		"spoken": "[bitter] [sarcastic] Don't come looking for me. Yeah. Of course.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3572319736,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 64,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_read_2"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_5df0d29d1915_051173a8.mp3": {
+		"speaker": "",
+		"text": "He's dead...",
+		"tags": "[whispers] [in shock]",
+		"spoken": "[whispers] [in shock] He's dead...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 575377634,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 34,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_guard_2 (DRAFT)"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_60de8116394c_f0614790.mp3": {
+		"speaker": "",
+		"text": "That's Puja! I need to hurry!",
+		"tags": "[panicked]",
+		"spoken": "[panicked] That's Puja! I need to hurry!",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2354888382,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_scream_2"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_6edd07c916c9_5da7effa.mp3": {
+		"speaker": "",
+		"text": "A month. Not one word from her.",
+		"tags": "[quietly] [sad]",
+		"spoken": "[quietly] [sad] A month. Not one word from her.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1226222222,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 47,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_stroll_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_79304eae615d_a31a72f1.mp3": {
+		"speaker": "",
+		"text": "Every night I open her chat... type something... delete it.",
+		"tags": "[wistful]",
+		"spoken": "[wistful] Every night I open her chat... type something... delete it.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2158795945,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 69,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_stroll_2"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_82b149b32bcd_1b3a79ee.mp3": {
+		"speaker": "",
+		"text": "Should've just said sorry. Why is that so hard?",
+		"tags": "[frustrated with himself] [sighs]",
+		"spoken": "[frustrated with himself] [sighs] Should've just said sorry. Why is that so hard?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 857575116,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 81,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_stroll_3"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_85ab14d7c22b_e89ec395.mp3": {
+		"speaker": "",
+		"text": "How the hell...",
+		"tags": "[groggy] [confused]",
+		"spoken": "[groggy] [confused] How the hell...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1189300466,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 35,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_wake_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_8ff4cb07e7d8_2aaa4ae5.mp3": {
+		"speaker": "",
+		"text": "Puja...",
+		"tags": "[weak] [worried]",
+		"spoken": "[weak] [worried] Puja...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 677110244,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 24,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_wake_3"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_966a431a1520_f32d96c8.mp3": {
+		"speaker": "",
+		"text": "Some security...",
+		"tags": "[sarcastic] [under his breath]",
+		"spoken": "[sarcastic] [under his breath] Some security...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3857359912,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 47,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_lobby_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_b5beaf5dd865_7301775a.mp3": {
+		"speaker": "",
+		"text": "What?",
+		"tags": "[startled]",
+		"spoken": "[startled] What?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 51419140,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 16,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_gate_locked_0"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_c5b10e0d2539_642b745e.mp3": {
+		"speaker": "",
+		"text": "Whatever. I need to find that generator.",
+		"tags": "[shaky] [determined]",
+		"spoken": "[shaky] [determined] Whatever. I need to find that generator.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1625221234,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 61,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s5_2"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_c745a39dc361_d93e0e1e.mp3": {
+		"speaker": "",
+		"text": "Must be someone on the second floor...",
+		"tags": "[nervous] [reassuring himself]",
+		"spoken": "[nervous] [reassuring himself] Must be someone on the second floor...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1002734337,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 69,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s5_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_d558a25c0df0_f05f895a.mp3": {
+		"speaker": "",
+		"text": "Oh god. Oh god, no...",
+		"tags": "[horrified] [trembling]",
+		"spoken": "[horrified] [trembling] Oh god. Oh god, no...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.25,
+		"similarity_boost": 0.8,
+		"seed": 2163714095,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 45,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_guard_1 (DRAFT)"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_de11062cf5c8_670dcb90.mp3": {
+		"speaker": "",
+		"text": "Locked this side too.",
+		"tags": "[mutters]",
+		"spoken": "[mutters] Locked this side too.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2810944952,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 31,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_gate_back"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_e579a9dadcd2_a7933e2e.mp3": {
+		"speaker": "",
+		"text": "Why didn't you just call me? Why send a message like that and disappear again?",
+		"tags": "[frustrated] [hurt]",
+		"spoken": "[frustrated] [hurt] Why didn't you just call me? Why send a message like that and disappear again?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2674777256,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 98,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_read_1"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	},
+	"him_eac2649cb54c_98016ca5.mp3": {
+		"speaker": "",
+		"text": "What the hell is happening in this building?",
+		"tags": "[terrified] [trembling]",
+		"spoken": "[terrified] [trembling] What the hell is happening in this building?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3426329152,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 68,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_guard_3 (DRAFT)"
+		],
+		"archived": "2026-12-05: line cut by the owner (\"Heavy: cut 25\") or an earlier take"
+	}
+}

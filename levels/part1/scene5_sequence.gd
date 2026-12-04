@@ -5,7 +5,7 @@ extends Node
 ## section 1, its placement PROPOSED there). Back on the 1st floor's landing
 ## after 103, on his way down to the basement (trigger SoundAbove sets
 ## sound_above_heard), a creak and one heavy footstep come from the floor
-## above. He says the script's Scene 5 lines. If he stops and looks up the
+## above. He says the script's Scene 5 line. If he stops and looks up the
 ## stairwell there is nothing: one more faint step, then quiet, and he goes on.
 ## No laugh and no figure: the glimpse of the smiling man is deferred (owner).
 ## It never takes control away and never blocks the way.
@@ -17,9 +17,11 @@ extends Node
 @export var step_sound: AudioStream
 
 @export_group("Lines")
-## "What was that?" / "Must be someone on the second floor..."
+## "What was that?" (owner, 5 Dec 2026, cutting the dialogue down: "Must be
+## someone on the second floor..." is gone).
 @export var lines_heard: Array[DialogueLine] = []
-## "Whatever. I need to find that generator."
+## Said as he moves on. Empty since the owner's cut of 5 Dec 2026 ("Whatever. I
+## need to find that generator." is gone); kept so a line can come back.
 @export var lines_moving_on: Array[DialogueLine] = []
 
 @export_group("Timing")

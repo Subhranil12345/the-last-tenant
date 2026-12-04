@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel.glb" id="2_model"]
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="3_interactable"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/almirah_door.wav" id="4_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/almirah_close.wav" id="7_close"]
 [ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel_DoorL.glb" id="5_door_l"]
 [ext_resource type="PackedScene" path="res://assets/models/almirah/Almirah_Steel_DoorR.glb" id="6_door_r"]
 
@@ -13,6 +14,7 @@ size = Vector3(0.9, 1.6, 0.36)
 [node name="Almirah" type="Node3D"]
 script = ExtResource("1_almirah")
 door_sound = ExtResource("4_door")
+close_sound = ExtResource("7_close")
 metadata/_doc = "A steel almirah to hide in (props/almirah/almirah.gd; owner, 3 Dec 2026). Pivot on the floor in its middle; its front faces +Z. Its doors hang on HingeL/HingeR (each door model has its hinge line at its origin). Collision: a box round the carcass, one round each door."
 
 [node name="Model" parent="." instance=ExtResource("2_model")]

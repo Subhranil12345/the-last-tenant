@@ -12,34 +12,30 @@ const STUCK_SECONDS := 2.0     # no progress for this long (while in control) = 
 
 # What the script (Prologue, Scenes 1-3) says should happen, in order, when
 # the player strolls, reads Puja's message, walks the route and takes the
-# stairs (the stairs trigger cuts the power). Stroll lines are DRAFT (not in
-# the script).
+# stairs (the stairs trigger cuts the power). The stroll line is DRAFT (not in
+# the script). 25 of the 51 spoken lines were cut (owner, 5 Dec 2026: "we have way too many dialogues we should reduce it" (chose "Heavy: cut 25")).
 const EXPECTED_LINES: Array[String] = [
-	"Another night walking around because I can't sleep.", "A month. Not one word from her.",
-	"Every night I open her chat... type something... delete it.", "Should've just said sorry. Why is that so hard?",
+	"Another night walking around because I can't sleep.",
 	"[Phone buzzes]", "...Puja?",
 	"Seriously... Maya's place? After a whole fucking month?",
-	"Why didn't you just call me? Why send a message like that and disappear again?",
-	"Don't come looking for me. Yeah. Of course.", "God, we're both so fucking stupid.",
-	"Just let her be okay. That's all.",
-	"Right... this is it.", "Come on, Maya. Please be home.",
-	"Hello?", "Some security...",
-	"[The lights click off]", "Oh, you've got to be kidding me.", "Third floor. Great.",
-	"HELP!", "Pu... Puja?", "That's Puja! I need to hurry!",
+	"Come on, Maya. Please be home.",
+	"Hello?",
+	"[The lights click off]", "Third floor. Great.",
+	"HELP!", "Pu... Puja?",
 	"[Screaming from inside 307. A man is laughing.]",
 	"PUJA! OPEN THE DOOR! IT'S ME!",
-	"No way...", "Why is this here?",
+	"Why is this here?",
 	# Owner's sequence, 3 Dec 2026 (levels/part1/scene4_sequence.gd; DRAFT lines marked in part1.tscn)
-	"Blood...", "Puja? PUJA!", "No. No, no, no... please be okay.",
+	"Blood...", "Puja? PUJA!",
 	"Still no power...", "Generator... where the hell is the generator?",
-	"Ugh... fuck...", "How the hell...", "How did I get in here?", "Puja...",
+	"Ugh... fuck...", "How did I get in here?",
 	"Of course. Basement.",
 	# Owner, 4 Dec 2026 (levels/part1/scene5_sequence.gd): the script's Scene 5, leaving the 1st floor
-	"What was that?", "Must be someone on the second floor...", "Whatever. I need to find that generator.",
-	# Owner's sequence, 3 Dec 2026 (levels/part1/scene6_sequence.gd): the door's lines are the script's Scene 6
-	"You're kidding me...", "Where the hell is the key?",
+	"What was that?",
+	# Owner's sequence, 3 Dec 2026 (levels/part1/scene6_sequence.gd): the door's line is the script's Scene 6
+	"Where the hell is the key?",
 	"Security? There was nobody at that desk...",
-	"Uncle...?", "Oh god. Oh god, no...", "He's dead...", "What the hell is happening in this building?",
+	"Uncle...?",
 	"Is it... gone?",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [

@@ -58,7 +58,7 @@ SPAWN_YAW = 1.5708
 
 ext, subs, nodes = {}, [], []
 _names = {}
-stats = {"boxes": 0, "windows": 0, "lit": 0}
+stats = {"boxes": 0, "windows": 0, "lit": 0, "corners": 0, "bands": 0}
 
 
 def ext_id(kind, path):
@@ -275,10 +275,14 @@ for tag, lane in (("WestLane", WL), ("EastLane", EL)):
 
 # --- Facade masses with windows ----------------------------------------------------
 def lit(*key) -> bool:
-    return zlib.crc32(repr(key).encode()) % 100 < 32  # ~a third of windows lit
+    # A fifth of the windows lit at this hour (it was a third until 4 Dec 2026:
+    # fewer, so the neighbourhood reads asleep and the street emptier; the
+    # same hash, so every window still lit was lit before). [PROPOSED.]
+    return zlib.crc32(repr(key).encode()) % 100 < 20
 
 
 MAP_BLOCKS = []      # (x0, x1, z0, z1) of every block, for the phone's map (colony_map.tres)
+BLOCKS = []          # every block (both kinds), for soften_blocks(): its neighbours
 
 
 def facade_mass(root, name, x0, x1, z0, z1, height, faces, shop_face=None, recess=True):
@@ -289,6 +293,7 @@ def facade_mass(root, name, x0, x1, z0, z1, height, faces, shop_face=None, reces
     MAP_BLOCKS.append((x0, x1, z0, z1))
     m = combiner(name, f"{root}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour_of(name).lower()}")
+    BLOCKS.append({"name": name, "m": None, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "h": height, "faces": faces})
     storeys = int(height // STOREY)
     for face in faces:
         horizontal = face in ("n", "s")
@@ -381,6 +386,8 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     colour = colour_of(name)
     m = combiner(name, f"{SOLID}/Blocks")
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
+    BLOCKS.append({"name": name, "m": m, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "h": height, "faces": faces,
+                   "mat": f"plaster_{colour.lower()}"})
     tx = None
     if zlib.crc32(f"{name}tank".encode()) % 2 == 0:                      # a black water tank on the roof
         tx = x0 + 1.2 + (zlib.crc32(name.encode()) % 100) / 100 * max(0.0, x1 - x0 - 2.4)
@@ -425,6 +432,101 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
                 stats["windows"] += "Window" in piece
                 stats["lit"] += piece.endswith("_Lit")
                 facade_nodes.append((f"{name}_{face}{st}_{b}", piece, (x, st * STOREY, z), FACE_YAW[face]))
+
+
+# --- Softer edges [PROPOSED] ---------------------------------------------------------
+# Owner, 4 Dec 2026: "the building edges are too sharp ... they look slightly
+# blocky". Each street block, once every block is placed (so a corner or a
+# side against a neighbour is known):
+#   corners   rounded (CORNER_R) wherever a street face's corner shows: from
+#             the top of the plinth (PLINTH: below it the corner stays square,
+#             so the cut never opens onto the ground under the pavement), or
+#             from the roof of a lower neighbour up
+#   coping    the roof slab's edge (COPING_H) stands proud (COPING_OUT) of every
+#             side with no neighbour against it: a shadow line under the roofline
+#   bands     a floor band (BAND_H, BAND_OUT proud) at every floor level of a
+#             street face, the RCC slab edges of an Indian block of flats; it
+#             runs on round an open corner
+# All above head height except the plinth corners: the pavements keep their
+# width. Distant blocks (beyond the gates) are left as they are.
+CORNER_R, PLINTH = 0.12, 0.45
+COPING_H, COPING_OUT = 0.1, 0.06
+BAND_H, BAND_OUT = 0.15, 0.03
+EPS = 1e-6
+
+
+def _touching(a, side):
+    """Blocks against side `side` ("n", "s", "w", "e") of block a: (block, along-overlap range)."""
+    out = []
+    for b in BLOCKS:
+        if b is a:
+            continue
+        if side in ("w", "e"):
+            plane_a, plane_b = (a["x0"], b["x1"]) if side == "w" else (a["x1"], b["x0"])
+            lo, hi = max(a["z0"], b["z0"]), min(a["z1"], b["z1"])
+        else:
+            plane_a, plane_b = (a["z0"], b["z1"]) if side == "n" else (a["z1"], b["z0"])
+            lo, hi = max(a["x0"], b["x0"]), min(a["x1"], b["x1"])
+        if abs(plane_a - plane_b) < EPS and hi - lo > EPS:
+            out.append((b, lo, hi))
+    return out
+
+
+def _hidden_up_to(a, side, along):
+    """Height up to which side `side` of block a is hidden by a neighbour at `along`."""
+    h = 0.0
+    for b, lo, hi in _touching(a, side):
+        if lo - EPS <= along <= hi + EPS:
+            h = max(h, b["h"])
+    return h
+
+
+def soften_blocks():
+    for a in BLOCKS:
+        m = a["m"]
+        if m is None:
+            continue
+        x0, x1, z0, z1, h = a["x0"], a["x1"], a["z0"], a["z1"], a["h"]
+        # Corners: (x, z, step into the block in x, in z, the face along x, the side face).
+        exposed = {}
+        for cx, cz, sx, sz, fx, fz in ((x0, z0, 1, 1, "n", "w"), (x1, z0, -1, 1, "n", "e"),
+                                       (x0, z1, 1, -1, "s", "w"), (x1, z1, -1, -1, "s", "e")):
+            start = max(PLINTH, _hidden_up_to(a, fz, cz), _hidden_up_to(a, fx, cx))
+            exposed[(cx, cz)] = start
+            if fx not in a["faces"] and fz not in a["faces"]:
+                continue                                   # a back corner: nobody sees it
+            if start > h - 0.3:
+                continue
+            box(m, "CornerCut", cx, cx + sx * CORNER_R, start, h + 0.01, cz, cz + sz * CORNER_R, subtract=True)
+            node(uniq(m, "CornerRound"), "CSGCylinder3D", m, [
+                f"position = {v3(cx + sx * CORNER_R, (start + h) / 2, cz + sz * CORNER_R)}",
+                f"radius = {CORNER_R:g}", f"height = {h - start:.4f}", "sides = 24", "smooth_faces = true",
+                f'material = ExtResource("{MAT[a["mat"]]}")'])
+            stats["corners"] += 1
+        # Coping: proud of every side nobody stands against.
+        out = {side: (0.0 if _touching(a, side) else COPING_OUT) for side in ("n", "s", "w", "e")}
+        box(m, "Coping", x0 - out["w"], x1 + out["e"], h - COPING_H, h, z0 - out["n"], z1 + out["s"], a["mat"])
+        # Floor bands on the street faces.
+        for face in a["faces"]:
+            for k in range(1, int(h // STOREY) + 1):
+                y = k * STOREY
+                if y + BAND_H / 2 > h - COPING_H:
+                    break
+                if face in ("n", "s"):
+                    zc = z0 if face == "n" else z1
+                    inward = 1 if face == "n" else -1
+                    lo = x0 - (BAND_OUT if exposed[(x0, zc)] < y - BAND_H / 2 else 0.0)
+                    hi = x1 + (BAND_OUT if exposed[(x1, zc)] < y - BAND_H / 2 else 0.0)
+                    box(m, "Band", lo, hi, y - BAND_H / 2, y + BAND_H / 2, zc - inward * BAND_OUT, zc + inward * 0.005,
+                        a["mat"])
+                else:
+                    xc = x0 if face == "w" else x1
+                    inward = 1 if face == "w" else -1
+                    lo = z0 - (BAND_OUT if exposed[(xc, z0)] < y - BAND_H / 2 else 0.0)
+                    hi = z1 + (BAND_OUT if exposed[(xc, z1)] < y - BAND_H / 2 else 0.0)
+                    box(m, "Band", xc - inward * BAND_OUT, xc + inward * 0.005, y - BAND_H / 2, y + BAND_H / 2, lo, hi,
+                        a["mat"])
+                stats["bands"] += 1
 
 
 combiner("Blocks", SOLID)
@@ -531,6 +633,7 @@ for road in (MAIN, BACK):
 # arm's end and the light sits just under the lamp. Arm ends: POLE_ARM_END /
 # BRACKET_ARM_END in tools/blender/build_props_kit.py.
 lights = []        # (x, y, z, shadow)
+light_names = []   # the pole's or bracket's name, for each light
 lamp_heads = []    # (x, y, z, yaw)
 POLE_Z = MAIN[0] + 0.2
 POLE_ARM = (1.95, 7.3 - 0.03)          # arm reach over the road (+Z); underside of its end
@@ -545,8 +648,9 @@ def pole_radius(y):
     return 0.15 - 0.06 * y / 9.0
 
 
-def light_at(x, arm_y, z, lamp_yaw, shadow):
+def light_at(name, x, arm_y, z, lamp_yaw, shadow):
     lamp_y = arm_y - LAMP_TOP
+    light_names.append(name)
     lamp_heads.append((x, lamp_y, z, lamp_yaw))
     lights.append((x, lamp_y - LIGHT_BELOW_LAMP, z, shadow))
 
@@ -554,7 +658,7 @@ def light_at(x, arm_y, z, lamp_yaw, shadow):
 def pole_light(name, x):
     """Lit concrete pole at the back of the main road's north pavement."""
     street_props.append((name, "Electric_Pole_Light", (x, 0.0, POLE_Z), 0.0))
-    light_at(x, POLE_ARM[1], POLE_Z + POLE_ARM[0], 1.5708, False)   # lamp along the arm (Z)
+    light_at(name, x, POLE_ARM[1], POLE_Z + POLE_ARM[0], 1.5708, False)   # lamp along the arm (Z)
 
 
 def wall_light(name, x, z, yaw, shadow=False):
@@ -562,7 +666,7 @@ def wall_light(name, x, z, yaw, shadow=False):
     (0 = +Z, pi/2 = +X, -pi/2 = -X, pi = -Z)."""
     street_props.append((name, "Streetlight_Bracket", (x, BRACKET_Y, z), yaw))
     dx, dz = round(math.sin(yaw), 6), round(math.cos(yaw), 6)
-    light_at(x + dx * BRACKET_ARM[0], BRACKET_Y + BRACKET_ARM[1], z + dz * BRACKET_ARM[0],
+    light_at(name, x + dx * BRACKET_ARM[0], BRACKET_Y + BRACKET_ARM[1], z + dz * BRACKET_ARM[0],
              0.0 if abs(dx) > 0.5 else 1.5708, shadow)
 
 
@@ -615,6 +719,7 @@ for side, (x0, x1) in (("W", (FAR_W, XW)), ("E", (XE, FAR_E))):
                     recess=False)
 facade_mass(DISTANT, "TJunctionWest", FAR_W - 16.0, FAR_W - 8.0, 0.0, 80.0, 12.0, ["e"], recess=False)
 facade_mass(DISTANT, "TJunctionEast", FAR_E + 8.0, FAR_E + 16.0, 0.0, 80.0, 10.5, ["w"], recess=False)
+soften_blocks()          # every block is placed: round corners, copings, floor bands
 for x in MAIN_POLES_DISTANT:
     pole_light(f"LightPole{x:+.0f}".replace("+", "E").replace("-", "W"), x)
 for x in (-64.0, -94.0, 84.0, 114.0):      # distant blocks: no bays, brackets between storeys
@@ -718,8 +823,17 @@ street_props += [
 ]
 
 # --- Lights (not on the building's power: the street stays lit) ---------------------
+# Lamps that are not burning as they should (owner, 4 Dec 2026: "make the vibe
+# more spooky"; levels/street/street_lamp.gd). [PROPOSED.] The pole beyond the
+# gate on the main road is failing: it burns, stutters, goes out and strikes
+# again, seen down the road from the gate and the yard. The first lamp in the
+# east lane, where the walk turns off the back road, is dead, so the lane
+# opens dark and the next lamp is a pool to walk toward.
+STREET_LAMP_FAULTS = {"LightPoleW7": "FAILING", "WallLampEastLane15": "DEAD"}
+LAMP_SCRIPT = ext_id("Script", "res://levels/street/street_lamp.gd")
 node("Lights", "Node3D", ".")
-for i, (x, y, z, shadow) in enumerate(lights):
+for i, ((x, y, z, shadow), lamp_name) in enumerate(zip(lights, light_names)):
+    fault = STREET_LAMP_FAULTS.get(lamp_name)
     node(f"Streetlight{i}", "OmniLight3D", "Lights", [
         # Sodium, dimmed (owner, 3 Dec 2026: the night should read cool and
         # moonlit, foggy; the lamps are warm pools in it, not the whole picture).
@@ -727,11 +841,38 @@ for i, (x, y, z, shadow) in enumerate(lights):
         # Shadows only where a pole stands against a facade, never between a
         # light and a facade the player looks at.
         f"shadow_enabled = {'true' if shadow else 'false'}", "omni_range = 17.0",
-        # A small warm halo in the fog; the moon lights the rest of it.
-        "light_volumetric_fog_energy = 0.5"])
+        # A small warm halo in the fog and the low mist; the moon lights the
+        # rest of it (4 Dec 2026: at 1.1 the mist went brown, like smog).
+        "light_volumetric_fog_energy = 0.6"]
+        + ([f'script = ExtResource("{LAMP_SCRIPT}")', f"fault = {['NONE', 'FAILING', 'DEAD'].index(fault)}",
+            f'lamp_head = NodePath("../../Props/Lamp{i}")'] if fault else []),
+        ' node_paths=PackedStringArray("lamp_head")' if fault else "")
+assert set(STREET_LAMP_FAULTS) <= set(light_names), "a faulty lamp that is not in the street"
 for road, name in ((MAIN, "RoadworksLampMain"), (BACK, "RoadworksLampBack")):  # amber warning lamps
     node(name, "OmniLight3D", "Lights", [f"position = {v3(XE + 0.3, 1.3, (road[1] + road[2]) / 2)}",
          "light_color = Color(1, 0.55, 0.1, 1)", "light_energy = 1.2", "omni_range = 5.0"])
+
+# --- Mist (owner, 4 Dec 2026: "make the vibe more spooky") ----------------------------
+# [PROPOSED.] Patchy mist lying low over the roads, the lanes and Maya's yard,
+# drifting slowly along the street (assets/shaders/ground_mist.gdshader). The
+# boxes run from under the road to 2.4 m up; the mist is thickest at the ground
+# and gone by head height. Part1's volumetric fog colours it; its
+# BuildingFogClear keeps it out of the building.
+MIST_SHADER = ext_id("Shader", "res://assets/shaders/ground_mist.gdshader")
+subs.append(f'[sub_resource type="ShaderMaterial" id="Mist"]\nshader = ExtResource("{MIST_SHADER}")\n')
+MIST_Y = (ROAD_Y - 0.2, 2.4)
+MIST = [  # name, x0, x1, z0, z1: each road with its pavements, to the facades
+    ("MistMainRoad", XW, XE, MAIN[0], MAIN[3]),
+    ("MistBackRoad", XW, XE, BACK[0], BACK[3]),
+    ("MistWestLane", WL[0], WL[3], MAIN[3], BACK[0]),
+    ("MistEastLane", EL[0], EL[3], MAIN[3], BACK[0]),
+    ("MistYard", -0.2, 27.2, 8.4, MAIN[0]),             # Maya's yard, facade to compound wall
+]
+node("Mist", "Node3D", ".")
+for name, x0, x1, z0, z1 in MIST:
+    node(name, "FogVolume", "Mist", [f"position = {v3((x0 + x1) / 2, (MIST_Y[0] + MIST_Y[1]) / 2, (z0 + z1) / 2)}",
+                                     f"size = {v3(x1 - x0, MIST_Y[1] - MIST_Y[0], z1 - z0)}",
+                                     'material = SubResource("Mist")'])
 
 # --- Signs (greybox text; real signage comes with the props pass) ------------------------
 # Each label sits on a plain panel, in front of the legs/pillars around it.
@@ -776,13 +917,15 @@ for name, (x, z), yaw, (x0, z0, x1, z1), buddy, rest, seed in DOGS:
 
 # --- Crickets you can locate (night ambience, see levels/part1/night_ambience.gd) -------
 # Single crickets at the foot of walls, kerbs and the yard; each slightly
-# detuned so they never chirp in step.
+# detuned so they never chirp in step. The night ambience sings them in bouts
+# and hushes one the player comes near (owner, 4 Dec 2026: crickets "very
+# frequent and too overwhelming ... in intervals").
 CRICKET = ext_id("AudioStream", "res://assets/audio/ambience/cricket_single_loop.wav")
 node("Crickets", "Node3D", ".")
 for i, (x, z) in enumerate([(-6.0, 13.0), (30.0, 13.6), (-40.5, 24.8), (13.7, 36.0), (-23.6, 41.0),
                             (13.6, 52.0), (-15.0, 64.0), (50.0, 58.5), (-30.0, 14.6)]):
     node(f"Cricket{i}", "AudioStreamPlayer3D", "Crickets", [
-        f"position = {v3(x, 0.15, z)}", f'stream = ExtResource("{CRICKET}")', "volume_db = -6.0",
+        f"position = {v3(x, 0.15, z)}", f'stream = ExtResource("{CRICKET}")', "volume_db = -10.0",
         "unit_size = 2.5", "max_distance = 28.0", f"pitch_scale = {0.9 + 0.04 * (i % 6):.2f}",
         "autoplay = true", 'bus = &"Ambience"'], ' groups=["ambience_emitter"]')
 
@@ -791,11 +934,14 @@ node("PlayerStart", "Marker3D", ".", [f"position = {v3(*SPAWN)}", f"rotation = {
 
 LINE = ext_id("Script", "res://story/dialogue_line.gd")
 TRIGGER = ext_id("Script", "res://story/story_trigger.gd")
+# Owner, 5 Dec 2026: "we have way too many dialogues we should reduce it"
+# (chose "Heavy: cut 25"): "Right... this is it.", "Locked this side too." and
+# "This one as well." are gone.
 LINES = {
-    "arrive_0": ("Right... this is it.", 0.6), "arrive_1": ("Come on, Maya. Please be home.", 0.0),
+    "arrive_1": ("Come on, Maya. Please be home.", 0.6),
     # DRAFT (not in the story script): reactions at the edges of the area.
-    "gate": ("Colony gate's shut for the night.", 0.0), "gate_back": ("Locked this side too.", 0.0),
-    "roadworks": ("Dug up again. Of course.", 0.0), "roadworks_back": ("This one as well.", 0.0),
+    "gate": ("Colony gate's shut for the night.", 0.0),
+    "roadworks": ("Dug up again. Of course.", 0.0),
 }
 for key, (text, delay) in LINES.items():
     subs.append("\n".join([f'[sub_resource type="Resource" id="Line_{key}"]', f'script = ExtResource("{LINE}")',
@@ -806,12 +952,20 @@ def line_array(*keys):
     return f'Array[ExtResource("{LINE}")]([{", ".join(f"SubResource({chr(34)}Line_{k}{chr(34)})" for k in keys)}])'
 
 
-def trigger(name, centre, size, props, groups=()):
+def trigger(name, centre, size, props, groups=(), more=()):
+    """A StoryTrigger box; `more`: further (centre, size) boxes of the same
+    trigger, so it fires (once) at whichever the player reaches first."""
     sid = f"Shape_Trigger_{name}"
     subs.append(f'[sub_resource type="BoxShape3D" id="{sid}"]\nsize = {v3(*size)}\n')
     extra = f" groups=[{quoted_list(groups)}]" if groups else ""
     node(name, "Area3D", "Triggers", [f"position = {v3(*centre)}", f'script = ExtResource("{TRIGGER}")', *props], extra)
     node("CollisionShape3D", "CollisionShape3D", f"Triggers/{name}", [f'shape = SubResource("{sid}")'])
+    for i, (c, sz) in enumerate(more, start=2):
+        mid = f"{sid}_{i}"
+        subs.append(f'[sub_resource type="BoxShape3D" id="{mid}"]\nsize = {v3(*sz)}\n')
+        offset = tuple(a - b for a, b in zip(c, centre))
+        node(f"CollisionShape3D{i}", "CollisionShape3D", f"Triggers/{name}",
+             [f"position = {v3(*offset)}", f'shape = SubResource("{mid}")'])
 
 
 node("Triggers", "Node3D", ".")
@@ -824,11 +978,12 @@ for name, lane in (("MessageWestLane", WL), ("MessageEastLane", EL)):
 # message has been read.
 trigger("Arrival", (13.5, 1.0, (MAIN[0] + MAIN[3]) / 2), (39.0, 2.4, MAIN[3] - MAIN[0]),
         ['required_flags = Array[StringName]([&"message_read"])', 'objective = "Find apartment 307"',
-         f"lines = {line_array('arrive_0', 'arrive_1')}"])
-for name, x, road, key in (("GateRemarkMain", XW + 2.0, MAIN, "gate"), ("GateRemarkBack", XW + 2.0, BACK, "gate_back"),
-                           ("RoadworksRemarkMain", XE - 2.0, MAIN, "roadworks"),
-                           ("RoadworksRemarkBack", XE - 2.0, BACK, "roadworks_back")):
-    trigger(name, (x, 1.0, (road[0] + road[3]) / 2), (2.0, 2.4, road[3] - road[0]), [f"lines = {line_array(key)}"])
+         f"lines = {line_array('arrive_1')}"])
+# One remark per kind of edge, at whichever end (main road or back road) the
+# player reaches first.
+for name, x, key in (("GateRemark", XW + 2.0, "gate"), ("RoadworksRemark", XE - 2.0, "roadworks")):
+    boxes = [((x, 1.0, (road[0] + road[3]) / 2), (2.0, 2.4, road[3] - road[0])) for road in (MAIN, BACK)]
+    trigger(name, *boxes[0], [f"lines = {line_array(key)}"], more=boxes[1:])
 
 # --- Props, signs and cables -----------------------------------------------------------
 node("Props", "Node3D", ".")
@@ -917,3 +1072,4 @@ for piece, count in sorted(kit_counts.items()):
 print(f"  {len(street_props)} props ({dict(Counter(pc for _, pc, _, _ in street_props))}), {len(shop_signs)} shop signs")
 kinds = Counter(p.split("_", 2)[2] for p in facade_counts.elements())
 print(f"  {len(facade_nodes)} facade kit bays: " + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items())))
+print(f"  softer edges: {stats['corners']} rounded corners, {stats['bands']} floor bands")

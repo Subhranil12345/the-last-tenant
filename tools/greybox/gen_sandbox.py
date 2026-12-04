@@ -44,16 +44,16 @@ lines = {}
 def line(key, text, speaker="", duration=0.0, delay=0.0):
     lines[key] = (text, speaker, duration, delay)
 
+# Owner, 5 Dec 2026: "we have way too many dialogues we should reduce it" (chose
+# "Heavy: cut 25"). Cut here: "Oh, you've got to be kidding me.", "That's Puja! I need to hurry!",
+# "No way...".
 line("cut_0", "[The lights click off]", duration=1.6, delay=0.4)
-line("cut_1", "Oh, you've got to be kidding me.")
 line("cut_2", "Third floor. Great.")
 line("scream_0", "HELP!", speaker="Puja (distant)", duration=1.6)
 line("scream_1", "Pu... Puja?", delay=0.5)
-line("scream_2", "That's Puja! I need to hurry!")
 line("door_0", "[Screaming from inside 307. A man is laughing.]", duration=3.0)
 line("locked_0", "PUJA! OPEN THE DOOR! IT'S ME!", duration=2.2)
-line("neck_0", "No way...", delay=0.3)
-line("neck_1", "Why is this here?")
+line("neck_1", "Why is this here?", delay=0.3)
 
 def esc(s):
     return s.replace("\\", "\\\\").replace('"', '\\"')
@@ -241,7 +241,7 @@ w("")
 w('[node name="Necklace" parent="." instance=ExtResource("5_necklace")]')
 w(f"position = {v3(4.75, 3, -22.9)}")
 w(f"rotation = {v3(0, 0.6, 0)}")
-w('lines_after_inspect = Array[ExtResource("7_line")]([SubResource("Line_neck_0"), SubResource("Line_neck_1")])')
+w('lines_after_inspect = Array[ExtResource("7_line")]([SubResource("Line_neck_1")])')
 w("")
 
 # Triggers
@@ -264,7 +264,7 @@ w('[node name="Triggers" type="Node3D" parent="."]')
 w("")
 trigger("PowerCut", (0, 1.25, -8.6), [
     'set_flags = Array[StringName]([&"power_out"])',
-    line_array("cut_0", "cut_1", "cut_2"),
+    line_array("cut_0", "cut_2"),
     'tutorial_prompt = "Press {flashlight} for your phone flashlight"',
     "tutorial_duration = 5.0",
 ])
@@ -272,7 +272,7 @@ trigger("Scream", (0, 1.4, -12), [
     'required_flags = Array[StringName]([&"power_out"])',
     'set_flags = Array[StringName]([&"heard_puja_scream", &"sprint_unlocked"])',
     'objective = "Get to apartment 307"',
-    line_array("scream_0", "scream_1", "scream_2"),
+    line_array("scream_0", "scream_1"),
     "interrupt_dialogue = true",
     "hold_player_during_lines = true",
     'tutorial_prompt = "Hold {sprint} to sprint"',

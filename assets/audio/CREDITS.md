@@ -1,0 +1,20 @@
+# Audio credits
+
+Recordings by other people in assets/audio/ (all CC0; written by
+tools/audio/fetch_cc0_sounds.py). The voices in assets/audio/voice/ are
+ElevenLabs text-to-speech made on a paid plan (tools/audio/gen_voices.py;
+voice_manifest.json records each one). The sound effects listed in
+assets/audio/sfx/sfx_manifest.json (his breathing and panting, the doors'
+creak, close, pound and burst) are ElevenLabs text-to-sound, also made on
+a paid plan (tools/audio/gen_sfx.py). Every other sound in assets/audio/
+is synthesised by the tools in tools/audio/ (placeholders until the final
+audio pass).
+
+| File | Source | Author | Licence | Used for |
+|---|---|---|---|---|
+| assets/audio/ambience/wind_howl_loop.wav | [File:Howling wind.ogg](https://commons.wikimedia.org/wiki/File%3AHowling_wind.ogg) | Tvabutzku1234 | CC0 | night wind bed (levels/part1/night_ambience.gd) |
+| assets/audio/ambience/drizzle_loop.wav | [File:Light Rain Distant Thunder July 5th 2016.wav](https://commons.wikimedia.org/wiki/File%3ALight_Rain_Distant_Thunder_July_5th_2016.wav) | kvgarlic (freesound.org/people/kvgarlic) | CC0 | the drizzle (levels/part1/night_ambience.gd) |
+| assets/audio/ambience/thunder_far_1.wav | [File:Light Rain Distant Thunder July 5th 2016.wav](https://commons.wikimedia.org/wiki/File%3ALight_Rain_Distant_Thunder_July_5th_2016.wav) | kvgarlic (freesound.org/people/kvgarlic) | CC0 | far thunder (levels/part1/lightning_storm.gd) |
+| assets/audio/ambience/thunder_far_2.wav | [File:Light Rain Distant Thunder July 5th 2016.wav](https://commons.wikimedia.org/wiki/File%3ALight_Rain_Distant_Thunder_July_5th_2016.wav) | kvgarlic (freesound.org/people/kvgarlic) | CC0 | far thunder (levels/part1/lightning_storm.gd) |
+| assets/audio/ambience/thunder_near_1.wav | [File:Light Rain Distant Thunder July 5th 2016.wav](https://commons.wikimedia.org/wiki/File%3ALight_Rain_Distant_Thunder_July_5th_2016.wav) | kvgarlic (freesound.org/people/kvgarlic) | CC0 | near thunder: a synthesised crack (placeholder), then this roll (levels/part1/lightning_storm.gd) |
+| assets/audio/ambience/thunder_near_2.wav | [File:Light Rain Distant Thunder July 5th 2016.wav](https://commons.wikimedia.org/wiki/File%3ALight_Rain_Distant_Thunder_July_5th_2016.wav) | kvgarlic (freesound.org/people/kvgarlic) | CC0 | near thunder: a synthesised crack (placeholder), then this roll, slowed (levels/part1/lightning_storm.gd) |

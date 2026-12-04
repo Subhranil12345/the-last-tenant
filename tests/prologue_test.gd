@@ -11,13 +11,10 @@ const LEVEL := preload("res://levels/part1/part1.tscn")
 const ROAD_Y := -0.15
 ## Approved message text (docs/scene0_street_plan.md). Canon: must not drift.
 const APPROVED_MESSAGE := "Hey. I've been staying at Maya's place for a while.\n\nThings haven't been easy and I didn't know who else to reach out to. I know we're both still angry, but I thought I could at least talk to you.\n\nI'm okay. Or trying to be.\n\nPlease don't come looking for me."
-## Story script, Prologue: after reading the message (exact wording).
+## Story script, Prologue: after reading the message (exact wording). The
+## other four lines were cut (owner, 5 Dec 2026: "we have way too many dialogues we should reduce it" (chose "Heavy: cut 25")).
 const SCRIPT_AFTER_READING: Array[String] = [
 	"Seriously... Maya's place? After a whole fucking month?",
-	"Why didn't you just call me? Why send a message like that and disappear again?",
-	"Don't come looking for me. Yeah. Of course.",
-	"God, we're both so fucking stupid.",
-	"Just let her be okay. That's all.",
 ]
 
 var _level: Node3D
@@ -263,14 +260,16 @@ func _test_reread() -> void:
 
 
 func _test_early_trigger() -> void:
-	var stroll := _texts(_prologue.stroll_lines)
+	# The stroll is one line now (the owner's cut): hold the prologue's own
+	# timer back, so only the lane trigger can bring the message on this walk.
+	_prologue.message_delay = 60.0
 	teleport(_player, Vector3(11, ROAD_Y + 0.02, 36.0), 0.0)
 	await frames(3)
 	check(not GameState.has_flag(StoryFlags.MESSAGE_RECEIVED), "no message yet, part way up the east lane")
 	await walk_to(_player, Vector3(11, ROAD_Y, 29.0), "walk up the lane toward the main road")
 	await frames(2)
-	check(GameState.has_flag(StoryFlags.MESSAGE_RECEIVED) and _lines.size() < stroll.size(),
-		"the message arrives before the main road, cutting the stroll short (%d of %d lines)" % [_lines.size(), stroll.size()])
+	check(GameState.has_flag(StoryFlags.MESSAGE_RECEIVED),
+		"heading for the main road brings the message on (the lane's trigger), without waiting for the stroll's timer")
 	await _wait_until(func() -> bool: return _phone.is_open, _prologue.take_out_delay + 2.0)
 	check(_phone.is_open, "he takes the phone out")
 	await _press(&"phone")

@@ -1,16 +1,20 @@
-[gd_resource type="ORMMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_albedo.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_orm.jpg" id="2_orm"]
-[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_normal.jpg" id="3_normal"]
+[ext_resource type="Shader" path="res://assets/shaders/wet_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_orm.jpg" id="3_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/pavement_pavers/pavement_pavers_normal.jpg" id="4_normal"]
 
 [resource]
 resource_name = "pavement_pavers"
-albedo_color = Color(0.95, 0.92, 0.88, 1)
-albedo_texture = ExtResource("1_albedo")
-orm_texture = ExtResource("2_orm")
-normal_enabled = true
-normal_texture = ExtResource("3_normal")
-uv1_scale = Vector3(0.5208, 0.5208, 0.5208)
-uv1_triplanar = true
-uv1_world_triplanar = true
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/orm_texture = ExtResource("3_orm")
+shader_parameter/normal_texture = ExtResource("4_normal")
+shader_parameter/albedo_tint = Color(0.95, 0.92, 0.88, 1)
+shader_parameter/texture_scale = 0.5208
+shader_parameter/dampness = 0.55
+shader_parameter/puddles = 0.25
+shader_parameter/puddle_frequency = 0.5
+shader_parameter/puddle_seed = Vector2(13.7, 5.1)
+shader_parameter/rain_ripples = 0.85

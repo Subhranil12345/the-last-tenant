@@ -14,6 +14,11 @@ extends Node3D
 ##            each other), or nothing in particular, as street dogs do at night
 ##   wary     keeps a few metres from the player: if he walks up, it barks
 ##            once or twice and trots off
+##   howl     sits, lifts its muzzle and howls (owner, 4 Dec 2026: "we can add
+##            dog howling sounds too with the dogs but not too frequent"):
+##            only when the night ambience starts it (levels/part1/
+##            night_ambience.gd, a few minutes apart) or another dog howls
+##            near it, and never with the player close
 ##
 ## It never collides with anything: it keeps out of the player's way itself, and
 ## its patch is chosen clear of parked vehicles and poles. It keeps clear of the
@@ -24,6 +29,7 @@ extends Node3D
 ## slides, and follows the ground's height with a ray.
 
 signal barked(dog: StreetDog)
+signal howled(dog: StreetDog)
 
 const GROUP := &"street_dogs"
 ## Ground speed of each gait's cycle (tools/blender/build_dog.py prints them).
@@ -47,7 +53,7 @@ const SIDESTEPS: Array[float] = [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]
 ## Seconds a wandering dog waits behind another before it gives up the walk.
 const BLOCKED_PATIENCE := 1.5
 
-enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY }
+enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL }
 
 ## Where the dog may go: x and z of the box on the ground (its y is ignored).
 @export var roam_area: AABB = AABB(Vector3(-2, 0, -2), Vector3(4, 1, 4))
@@ -57,11 +63,14 @@ enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY }
 @export var rest_animation: StringName = &"Sit"
 ## Barks to pick from (one per bark).
 @export var barks: Array[AudioStream] = []
+## Howls to pick from (one per "Howl" animation).
+@export var howls: Array[AudioStream] = []
 ## Seed for this dog's choices (each dog its own, so they don't move in step).
 @export var choice_seed: int = 1
 
 var state: State = State.REST
 var barks_done: int = 0
+var howls_done: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _anim: AnimationPlayer
@@ -86,6 +95,8 @@ func _ready() -> void:
 		if dog != self:
 			(dog as StreetDog).barked.connect(_on_other_barked)
 			barked.connect((dog as StreetDog)._on_other_barked)
+			(dog as StreetDog).howled.connect(_on_other_howled)
+			howled.connect((dog as StreetDog)._on_other_howled)
 	_rest(_rng.randf_range(2.0, 6.0))
 
 
@@ -141,6 +152,10 @@ func _bark_once() -> void:
 
 
 func _on_animation_finished(name: StringName) -> void:
+	if name == &"Howl":
+		if state == State.HOWL:
+			_rest(_rng.randf_range(3.0, 7.0))
+		return
 	if name != &"Bark":
 		return
 	_barks_left -= 1
@@ -153,6 +168,35 @@ func _on_animation_finished(name: StringName) -> void:
 		_flee()
 	elif state == State.BARK:
 		_rest(_rng.randf_range(2.0, 5.0))
+
+
+## Whether it would howl now: settled (resting or ambling), not just after
+## barking or howling, and the player well away.
+func can_howl() -> bool:
+	var player := _player()
+	var far := player == null or _flat(player.global_position - global_position).length() > CALM_DISTANCE
+	return state in [State.REST, State.WANDER] and _cooldown <= 0.0 and far
+
+
+## Sits, lifts its muzzle and howls once (the "Howl" animation, 4 s).
+func howl() -> void:
+	state = State.HOWL
+	_anim.play(&"Howl", 0.4)
+	if not howls.is_empty():
+		_voice.stream = howls[_rng.randi() % howls.size()]
+		_voice.pitch_scale = _rng.randf_range(0.95, 1.05) * (1.0 + 0.04 * (choice_seed % 3 - 1))
+		_voice.play(0.0)
+	howls_done += 1
+	_cooldown = 8.0
+	howled.emit(self)
+
+
+## Another dog howled: now and then this one joins in.
+func _on_other_howled(_dog: StreetDog) -> void:
+	if can_howl() and _rng.randf() < 0.25:
+		await get_tree().create_timer(_rng.randf_range(1.0, 2.5), false).timeout
+		if can_howl():
+			howl()
 
 
 ## Another dog barked: sometimes answer it, from wherever this one is.

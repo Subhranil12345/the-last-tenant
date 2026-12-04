@@ -58,6 +58,9 @@ TEXTURES = {
     "cement_scuffed": ("scuffed_cement", (1.0, 1.0, 1.0), True),           # raw, never-painted cement
     "brick_red": ("red_brick", (1.0, 1.0, 1.0), True),                     # exposed brick, never plastered
     "plaster_cement_raw": ("grey_plaster_02", (1.0, 1.0, 1.0), True),      # basement: bare cement plaster
+    # Cast concrete, rain-stained (no panel joints or tie holes in a grid, so
+    # it reads on a 1.6 m ledge): the sunshades and sills (concrete_chajja).
+    "concrete_stained": ("concrete_wall_006", (1.0, 1.0, 1.0), True),
     "stone_kota": ("granite_tile", (0.82, 0.9, 0.86), True),               # Kota-like stone slabs: stairs, plinths
     "floor_mosaic": ("marble_mosaic_tiles", (1.0, 1.0, 1.0), True),        # lobby: chip mosaic
     "floor_tiles_grey": ("granite_tile_03", (1.0, 1.0, 1.0), True),        # corridors: speckled grey tiles
@@ -211,6 +214,14 @@ WEATHERED = {
     "plaster_ext_brick": {"plaster": "brick_red", "paint_color": (0.92, 0.86, 0.82), "all_exterior": True,
                           "peel_amount": 0.0, "streak_strength": 0.75, "moss_strength": 0.95,
                           "top": "concrete_rough", "top_color": (0.78, 0.76, 0.72)},   # concrete ledges
+    # Sunshades (chajjas) and window sills, on every building (owner, 5 Dec
+    # 2026: "the sunshades cannot have the same texture right over the
+    # windows"): bare cast concrete, not the wall's plaster and paint. Rain-
+    # stained and dark with the monsoon's grime, algae and moss on the tops.
+    # [PROPOSED]
+    "concrete_chajja": {"plaster": "concrete_stained", "paint_color": (1.0, 0.98, 0.94), "all_exterior": True,
+                        "peel_amount": 0.0, "streak_strength": 1.0, "grime_strength": 0.55, "moss_strength": 0.9,
+                        "top": "concrete_stained", "top_color": (0.85, 0.85, 0.82)},
 }
 SHADER = "res://assets/shaders/weathered_plaster.gdshader"
 # Sets with a grid (brick courses, floor tiles, stone slabs) can't be hex-tiled
@@ -237,6 +248,44 @@ def fetch_json(url: str) -> dict:
 def download(url: str, dest: pathlib.Path) -> None:
     with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS)) as r:
         dest.write_bytes(r.read())
+
+
+# Outdoor ground after the evening's rain (owner, 4 Dec 2026: "enhance the
+# graphics for the outside environment and make the vibe more spooky"):
+# ShaderMaterials using assets/shaders/wet_ground.gdshader, which is the same
+# world-projected set as the plain material, darkened and glossy with wet,
+# with water standing in the low places (see the shader's header). They
+# replace these sets' ORMMaterial3D. name -> shader parameters. rain_ripples:
+# the drizzle rings the pools (owner, 5 Dec 2026: "rainy or rather drizzles").
+WET_SHADER = "res://assets/shaders/wet_ground.gdshader"
+WET = {
+    # The roads: soaked, pools along their length that catch the lamps.
+    "road_asphalt": {"dampness": 0.75, "puddles": 0.35, "puddle_frequency": 0.45, "puddle_seed": (0.0, 0.0), "rain_ripples": 0.85},
+    # The paver blocks drain better: damp, a few small pools in the dips.
+    "pavement_pavers": {"dampness": 0.55, "puddles": 0.25, "puddle_frequency": 0.5, "puddle_seed": (13.7, 5.1), "rain_ripples": 0.85},
+}
+
+
+def write_wet_material(name: str, tint: tuple, size_m: float, params: dict) -> None:
+    """ShaderMaterial with the wet_ground shader (see WET)."""
+    tex = f"res://assets/textures/{name}/{name}"
+    lines = ['[gd_resource type="ShaderMaterial" format=3]', "",
+             f'[ext_resource type="Shader" path="{WET_SHADER}" id="1_shader"]',
+             f'[ext_resource type="Texture2D" path="{tex}_albedo.jpg" id="2_albedo"]',
+             f'[ext_resource type="Texture2D" path="{tex}_orm.jpg" id="3_orm"]',
+             f'[ext_resource type="Texture2D" path="{tex}_normal.jpg" id="4_normal"]', "", "[resource]",
+             f'resource_name = "{name}"', 'shader = ExtResource("1_shader")',
+             'shader_parameter/albedo_texture = ExtResource("2_albedo")',
+             'shader_parameter/orm_texture = ExtResource("3_orm")',
+             'shader_parameter/normal_texture = ExtResource("4_normal")',
+             "shader_parameter/albedo_tint = Color(%g, %g, %g, 1)" % tint,
+             f"shader_parameter/texture_scale = {round(1.0 / size_m, 4):g}"]
+    for key, value in params.items():
+        if isinstance(value, tuple):
+            lines.append(f"shader_parameter/{key} = Vector2({value[0]:g}, {value[1]:g})")
+        else:
+            lines.append(f"shader_parameter/{key} = {value:g}")
+    (MATERIALS_OUT / f"{name}.tres").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_godot_material(name: str, tint: tuple, triplanar: bool, size_m: float, folder: str) -> None:
@@ -335,7 +384,7 @@ def main() -> int:
         info = fetch_json(f"https://api.polyhaven.com/info/{asset_id}")
         size_m = (info.get("dimensions") or [2000])[0] / 1000.0
         sizes.setdefault(reuse[0] if reuse else name, size_m)
-        if name not in WEATHERED:   # the facade finishes are weathered shader materials now
+        if name not in WEATHERED and name not in WET:   # those two are shader materials (below)
             write_godot_material(name, tint, triplanar, size_m, reuse[0] if reuse else name)
         if reuse:
             credits.append(f"| `{name}` | [{asset_id}](https://polyhaven.com/a/{asset_id}) (tinted `{reuse[0]}`) |")
@@ -360,11 +409,21 @@ def main() -> int:
         write_tinted_material(name, folder, colour, use_albedo, sizes[folder])
     for name, params in WEATHERED.items():
         write_weathered_material(name, params, sizes)
+    for name, params in WET.items():
+        write_wet_material(name, TEXTURES[name][1], sizes[name], params)
     credits += ["", "Tinted over a set above: " + ", ".join(f"`{n}` ({f})" for n, (f, _, _) in TINTED.items()) + ".",
                 "", "Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, "
                 "default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth "
                 "sets): " + ", ".join(f"`{n}`" for n in WEATHERED) + "."]
-    (OUT / "CREDITS.md").write_text("\n".join(credits) + "\n", encoding="utf-8", newline="\n")
+    # Hand-written sections after the generated part ("## People", "## Animals":
+    # assets this script does not fetch) are kept as they are.
+    credits_path = OUT / "CREDITS.md"
+    kept = ""
+    if credits_path.exists():
+        existing = credits_path.read_text(encoding="utf-8")
+        cut = existing.find("\n## ")
+        kept = existing[cut:] if cut >= 0 else ""
+    credits_path.write_text("\n".join(credits) + "\n" + kept, encoding="utf-8", newline="\n")
     return failures
 
 

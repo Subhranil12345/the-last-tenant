@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/door/door.gd" id="1_door"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Gate_Steel.glb" id="3_leaf"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Gate_Steel_Fittings.glb" id="4_fittings"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_panel"]
+size = Vector3(0.05, 2.08, 0.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.35, 2.08, 0.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape_push"]
+size = Vector3(0.7, 2.0, 0.98)
+
+[node name="SteelGate" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="Hinge" type="Node3D" parent="."]
+
+[node name="Panel" type="AnimatableBody3D" parent="Hinge"]
+position = Vector3(0, 1.04, -0.5)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Mesh" parent="Hinge/Panel" instance=ExtResource("3_leaf")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel"]
+shape = SubResource("BoxShape_panel")
+
+[node name="Fittings" parent="Hinge/Panel" instance=ExtResource("4_fittings")]
+
+[node name="Interactable" type="Area3D" parent="Hinge/Panel"]
+script = ExtResource("2_interactable")
+prompt = "Open"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/Interactable"]
+shape = SubResource("BoxShape_interact")
+
+[node name="PushZone" type="Area3D" parent="Hinge/Panel"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hinge/Panel/PushZone"]
+shape = SubResource("BoxShape_push")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.2, -0.5)
+bus = &"SFX"

@@ -1,0 +1,80 @@
+{
+	"breath_heavy_loop.wav": {
+		"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
+		"duration": 8.0,
+		"loop": true,
+		"prompt_influence": 0.5,
+		"take": 1,
+		"variant": 3,
+		"source": "breath_heavy_loop_3_c6d78999.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "his breathing after the blood trail (Scene 4) and over the guard (Scene 6); replaces breath_scared_loop.wav (synthesised)"
+	},
+	"door_burst_open.wav": {
+		"prompt": "A locked wooden door forced open violently, the frame cracks and splinters and the door slams open against the wall with a loud bang, horror movie",
+		"duration": 2.0,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 3,
+		"source": "door_burst_open_3_90702a84.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "the door slamming open when he breaks it in (307; props/door/door.tscn breach_sound)"
+	},
+	"door_close.wav": {
+		"prompt": "Old wooden door pushed shut, soft wooden thud and a metal latch click, quiet indoor corridor",
+		"duration": 1.2,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "door_close_1_01e969c0.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "every wooden door closing (props/door/door.tscn close_sound)"
+	},
+	"door_creak_open.wav": {
+		"prompt": "Old wooden apartment door slowly creaking open, long eerie rusty hinge creak, horror movie, no music",
+		"duration": 2.5,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "door_creak_open_1_f960a35c.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "every wooden door opening (props/door/door.tscn open_sound)"
+	},
+	"door_pound.wav": {
+		"prompt": "A fist pounding once hard on a closed wooden apartment door, one heavy thud, indoor corridor",
+		"duration": 0.8,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 3,
+		"source": "door_pound_3_9983f518.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "each blow when he forces a door (307; props/door/door.tscn impact_sound)"
+	},
+	"pant_heavy_loop.wav": {
+		"prompt": "Close-up exhausted panting of a young man after running for his life, fast heavy terrified breaths, no voice, no words",
+		"duration": 6.0,
+		"loop": true,
+		"prompt_influence": 0.5,
+		"take": 1,
+		"variant": 2,
+		"source": "pant_heavy_loop_2_d19f0f92.wav",
+		"model": "eleven_text_to_sound_v2",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "his panting in the chase (Scene 6); replaces pant_loop.wav (synthesised)"
+	}
+}

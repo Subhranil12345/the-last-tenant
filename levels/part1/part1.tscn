@@ -20,13 +20,13 @@
 [ext_resource type="PackedScene" path="res://props/ghost/maya_ghost.tscn" id="17_ghost"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_slam.wav" id="18_slam"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/gasp.wav" id="19_gasp"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/breath_scared_loop.wav" id="20_breath"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/breath_heavy_loop.wav" id="20_breath"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ear_ring.wav" id="21_ring"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ghost_scream.wav" id="22_scream"]
 [ext_resource type="Script" path="res://levels/part1/scene6_sequence.gd" id="23_scene6"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/lights_red_on.wav" id="24_lights"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/laugh_manic.wav" id="25_laugh"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/pant_loop.wav" id="26_pant"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pant_heavy_loop.wav" id="26_pant"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_1.wav" id="27_step1"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_2.wav" id="28_step2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_3.wav" id="29_step3"]
@@ -35,6 +35,21 @@
 [ext_resource type="Script" path="res://levels/part1/scene5_sequence.gd" id="32_scene5"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/creak_above.wav" id="33_creak"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="34_heavy_step"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/cricket_chorus_loop.wav" id="35_chorus"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_howl_loop.wav" id="36_wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_gust_1.wav" id="37_gust1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_gust_2.wav" id="38_gust2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_gust_3.wav" id="39_gust3"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_1.wav" id="40_howl1"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_2.wav" id="41_howl2"]
+[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_3.wav" id="42_howl3"]
+[ext_resource type="Script" path="res://levels/part1/lightning_storm.gd" id="43_storm"]
+[ext_resource type="PackedScene" path="res://levels/part1/drizzle.tscn" id="44_drizzle"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/drizzle_loop.wav" id="45_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_near_1.wav" id="46_thunder_near1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_near_2.wav" id="47_thunder_near2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_far_1.wav" id="48_thunder_far1"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_far_2.wav" id="49_thunder_far2"]
 
 [sub_resource type="Resource" id="Line_s4_blood_0"]
 script = ExtResource("8_line")
@@ -48,13 +63,6 @@ script = ExtResource("8_line")
 text = "Puja? PUJA!"
 duration = 1.8
 delay_before = 0.6
-metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
-
-[sub_resource type="Resource" id="Line_s4_blood_2"]
-script = ExtResource("8_line")
-text = "No. No, no, no... please be okay."
-duration = 2.6
-delay_before = 0.8
 metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
 
 [sub_resource type="Resource" id="Line_s4_lift_0"]
@@ -71,26 +79,12 @@ duration = 2
 delay_before = 0.8
 metadata/source = "Part I script, Scene 9"
 
-[sub_resource type="Resource" id="Line_s4_wake_1"]
-script = ExtResource("8_line")
-text = "How the hell..."
-duration = 1.8
-delay_before = 1
-metadata/source = "Part I script, Scene 9"
-
 [sub_resource type="Resource" id="Line_s4_wake_2"]
 script = ExtResource("8_line")
 text = "How did I get in here?"
 duration = 2
 delay_before = 0.8
 metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review (the script: 'How did I get down here?', waking in the basement)"
-
-[sub_resource type="Resource" id="Line_s4_wake_3"]
-script = ExtResource("8_line")
-text = "Puja..."
-duration = 1.6
-delay_before = 1.4
-metadata/source = "Part I script, Scene 9"
 
 [sub_resource type="Resource" id="Line_s4_notice_0"]
 script = ExtResource("8_line")
@@ -112,19 +106,6 @@ text = "What was that?"
 duration = 1.8
 metadata/source = "Part I script, Scene 5"
 
-[sub_resource type="Resource" id="Line_s5_1"]
-script = ExtResource("8_line")
-text = "Must be someone on the second floor..."
-duration = 2.6
-delay_before = 0.8
-metadata/source = "Part I script, Scene 5"
-
-[sub_resource type="Resource" id="Line_s5_2"]
-script = ExtResource("8_line")
-text = "Whatever. I need to find that generator."
-duration = 2.6
-metadata/source = "Part I script, Scene 5"
-
 [sub_resource type="Resource" id="Line_s6_note_0"]
 script = ExtResource("8_line")
 text = "Security? There was nobody at that desk..."
@@ -139,27 +120,6 @@ duration = 1.4
 delay_before = 0.3
 metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
 
-[sub_resource type="Resource" id="Line_s6_guard_1"]
-script = ExtResource("8_line")
-text = "Oh god. Oh god, no..."
-duration = 2
-delay_before = 0.8
-metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
-
-[sub_resource type="Resource" id="Line_s6_guard_2"]
-script = ExtResource("8_line")
-text = "He's dead..."
-duration = 1.8
-delay_before = 0.9
-metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
-
-[sub_resource type="Resource" id="Line_s6_guard_3"]
-script = ExtResource("8_line")
-text = "What the hell is happening in this building?"
-duration = 2.6
-delay_before = 1
-metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
-
 [sub_resource type="Resource" id="Line_s6_escape_0"]
 script = ExtResource("8_line")
 text = "Is it... gone?"
@@ -171,21 +131,6 @@ metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialog
 script = ExtResource("8_line")
 text = "Another night walking around because I can't sleep."
 delay_before = 2.5
-
-[sub_resource type="Resource" id="Line_stroll_1"]
-script = ExtResource("8_line")
-text = "A month. Not one word from her."
-delay_before = 5
-
-[sub_resource type="Resource" id="Line_stroll_2"]
-script = ExtResource("8_line")
-text = "Every night I open her chat... type something... delete it."
-delay_before = 6
-
-[sub_resource type="Resource" id="Line_stroll_3"]
-script = ExtResource("8_line")
-text = "Should've just said sorry. Why is that so hard?"
-delay_before = 6
 
 [sub_resource type="Resource" id="Line_notify_0"]
 script = ExtResource("8_line")
@@ -202,26 +147,6 @@ delay_before = 0.4
 script = ExtResource("8_line")
 text = "Seriously... Maya's place? After a whole fucking month?"
 delay_before = 1
-
-[sub_resource type="Resource" id="Line_read_1"]
-script = ExtResource("8_line")
-text = "Why didn't you just call me? Why send a message like that and disappear again?"
-delay_before = 2.5
-
-[sub_resource type="Resource" id="Line_read_2"]
-script = ExtResource("8_line")
-text = "Don't come looking for me. Yeah. Of course."
-delay_before = 2.5
-
-[sub_resource type="Resource" id="Line_read_3"]
-script = ExtResource("8_line")
-text = "God, we're both so fucking stupid."
-delay_before = 2.5
-
-[sub_resource type="Resource" id="Line_read_4"]
-script = ExtResource("8_line")
-text = "Just let her be okay. That's all."
-delay_before = 3
 
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
 albedo_color = Color(0.09, 0.07, 0.055, 1)
@@ -248,7 +173,20 @@ shader_parameter/zenith_color = Color(0.005, 0.008, 0.02, 1)
 shader_parameter/horizon_color = Color(0.032, 0.042, 0.062, 1)
 shader_parameter/moon_color = Color(0.86, 0.92, 1, 1)
 shader_parameter/halo_energy = 0.55
-shader_parameter/cloud_color = Color(0.055, 0.065, 0.085, 1)
+shader_parameter/cloud_color = Color(0.11, 0.12, 0.14, 1)
+shader_parameter/cloud_cover = 0.95
+shader_parameter/cloud_opacity = 1.0
+shader_parameter/cloud_glow = Color(0.06, 0.044, 0.03, 1)
+shader_parameter/cloud_scale = 0.45
+shader_parameter/cloud_softness = 0.22
+shader_parameter/cloud_core_dark = 0.42
+shader_parameter/cloud_moon_lining = 0.6
+shader_parameter/cloud_core_offset = 0.1
+shader_parameter/cloud_core_width = 0.3
+shader_parameter/cloud_moon_glow = 0.45
+shader_parameter/haze_color = Color(0.06, 0.08, 0.12, 1)
+shader_parameter/haze_strength = 0.85
+shader_parameter/haze_height = 0.25
 
 [sub_resource type="Sky" id="NightSky"]
 sky_material = SubResource("SkyMaterial")
@@ -261,6 +199,11 @@ ambient_light_source = 2
 ambient_light_color = Color(0.34, 0.45, 0.7, 1)
 ambient_light_energy = 0.2
 tonemap_mode = 3
+ssr_enabled = true
+ssr_max_steps = 64
+ssr_fade_in = 0.15
+ssr_fade_out = 2.0
+ssr_depth_tolerance = 0.2
 ssao_enabled = true
 glow_enabled = true
 fog_enabled = true
@@ -268,7 +211,7 @@ fog_light_color = Color(0.1, 0.13, 0.19, 1)
 fog_sun_scatter = 0.12
 fog_density = 0.022
 fog_aerial_perspective = 0.35
-fog_sky_affect = 0.25
+fog_sky_affect = 0.2
 fog_height = 1.5
 fog_height_density = 0.2
 volumetric_fog_enabled = true
@@ -278,7 +221,7 @@ volumetric_fog_emission = Color(0.01, 0.014, 0.024, 1)
 volumetric_fog_anisotropy = 0.35
 volumetric_fog_length = 96.0
 volumetric_fog_ambient_inject = 0.6
-volumetric_fog_sky_affect = 0.1
+volumetric_fog_sky_affect = 0.25
 adjustment_enabled = true
 adjustment_saturation = 0.8
 
@@ -317,15 +260,17 @@ map_data = ExtResource("90_map")
 script = ExtResource("6_prologue")
 phone = NodePath("../Phone")
 message = ExtResource("7_message")
-stroll_lines = Array[ExtResource("8_line")]([SubResource("Line_stroll_0"), SubResource("Line_stroll_1"), SubResource("Line_stroll_2"), SubResource("Line_stroll_3")])
+stroll_lines = Array[ExtResource("8_line")]([SubResource("Line_stroll_0")])
 notification_lines = Array[ExtResource("8_line")]([SubResource("Line_notify_0"), SubResource("Line_notify_1")])
-after_reading_lines = Array[ExtResource("8_line")]([SubResource("Line_read_0"), SubResource("Line_read_1"), SubResource("Line_read_2"), SubResource("Line_read_3"), SubResource("Line_read_4")])
+after_reading_lines = Array[ExtResource("8_line")]([SubResource("Line_read_0")])
 
 [node name="NightAmbience" type="Node" parent="." node_paths=PackedStringArray("player", "indoor_area")]
 script = ExtResource("10_ambience")
 player = NodePath("../Player")
 indoor_area = NodePath("IndoorArea")
 horns = Array[AudioStream]([ExtResource("12_horn1"), ExtResource("13_horn2")])
+gusts = Array[AudioStream]([ExtResource("37_gust1"), ExtResource("38_gust2"), ExtResource("39_gust3")])
+howls = Array[AudioStream]([ExtResource("40_howl1"), ExtResource("41_howl2"), ExtResource("42_howl3")])
 
 [node name="Bed" type="AudioStreamPlayer" parent="NightAmbience"]
 stream = ExtResource("11_bed")
@@ -333,6 +278,30 @@ bus = &"Ambience"
 
 [node name="Horn" type="AudioStreamPlayer" parent="NightAmbience"]
 volume_db = -8.0
+bus = &"Ambience"
+
+[node name="Chorus" type="AudioStreamPlayer" parent="NightAmbience"]
+stream = ExtResource("35_chorus")
+volume_db = -6.0
+bus = &"Ambience"
+
+[node name="Wind" type="AudioStreamPlayer" parent="NightAmbience"]
+stream = ExtResource("36_wind")
+volume_db = -30.0
+bus = &"Ambience"
+
+[node name="Gust" type="AudioStreamPlayer" parent="NightAmbience"]
+volume_db = -10.0
+bus = &"Ambience"
+
+[node name="Howl" type="AudioStreamPlayer3D" parent="NightAmbience"]
+unit_size = 12.0
+max_distance = 140.0
+bus = &"Ambience"
+
+[node name="Rain" type="AudioStreamPlayer" parent="NightAmbience"]
+stream = ExtResource("45_rain")
+volume_db = -6.0
 bus = &"Ambience"
 
 [node name="IndoorArea" type="Area3D" parent="NightAmbience"]
@@ -346,6 +315,27 @@ shape = SubResource("Shape_Indoors")
 script = ExtResource("15_weather")
 world = NodePath("../WorldEnvironment")
 indoor_area = NodePath("../NightAmbience/IndoorArea")
+
+[node name="Storm" type="Node" parent="." node_paths=PackedStringArray("world", "flash", "thunder_player")]
+script = ExtResource("43_storm")
+world = NodePath("../WorldEnvironment")
+flash = NodePath("LightningFlash")
+thunder_player = NodePath("Thunder")
+thunder_near = Array[AudioStream]([ExtResource("46_thunder_near1"), ExtResource("47_thunder_near2")])
+thunder_far = Array[AudioStream]([ExtResource("48_thunder_far1"), ExtResource("49_thunder_far2")])
+
+[node name="LightningFlash" type="DirectionalLight3D" parent="Storm"]
+visible = false
+light_color = Color(0.8, 0.86, 1, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 0.4
+shadow_enabled = true
+sky_mode = 1
+
+[node name="Thunder" type="AudioStreamPlayer" parent="Storm"]
+bus = &"Ambience"
+
+[node name="Drizzle" parent="." instance=ExtResource("44_drizzle")]
 
 [node name="BuildingFogClear" type="FogVolume" parent="."]
 position = Vector3(12.6, 5.6, 1.12)
@@ -369,9 +359,9 @@ slam_sound = ExtResource("18_slam")
 gasp_sound = ExtResource("19_gasp")
 breath_sound = ExtResource("20_breath")
 ring_sound = ExtResource("21_ring")
-lines_after_blood = Array[ExtResource("8_line")]([SubResource("Line_s4_blood_0"), SubResource("Line_s4_blood_1"), SubResource("Line_s4_blood_2")])
+lines_after_blood = Array[ExtResource("8_line")]([SubResource("Line_s4_blood_0"), SubResource("Line_s4_blood_1")])
 lines_after_lift = Array[ExtResource("8_line")]([SubResource("Line_s4_lift_0")])
-lines_waking = Array[ExtResource("8_line")]([SubResource("Line_s4_wake_0"), SubResource("Line_s4_wake_1"), SubResource("Line_s4_wake_2"), SubResource("Line_s4_wake_3")])
+lines_waking = Array[ExtResource("8_line")]([SubResource("Line_s4_wake_0"), SubResource("Line_s4_wake_2")])
 lines_after_notice = Array[ExtResource("8_line")]([SubResource("Line_s4_notice_0")])
 lines_recall = Array[ExtResource("8_line")]([SubResource("Line_s4_recall_0")])
 metadata/_doc = "Owner, 3 Dec 2026: 307 door slams, he turns gasping, blood, the dead lift, Maya's ghost on the stairs, he comes to in 103 (levels/part1/scene4_sequence.gd). Lines with metadata/draft are not in the script."
@@ -381,8 +371,8 @@ script = ExtResource("32_scene5")
 source = NodePath("../Building/Story/SoundAbove")
 creak_sound = ExtResource("33_creak")
 step_sound = ExtResource("34_heavy_step")
-lines_heard = Array[ExtResource("8_line")]([SubResource("Line_s5_0"), SubResource("Line_s5_1")])
-lines_moving_on = Array[ExtResource("8_line")]([SubResource("Line_s5_2")])
+lines_heard = Array[ExtResource("8_line")]([SubResource("Line_s5_0")])
+lines_moving_on = Array[ExtResource("8_line")]([])
 metadata/_doc = "Owner, 4 Dec 2026 (Phase 2): Scene 5, a creak and a heavy footstep from the floor above as he leaves the 1st floor after 103; the script's Scene 5 lines; no laugh, no figure (levels/part1/scene5_sequence.gd)."
 
 [node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "basement_door", "almirahs")]
@@ -413,7 +403,7 @@ lights_sound = ExtResource("24_lights")
 laugh_sound = ExtResource("25_laugh")
 pant_sound = ExtResource("26_pant")
 lines_after_note = Array[ExtResource("8_line")]([SubResource("Line_s6_note_0")])
-lines_guard = Array[ExtResource("8_line")]([SubResource("Line_s6_guard_0"), SubResource("Line_s6_guard_1"), SubResource("Line_s6_guard_2"), SubResource("Line_s6_guard_3")])
+lines_guard = Array[ExtResource("8_line")]([SubResource("Line_s6_guard_0")])
 lines_after_escape = Array[ExtResource("8_line")]([SubResource("Line_s6_escape_0")])
 metadata/_doc = "Owner, 3 Dec 2026: the generator room locked, the sticky note (key with security), the guard dead in his chair, the compound gate slamming shut, his keys, the red lights, Maya's ghost chasing him, the almirahs, death and the checkpoint at the guard (levels/part1/scene6_sequence.gd). Lines with metadata/draft are not in the script."
 

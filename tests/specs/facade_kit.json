@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for every facade kit piece, written from the street greybox (storey 3 m, bay 3 m, facade slot 0.3 m deep; windows 1.2 x 1.2 at 0.9 sill; shop shutters 2.6 x 2.7) and the brief's Indian details (sunshade 0.45 m, balcony 0.9 m deep with 0.12 m slab, door hood 0.6 m, signboard 0.05 m), NOT generated from the assets. Blender axes (X along the facade, Y behind = into the building, Z up), metres.",
+	"_comment": "Expected values for every facade kit piece, written from the street greybox (storey 3 m, bay 3 m, facade slot 0.3 m deep; windows 1.2 x 1.2 at 0.9 sill; shop shutters 2.6 x 2.7) and the brief's Indian details (sunshade 0.45 m, balcony 0.9 m deep with 0.12 m slab, door hood 0.6 m, signboard 0.05 m; a kota stone threshold / shop step 0.04 m high across a door or shutter recess, owner 4 Dec 2026: no view into the void under it), NOT generated from the assets. Blender axes (X along the facade, Y behind = into the building, Z up), metres. Sunshades (window, balcony, door hood) and window sills are concrete_chajja, bare weathered cast concrete, not the wall's plaster (owner, 5 Dec 2026: \"the sunshades cannot have the same texture right over the windows\").",
 	"blend": "art_source/blender/facade/facade_kit.blend",
 	"glb_dir": "res://assets/models/facade",
 	"material_library": "assets/materials/kit",
@@ -28,7 +28,8 @@
 				"plaster_ext_cream",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -54,7 +55,8 @@
 				"plaster_ext_cream",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -80,7 +82,8 @@
 				"plaster_ext_cream",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -104,7 +107,9 @@
 			"materials": [
 				"plaster_ext_cream",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -128,6 +133,7 @@
 			"materials": [
 				"plaster_ext_cream",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -177,7 +183,8 @@
 				"plaster_ext_pink",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -203,7 +210,8 @@
 				"plaster_ext_pink",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -229,7 +237,8 @@
 				"plaster_ext_pink",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -253,7 +262,9 @@
 			"materials": [
 				"plaster_ext_pink",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -277,6 +288,7 @@
 			"materials": [
 				"plaster_ext_pink",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -326,7 +338,8 @@
 				"plaster_ext_blue",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -352,7 +365,8 @@
 				"plaster_ext_blue",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -378,7 +392,8 @@
 				"plaster_ext_blue",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -402,7 +417,9 @@
 			"materials": [
 				"plaster_ext_blue",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -426,6 +443,7 @@
 			"materials": [
 				"plaster_ext_blue",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -475,7 +493,8 @@
 				"plaster_ext_mint",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -501,7 +520,8 @@
 				"plaster_ext_mint",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -527,7 +547,8 @@
 				"plaster_ext_mint",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -551,7 +572,9 @@
 			"materials": [
 				"plaster_ext_mint",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -575,6 +598,7 @@
 			"materials": [
 				"plaster_ext_mint",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -624,7 +648,8 @@
 				"plaster_ext_ochre",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -650,7 +675,8 @@
 				"plaster_ext_cement",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -676,7 +702,8 @@
 				"plaster_ext_brick",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -702,7 +729,8 @@
 				"plaster_ext_ochre",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -728,7 +756,8 @@
 				"plaster_ext_cement",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -754,7 +783,8 @@
 				"plaster_ext_brick",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_lit_warm"
+				"glass_lit_warm",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -780,7 +810,8 @@
 				"plaster_ext_ochre",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -806,7 +837,8 @@
 				"plaster_ext_cement",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -832,7 +864,8 @@
 				"plaster_ext_brick",
 				"wood_dark_varnished",
 				"iron_painted_rusty",
-				"glass_night_dark"
+				"glass_night_dark",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -856,7 +889,9 @@
 			"materials": [
 				"plaster_ext_ochre",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -880,7 +915,9 @@
 			"materials": [
 				"plaster_ext_cement",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -904,7 +941,9 @@
 			"materials": [
 				"plaster_ext_brick",
 				"wood_dark_varnished",
-				"iron_painted_rusty"
+				"iron_painted_rusty",
+				"stone_kota",
+				"concrete_chajja"
 			],
 			"max_tris": 1500
 		},
@@ -928,6 +967,7 @@
 			"materials": [
 				"plaster_ext_ochre",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -952,6 +992,7 @@
 			"materials": [
 				"plaster_ext_cement",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500
@@ -976,6 +1017,7 @@
 			"materials": [
 				"plaster_ext_brick",
 				"iron_painted_rusty",
+				"stone_kota",
 				"signboard_paint"
 			],
 			"max_tris": 1500

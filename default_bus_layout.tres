@@ -4,6 +4,26 @@
 resource_name = "LowPassFilter"
 cutoff_hz = 20000.0
 
+[sub_resource type="AudioEffectCompressor" id="Voice_Compressor"]
+resource_name = "Compressor"
+threshold = -26.0
+ratio = 3.0
+gain = 5.0
+attack_us = 1000.0
+release_ms = 200.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="VoiceDistant_LowPass"]
+resource_name = "LowPassFilter"
+cutoff_hz = 1100.0
+
+[sub_resource type="AudioEffectReverb" id="VoiceDistant_Reverb"]
+resource_name = "Reverb"
+room_size = 0.55
+damping = 0.6
+hipass = 0.1
+dry = 0.75
+wet = 0.3
+
 [resource]
 bus/1/name = &"Music"
 bus/1/solo = false
@@ -31,3 +51,15 @@ bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = 0.0
 bus/4/send = &"Master"
+bus/4/effect/0/effect = SubResource("Voice_Compressor")
+bus/4/effect/0/enabled = true
+bus/5/name = &"VoiceDistant"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = -3.0
+bus/5/send = &"Voice"
+bus/5/effect/0/effect = SubResource("VoiceDistant_LowPass")
+bus/5/effect/0/enabled = true
+bus/5/effect/1/effect = SubResource("VoiceDistant_Reverb")
+bus/5/effect/1/enabled = true

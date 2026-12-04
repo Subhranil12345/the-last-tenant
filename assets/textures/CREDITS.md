@@ -27,6 +27,7 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `cement_scuffed` | [scuffed_cement](https://polyhaven.com/a/scuffed_cement) |
 | `brick_red` | [red_brick](https://polyhaven.com/a/red_brick) |
 | `plaster_cement_raw` | [grey_plaster_02](https://polyhaven.com/a/grey_plaster_02) |
+| `concrete_stained` | [concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) |
 | `stone_kota` | [granite_tile](https://polyhaven.com/a/granite_tile) |
 | `floor_mosaic` | [marble_mosaic_tiles](https://polyhaven.com/a/marble_mosaic_tiles) |
 | `floor_tiles_grey` | [granite_tile_03](https://polyhaven.com/a/granite_tile_03) |
@@ -43,7 +44,7 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 
 Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
 
-Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`.
+Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`, `concrete_chajja`.
 
 ## People (`assets/textures/people/`)
 

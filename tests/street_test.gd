@@ -49,6 +49,9 @@ func _ready() -> void:
 	await _test_kerbs()
 	section("Night sky and sounds")
 	await _test_sky_and_ambience()
+	await _test_night_sounds()
+	section("Drizzle and lightning")
+	await _test_storm()
 	section("Props and lighting")
 	await _test_props()
 	section("Round the block and into the building")
@@ -60,7 +63,131 @@ func _ready() -> void:
 	_test_tree_wind()
 	section("Street dogs")
 	await _test_street_dogs()
+	section("The spooky night (wet ground, mist, failing lamps)")
+	await _test_spooky_night()
+	section("Street doors and shutters, building edges")
+	_test_thresholds_and_edges()
 	finish()
+
+
+## Owner, 4 Dec 2026: "below the doors of the building and the shutters there
+## are gaps that show the void" and "the building edges are too sharp ... they
+## look slightly blocky". Every street door and shop shutter has a floor across
+## its recess (a kota stone threshold or step, 4 cm; tools/blender/
+## build_facade_kit.py): rays straight down near each corner of the recess land
+## on it, never past it. The blocks' open corners are rounded and their floor
+## levels banded (tools/greybox/gen_street.py soften_blocks; PROPOSED).
+func _test_thresholds_and_edges() -> void:
+	var checked := 0
+	var open := []
+	for bay: Node in _level.find_children("*", "Node3D", true, false):
+		var path := bay.scene_file_path
+		if not path.begins_with("res://assets/models/facade/") or not (path.ends_with("_Door.glb") or path.ends_with("_Shop.glb")):
+			continue
+		var xform := (bay as Node3D).global_transform
+		# Opening across the bay (Blender X), recess depth (Blender Y = Godot -Z).
+		var across: Array[float] = [1.0, 2.0]
+		if path.ends_with("_Shop.glb"):
+			across = [0.3, 2.7]
+		for x: float in across:
+			for depth: float in [0.02, 0.18]:
+				var from := xform * Vector3(x, 1.0, -depth)
+				var hit := _ray_hit(from, from + Vector3.DOWN * 3.0)
+				var y: float = hit.position.y if hit else -INF
+				if absf(y - xform.origin.y - 0.04) > 0.005:
+					open.append("%s (%.2f, %.2f): %.3f" % [bay.name, x, depth, y - xform.origin.y])
+				checked += 1
+	check(checked >= 200 and open.is_empty(),
+		"every street door and shutter recess has a floor 4 cm up (%d rays, none into the void)" % checked,
+		"; ".join(open.slice(0, 4)))
+	var rounds := _level.find_children("CornerRound*", "CSGCylinder3D", true, false)
+	var bands := _level.find_children("Band*", "CSGBox3D", true, false)
+	var copings := _level.find_children("Coping*", "CSGBox3D", true, false)
+	check(rounds.size() >= 30 and rounds.all(func(c: Node) -> bool: return (c as CSGCylinder3D).smooth_faces),
+		"open block corners are rounded (%d), smooth-shaded" % rounds.size())
+	check(bands.size() >= 100 and copings.size() >= 30,
+		"street faces have floor bands (%d) and every roof a coping (%d)" % [bands.size(), copings.size()])
+
+
+## The outdoor look (owner, 4 Dec 2026: "enhance the graphics for the outside
+## environment and make the vibe more spooky"; all PROPOSED): roads and
+## pavements wet after rain, with standing water only on the ground; low mist
+## over the roads and the yard, never inside Maya's building; the sky fogged
+## like the distance (no dark slab above a fogged roofline); screen-space
+## reflections for the puddles; one lamp failing and one dead, the rest steady.
+func _test_spooky_night() -> void:
+	var wet: PackedStringArray = []
+	for name: String in ["road_asphalt", "pavement_pavers"]:
+		var m := load("res://assets/materials/kit/%s.tres" % name) as ShaderMaterial
+		var is_wet := m != null and m.shader.resource_path.ends_with("wet_ground.gdshader")
+		is_wet = is_wet and float(m.get_shader_parameter(&"dampness")) > 0.0 and float(m.get_shader_parameter(&"puddles")) > 0.0
+		is_wet = is_wet and m.get_shader_parameter(&"albedo_texture") != null and m.get_shader_parameter(&"normal_texture") != null
+		if is_wet:
+			wet.append(name)
+	check(wet.size() == 2, "the road and the pavements are wet after rain, with puddles (wet_ground: %s)" % ", ".join(wet))
+	var env := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(env.ssr_enabled, "screen-space reflections are on, so the puddles mirror the lamps and the windows")
+	# Owner, 5 Dec 2026: "its raining but i do not see any clouds in the sky".
+	# The fog covered the sky (sky affect 0.55 / 0.7 hid the clouds); now the
+	# Environment fogs it lightly and the sky's own haze, the fog's colour,
+	# fills the low sky, so a far roofline still melts into the night.
+	var night := env.sky.sky_material as ShaderMaterial
+	var haze := float(night.get_shader_parameter(&"haze_strength"))
+	var haze_height := float(night.get_shader_parameter(&"haze_height"))
+	check(env.volumetric_fog_sky_affect <= 0.35 and env.fog_sky_affect <= 0.35 and haze >= 0.6 and haze_height >= 0.15,
+		"the clouds overhead show through the fog (sky fogged %.2f / %.2f); low down the sky's haze (%.2f) keeps far rooflines in the mist"
+		% [env.volumetric_fog_sky_affect, env.fog_sky_affect, haze])
+
+	var mist := _level.get_node("Street/Mist").get_children()
+	var weather := _level.get_node("NightWeather") as NightWeather
+	var bad_mist: PackedStringArray = []
+	for v: FogVolume in mist:
+		var box := AABB(v.global_position - v.size / 2.0, v.size)
+		var shader := (v.material as ShaderMaterial).shader if v.material is ShaderMaterial else null
+		var inside := false                                 # any of nine points across it in the building
+		for x: float in [box.position.x + 0.5, box.get_center().x, box.end.x - 0.5]:
+			for z: float in [box.position.z + 0.5, box.get_center().z, box.end.z - 0.5]:
+				inside = inside or weather.is_indoors(Vector3(x, 1.0, z))
+		if shader == null or not shader.resource_path.ends_with("ground_mist.gdshader") or box.end.y > 3.0 or inside:
+			bad_mist.append(String(v.name))
+	check(mist.size() >= 5 and bad_mist.is_empty(),
+		"%d banks of low mist (no higher than 3 m) over the roads, the lanes and the yard, none inside the building" % mist.size(),
+		", ".join(bad_mist))
+
+	var lamps := _level.get_node("Street/Lights").get_children().filter(func(l: Node) -> bool: return l is StreetLamp)
+	var failing := lamps.filter(func(l: StreetLamp) -> bool: return l.fault == StreetLamp.Fault.FAILING)
+	var dead := lamps.filter(func(l: StreetLamp) -> bool: return l.fault == StreetLamp.Fault.DEAD)
+	check(failing.size() == 1 and dead.size() == 1 and (failing[0] as StreetLamp).lamp_head != null and (dead[0] as StreetLamp).lamp_head != null,
+		"one street lamp is failing and one is dead, each with its lamp head (%d, %d)" % [failing.size(), dead.size()])
+	if dead.size() == 1:
+		var d := dead[0] as StreetLamp
+		var lens := _lens_material(d.lamp_head)
+		check(not d.is_lit() and lens != null and lens.resource_name == &"lamp_off_glass",
+			"the dead lamp gives no light and its lens is dark glass")
+	if failing.size() == 1:
+		var f := failing[0] as StreetLamp
+		var states := {}
+		var lens_followed := true
+		for i in 600:                                         # 10 s at 60 frames per second
+			await get_tree().physics_frame
+			states[f.is_lit()] = true
+			var lens := _lens_material(f.lamp_head) as StandardMaterial3D
+			lens_followed = lens_followed and lens != null and (lens.emission_energy_multiplier > 0.0) == f.is_lit()
+		check(states.size() == 2 and lens_followed,
+			"the failing lamp goes out and comes back within 10 s, its lens going dark with it")
+	var steady := _level.get_node("Street/Lights").get_children().filter(
+		func(l: Node) -> bool: return l is OmniLight3D and not l is StreetLamp and (l as Light3D).visible)
+	check(steady.size() >= 25, "the other %d lamps burn steady" % steady.size())
+
+
+## The material the lamp head's lens is drawn with (its override, if any).
+func _lens_material(head: Node3D) -> Material:
+	for mesh: MeshInstance3D in head.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var own := mesh.mesh.surface_get_material(i)
+			if own and own.resource_name == StreetLamp.LENS_MATERIAL:
+				return mesh.get_surface_override_material(i) if mesh.get_surface_override_material(i) else own
+	return null
 
 
 ## Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in
@@ -128,6 +255,28 @@ func _test_street_dogs() -> void:
 			off_ground.append("%s %.2f m off" % [d.name, d.global_position.y - ground])
 	check(off_ground.is_empty(), "their feet are on the road", ", ".join(off_ground))
 	check(barks >= 2, "they bark (and answer each other): %d barks in 40 s" % barks)
+	# Howling (owner, 4 Dec 2026: "dog howling sounds too with the dogs but not too frequent").
+	var howl := anim.get_animation(&"Howl") if anim.has_animation(&"Howl") else null
+	check(howl != null and howl.loop_mode == Animation.LOOP_NONE and absf(howl.length - 4.0) < 0.1,
+		"a dog can sit and howl, muzzle to the sky (a 4 s animation, played once)")
+	var howler: StreetDog = null
+	for i in 60:                           # one settles (not barking, playing or chasing) within 30 s
+		for d in dogs:
+			if d.can_howl():
+				howler = d
+		if howler:
+			break
+		await seconds(0.5)
+	check(howler != null, "with the player far away, a settled dog may howl")
+	if howler:
+		var dog_anim := howler.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+		var voice := howler.get_node("Voice") as AudioStreamPlayer3D
+		howler.howl()
+		await frames(2)
+		check(howler.state == StreetDog.State.HOWL and dog_anim.current_animation == &"Howl" and voice.playing
+			and howler.howls.has(voice.stream), "%s howls: the Howl animation and a howl" % howler.name)
+		await seconds(4.6)
+		check(howler.state != StreetDog.State.HOWL, "then it goes back to its night (%s)" % StreetDog.State.keys()[howler.state])
 	# Walk up to the back-road dog: it barks at you or backs off.
 	var lone := dogs.filter(func(d: StreetDog) -> bool: return d.buddy == null)[0] as StreetDog
 	var lone_barks := lone.barks_done
@@ -454,7 +603,7 @@ func _test_sky_and_ambience() -> void:
 	var env := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
 	var sky_shader := ((env.sky.sky_material as ShaderMaterial).shader if env.sky and env.sky.sky_material is ShaderMaterial else null)
 	check(env.background_mode == Environment.BG_SKY and sky_shader and sky_shader.resource_path.ends_with("night_sky.gdshader"),
-		"the sky is the night sky (full moon, stars, thin clouds)")
+		"the sky is the night sky (the moon, clouds, the city's glow)")
 	var moon := (_level.get_node("Moonlight") as DirectionalLight3D).global_basis.z    # direction to the moon
 	var elevation := rad_to_deg(asin(moon.y))
 	check(moon.z < -0.8 and elevation > 25.0 and elevation < 35.0,
@@ -465,7 +614,7 @@ func _test_sky_and_ambience() -> void:
 	var ambience := _level.get_node("NightAmbience") as NightAmbience
 	var bed := ambience.get_node("Bed") as AudioStreamPlayer
 	check(bed.playing and (bed.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD and bed.bus == &"Ambience",
-		"the night bed (crickets, insects, city hum) plays as a seamless loop")
+		"the night bed (the city's hum) plays as a seamless loop")
 	var crickets := _level.get_node("Street/Crickets").get_children().filter(
 		func(c: Node) -> bool: return c is AudioStreamPlayer3D and (c as AudioStreamPlayer3D).playing)
 	check(crickets.size() >= 8, "%d crickets you can locate are chirping around the street" % crickets.size())
@@ -478,6 +627,9 @@ func _test_sky_and_ambience() -> void:
 	await seconds(2.0)
 	check(ambience.is_indoors and lowpass.cutoff_hz < 1000.0 and bed.volume_db < ambience.outdoor_volume_db - 8.0,
 		"inside Maya's building the night outside is quieter and muffled (%.0f Hz, %.1f dB)" % [lowpass.cutoff_hz, bed.volume_db])
+	var rain := ambience.get_node("Rain") as AudioStreamPlayer
+	check(rain.volume_db < ambience.rain_volume_db - 8.0,
+		"inside, the drizzle is a muffled patter on the windows (%.1f dB, outside %.1f dB)" % [rain.volume_db, ambience.rain_volume_db])
 	check(is_equal_approx(env.fog_density, weather.indoor_fog_density) and is_zero_approx(env.fog_height_density - weather.indoor_height_density),
 		"inside the building the fog thins out: corridors are not misty (distance fog %.3f)" % env.fog_density)
 	teleport(_player, Vector3(4.0, 0.02, 12.0), 0.0)                 # back out in the yard
@@ -485,6 +637,178 @@ func _test_sky_and_ambience() -> void:
 	check(not ambience.is_indoors and lowpass.cutoff_hz > 19000.0, "back outside it opens up again")
 	check(is_equal_approx(env.fog_density, weather.outdoor_fog_density), "back outside the fog closes in again (%.3f)" % env.fog_density)
 	_test_night_weather(env)
+
+
+## Owner, 4 Dec 2026: "the cricket sounds are very frequent and too
+## overwhelming we can add that like in intervals", "whooshing sounds of the
+## wind", "dog howling sounds ... not too frequent". Ten minutes of the night
+## ambience are stepped at once (NightAmbience.advance) and measured.
+func _test_night_sounds() -> void:
+	var ambience := _level.get_node("NightAmbience") as NightAmbience
+	var chorus := ambience.get_node("Chorus") as AudioStreamPlayer
+	var wind := ambience.get_node("Wind") as AudioStreamPlayer
+	check(chorus.playing and (chorus.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD
+		and wind.playing and (wind.stream as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD
+		and wind.stream.resource_path.ends_with("wind_howl_loop.wav"),
+		"the cricket chorus and the wind (a CC0 recording) play as seamless loops")
+	teleport(_player, Vector3(-5.0, 0.02, 61.2), 1.5708)              # the back road, outside
+	await frames(3)
+	ambience.set_process(false)
+	var step := 0.25
+	var quiet_run := 0.0
+	var song_run := 0.0
+	var longest_quiet := 0.0
+	var longest_song := 0.0
+	var singing_time := 0.0
+	var wind_low := INF
+	var wind_high := -INF
+	var gusts_before := ambience.gusts_played
+	var howls_before := ambience.howl_events
+	var total := 600.0
+	for i in int(total / step):
+		ambience.advance(step)
+		var level := ambience.chorus_level
+		quiet_run = quiet_run + step if level <= NightAmbience.SILENT else 0.0
+		song_run = song_run + step if level > 0.5 else 0.0
+		longest_quiet = maxf(longest_quiet, quiet_run)
+		longest_song = maxf(longest_song, song_run)
+		singing_time += step if level > 0.5 else 0.0
+		wind_low = minf(wind_low, ambience.wind_volume_db())
+		wind_high = maxf(wind_high, ambience.wind_volume_db())
+	var share := singing_time / total
+	check(longest_quiet >= 10.0 and longest_song <= ambience.chorus_on_seconds.y + ambience.chorus_fade_in + 1.0
+		and share > 0.2 and share < 0.65,
+		"the crickets sing in bouts: %d%% of the time, never more than %.0f s at once, quiet spells up to %.0f s"
+		% [roundi(share * 100.0), longest_song, longest_quiet])
+	check(wind_high - wind_low > 8.0, "the wind swells with the trees' gusts (%.0f to %.0f dB)" % [wind_low, wind_high])
+	var gusts := ambience.gusts_played - gusts_before
+	check(gusts >= 8 and gusts <= 30, "a gust whooshes down the street now and then (%d in 10 min)" % gusts)
+	var howls := ambience.howl_events - howls_before
+	check(howls >= 3 and howls <= 8, "a dog howls every few minutes, not more (%d in 10 min)" % howls)
+	ambience.play_distant_howl()
+	var far_howl := ambience.get_node("Howl") as AudioStreamPlayer3D
+	var away := far_howl.global_position.distance_to(_player.global_position)
+	check(far_howl.playing and away > 44.0 and away < 75.0, "a far dog howls %.0f m away, beyond the houses" % away)
+	# A cricket the player walks up to falls silent; it sings again after he's gone.
+	var cricket := _level.get_node("Street/Crickets/Cricket6") as AudioStreamPlayer3D
+	teleport(_player, cricket.global_position + Vector3(1.5, -0.13, 0.0), 0.0)
+	await frames(3)
+	for i in 12:
+		ambience.advance(step)
+	var hushed := ambience.cricket_level(cricket)
+	teleport(_player, cricket.global_position + Vector3(25.0, -0.13, 0.0), 0.0)
+	await frames(3)
+	var sang_again := false
+	for i in int(120.0 / step):
+		ambience.advance(step)
+		sang_again = sang_again or ambience.cricket_level(cricket) > 0.5
+	check(is_zero_approx(hushed) and sang_again,
+		"a cricket goes quiet when he comes close (%.2f) and sings again after he leaves" % hushed)
+	ambience.set_process(true)
+
+
+## Owner, 5 Dec 2026: "make the outdoors cloudy and rainy or rather drizzles
+## that would be better with lightnings and thunder here and there in the
+## sky" [PROPOSED]. Ten minutes of the storm are stepped at once
+## (LightningStorm.advance) and measured.
+func _test_storm() -> void:
+	var env := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var sky := env.sky.sky_material as ShaderMaterial
+	# Owner, 5 Dec 2026: "the sky should be completely cloudy its raining".
+	var cover := float(sky.get_shader_parameter(&"cloud_cover"))
+	var opacity := float(sky.get_shader_parameter(&"cloud_opacity"))
+	check(cover >= 0.9 and opacity >= 0.99 and float(sky.get_shader_parameter(&"cloud_core_dark")) < 0.8
+		and float(sky.get_shader_parameter(&"cloud_moon_lining")) > 0.0,
+		"the sky is overcast (cover %.2f, opacity %.2f): no gaps, no stars, the moon only a glow; the cloud's underside patchy, not flat" % [cover, opacity])
+
+	var ambience := _level.get_node("NightAmbience") as NightAmbience
+	var rain := ambience.get_node("Rain") as AudioStreamPlayer
+	var rain_wav := rain.stream as AudioStreamWAV
+	check(rain.playing and rain_wav and rain_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and rain.bus == &"Ambience"
+		and rain_wav.resource_path.ends_with("drizzle_loop.wav"),
+		"the drizzle's patter (a CC0 recording) plays as a seamless loop on the ambience")
+	var wet := 0
+	for path: String in ["res://assets/materials/kit/road_asphalt.tres", "res://assets/materials/kit/pavement_pavers.tres"]:
+		var ground := load(path) as ShaderMaterial
+		wet += 1 if ground and float(ground.get_shader_parameter(&"rain_ripples")) > 0.3 else 0
+	check(wet == 2, "drops ring the puddles on the road and the pavements")
+
+	var drizzle := _level.get_node("Drizzle") as Drizzle
+	var fall := drizzle.process_material as ParticleProcessMaterial
+	var roofs := drizzle.get_node_or_null("Roofs") as GPUParticlesCollisionHeightField3D
+	# Owner, 5 Dec 2026: "make the rain a little heavier" (was 12000 drops at 3.4-4.6 m/s).
+	check(drizzle.emitting and drizzle.amount >= 15000 and not drizzle.local_coords and fall
+		and fall.initial_velocity_min >= 4.5
+		and fall.emission_shape == ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		and fall.collision_mode == ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT,
+		"a steady rain falls (%d drops, %.1f-%.1f m/s), each drop gone where it lands"
+		% [drizzle.amount, fall.initial_velocity_min if fall else 0.0, fall.initial_velocity_max if fall else 0.0])
+	var drop := (drizzle.draw_pass_1 as QuadMesh).material as StandardMaterial3D if drizzle.draw_pass_1 is QuadMesh else null
+	check(drop != null and drop.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and not drop.emission_enabled
+		and drop.albedo_color.a <= 0.3,
+		"the drops are faint and lit by the lights round them (seen against a lamp, white in a flash), never glowing")
+	teleport(_player, Vector3(-5.0, 0.02, 61.2), 1.5708)              # the back road
+	await frames(4)
+	var camera := get_viewport().get_camera_3d()
+	var box := drizzle.emission_box()
+	check(camera != null and box.has_point(camera.global_position) and box.size.x >= 30.0 and box.end.y >= camera.global_position.y + 8.0,
+		"the drizzle falls all round him and follows him (%.0f x %.0f m, up to %.0f m over his head)"
+		% [box.size.x, box.size.z, box.end.y - camera.global_position.y])
+	var drop_from := box.end.y - (_player.global_position.y)
+	check(fall != null and drizzle.lifetime * fall.initial_velocity_min >= drop_from,
+		"a drop from the top of the rain lives long enough to reach the ground (%.1f m in %.1f s at %.1f m/s)"
+		% [drop_from, drizzle.lifetime, fall.initial_velocity_min if fall else 0.0])
+	var cover_box := AABB(roofs.global_position - roofs.size / 2.0, roofs.size) if roofs else AABB()
+	check(roofs != null and cover_box.encloses(box) and cover_box.end.y > 25.0 and cover_box.position.y < -3.0,
+		"roofs, balconies and sunshades keep the rain off what is under them, inside the building too (a height map of %.0f x %.0f m round him)"
+		% [cover_box.size.x, cover_box.size.z])
+
+	var storm := _level.get_node("Storm") as LightningStorm
+	var flash := storm.flash
+	var thunder := storm.thunder_player
+	check(flash != null and not flash.visible and flash.shadow_enabled and flash.sky_mode == DirectionalLight3D.SKY_MODE_LIGHT_ONLY,
+		"between strikes the lightning's light is off; a strike casts shadows, and is never a second moon in the sky")
+	var sounds := storm.thunder_near + storm.thunder_far
+	check(storm.thunder_near.size() >= 2 and storm.thunder_far.size() >= 2 and thunder != null and thunder.bus == &"Ambience"
+		and sounds.all(func(s: AudioStream) -> bool: return s.resource_path.get_file().begins_with("thunder_")),
+		"thunder: %d near (a crack, then the roll) and %d far (only the rumble), muffled indoors with the night"
+		% [storm.thunder_near.size(), storm.thunder_far.size()])
+	storm.set_process(false)
+	var step := 0.02
+	var total := 600.0
+	var strikes_before := storm.strikes
+	var lit := 0.0
+	var brightest_sky := 0.0
+	var waits: Array[float] = []
+	var since := -1.0                       # seconds since the last strike, while its thunder is due
+	thunder.stop()
+	for i in int(total / step):
+		var before := storm.strikes
+		storm.advance(step)
+		if storm.strikes != before:
+			since = 0.0
+		elif since >= 0.0:
+			since += step
+		if since >= 0.0 and thunder.playing:
+			waits.append(since)
+			since = -1.0
+			thunder.stop()
+		lit += step if flash.visible else 0.0
+		brightest_sky = maxf(brightest_sky, float(sky.get_shader_parameter(&"lightning_flash")))
+	var strikes := storm.strikes - strikes_before
+	check(strikes >= 7 and strikes <= 24, "lightning strikes here and there: %d times in 10 minutes" % strikes)
+	check(lit > 0.0 and lit / total < 0.02 and brightest_sky > 0.4,
+		"each strike is a brief flicker in the clouds and on the street (lit %.1f s of 600)" % lit)
+	check(waits.size() >= strikes - 1 and waits.all(func(w: float) -> bool: return w >= 0.6 and w <= 8.0),
+		"the thunder follows each flash, later the farther off it struck (%s s)"
+		% ", ".join(PackedStringArray(waits.map(func(w: float) -> String: return "%.1f" % w))))
+	storm.enabled = false
+	storm.advance(10.0)
+	check(not flash.visible and is_zero_approx(float(sky.get_shader_parameter(&"lightning_flash"))),
+		"after a strike the street and the sky go dark again")
+	thunder.stop()
+	storm.enabled = true
+	storm.set_process(true)
 
 
 ## The night outside is foggy and moonlit, cool and a little blue (owner,

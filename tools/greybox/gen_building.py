@@ -244,31 +244,27 @@ def line_array(*keys):
     return f'Array[ExtResource("{lid}")]([{inner}])'
 
 
+# Owner, 5 Dec 2026: "we have way too many dialogues we should reduce it" (chose
+# "Heavy: cut 25"). Cut here: "Some security...", "You're kidding me...", "What?", "Who the hell locked this?",
+# "Oh, you've got to be kidding me.", "That's Puja! I need to hurry!", "No way...".
 line("lobby_0", "Hello?")
-line("lobby_1", "Some security...", delay=0.8)
 line("lift_0", "[Nothing happens]", duration=1.6)
 line("lift_1", "[Still nothing. The lift isn't working.]", duration=2.2)
 # Scene 4 of the script: "The lift is waiting on the third floor, but the power
 # is still out." Said the first time the 3rd floor's lift gate is tried.
 line("lift3_0", "Still no power...")
 # Scene 6 of the script: the generator-room door in the basement is locked.
-line("gen_locked_0", "You're kidding me...", delay=0.3)
-line("gen_locked_1", "Where the hell is the key?", delay=0.6)
+line("gen_locked_1", "Where the hell is the key?", delay=0.3)
 # Scene 7 of the script: the main gate, locked from inside. Owner, 3 Dec 2026:
 # it slams shut when he finds the guard dead; he says these when he tries it.
-line("gate_locked_0", "What?", delay=0.2)
-line("gate_locked_1", "I came through here. It was open.", delay=0.5)
-line("gate_locked_2", "Who the hell locked this?", delay=0.6)
+line("gate_locked_1", "I came through here. It was open.", delay=0.3)
 line("cut_0", "[The lights click off]", duration=1.6, delay=0.2)
-line("cut_1", "Oh, you've got to be kidding me.")
 line("cut_2", "Third floor. Great.")
 line("scream_0", "HELP!", speaker="Puja (distant)", duration=1.6)
 line("scream_1", "Pu... Puja?", delay=0.5)
-line("scream_2", "That's Puja! I need to hurry!")
 line("door_0", "[Screaming from inside 307. A man is laughing.]", duration=3.0)
 line("locked_0", "PUJA! OPEN THE DOOR! IT'S ME!", duration=2.2)
-line("neck_0", "No way...", delay=0.3)
-line("neck_1", "Why is this here?")
+line("neck_1", "Why is this here?", delay=0.3)
 
 # --- Building -------------------------------------------------------------------
 
@@ -1057,15 +1053,19 @@ for name, (lx0, lx1), s, d, base, risers in ramps:
 
 tail.append('[node name="Doors" type="Node3D" parent="."]\n')
 # Door leaves (props kit Door_Panelled, owner 3 Dec 2026): varnished wood on
-# the looked-after ground and 1st floors; on the run-down floors above, in the
-# basement and on the compound gate, dark paint flaking off the wood.
-# [The compound gate and the generator-room door are still the flat's door
-# model: a steel gate and a steel door are to come.]
+# the looked-after ground and 1st floors; on the run-down floors above and in
+# the basement, dark paint flaking off the wood. The compound gate is steel
+# (owner, 4 Dec 2026: "the main gate should be like a steel gate"; props kit
+# Gate_Steel, props/door/steel_gate.tscn) in its own rusted paint.
+# [The generator-room door is still the flat's door model: a steel door is to come.]
 PEELING = ext_id("Material", "res://assets/materials/kit/wood_paint_peeling.tres")
+STEEL_GATE = ext_id("PackedScene", "res://props/door/steel_gate.tscn")
 
 
 def door_finish(y, kind):
-    return None if kind not in ("gate", "generator") and 0.0 <= y < 2 * STOREY else PEELING
+    if kind == "gate":
+        return None
+    return None if kind != "generator" and 0.0 <= y < 2 * STOREY else PEELING
 
 
 for name, label, (x, y, z), yaw, angle, kind in doors:
@@ -1076,12 +1076,12 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
     if kind == "gate":
         props += ["start_angle_degrees = 35.0", "push_open_on_contact = true",
                   f'slam_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/gate_slam.wav")}")',
-                  f"first_locked_lines = {line_array('gate_locked_0', 'gate_locked_1', 'gate_locked_2')}"]
+                  f"first_locked_lines = {line_array('gate_locked_1')}"]
     elif name == "Door_307":
         props += ["locked = true", "breachable = true", 'breach_flag = &"door_307_breached"',
                   f"first_locked_lines = {line_array('locked_0')}"]
     elif name == "Door_GeneratorRoom":
-        props += ["locked = true", f"first_locked_lines = {line_array('gen_locked_0', 'gen_locked_1')}"]
+        props += ["locked = true", f"first_locked_lines = {line_array('gen_locked_1')}"]
     elif name == "Door_Basement":
         props += [f"start_angle_degrees = {angle:g}", "push_open_on_contact = true"]
     elif label in OPTIONAL_FLATS:
@@ -1092,7 +1092,8 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
         props += ["locked = true"]
         if kind in ("south", "north") and label not in LIT_FLATS:
             props += ["padlocked = true"]
-    tail.append("\n".join([f'[node name="{name}" parent="Doors" instance=ExtResource("{DOOR}")]', *props, ""]))
+    scene = STEEL_GATE if kind == "gate" else DOOR
+    tail.append("\n".join([f'[node name="{name}" parent="Doors" instance=ExtResource("{scene}")]', *props, ""]))
 
 # Owner, 3 Dec 2026: on the locked generator-room door, "a note like a sticky
 # note saying that the keys should be with the security" (the script's Scene 6
@@ -1815,7 +1816,7 @@ tail.append("\n".join([
     f'[node name="LiftCallButton" parent="Props" instance=ExtResource("{BUTTON}")]',
     f"position = {v3(0.0, 1.25, -1.5)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)",
     f"press_lines = {line_array('lift_0', 'lift_1')}",
-    f"lines_after_power_cut = {line_array('cut_0', 'cut_1', 'cut_2')}",
+    f"lines_after_power_cut = {line_array('cut_0', 'cut_2')}",
     'tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"', "",
     # The haunted TV (it replaced the GDD's radio): the interior kit's CRT on
     # 307's small table, facing into the front room. Table top = its published height.
@@ -1826,7 +1827,7 @@ tail.append("\n".join([
     # "Beside the bed, partly underneath it": about half of the 20 cm chain
     # lies under the cot's west rail (x 26.078).
     "position = Vector3(26.1, 9.0, 6.75)", "rotation = Vector3(0, 0.6, 0)",
-    f"lines_after_inspect = {line_array('neck_0', 'neck_1')}", ""]))
+    f"lines_after_inspect = {line_array('neck_1')}", ""]))
 
 # Story triggers.
 tail.append('[node name="Triggers" type="Node3D" parent="."]\n')
@@ -1839,16 +1840,16 @@ def trigger(name, center, size, props):
         f'[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/{name}"]',
         f'shape = SubResource("{sid}")', ""]))
 
-trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lobby_0', 'lobby_1')}"])
+trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lobby_0')}"])
 trigger("PowerCutStairs", (0.7, 1.0, -2.2), (1.4, 2.0, 1.0), [
     'set_flags = Array[StringName]([&"power_out"])',
     'blocking_flags = Array[StringName]([&"power_out"])',
-    f"lines = {line_array('cut_0', 'cut_1', 'cut_2')}", "interrupt_dialogue = true",
+    f"lines = {line_array('cut_0', 'cut_2')}", "interrupt_dialogue = true",
     'tutorial_prompt = "Press {flashlight} for your phone flashlight"', "tutorial_duration = 5.0"])
 trigger("Scream", (1.5, 7.6 + 1.2, (MID_Z0 + MID_Z1) / 2), (3.0, 2.4, 1.4), [
     'required_flags = Array[StringName]([&"power_out"])',
     'set_flags = Array[StringName]([&"heard_puja_scream", &"sprint_unlocked"])',
-    'objective = "Get to apartment 307"', f"lines = {line_array('scream_0', 'scream_1', 'scream_2')}",
+    'objective = "Get to apartment 307"', f"lines = {line_array('scream_0', 'scream_1')}",
     "interrupt_dialogue = true", "hold_player_during_lines = true",
     'tutorial_prompt = "Hold {sprint} to sprint"', "tutorial_duration = 5.0", "delay = 0.2"])
 trigger("DoorSounds307", (24.0, 10.2, -0.8), (5.0, 2.4, 1.6), [
@@ -1901,9 +1902,10 @@ tail.append("\n".join([
 # Owner, 4 Dec 2026 (Phase 2): once the gate has slammed it is held by a heavy
 # chain and a padlock that were not there when he came in (tools/blender/
 # build_props_kit.py gate_chain; docs/part1_revised_design_2026-12-04.md,
-# section 5): wound round the neck of the gate's lever on the yard side,
+# section 5): wound round the stem of the knob on the steel gate's bolt
+# (yard side; props kit Gate_Steel_Fittings),
 # pulled round the jamb's corner and padlocked to an eye bolt in the wall,
-# 15 cm past the opening (x 3..4), level with the lever. [Who put it there:
+# 15 cm past the opening (x 3..4), level with the knob. [Who put it there:
 # OPEN.] building_test checks where it sits.
 GATE_CHAIN = ext_id("PackedScene", "res://assets/models/props/Gate_Chain.glb")
 GATE_CHAIN_AT = (4.15, 0.95, 14.0)            # the eye bolt's plate on the wall's yard face

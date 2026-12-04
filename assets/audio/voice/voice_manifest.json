@@ -1,0 +1,496 @@
+{
+	"him_0deed36581e4_670336e9.mp3": {
+		"speaker": "",
+		"text": "Security? There was nobody at that desk...",
+		"tags": "[uneasy] [whispers]",
+		"spoken": "[uneasy] [whispers] Security? There was nobody at that desk...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1075468080,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 62,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_note_0 (DRAFT)"
+		]
+	},
+	"him_1544cdf08e09_c4742002.mp3": {
+		"speaker": "",
+		"text": "Generator... where the hell is the generator?",
+		"tags": "[panicked] [breathless]",
+		"spoken": "[panicked] [breathless] Generator... where the hell is the generator?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 115448104,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 69,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_lift_0"
+		]
+	},
+	"him_1a88ce43048b_3b4d9f0f.mp3": {
+		"speaker": "",
+		"text": "Why is this here?",
+		"tags": "[whispers] [disturbed]",
+		"spoken": "[whispers] [disturbed] Why is this here?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1935426814,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_neck_1"
+		]
+	},
+	"him_1b5fde1eb9a1_59e07d3b.mp3": {
+		"speaker": "",
+		"text": "Blood...",
+		"tags": "[whispers] [horrified]",
+		"spoken": "[whispers] [horrified] Blood...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3993410850,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 31,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_blood_0 (DRAFT)"
+		]
+	},
+	"him_3188b097177f_67445cbc.mp3": {
+		"speaker": "",
+		"text": "Dug up again. Of course.",
+		"tags": "[dry] [annoyed]",
+		"spoken": "[dry] [annoyed] Dug up again. Of course.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1377754593,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_roadworks"
+		]
+	},
+	"him_358e1766a5d4_bf0eda93.mp3": {
+		"speaker": "",
+		"text": "The circular... the generator's in the basement.",
+		"tags": "[realizing]",
+		"spoken": "[realizing] The circular... the generator's in the basement.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3167902122,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 60,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_recall_0 (DRAFT)"
+		]
+	},
+	"him_3c7b63e91ed2_ef9639d4.mp3": {
+		"speaker": "",
+		"text": "Where the hell is the key?",
+		"tags": "[frustrated] [anxious]",
+		"spoken": "[frustrated] [anxious] Where the hell is the key?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3644291361,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 49,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_gen_locked_1"
+		]
+	},
+	"him_4028cb3b7c7c_00e90784.mp3": {
+		"speaker": "",
+		"text": "Hello?",
+		"tags": "[calling out] [uncertain]",
+		"spoken": "[calling out] [uncertain] Hello?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2527366886,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 32,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_lobby_0"
+		]
+	},
+	"him_46863023c50b_9f4e05cb.mp3": {
+		"speaker": "",
+		"text": "Uncle...?",
+		"tags": "[hesitant] [whispers]",
+		"spoken": "[hesitant] [whispers] Uncle...?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1826462424,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 31,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_guard_0 (DRAFT)"
+		]
+	},
+	"him_54df04fa1ea0_0c5cdabd.mp3": {
+		"speaker": "",
+		"text": "What was that?",
+		"tags": "[startled] [whispers]",
+		"spoken": "[startled] [whispers] What was that?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3188668701,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 36,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s5_0"
+		]
+	},
+	"him_57be40a86daa_1be29b0e.mp3": {
+		"speaker": "",
+		"text": "Third floor. Great.",
+		"tags": "[sarcastic] [tired]",
+		"spoken": "[sarcastic] [tired] Third floor. Great.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2856080217,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 39,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_cut_2"
+		]
+	},
+	"him_750c340dd9ac_e3087b31.mp3": {
+		"speaker": "",
+		"text": "Puja? PUJA!",
+		"tags": "[panicked] [shouting]",
+		"spoken": "[panicked] [shouting] Puja? PUJA!",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.25,
+		"similarity_boost": 0.8,
+		"seed": 3876060567,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 33,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_blood_1 (DRAFT)"
+		]
+	},
+	"him_776f5f64b439_4af91761.mp3": {
+		"speaker": "",
+		"text": "Another night walking around because I can't sleep.",
+		"tags": "[tired] [sighs]",
+		"spoken": "[tired] [sighs] Another night walking around because I can't sleep.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1180082456,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 67,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_stroll_0"
+		]
+	},
+	"him_77f8b0067d25_d746ca46.mp3": {
+		"speaker": "",
+		"text": "I came through here. It was open.",
+		"tags": "[confused] [uneasy]",
+		"spoken": "[confused] [uneasy] I came through here. It was open.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2362925270,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 53,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_gate_locked_1"
+		]
+	},
+	"him_7b22fbf25661_965e2156.mp3": {
+		"speaker": "",
+		"text": "Seriously... Maya's place? After a whole fucking month?",
+		"tags": "[incredulous] [hurt]",
+		"spoken": "[incredulous] [hurt] Seriously... Maya's place? After a whole fucking month?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2360594949,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 76,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_read_0"
+		]
+	},
+	"him_86dde773c28e_eb520738.mp3": {
+		"speaker": "",
+		"text": "Of course. Basement.",
+		"tags": "[grim] [dry]",
+		"spoken": "[grim] [dry] Of course. Basement.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2996477808,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 33,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_notice_0"
+		]
+	},
+	"him_bfb80d2a1374_ede18793.mp3": {
+		"speaker": "",
+		"text": "Still no power...",
+		"tags": "[frustrated] [mutters]",
+		"spoken": "[frustrated] [mutters] Still no power...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3328501027,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 40,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_lift3_0"
+		]
+	},
+	"him_c98592b89cd2_a39da95c.mp3": {
+		"speaker": "",
+		"text": "Colony gate's shut for the night.",
+		"tags": "[mutters] [annoyed]",
+		"spoken": "[mutters] [annoyed] Colony gate's shut for the night.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 237989617,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 53,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_gate"
+		]
+	},
+	"him_ccb940c87611_99360399.mp3": {
+		"speaker": "",
+		"text": "Is it... gone?",
+		"tags": "[whispers] [terrified] [out of breath]",
+		"spoken": "[whispers] [terrified] [out of breath] Is it... gone?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 242728404,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 53,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s6_escape_0 (DRAFT)"
+		]
+	},
+	"him_d7bd714b11e9_9ab9c47e.mp3": {
+		"speaker": "",
+		"text": "PUJA! OPEN THE DOOR! IT'S ME!",
+		"tags": "[shouting] [desperate]",
+		"spoken": "[shouting] [desperate] PUJA! OPEN THE DOOR! IT'S ME!",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.25,
+		"similarity_boost": 0.8,
+		"seed": 17235067,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 52,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_locked_0"
+		]
+	},
+	"him_e4328f7c5b68_ad192e51.mp3": {
+		"speaker": "",
+		"text": "How did I get in here?",
+		"tags": "[confused] [frightened]",
+		"spoken": "[confused] [frightened] How did I get in here?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 35832515,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 46,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_wake_2 (DRAFT)"
+		]
+	},
+	"him_e9364556c49b_75f62796.mp3": {
+		"speaker": "",
+		"text": "...Puja?",
+		"tags": "[surprised] [quietly]",
+		"spoken": "[surprised] [quietly] ...Puja?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3501905695,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 30,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_notify_1"
+		]
+	},
+	"him_ea69974f4d2e_bc4a294d.mp3": {
+		"speaker": "",
+		"text": "Pu... Puja?",
+		"tags": "[shocked] [stammering]",
+		"spoken": "[shocked] [stammering] Pu... Puja?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2335871103,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 34,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_scream_1"
+		]
+	},
+	"him_f0728c515de7_37bbaa28.mp3": {
+		"speaker": "",
+		"text": "Come on, Maya. Please be home.",
+		"tags": "[anxious] [under his breath]",
+		"spoken": "[anxious] [under his breath] Come on, Maya. Please be home.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3897630653,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 59,
+		"used_in": [
+			"levels/street/street_greybox.tscn::Line_arrive_1"
+		]
+	},
+	"him_fca6de3db687_59ebb31a.mp3": {
+		"speaker": "",
+		"text": "Ugh... fuck...",
+		"tags": "[groans] [groggy]",
+		"spoken": "[groans] [groggy] Ugh... fuck...",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3307966669,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 32,
+		"used_in": [
+			"levels/part1/part1.tscn::Line_s4_wake_0"
+		]
+	},
+	"puja_distant_8e543fd2d136_a2df247e.mp3": {
+		"speaker": "Puja (distant)",
+		"text": "HELP!",
+		"tags": "[screams] [terrified]",
+		"spoken": "[screams] [terrified] HELP!",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.25,
+		"similarity_boost": 0.8,
+		"seed": 2105891345,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 27,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_scream_0"
+		]
+	}
+}

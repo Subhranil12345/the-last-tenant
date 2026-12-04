@@ -1,0 +1,62 @@
+{
+	"_comment": "Cast and delivery for every spoken subtitle (tools/audio/gen_voices.py). Owner, 5 Dec 2026: 'with eleven labs ofcourse we finally give voice with the right suitable emotional aspect to it that we are currently showing subtitles for'. DIRECTIONS ARE PROPOSED: the owner reviews them by ear. 'lines' is keyed by the line's exact text (the subtitle); 'tags' are ElevenLabs v4 audio tags sent in front of the text (never shown); 'stability' overrides the speaker's (lower = more emotional range); 'take' (default 1): bump it for a different performance of the same line (it changes the seed; the old take's file is kept). A line whose text changes loses its direction (gen_voices.py --status lists it) and is voiced plainly until one is written. 'cast' is keyed by DialogueLine.speaker (empty = the protagonist's own voice): voice_ids are the owner's picks from the audition (5 Dec 2026).",
+	"model": "eleven_v4",
+	"output_format": "mp3_44100_128",
+	"cast": {
+		"": {
+			"role": "The protagonist: a young Indian man in his mid-twenties, alone at night, worn out and guilty about Puja, then more and more frightened",
+			"voice_id": "gzqn8LXDDRSbWvn19pDo",
+			"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+			"stability": 0.35,
+			"similarity_boost": 0.8
+		},
+		"Puja (distant)": {
+			"role": "Puja: a young Indian woman screaming for help two floors up, through walls",
+			"voice_id": "TR2HFBrIppQT4AeYb9za",
+			"voice_name": "Kriti - Raw Fear & Anxiety (owner pick, 5 Dec 2026)",
+			"stability": 0.25,
+			"similarity_boost": 0.8,
+			"_note": "Recorded dry. The walls and two floors between are the game's VoiceDistant bus (default_bus_layout.tres), which every speaker ending in '(distant)' plays through: tunable by ear without a new recording."
+		}
+	},
+	"audition": {
+		"": [
+			"Another night walking around because I can't sleep.",
+			"Seriously... Maya's place? After a whole fucking month?",
+			"Pu... Puja?",
+			"PUJA! OPEN THE DOOR! IT'S ME!",
+			"Oh god. Oh god, no..."
+		],
+		"Puja (distant)": [
+			"HELP!"
+		]
+	},
+	"lines": {
+		"Another night walking around because I can't sleep.": {"tags": "[tired] [sighs]", "scene": "Scene 0, the stroll"},
+		"...Puja?": {"tags": "[surprised] [quietly]", "scene": "Scene 0, her message arrives"},
+		"Seriously... Maya's place? After a whole fucking month?": {"tags": "[incredulous] [hurt]", "scene": "Scene 0, reading her message"},
+		"Come on, Maya. Please be home.": {"tags": "[anxious] [under his breath]", "scene": "Scene 0, at Shanti Niwas"},
+		"Colony gate's shut for the night.": {"tags": "[mutters] [annoyed]", "scene": "Scene 0, the colony gate"},
+		"Dug up again. Of course.": {"tags": "[dry] [annoyed]", "scene": "Scene 0, the roadworks"},
+		"Hello?": {"tags": "[calling out] [uncertain]", "scene": "The lobby, nobody at the desk"},
+		"Still no power...": {"tags": "[frustrated] [mutters]", "scene": "The lift, after the power cut"},
+		"Where the hell is the key?": {"tags": "[frustrated] [anxious]", "scene": "The generator room, locked"},
+		"I came through here. It was open.": {"tags": "[confused] [uneasy]", "scene": "The compound gate, locked behind him"},
+		"Third floor. Great.": {"tags": "[sarcastic] [tired]", "scene": "The lights cut out"},
+		"HELP!": {"tags": "[screams] [terrified]", "scene": "Puja screams from upstairs"},
+		"Pu... Puja?": {"tags": "[shocked] [stammering]", "scene": "He hears Puja scream"},
+		"PUJA! OPEN THE DOOR! IT'S ME!": {"tags": "[shouting] [desperate]", "scene": "Pounding on 307's door", "stability": 0.25},
+		"Why is this here?": {"tags": "[whispers] [disturbed]", "scene": "Puja's necklace in 307"},
+		"Blood...": {"tags": "[whispers] [horrified]", "scene": "Scene 4, the blood trail"},
+		"Puja? PUJA!": {"tags": "[panicked] [shouting]", "scene": "Scene 4, the blood trail", "stability": 0.25},
+		"Generator... where the hell is the generator?": {"tags": "[panicked] [breathless]", "scene": "Scene 4, the dead lift"},
+		"Ugh... fuck...": {"tags": "[groans] [groggy]", "scene": "Scene 4, waking in 103"},
+		"How did I get in here?": {"tags": "[confused] [frightened]", "scene": "Scene 4, waking in 103"},
+		"Of course. Basement.": {"tags": "[grim] [dry]", "scene": "Scene 4, the circular"},
+		"The circular... the generator's in the basement.": {"tags": "[realizing]", "scene": "Scene 4, remembering the circular"},
+		"What was that?": {"tags": "[startled] [whispers]", "scene": "Scene 5, the creak above"},
+		"Security? There was nobody at that desk...": {"tags": "[uneasy] [whispers]", "scene": "Scene 6, the note"},
+		"Uncle...?": {"tags": "[hesitant] [whispers]", "scene": "Scene 6, the guard"},
+		"Is it... gone?": {"tags": "[whispers] [terrified] [out of breath]", "scene": "Scene 6, after the escape"}
+	}
+}

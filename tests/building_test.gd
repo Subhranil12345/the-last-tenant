@@ -49,6 +49,7 @@ func _ready() -> void:
 	_test_lift()
 	_test_blood_trail()
 	_test_scene6_beat()
+	_test_sounds()
 	_test_emergency_lamps()
 	_test_scene5_setting()
 	await _test_lamp_states()
@@ -63,6 +64,56 @@ func _ready() -> void:
 	finish()
 
 
+## The owner's sounds (5 Dec 2026: "we need to change the heavy breathing
+## sounds, we need to add door opening with a creak like in horror movies and
+## also the sound for slamming the door open"; tools/audio/gen_sfx.py): every
+## wooden door creaks open and thuds shut; 307 takes his blows and bursts open
+## with its own crash; the steel compound gate has no wooden creak; his
+## breathing (Scene 4, Scene 6) and panting (the chase) are the new recordings
+## and loop.
+func _test_sounds() -> void:
+	const SFX := "res://assets/audio/sfx/"
+	var wooden: Array[Door] = []
+	for node in _level.get_node("Building/Doors").find_children("*", "Door", true, false):
+		if (node as Door).scene_file_path == "res://props/door/door.tscn":
+			wooden.append(node as Door)
+	var silent: PackedStringArray = []
+	for d in wooden:
+		var creaks := d.open_sound != null and d.open_sound.resource_path == SFX + "door_creak_open.wav"
+		var thuds := d.close_sound != null and d.close_sound.resource_path == SFX + "door_close.wav"
+		if not (creaks and thuds):
+			silent.append(String(d.name))
+	check(wooden.size() > 20 and silent.is_empty(),
+		"every wooden door (%d) creaks open and thuds shut (door_creak_open, door_close)" % wooden.size(),
+		", ".join(silent))
+	var creak := wooden[0].open_sound if not wooden.is_empty() else null
+	check(creak != null and creak.get_length() >= 1.5,
+		"the creak is long and slow, like a horror film's (%.1f s)" % (creak.get_length() if creak else 0.0))
+	var door_307 := _level.get_node("Building/Doors/Door_307") as Door
+	check(door_307.impact_sound != null and door_307.impact_sound.resource_path == SFX + "door_pound.wav"
+		and door_307.breach_sound != null and door_307.breach_sound.resource_path == SFX + "door_burst_open.wav",
+		"307 thuds under each blow and crashes when it bursts open (door_pound, door_burst_open)")
+	check(door_307.slam_sound == null,
+		"307 has no slam of its own: Scene 4 plays the slam, so it never sounds twice")
+	var audio := door_307.get_node("Audio") as AudioStreamPlayer3D
+	check(audio.bus == &"SFX", "door sounds play on the SFX bus")
+	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
+	check(gate.open_sound == null or not gate.open_sound.resource_path.ends_with("door_creak_open.wav"),
+		"the steel compound gate does not creak like a wooden door")
+
+	var scene4 := _level.get_node("Scene4")
+	var scene6 := _level.get_node("Scene6")
+	var loops := {"Scene 4 breathing": [scene4.get("breath_sound"), "breath_heavy_loop.wav"],
+		"Scene 6 breathing": [scene6.get("breath_sound"), "breath_heavy_loop.wav"],
+		"chase panting": [scene6.get("pant_sound"), "pant_heavy_loop.wav"]}
+	for what: String in loops:
+		var stream := loops[what][0] as AudioStreamWAV
+		var file: String = loops[what][1]
+		check(stream != null and stream.resource_path == SFX + file and stream.loop_mode == AudioStreamWAV.LOOP_FORWARD,
+			"%s is the new recording (%s) and loops" % [what, file],
+			"got %s" % (stream.resource_path if stream else "nothing"))
+
+
 ## The owner's beat after 103 (3 Dec 2026; levels/part1/scene6_sequence.gd):
 ## the basement's generator-room door is locked and says the script's Scene 6
 ## lines; a sticky note on its leaf (the key is with security) can be read
@@ -74,7 +125,7 @@ func _ready() -> void:
 func _test_scene6_beat() -> void:
 	var door := _level.get_node("Building/Doors/Door_GeneratorRoom") as Door
 	var said := door.first_locked_lines.map(func(l: DialogueLine) -> String: return l.text)
-	check(door.locked and not door.breachable and said == ["You're kidding me...", "Where the hell is the key?"],
+	check(door.locked and not door.breachable and said == ["Where the hell is the key?"],
 		"the generator-room door is locked and, tried, says the script's Scene 6 lines", ", ".join(said))
 	var note := door.get_node_or_null("Hinge/Panel/StickyNote") as ExamineItem
 	check(note != null and note.item != null and note.item.id == &"sticky_note_generator_key",
@@ -120,7 +171,7 @@ func _test_scene6_beat() -> void:
 		"he has a collider (%d bodies), and it keeps out of the desk" % guard_bodies.size(), ", ".join(into_desk))
 	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
 	var gate_said := gate.first_locked_lines.map(func(l: DialogueLine) -> String: return l.text)
-	check(gate.slam_sound != null and gate_said == ["What?", "I came through here. It was open.", "Who the hell locked this?"],
+	check(gate.slam_sound != null and gate_said == ["I came through here. It was open."],
 		"the compound gate can slam (its own sound) and, found locked, says the script's Scene 7 lines", ", ".join(gate_said))
 	var found := _level.get_node("Building/Triggers/GuardFound") as StoryTrigger
 	check(found.required_flags == [StoryFlags.KEY_NOTE_READ] and found.set_flags == [StoryFlags.GUARD_FOUND]
@@ -225,8 +276,9 @@ func _test_lamp_states() -> void:
 
 ## The chain and padlock on the compound gate (owner, 4 Dec 2026, Phase 2;
 ## tools/blender/build_props_kit.py gate_chain): there once the gate has
-## slammed; its loop round the neck of the gate's lever (yard side); clear of
-## the gate's leaf and in front of the wall where it runs past the jamb.
+## slammed; its loop round the stem of the knob on the steel gate's bolt (yard
+## side; Gate_Steel_Fittings), between the bolt and the knob; clear of the
+## gate's leaf and in front of the wall where it runs past the jamb.
 func _test_gate_chain() -> void:
 	var reveal := _level.get_node("Building/GateChain") as FlagReveal
 	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
@@ -234,11 +286,27 @@ func _test_gate_chain() -> void:
 		"the chain and padlock are on the compound gate only once it has slammed (gate_locked)")
 	var chain := reveal.get_node("Chain") as Node3D
 	var closed := gate.global_transform * Transform3D(Basis.IDENTITY, gate.panel.position)   # the leaf shut
-	var neck_a := closed * Vector3(-Door.PANEL_SIZE.x / 2.0 - 0.004, -0.06, -0.38)            # the lever, yard side (Door_Fittings)
-	var neck_b := closed * Vector3(-Door.PANEL_SIZE.x / 2.0 - 0.05, -0.06, -0.38)
+	# The knob's stem (build_props_kit GATE_KNOB; Blender (x, y, z) is Godot
+	# (x, z, -y) in the leaf): from the bolt's rod, 3.25 cm out of the yard
+	# face, to the knob's back, 7.2 cm out; the knob 2.4 cm across.
+	var neck_a := closed * Vector3(-0.0325, -0.06, -0.38)
+	var neck_b := closed * Vector3(-0.072, -0.06, -0.38)
 	var loop := chain.global_transform * Vector3(0.27, 0.03, -0.045)                         # CHAIN_LEVER
 	var off := Geometry3D.get_closest_point_to_segment(loop, neck_a, neck_b).distance_to(loop)
-	check(off < 0.003, "its loop goes round the neck of the gate's lever handle (%.1f mm off its axis)" % (off * 1000.0))
+	check(off < 0.003, "its loop goes round the stem of the gate bolt's knob (%.1f mm off its axis)" % (off * 1000.0))
+	var into_bolt := 0
+	var into_knob := 0
+	for mesh: MeshInstance3D in chain.find_children("*", "MeshInstance3D", true, false):
+		for v: Vector3 in mesh.mesh.get_faces():
+			var p := closed.affine_inverse() * (mesh.global_transform * v)         # in the shut leaf's frame
+			if p.x > -0.0405 and p.y > -0.0805 and p.y < -0.0395 and p.z > -0.4705 and p.z < -0.2995:
+				into_bolt += 1                                                      # its plate, straps and rod
+			if p.x > -0.0845 and p.x < -0.0715 and Vector2(p.y + 0.06, p.z + 0.38).length() < 0.0125:
+				into_knob += 1
+	check(into_bolt == 0 and into_knob == 0,
+		"the loop hangs between the bolt and the knob, clear of both (%d, %d points in)" % [into_bolt, into_knob])
+	var gate_mesh := gate.get_node("Hinge/Panel/Fittings").scene_file_path
+	check(gate_mesh.ends_with("Gate_Steel_Fittings.glb"), "the knob it goes round is the steel gate's (%s)" % gate_mesh.get_file())
 	var leaf_face := (closed * Vector3(-Door.PANEL_SIZE.x / 2.0, 0.0, 0.0)).z
 	var wall_face := _hit(Vector3(4.6, 0.95, 13.5), Vector3.BACK).z
 	var jamb := _hit(Vector3(3.6, 0.95, 14.1), Vector3.RIGHT).x
@@ -307,7 +375,7 @@ func _test_scene5_setting() -> void:
 	var said := (scene5.lines_heard + scene5.lines_moving_on).map(func(l: DialogueLine) -> String: return l.text)
 	check(scene5.source == source and source.global_position.y > 6.0 and source.global_position.y < 6.5
 		and scene5.creak_sound != null and scene5.step_sound != null
-		and said == ["What was that?", "Must be someone on the second floor...", "Whatever. I need to find that generator."],
+		and said == ["What was that?"],
 		"the creak and the footstep come from the 2nd floor; he says the script's Scene 5 lines", ", ".join(said))
 
 ## The chase (owner, 3 Dec 2026; levels/part1/chase.gd): five almirahs in the
@@ -328,6 +396,17 @@ func _test_chase_setting() -> void:
 	check(almirahs.size() == 5 and placed.is_empty(),
 		"five almirahs stand in the basement hall by the generator room, shut and empty, a place to hide inside each",
 		", ".join(placed))
+	# Owner, 4 Dec 2026: "the almirah door opening sound is bad": a new one, and
+	# its own sound for shutting (tools/audio/gen_scene6_sfx.py almirah()).
+	var unsounded: PackedStringArray = []
+	for node: Node in almirahs:
+		var a := node as Almirah
+		var opens := a != null and a.door_sound != null and a.door_sound.resource_path.ends_with("almirah_door.wav")
+		var shuts := a != null and a.close_sound != null and a.close_sound.resource_path.ends_with("almirah_close.wav")
+		if not opens or not shuts:
+			unsounded.append(String(node.name))
+	check(not almirahs.is_empty() and unsounded.is_empty(),
+		"each almirah has its own sounds for opening (handle, rods, hinge) and for shutting", ", ".join(unsounded))
 	var door := _level.get_node("Building/Doors/Door_Basement") as Door
 	check(door != null and not door.locked and door.is_open and is_equal_approx(door.global_position.x, 3.1),
 		"the basement door, between the stair landing and the hall, stands open")
@@ -415,20 +494,31 @@ func _test_door_layout() -> void:
 		"307 is the last door on the street side (x %.1f)" % door_307.global_position.x)
 	check(door_307.breachable and door_307.locked, "307 is locked and can be forced")
 	# Leaves (owner, 3 Dec 2026): the panelled door everywhere, its visual the
-	# collider's size; varnished on the ground and 1st floors, peeling paint above.
+	# collider's size; varnished on the ground and 1st floors, peeling paint
+	# above. The compound gate (owner, 4 Dec 2026): the steel gate, unpainted
+	# by the generator (its own rusted paint), its visual the collider's size.
 	var leaf_problems: PackedStringArray = []
 	for d: Door in doors.get_children():
-		var leaf := _visual_aabb(d.get_node("Hinge/Panel/Mesh"))
+		var leaf := AABB()                                  # in the panel's frame (some stand ajar)
+		var meshes := d.get_node("Hinge/Panel/Mesh").find_children("*", "MeshInstance3D", true, false)
+		for i in meshes.size():
+			var m := meshes[i] as MeshInstance3D
+			var b := (d.panel.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
+			leaf = b if i == 0 else leaf.merge(b)
 		var shape := (d.get_node("Hinge/Panel/CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+		var is_gate := d.name == &"Gate_Compound"
 		var flat_door := String(d.name).begins_with("Door_") and d.name not in [&"Door_GeneratorRoom", &"Door_Basement"]
 		var peeling := d.finish != null and d.finish.resource_path.ends_with("wood_paint_peeling.tres")
-		var wants_peeling := not flat_door or d.global_position.y >= 6.0 - 0.01 or d.global_position.y < -0.01
-		if not d.get_node("Hinge/Panel/Mesh").scene_file_path.ends_with("Door_Panelled.glb") \
-				or absf(leaf.size.y - shape.size.y) > 0.005 \
+		var wants_peeling := not is_gate and (not flat_door or d.global_position.y >= 6.0 - 0.01 or d.global_position.y < -0.01)
+		var model := "Gate_Steel.glb" if is_gate else "Door_Panelled.glb"
+		var off := (leaf.size - shape.size).abs()
+		if not d.get_node("Hinge/Panel/Mesh").scene_file_path.ends_with(model) \
+				or (is_gate and d.finish != null) \
+				or off[off.max_axis_index()] > 0.005 or leaf.get_center().length() > 0.005 \
 				or peeling != wants_peeling:
-			leaf_problems.append("%s (%s, height %.3f vs %.3f)" % [d.name, "peeling" if peeling else "varnished",
-				leaf.size.y, shape.size.y])
-	check(leaf_problems.is_empty(), "every door is the panelled leaf (its height that of its collider), varnished on the ground and 1st floors, peeling paint above and on the gate",
+			leaf_problems.append("%s (%s, %s, size %s vs %s)" % [d.name, model, "peeling" if peeling else "unpainted",
+				leaf.size, shape.size])
+	check(leaf_problems.is_empty(), "every door is the panelled leaf, varnished on the ground and 1st floors, peeling paint above; the compound gate is the steel gate; each leaf the size of its collider",
 		"; ".join(leaf_problems.slice(0, 4)))
 
 

@@ -47,3 +47,10 @@ art_source/blender/**/previews/
 docs/snapshots/
 # - Third-party downloads waiting for a licence check before they are used
 art_source/incoming/
+
+# - CC0 sound recordings: python tools/audio/fetch_cc0_sounds.py
+art_source/audio_raw/commons/
+
+# Secrets: API keys (ElevenLabs: npx @elevenlabs/cli onboard init writes ELEVENLABS_API_KEY here)
+.env
+.env.*

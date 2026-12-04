@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="VoiceIndex" load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://story/voice_index.gd" id="1_index"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_e9364556c49b_75f62796.mp3" id="2_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_776f5f64b439_4af91761.mp3" id="3_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_1b5fde1eb9a1_59e07d3b.mp3" id="4_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_c98592b89cd2_a39da95c.mp3" id="5_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_f0728c515de7_37bbaa28.mp3" id="6_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3188b097177f_67445cbc.mp3" id="7_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_1544cdf08e09_c4742002.mp3" id="8_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_4028cb3b7c7c_00e90784.mp3" id="9_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_e4328f7c5b68_ad192e51.mp3" id="10_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_77f8b0067d25_d746ca46.mp3" id="11_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_ccb940c87611_99360399.mp3" id="12_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_86dde773c28e_eb520738.mp3" id="13_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_d7bd714b11e9_9ab9c47e.mp3" id="14_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_ea69974f4d2e_bc4a294d.mp3" id="15_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_750c340dd9ac_e3087b31.mp3" id="16_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_0deed36581e4_670336e9.mp3" id="17_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_7b22fbf25661_965e2156.mp3" id="18_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_bfb80d2a1374_ede18793.mp3" id="19_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_358e1766a5d4_bf0eda93.mp3" id="20_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_57be40a86daa_1be29b0e.mp3" id="21_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_fca6de3db687_59ebb31a.mp3" id="22_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_46863023c50b_9f4e05cb.mp3" id="23_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_54df04fa1ea0_0c5cdabd.mp3" id="24_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3c7b63e91ed2_ef9639d4.mp3" id="25_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_1a88ce43048b_3b4d9f0f.mp3" id="26_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/puja_distant_8e543fd2d136_a2df247e.mp3" id="27_line"]
+
+[resource]
+script = ExtResource("1_index")
+lines = {
+"|...Puja?": ExtResource("2_line"),
+"|Another night walking around because I can't sleep.": ExtResource("3_line"),
+"|Blood...": ExtResource("4_line"),
+"|Colony gate's shut for the night.": ExtResource("5_line"),
+"|Come on, Maya. Please be home.": ExtResource("6_line"),
+"|Dug up again. Of course.": ExtResource("7_line"),
+"|Generator... where the hell is the generator?": ExtResource("8_line"),
+"|Hello?": ExtResource("9_line"),
+"|How did I get in here?": ExtResource("10_line"),
+"|I came through here. It was open.": ExtResource("11_line"),
+"|Is it... gone?": ExtResource("12_line"),
+"|Of course. Basement.": ExtResource("13_line"),
+"|PUJA! OPEN THE DOOR! IT'S ME!": ExtResource("14_line"),
+"|Pu... Puja?": ExtResource("15_line"),
+"|Puja? PUJA!": ExtResource("16_line"),
+"|Security? There was nobody at that desk...": ExtResource("17_line"),
+"|Seriously... Maya's place? After a whole fucking month?": ExtResource("18_line"),
+"|Still no power...": ExtResource("19_line"),
+"|The circular... the generator's in the basement.": ExtResource("20_line"),
+"|Third floor. Great.": ExtResource("21_line"),
+"|Ugh... fuck...": ExtResource("22_line"),
+"|Uncle...?": ExtResource("23_line"),
+"|What was that?": ExtResource("24_line"),
+"|Where the hell is the key?": ExtResource("25_line"),
+"|Why is this here?": ExtResource("26_line"),
+"Puja (distant)|HELP!": ExtResource("27_line")
+}

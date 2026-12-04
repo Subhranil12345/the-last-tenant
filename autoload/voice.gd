@@ -4,10 +4,18 @@ extends Node
 ##
 ## Positional sounds (the TV, footsteps upstairs, the laughter) belong to
 ## objects in the world, not here.
+##
+## Each line plays its recorded voice (DialogueLine.get_audio(): its own audio,
+## else the ElevenLabs recording in the VoiceIndex) on the Voice bus. A speaker
+## whose name ends in "(distant)" (Puja two floors up) plays through
+## VoiceDistant instead: muffled and roomy, then into Voice.
 
 signal line_started(line: DialogueLine)
 ## Emitted when the queue empties, or when playback is interrupted by stop().
 signal sequence_finished
+
+const BUS := &"Voice"
+const DISTANT_BUS := &"VoiceDistant"
 
 var is_playing: bool = false
 
@@ -19,8 +27,14 @@ var _player: AudioStreamPlayer
 
 func _ready() -> void:
 	_player = AudioStreamPlayer.new()
-	_player.bus = &"Voice"
+	_player.bus = BUS
 	add_child(_player)
+	VoiceIndex.shared()            # load every recording now, not on the first line
+
+
+## The bus a speaker's lines play on.
+static func bus_for(speaker: String) -> StringName:
+	return DISTANT_BUS if speaker.ends_with("(distant)") else BUS
 
 
 ## Queues lines after whatever is playing. With interrupt, cuts it off first.
@@ -65,9 +79,13 @@ func _run() -> void:
 
 func _show(line: DialogueLine) -> void:
 	line_started.emit(line)
-	if line.audio:
-		_player.stream = line.audio
+	var sound := line.get_audio()
+	if sound:
+		_player.stream = sound
+		_player.bus = bus_for(line.speaker)
 		_player.play()
+	else:
+		_player.stop()              # never let the last line's voice run on under this one
 	if Settings.subtitles_enabled:
 		Events.subtitle_shown.emit(line.speaker, line.text, 0.0)
 
