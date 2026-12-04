@@ -303,12 +303,17 @@ static func _segment_distance(p1: Vector2, q1: Vector2, p2: Vector2, q2: Vector2
 	return closest[0].distance_to(closest[1])
 
 
+## Turning swings the whole body round, so it is checked like a step: a dog
+## does not turn into another one (owner, 3 Dec 2026: "the dogs were going
+## through each other"; a dog turning on the spot to bark used to).
 func _turn_toward(point: Vector3, delta: float) -> void:
 	var to := _flat(point - global_position)
 	if to.length() < 0.05:
 		return
-	var want := atan2(-to.x, -to.z)
-	rotation.y = rotate_toward(rotation.y, want, TURN_RATE * delta)
+	var turned := rotate_toward(rotation.y, atan2(-to.x, -to.z), TURN_RATE * delta)
+	var gap := _gap_to_dogs(global_position, turned)
+	if gap >= GAP or gap > _gap_to_dogs(global_position, rotation.y) + 0.001:
+		rotation.y = turned
 
 
 func _follow_ground() -> void:

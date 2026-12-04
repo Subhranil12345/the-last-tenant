@@ -474,6 +474,30 @@ def legs_cycle(rig, frames, stride, lift, duty, offsets, body, extra=None):
             extra(f, ph)
 
 
+# The sit, for this dog's build (dog_source.SIT replaces it for the downloaded
+# model): IK target offsets from rest (m) and rotations (deg).
+SIT = {"front": (0, -0.02, 0), "hind": (0, 0.11, -0.095), "hind_rot": 75,
+       "hips_loc": (0, 0, -0.19), "hips_rot": 24, "spine": 2, "chest": -4, "neck": -16, "head": 10,
+       "tail_lift": -60}
+
+
+def level_toes(rig, frame) -> None:
+    """Toe bones (where the rig has them) keyed to keep each paw as it stands
+    at rest, however the foot above it is turned: a sitting dog's paws lie
+    flat while its hocks are on the ground."""
+    for side in ("L", "R"):
+        name = f"Toe.{side}"
+        if name not in rig.pose.bones:
+            return
+        rig.pose.bones[name].rotation_euler = (0, 0, 0)
+        bpy.context.view_layer.update()
+        foot = rig.pose.bones[f"Foot.{side}"]
+        rest = rig.data.bones[f"Foot.{side}"]
+        d0, d1 = rest.tail_local - rest.head_local, foot.tail - foot.head
+        pitch = math.atan2(d1.z, d1.y) - math.atan2(d0.z, d0.y)
+        key(rig, frame, name, rot=(-math.degrees(pitch), 0, 0))
+
+
 def animate(rig) -> dict:
     speeds = {}
     sin, cos, tau = math.sin, math.cos, math.tau
@@ -551,15 +575,16 @@ def animate(rig) -> dict:
         for leg, (kind, side) in LEGS.items():
             name = f"IK_{kind}.{side}"
             if kind == "Front":
-                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector((0, -0.02, 0))), rot=(0, 0, 0))
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["front"])), rot=(0, 0, 0))
             else:
-                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector((0, 0.11, -0.095))), rot=(75, 0, 0))
-        key(rig, f, "Hips", loc=(0, 0, -0.19), rot=(24, 0, 0))
-        key(rig, f, "Spine", rot=(2, 0, 0))
-        key(rig, f, "Chest", loc=(0, 0, 0.004 * sin(2 * tau * ph)), rot=(-4, 0, 0))
-        key(rig, f, "Neck", rot=(-16, 0, 14 * sin(tau * ph + 0.4)))
-        key(rig, f, "Head", rot=(10, 0, 6 * sin(tau * ph + 1.0)))
-        tail_wag(f, ph, 5, 1, lift=-60)
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"], 0, 0))
+        key(rig, f, "Hips", loc=SIT["hips_loc"], rot=(SIT["hips_rot"], 0, 0))
+        key(rig, f, "Spine", rot=(SIT["spine"], 0, 0))
+        key(rig, f, "Chest", loc=(0, 0, 0.004 * sin(2 * tau * ph)), rot=(SIT["chest"], 0, 0))
+        key(rig, f, "Neck", rot=(SIT["neck"], 0, 14 * sin(tau * ph + 0.4)))
+        key(rig, f, "Head", rot=(SIT["head"], 0, 6 * sin(tau * ph + 1.0)))
+        tail_wag(f, ph, 5, 1, lift=SIT["tail_lift"])
+        level_toes(rig, f)
     finish_action(rig, act, frames)
 
     # Play bow: chest down on the forearms, rump up, tail going; 1.2 s.
@@ -658,10 +683,37 @@ def preview(rig, folder: pathlib.Path) -> None:
         bpy.data.objects.remove(o)
 
 
+SOURCE_TEXTURES = kit.ROOT / "assets" / "textures" / "animals"
+SOURCE_MATERIAL = "dog_street_coat"
+
+
+def from_source(path: pathlib.Path) -> bpy.types.Object:
+    """The dog made from a downloaded model (tools/blender/dog_source.py): the
+    rig's joints moved onto it, a low-poly copy with its colour and detail baked."""
+    import dog_source
+    hi = dog_source.load(path)
+    dog_source.fit_bones(BONES, hi)
+    REST.update({n: Vector(h) for n, (h, _, _, _) in BONES.items()})
+    SIT.update(dog_source.SIT)
+    mesh_obj = dog_source.low_poly(hi, TARGET_TRIS, 2048, SOURCE_TEXTURES / "dog_street_albedo.png",
+                                   SOURCE_TEXTURES / "dog_street_normal.png", SOURCE_MATERIAL)
+    bpy.data.objects.remove(hi, do_unlink=True)
+    mesh_obj.name = mesh_obj.data.name = f"{PIECE}_Detail"
+    return mesh_obj
+
+
 def main() -> None:
     kit.reset_scene()
     bpy.context.scene.render.fps = FPS
     bpy.context.scene.render.fps_base = 1.0
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--source" in args:
+        mesh_obj = from_source(pathlib.Path(args[args.index("--source") + 1]))
+        rig = armature()
+        import dog_source
+        dog_source.auto_skin(mesh_obj, rig)
+        finish(mesh_obj, rig, args, vertex_colours=False)
+        return
     shell = body()
     coat_colours(shell)
     det = details(shell)
@@ -686,10 +738,14 @@ def main() -> None:
     bm.free()
     rig = armature()
     skin(mesh_obj, rig)
+    finish(mesh_obj, rig, args, vertex_colours=True)
+
+
+def finish(mesh_obj, rig, args, vertex_colours: bool) -> None:
+    """Animates, previews if asked, exports the GLB and saves the .blend."""
     speeds = animate(rig)
     for name, v in speeds.items():
         print(f"  {name}: {v:.2f} m/s")
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if "--preview" in args:
         preview(rig, pathlib.Path(args[args.index("--preview") + 1]))
     mesh_obj.data.calc_loop_triangles()
@@ -697,8 +753,9 @@ def main() -> None:
     print(f"  {mesh_obj.name}: {len(mesh_obj.data.loop_triangles)} tris, "
           f"x {min(v.x for v in vs):.3f}..{max(v.x for v in vs):.3f}, y {min(v.y for v in vs):.3f}..{max(v.y for v in vs):.3f}, "
           f"z {min(v.z for v in vs):.3f}..{max(v.z for v in vs):.3f}")
-    kit.export_glb([rig, mesh_obj], GLB, export_vertex_color="ACTIVE", export_def_bones=True,
-                   export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_frame_step=1)
+    kit.export_glb([rig, mesh_obj], GLB, export_vertex_color="ACTIVE" if vertex_colours else "NONE",
+                   export_def_bones=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                   export_frame_step=1)
     BLEND.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND))
     print("DOG DONE")
