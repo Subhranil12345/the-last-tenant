@@ -70,16 +70,14 @@ Maya's salwar kameez (`maya_kameez`, `maya_salwar`) uses the Poly Haven
 
 ## Animals (`assets/textures/animals/`)
 
-**LICENCE NOT YET CONFIRMED.** Do not ship until the owner checks the model's own page.
+**CC0.** The owner confirmed the model's licence on 4 Dec 2026.
 
 `dog_street_albedo.png` and `dog_street_normal.png` are baked by
 `tools/blender/build_dog.py -- --source <glb>` (see `tools/blender/dog_source.py`)
-from `dog-light.glb`, a realistic mixed-breed dog the owner downloaded on 4 Dec 2026.
-It came from Meshy's community library of AI-generated models. Meshy says
-community models are CC0 under its Terms of Service. Meshy's pages refuse automated
-reading, so neither the CC0 statement nor the model's own licence label could be
-checked here. The source file waits, git-ignored, in `art_source/incoming/dogs/`.
+from `dog-light.glb`, a realistic mixed-breed dog the owner downloaded on 4 Dec 2026
+from Meshy's community library of AI-generated models. The source file is in
+`art_source/incoming/dogs/` (git-ignored).
 
 To do:
-- Record the model's page URL and licence here.
-- Steam asks developers to disclose AI-generated content.
+- Record the model's page URL here.
+- The model is AI-generated: Steam asks developers to disclose AI-generated content.

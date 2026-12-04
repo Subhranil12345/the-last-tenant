@@ -3,9 +3,8 @@
 Owner, 4 Dec 2026: "i downloaded two dogs check them out we can use them
 instead". The source is `dog-light.glb`, a realistic tan dog with a black
 saddle. It is a static mesh with one 1024 px texture and no rig. It comes from
-Meshy's community library (CC0 per Meshy's terms, as the owner's search
-reported). The licence is NOT YET CONFIRMED against the model's own page, so
-the file waits in art_source/incoming/dogs/ (git-ignored).
+Meshy's community library, and its licence is CC0 (confirmed by the owner,
+4 Dec 2026). The file is in art_source/incoming/dogs/ (git-ignored).
 
 build_dog.py uses this module with `-- --source <glb>`:
 
