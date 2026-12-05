@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/drum/garbage_drum.gd" id="1_drum"]
+[ext_resource type="PackedScene" path="res://assets/models/drum/Drum_Steel.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/models/drum/Drum_Steel_Lid.glb" id="3_lid"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="4_interactable"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drum_lid_open.wav" id="5_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drum_lid_close.wav" id="6_close"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_interact"]
+size = Vector3(0.72, 1.0, 0.72)
+
+[node name="GarbageDrum" type="Node3D"]
+script = ExtResource("1_drum")
+open_sound = ExtResource("5_open")
+close_sound = ExtResource("6_close")
+metadata/_doc = "The basement's garbage drum, a place to hide (props/drum/garbage_drum.gd; owner, 5 Dec 2026). Pivot on the floor in its middle; its front faces +Z. The lid hangs on LidHinge, at the lid's back edge on the rim (0.927 m up, 0.314 m back), so it tips up toward the front. Collision: the drum's convex hull; the lid is visual only (it lies on the rim)."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="LidHinge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.927, -0.314)
+
+[node name="Lid" parent="LidHinge" instance=ExtResource("3_lid")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.314)
+
+[node name="Interactable" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+script = ExtResource("4_interactable")
+prompt = "Hide in the drum"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Interactable"]
+shape = SubResource("BoxShape_interact")
+
+[node name="Audio" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+bus = &"SFX"

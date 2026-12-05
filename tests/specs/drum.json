@@ -1,0 +1,83 @@
+{
+	"_comment": "Expected values for the basement's garbage drums (tools/blender/build_drum.py; owner, 5 Dec 2026: 'a drum for garbage where i should be able to hide and another tripped over and fallen'), written from the design, NOT generated from the assets: an open-head steel drum 0.60 m across the shell and 0.92 m to its rim's top edge, the rolled rim a 7 mm bead (0.927 m), two rolling hoops 1 cm proud (0.62 m across), the bottom chime touching the floor. Its lid: 0.628 m across the skirt (1.4 cm outside the shell), the skirt 3 cm down past the rim, a strap handle 4.9 cm over the plate's edge; its pivot is the middle of the plate's underside, which rests on the rim. The fallen drum is the same shell on its side, lying on its hoops (0.62 m high), 0.927 m long centred on the pivot, its open end to +X. Blender axes (X width, Y depth, Z up), metres; front -Y (Godot +Z). The drums are round, so they collide as their convex hull; the lid is visual only (a _Detail): it lies on the drum's rim, within 1.4 cm of the drum's collider, or flat on the floor by the fallen one. HideSocket: the floor inside; EyeSocket: a crouching man's eyes, 0.2 m to the front, 1.8 cm over the rim (props/drum/garbage_drum.gd).",
+	"blend": "art_source/blender/drum/drum.blend",
+	"glb_dir": "res://assets/models/drum",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Drum_Steel": {
+			"objects": [
+				"Drum_Steel",
+				"Drum_Steel_Collision_COLONLY",
+				"HideSocket",
+				"EyeSocket"
+			],
+			"bounds": [
+				[
+					-0.31,
+					-0.31,
+					0.0
+				],
+				[
+					0.31,
+					0.31,
+					0.927
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"drum_steel_paint",
+				"iron_painted_rusty"
+			],
+			"max_tris": 2600
+		},
+		"Drum_Steel_Lid": {
+			"objects": [
+				"Drum_Steel_Lid_Detail"
+			],
+			"bounds": [
+				[
+					-0.314,
+					-0.314,
+					-0.03
+				],
+				[
+					0.314,
+					0.314,
+					0.049
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"drum_steel_paint",
+				"engine_alloy"
+			],
+			"max_tris": 500
+		},
+		"Drum_Steel_Fallen": {
+			"objects": [
+				"Drum_Steel_Fallen",
+				"Drum_Steel_Fallen_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.4635,
+					-0.31,
+					0.0
+				],
+				[
+					0.4635,
+					0.31,
+					0.62
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"drum_steel_paint",
+				"iron_painted_rusty"
+			],
+			"max_tris": 2600
+		}
+	}
+}

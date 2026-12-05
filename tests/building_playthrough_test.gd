@@ -20,6 +20,8 @@ const EXPECTED_LINES: Array[String] = [
 	"Seriously... Maya's place? After a whole fucking month?",
 	"Come on, Maya. Please be home.",
 	"Hello?",
+	# Owner, 5 Dec 2026 (levels/part1/stairs_sighting.gd): the lure down the ground floor's corridor
+	"[Footsteps. A door shuts at the end of the corridor]",
 	"[The lights click off]", "Third floor. Great.",
 	"HELP!", "Pu... Puja?",
 	"[Screaming from inside 307. A man is laughing.]",
@@ -45,7 +47,8 @@ const EXPECTED_OBJECTIVES: Array[String] = [
 	"Get to the generator room",
 ]
 const EXPECTED_FLAGS: Array[StringName] = [
-	&"message_received", &"message_read", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
+	&"message_received", &"message_read", &"lobby_called_out", &"corridor_sound_heard", &"corridor_end_reached",
+	&"figure_on_stairs", &"power_out", &"heard_puja_scream", &"sprint_unlocked", &"door_307_breached", &"has_necklace",
 	&"left_307", &"blood_trail_revealed", &"lift_dead_seen", &"ghost_pounced", &"woke_in_103", &"generator_clue_read",
 	&"sound_above_heard", &"generator_door_tried", &"key_note_read", &"guard_found", &"gate_locked", &"has_generator_key", &"lights_red",
 	&"chase_started", &"chase_survived",
@@ -114,6 +117,15 @@ func _build_route() -> void:
 		["through the compound gate", Vector3(3.5, 0, 12.5)],
 		["yard, at the building entrance", Vector3(4.0, 0, 9.2)],
 		["inside the lobby", Vector3(4.0, 0, 5.0)],
+		# Owner, 5 Dec 2026: drawn down the ground floor's corridor, and from its
+		# end he sees her go up the stairs (levels/part1/stairs_sighting.gd).
+		["Scene 2: the lure answers his 'Hello?'", _hear_the_lure],
+		["lobby to the corridor", Vector3(3.6, 0, 0.6)],
+		["into the ground-floor corridor", Vector3(6.0, 0, -0.8)],
+		["to the corridor's far end", Vector3(25.3, 0, -0.8)],
+		["try the door the sound came from: padlocked", _try_the_lure_door],
+		["turn round: a woman's silhouette goes up the stairs", _see_her_on_the_stairs],
+		["back along the corridor", Vector3(6.0, 0, -0.8)],
 		["lobby to the stair landing", Vector3(0.7, 0, -0.6)],
 	]
 	for n in 3:  # ground -> 1st -> 2nd -> 3rd floor
@@ -482,6 +494,64 @@ func _wait_out_the_search() -> void:
 
 
 ## Looks at `point` and presses interact; true if something took it.
+## His "Hello?" in the lobby, then two footsteps and a door shutting at the
+## far end of the ground floor's corridor (from the padlocked G-8), captioned.
+func _hear_the_lure() -> void:
+	var deadline := Time.get_ticks_msec() + int(15000 / Engine.time_scale)
+	while not GameState.has_flag(StoryFlags.CORRIDOR_SOUND_HEARD) and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+	var sighting := _level.get_node("Scene2") as StairsSighting
+	var audio: AudioStreamPlayer3D = sighting.get(&"_audio")
+	var door := _level.get_node("Building/Doors/Door_G-8") as Node3D
+	check(GameState.has_flag(StoryFlags.CORRIDOR_SOUND_HEARD) and audio.global_position.distance_to(door.global_position) < 1.5
+		and audio.playing and audio.stream == sighting.lure_door_sound,
+		"after his 'Hello?' a door shuts at the far end of the ground floor's corridor (by G-8)")
+
+
+## The door the sound came from is padlocked from outside: it clanks.
+func _try_the_lure_door() -> void:
+	var door := _level.get_node("Building/Doors/Door_G-8") as Door
+	await _aim_and_use(door.panel.global_position)
+	var audio := door.get_node("Audio") as AudioStreamPlayer3D
+	check(door.padlocked and not door.is_open and audio.playing and audio.stream == door.padlock_sound,
+		"G-8 is padlocked: it clanks when he tries it and stays shut")
+
+
+## He turns round toward the stairs; she comes out of the lobby across the
+## lit landing, dark, stops at the foot of the stairs facing him, goes up and
+## is gone. He keeps control all the while; she never comes into the corridor.
+func _see_her_on_the_stairs() -> void:
+	var sighting := _level.get_node("Scene2") as StairsSighting
+	var ghost := _level.get_node("MayaGhost") as MayaGhost
+	check(GameState.has_flag(StoryFlags.CORRIDOR_END_REACHED) and not ghost.visible,
+		"at the corridor's end, with his back to the stairs, nothing yet")
+	_player.rotation.y = PI / 2.0                       # facing -X: back along the corridor
+	_player.head.rotation.x = 0.0
+	var start := Time.get_ticks_msec()
+	var deadline := start + int(30000 / Engine.time_scale)
+	var seen_dark := false
+	var shown := 0.0
+	var furthest_x := -INF
+	var locked := false
+	while not GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS) and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+	while sighting.is_walking and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		locked = locked or _player.is_input_locked()
+		if ghost.visible:
+			shown += get_physics_process_delta_time()
+			furthest_x = maxf(furthest_x, ghost.global_position.x)
+			var mesh := ghost.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var dark := mesh.get_surface_override_material(0) as BaseMaterial3D
+			seen_dark = seen_dark or (dark != null and dark.albedo_color.get_luminance() < 0.05)
+	var mesh := ghost.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	check(GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS) and seen_dark and shown > 4.0,
+		"turning round, he sees her: a dark shape, %.1f s out of the lobby, to the foot of the stairs and up" % shown)
+	check(not sighting.is_walking and not ghost.visible and ghost.global_position.y > 1.0 and mesh.get_surface_override_material(0) == null,
+		"then she is gone, up the stairs (last seen %.1f m up), her own look given back" % ghost.global_position.y)
+	check(furthest_x < 3.2 and not locked, "she never comes into the corridor, and he keeps control all the while")
+
+
 func _aim_and_use(point: Vector3) -> bool:
 	var look := point - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)

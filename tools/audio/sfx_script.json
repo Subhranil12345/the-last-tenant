@@ -5,33 +5,157 @@
 	"sounds": {
 		"breath_heavy_loop": {
 			"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
-			"duration": 8.0, "loop": true, "prompt_influence": 0.5, "variants": 3, "pick": 3,
+			"duration": 8.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 3,
+			"pick": 3,
 			"use": "his breathing after the blood trail (Scene 4) and over the guard (Scene 6); replaces breath_scared_loop.wav (synthesised)"
 		},
 		"pant_heavy_loop": {
 			"prompt": "Close-up exhausted panting of a young man after running for his life, fast heavy terrified breaths, no voice, no words",
-			"duration": 6.0, "loop": true, "prompt_influence": 0.5, "variants": 3, "pick": 2,
+			"duration": 6.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 3,
+			"pick": 2,
 			"use": "his panting in the chase (Scene 6); replaces pant_loop.wav (synthesised)"
 		},
 		"door_creak_open": {
 			"prompt": "Old wooden apartment door slowly creaking open, long eerie rusty hinge creak, horror movie, no music",
-			"duration": 2.5, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 1,
+			"duration": 2.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
 			"use": "every wooden door opening (props/door/door.tscn open_sound)"
 		},
 		"door_close": {
 			"prompt": "Old wooden door pushed shut, soft wooden thud and a metal latch click, quiet indoor corridor",
-			"duration": 1.2, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 1,
+			"duration": 1.2,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
 			"use": "every wooden door closing (props/door/door.tscn close_sound)"
 		},
 		"door_pound": {
 			"prompt": "A fist pounding once hard on a closed wooden apartment door, one heavy thud, indoor corridor",
-			"duration": 0.8, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 3,
+			"duration": 0.8,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
 			"use": "each blow when he forces a door (307; props/door/door.tscn impact_sound)"
 		},
 		"door_burst_open": {
 			"prompt": "A locked wooden door forced open violently, the frame cracks and splinters and the door slams open against the wall with a loud bang, horror movie",
-			"duration": 2.0, "loop": false, "prompt_influence": 0.6, "variants": 3, "pick": 3,
+			"duration": 2.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
 			"use": "the door slamming open when he breaks it in (307; props/door/door.tscn breach_sound)"
+		},
+		"gate_creak_open": {
+			"prompt": "Heavy old iron compound gate swinging open slowly, long rusty metal hinge screech and groan, outdoors at night, no music",
+			"duration": 3.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "the steel compound gate opening (props/door/steel_gate.tscn open_sound). Owner, 5 Dec 2026: yes to its own iron creak"
+		},
+		"gate_close": {
+			"prompt": "Heavy iron gate pushed shut, a deep metal clang and a short rattle of the latch, outdoors, no music",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
+			"use": "the steel compound gate closing (props/door/steel_gate.tscn close_sound)"
+		},
+		"rain_heavy_loop": {
+			"prompt": "Steady heavy rain at night on a city street, rain hitting pavement, puddles and tin roofs, water running in a gutter, no thunder, no music, no voices",
+			"duration": 30.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 3,
+			"pick": 3,
+			"dir": "ambience",
+			"use": "the heavy rain over the drizzle outdoors (levels/part1/night_ambience.gd RainHeavy), layered on drizzle_loop.wav (CC0, light rain), whose patter is what carries indoors. Owner, 5 Dec 2026: yes to a heavier rain recording"
+		},
+		"almirah_open": {
+			"prompt": "An old steel almirah cupboard opened: the metal handle turns, the locking rods clack free, two thin sheet-metal doors swing open with a wobble and a short squeak of the hinges, indoors, close up, no music",
+			"duration": 1.6,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "the almirah's doors opening (props/almirah/almirah.tscn door_sound); in place of almirah_door.wav (synthesised by gen_scene6_sfx.py, kept unused). Owner, 5 Dec 2026 (night): 'change the almirah hiding place opening and closing sound' Take 2 chosen by the owner by ear (5 Dec 2026)."
+		},
+		"almirah_shut": {
+			"prompt": "Two thin steel cupboard doors swung shut, a hollow sheet-metal clang and rattle, then the click of the latch rod, close up, no music, no drums",
+			"duration": 1.4,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "the almirah's doors shutting (props/almirah/almirah.tscn close_sound); in place of almirah_close.wav (synthesised by gen_scene6_sfx.py, kept unused). Owner, 5 Dec 2026 (night) Take 2 chosen by the owner by ear (5 Dec 2026)."
+		},
+		"door_locked_rattle": {
+			"prompt": "Someone tries the handle of a locked old wooden apartment door: the metal handle jiggles and the door rattles twice against its lock, indoors, close up, no music",
+			"duration": 1.2,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "a locked wooden door when he tries it (props/door/door.tscn locked_sound). Owner, 5 Dec 2026 (night): 'when I open the locked doors which cannot be opened it does not make any sound'"
+		},
+		"padlock_rattle": {
+			"prompt": "An old wooden door bolted and padlocked from outside is pulled: the iron bolt and a heavy padlock clank and rattle against the metal hasp, indoors, close up, no music",
+			"duration": 1.2,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
+			"use": "a padlocked flat door when he tries it (props/door/door.tscn padlock_sound). Owner, 5 Dec 2026 (night)"
+		},
+		"gate_locked_rattle": {
+			"prompt": "A heavy iron gate locked with a chain and padlock is shaken: the chain rattles and the gate clanks against the lock, outdoors at night, no music",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "the compound gate, chained and locked, when he tries it (props/door/steel_gate.tscn locked_sound). Owner, 5 Dec 2026 (night)"
+		},
+		"drum_lid_open": {
+			"prompt": "A round steel lid lifted off an old metal barrel used as a dustbin, metal scraping on metal and a short hollow ring, close up, no music, no drums",
+			"duration": 1.2,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "the basement's garbage drum: its lid lifted (props/drum/garbage_drum.tscn open_sound). Owner, 5 Dec 2026 (night): 'a drum for garbage where i should be able to hide' Take 2 chosen by the owner by ear (5 Dec 2026)."
+		},
+		"drum_lid_close": {
+			"prompt": "A round steel lid pulled down onto an old metal barrel from inside it, a hollow metal thunk and a short scrape as it settles, close up, no music, no drums",
+			"duration": 1.6,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "the basement's garbage drum: its lid pulled shut over him (props/drum/garbage_drum.tscn close_sound). Owner, 5 Dec 2026 (night) Take 2 chosen by the owner by ear (5 Dec 2026)."
+		},
+		"tube_buzz_loop": {
+			"prompt": "Electrical hum of an old fluorescent tube light, a low steady mains buzz with occasional crackle and ticking, close up, no music, no voices",
+			"duration": 6.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 3,
+			"pick": 1,
+			"use": "a flickering tube light's buzz, louder as it struggles (props/lights/powered_light.gd buzz). Owner, 5 Dec 2026 (night): 'some flickering randomly'"
 		}
 	}
 }

@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/lights/hanging_fitting.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://props/lights/tube_light.tscn" id="2_tube"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_flex"]
+resource_name = "flex_rubber_black"
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+roughness = 0.7
+
+[sub_resource type="CylinderMesh" id="Mesh_flex0"]
+material = SubResource("Mat_flex")
+top_radius = 0.0035
+bottom_radius = 0.0035
+height = 0.2211
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Mesh_flex1"]
+material = SubResource("Mat_flex")
+top_radius = 0.0035
+bottom_radius = 0.0035
+height = 0.2276
+radial_segments = 6
+rings = 1
+
+[node name="TubeLightHanging" type="Node3D"]
+script = ExtResource("1_script")
+metadata/_edit_group_ = true
+metadata/_doc = "A tube-light batten come away from the ceiling at one end (owner, 5 Dec 2026: \"some like broken and hanging\"): it hangs 35 degrees down from its last screw at +X, its flex looping to it, and sways a little (hanging_fitting.gd). Origin = the ceiling where the batten's middle was, like tube_light.tscn. Lit: its PoweredLight sits at LightAt and its lit_mesh is Drop/Fitting/Tube. Visual only, above head height; it casts no shadow (its light sits just under it, and a 4.5 cm batten does not hide a tube's light)."
+
+[node name="Drop" type="Node3D" parent="."]
+transform = Transform3D(0.819152, -0.573576, 0, 0.573576, 0.819152, 0, 0, 0, 1, 0.61, 0, 0)
+
+[node name="Fitting" parent="Drop" instance=ExtResource("2_tube")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61, 0, 0)
+
+[node name="Flex0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.967372, -0.253349, 0.002334, 0.253359, -0.967331, 0.008912, 0.000000, 0.009213, 0.999958, -0.047500, -0.105000, 0.013000)
+mesh = SubResource("Mesh_flex0")
+cast_shadow = 0
+
+[node name="Flex1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.592513, 0.805561, 0.000000, -0.805561, -0.592513, 0.000000, 0.000000, 0.000000, 1.000000, 0.015078, -0.276255, 0.014000)
+mesh = SubResource("Mesh_flex1")
+cast_shadow = 0
+
+[node name="LightAt" type="Marker3D" parent="."]
+position = Vector3(0.140143, -0.452478, 0)
+
+[node name="Batten" parent="Drop/Fitting" index="0"]
+cast_shadow = 0
+
+[node name="CapL" parent="Drop/Fitting" index="1"]
+cast_shadow = 0
+
+[node name="CapR" parent="Drop/Fitting" index="2"]
+cast_shadow = 0

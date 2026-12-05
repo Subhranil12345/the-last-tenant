@@ -184,6 +184,12 @@ PROPOSED rules:
 - She never speaks. Her sounds are a scream (4), and manic laughter and bare
   feet (7, 12).
 - **She is seen more clearly each time:**
+  - Scene 2 (added by the owner, 5 Dec 2026): on the way in, from the far
+    end of the ground floor's corridor, a dark silhouette crosses the lit
+    stair landing, stops facing him and goes up the stairs. No face, no
+    colour, nothing that names her (levels/part1/stairs_sighting.gd). What
+    draws him down that corridor (footsteps and a door shutting at its end,
+    answering his "Hello?") is PROPOSED.
   - Scene 4: a blur in the dark, never clear.
   - Scene 7: running, seen in the red light, her face hard to read at speed.
   - Scene 12: closest and clearest, once the player knows who she was.

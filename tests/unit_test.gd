@@ -667,6 +667,28 @@ func _padlock_tests() -> void:
 	check(not plain.has_node("Hinge/Panel/Padlock") and plain.interactable.prompt == plain.open_prompt,
 		"a door that is only locked carries no padlock and gives nothing away before it is tried")
 
+	# Owner, 5 Dec 2026: "when I open the locked doors which cannot be opened it
+	# does not make any sound". Tried, a locked door rattles in its lock (every
+	# time); a padlocked one clanks its bolt and padlock.
+	var audio := plain.get_node("Audio") as AudioStreamPlayer3D
+	var heard: PackedStringArray = []
+	for attempt in 3:
+		audio.stop()
+		plain.interactable.interact(_player)
+		await frames(2)
+		heard.append(audio.stream.resource_path.get_file() if audio.playing and audio.stream else "silence")
+	check(heard == PackedStringArray(["door_locked_rattle.wav", "door_locked_rattle.wav", "door_locked_rattle.wav"]),
+		"a locked door rattles in its lock each time it is tried (%s)" % ", ".join(heard))
+	var bolted := _new_padlocked_door(-100.0)
+	bolted.position = Vector3(x + 1.5, 0.0, -6.0)
+	_level.add_child(bolted)
+	await frames(3)
+	var bolted_audio := bolted.get_node("Audio") as AudioStreamPlayer3D
+	bolted.interactable.interact(_player)
+	await frames(2)
+	var clank := bolted_audio.stream.resource_path.get_file() if bolted_audio.playing and bolted_audio.stream else "silence"
+	check(clank == "padlock_rattle.wav", "a padlocked door clanks its bolt and padlock when tried (%s)" % clank)
+
 
 # --- Doors a story flag unlocks ----------------------------------------------
 
@@ -711,6 +733,7 @@ func _door_flag_tests() -> void:
 	check(door.locked and is_zero_approx(door.hinge.rotation.y), "another story flag does not unlock it")
 
 	var audio := door.get_node("Audio") as AudioStreamPlayer3D
+	audio.stop()                                   # the last try's rattle (a locked door rattles since 5 Dec 2026)
 	GameState.set_flag(flag)
 	await frames(2)
 	var silent := not audio.playing

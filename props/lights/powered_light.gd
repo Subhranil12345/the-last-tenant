@@ -6,9 +6,22 @@ extends Light3D
 ## A battery emergency lamp (`battery`) works the other way round: it comes on
 ## when the mains goes, unless its battery is flat (`dead`).
 
+enum FlickerStyle {
+	DROPOUTS,   ## mostly steady, with short irregular drop-outs
+	STUTTER,    ## a failing starter: steady spells broken by bursts of rapid blinking, now and then dark before it strikes again
+	DYING,      ## mostly dark or dim, struggling to strike: weak glows, blinks, a moment of light
+}
+
 @export var flicker: bool = false
 ## 0..1, how deep the flicker dips go.
 @export_range(0.0, 1.0) var flicker_depth: float = 0.8
+## How it flickers (owner, 5 Dec 2026: "some flickering randomly"). Each lamp
+## draws its own random timings, so no two flicker alike.
+@export var flicker_style: FlickerStyle = FlickerStyle.DROPOUTS
+## The tube's buzz while it is lit and flickering (tube_buzz_loop.wav): it
+## follows the light, loudest when lit, a faint tick in the dark. Empty: silent.
+@export var buzz_sound: AudioStream
+@export var buzz_db: float = -14.0
 ## Flag that, when set, means this light has no power.
 @export var power_out_flag: StringName = StoryFlags.POWER_OUT
 @export var lit_mesh: MeshInstance3D
@@ -53,11 +66,32 @@ var _base_emission: float = 1.0
 var _glow_material: Material
 var _noise := FastNoiseLite.new()
 var _time: float = 0.0
+var _rng := RandomNumberGenerator.new()
+enum _Phase { STEADY, BURST, DARK, GLOW }
+var _phase: _Phase = _Phase.STEADY
+var _phase_left: float = 0.0
+var _blink_left: float = 0.0
+var _blink_level: float = 1.0
+var _buzz: AudioStreamPlayer3D
 
 
 func _ready() -> void:
 	_base_energy = light_energy
 	_noise.seed = randi()
+	_rng.randomize()
+	if flicker_style == FlickerStyle.DYING:
+		_enter(_Phase.DARK)
+	else:
+		_enter(_Phase.STEADY)
+	if buzz_sound:
+		_buzz = AudioStreamPlayer3D.new()
+		_buzz.name = &"Buzz"
+		_buzz.stream = buzz_sound
+		_buzz.bus = &"SFX"
+		_buzz.unit_size = 1.5
+		_buzz.max_distance = 14.0
+		_buzz.volume_db = buzz_db
+		add_child(_buzz)
 	if lit_mesh and lit_mesh.material_override is StandardMaterial3D:
 		# Duplicate so each fixture dims independently.
 		_material = (lit_mesh.material_override as StandardMaterial3D).duplicate()
@@ -87,13 +121,71 @@ func should_be_lit() -> bool:
 
 
 func _process(delta: float) -> void:
+	_set_intensity(_flicker_intensity(delta))
+
+
+## This frame's share of full light, by flicker_style, `delta` seconds on.
+func _flicker_intensity(delta: float) -> float:
 	_time += delta
-	# Mostly steady, with short irregular drop-outs.
-	var n := _noise.get_noise_1d(_time * 9.0)
-	var intensity := 1.0
-	if n < -0.3:
-		intensity = randf_range(1.0 - flicker_depth, 1.0) * 0.35
-	_set_intensity(intensity)
+	if flicker_style == FlickerStyle.DROPOUTS or is_red:
+		# Mostly steady, with short irregular drop-outs.
+		var n := _noise.get_noise_1d(_time * 9.0)
+		return randf_range(1.0 - flicker_depth, 1.0) * 0.35 if n < -0.3 else 1.0
+	_phase_left -= delta
+	if _phase_left <= 0.0:
+		_next_phase()
+	match _phase:
+		_Phase.STEADY:
+			return _rng.randf_range(0.94, 1.0) if flicker_style == FlickerStyle.STUTTER else _rng.randf_range(0.8, 0.95)
+		_Phase.GLOW:
+			return _rng.randf_range(0.22, 0.4)
+		_Phase.DARK:
+			return 0.0
+	# A burst: the tube blinks on and off as the starter tries again and again.
+	_blink_left -= delta
+	if _blink_left <= 0.0:
+		_blink_left = _rng.randf_range(0.03, 0.1)
+		var high := 1.0 if flicker_style == FlickerStyle.STUTTER else 0.8
+		_blink_level = high if _blink_level < 0.5 else _rng.randf_range(0.0, 0.12)
+	return _blink_level
+
+
+## What the tube does next: a stuttering one is mostly lit, a dying one mostly not.
+func _next_phase() -> void:
+	var roll := _rng.randf()
+	if flicker_style == FlickerStyle.STUTTER:
+		match _phase:
+			_Phase.STEADY:
+				_enter(_Phase.BURST if roll < 0.72 else _Phase.DARK)
+			_Phase.BURST:
+				_enter(_Phase.STEADY if roll < 0.8 else _Phase.DARK)
+			_:
+				_enter(_Phase.BURST)              # it strikes again, blinking
+	else:
+		match _phase:
+			_Phase.DARK:
+				_enter(_Phase.GLOW if roll < 0.4 else _Phase.BURST)
+			_Phase.GLOW:
+				_enter(_Phase.DARK if roll < 0.55 else _Phase.BURST)
+			_Phase.BURST:
+				_enter(_Phase.DARK if roll < 0.6 else _Phase.STEADY)
+			_:
+				_enter(_Phase.BURST if roll < 0.5 else _Phase.DARK)
+
+
+func _enter(phase: _Phase) -> void:
+	_phase = phase
+	_blink_left = 0.0
+	var dying := flicker_style == FlickerStyle.DYING
+	match phase:
+		_Phase.STEADY:
+			_phase_left = _rng.randf_range(0.4, 2.0) if dying else _rng.randf_range(1.5, 6.0)
+		_Phase.BURST:
+			_phase_left = _rng.randf_range(0.2, 0.8) if dying else _rng.randf_range(0.25, 1.2)
+		_Phase.DARK:
+			_phase_left = _rng.randf_range(0.6, 3.0) if dying else _rng.randf_range(0.3, 1.6)
+		_Phase.GLOW:
+			_phase_left = _rng.randf_range(0.3, 1.5)
 
 
 func set_powered(value: bool) -> void:
@@ -102,17 +194,44 @@ func set_powered(value: bool) -> void:
 	is_powered = value
 	set_process(is_powered and flicker)
 	_set_intensity(1.0 if is_powered else 0.0)
+	if _buzz:
+		if is_powered and flicker and not _buzz.playing:
+			_buzz.play(_rng.randf_range(0.0, 5.0))  # not every tube from the same moment
+		elif not (is_powered and flicker):
+			_buzz.stop()
 
 
 func _set_intensity(intensity: float) -> void:
 	light_energy = _base_energy * intensity
 	visible = intensity > 0.0
+	if _buzz and _buzz.playing:
+		_buzz.volume_db = buzz_db + linear_to_db(0.12 + 0.88 * intensity)
 	if _material:
 		_material.emission_energy_multiplier = _base_emission * intensity
 	if _glow_material is ShaderMaterial:
 		(_glow_material as ShaderMaterial).set_shader_parameter(&"glow", glow_through_energy * intensity)
 	elif _glow_material is BaseMaterial3D:
 		(_glow_material as BaseMaterial3D).emission_energy_multiplier = glow_through_energy * intensity
+
+
+## A moment of trouble, for a scare: it blinks as a failing tube does for
+## `seconds`, then burns as it did before. Only while it has power.
+func burst(seconds: float) -> void:
+	if not is_powered or is_red:
+		return
+	var was_flicker := flicker
+	var was_style := flicker_style
+	flicker = true
+	flicker_style = FlickerStyle.STUTTER
+	_enter(_Phase.BURST)
+	_phase_left = seconds
+	set_process(true)
+	await get_tree().create_timer(seconds, false).timeout
+	flicker = was_flicker
+	flicker_style = was_style
+	_enter(_Phase.STEADY)
+	if not is_red:
+		set_powered(should_be_lit())
 
 
 ## Comes on red and flickering, whatever the power does from then on.

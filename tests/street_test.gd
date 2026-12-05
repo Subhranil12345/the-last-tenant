@@ -628,8 +628,10 @@ func _test_sky_and_ambience() -> void:
 	check(ambience.is_indoors and lowpass.cutoff_hz < 1000.0 and bed.volume_db < ambience.outdoor_volume_db - 8.0,
 		"inside Maya's building the night outside is quieter and muffled (%.0f Hz, %.1f dB)" % [lowpass.cutoff_hz, bed.volume_db])
 	var rain := ambience.get_node("Rain") as AudioStreamPlayer
-	check(rain.volume_db < ambience.rain_volume_db - 8.0,
-		"inside, the drizzle is a muffled patter on the windows (%.1f dB, outside %.1f dB)" % [rain.volume_db, ambience.rain_volume_db])
+	var rain_heavy := ambience.get_node("RainHeavy") as AudioStreamPlayer
+	check(rain.volume_db < ambience.rain_volume_db - 8.0 and rain_heavy.volume_db < ambience.rain_heavy_volume_db - 8.0,
+		"inside, the rain is a muffled patter on the windows (light rain %.1f dB, outside %.1f dB; heavy rain %.1f, outside %.1f)"
+		% [rain.volume_db, ambience.rain_volume_db, rain_heavy.volume_db, ambience.rain_heavy_volume_db])
 	check(is_equal_approx(env.fog_density, weather.indoor_fog_density) and is_zero_approx(env.fog_height_density - weather.indoor_height_density),
 		"inside the building the fog thins out: corridors are not misty (distance fog %.3f)" % env.fog_density)
 	teleport(_player, Vector3(4.0, 0.02, 12.0), 0.0)                 # back out in the yard
@@ -726,7 +728,18 @@ func _test_storm() -> void:
 	var rain_wav := rain.stream as AudioStreamWAV
 	check(rain.playing and rain_wav and rain_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD and rain.bus == &"Ambience"
 		and rain_wav.resource_path.ends_with("drizzle_loop.wav"),
-		"the drizzle's patter (a CC0 recording) plays as a seamless loop on the ambience")
+		"the light rain's patter (a CC0 recording) plays as a seamless loop on the ambience")
+	# Owner, 5 Dec 2026: yes to "a heavier rain recording". Layered, not swapped:
+	# the heavy rain is bright and the indoor low-pass all but removes it, so the
+	# light rain's patter is what still reaches him inside.
+	var heavy := ambience.get_node_or_null("RainHeavy") as AudioStreamPlayer
+	var heavy_wav := heavy.stream as AudioStreamWAV if heavy else null
+	check(heavy != null and heavy.playing and heavy_wav and heavy_wav.loop_mode == AudioStreamWAV.LOOP_FORWARD
+		and heavy.bus == &"Ambience" and heavy_wav.resource_path.ends_with("rain_heavy_loop.wav"),
+		"a heavier rain (rain_heavy_loop) plays over it as a seamless loop on the ambience")
+	check(ambience.chorus_volume_db < ambience.rain_volume_db and ambience.cricket_volume_db < ambience.rain_volume_db - 4.0,
+		"the crickets sit under the rain (chorus %.0f dB, single crickets %.0f dB, rain %.0f dB)"
+		% [ambience.chorus_volume_db, ambience.cricket_volume_db, ambience.rain_volume_db])
 	var wet := 0
 	for path: String in ["res://assets/materials/kit/road_asphalt.tres", "res://assets/materials/kit/pavement_pavers.tres"]:
 		var ground := load(path) as ShaderMaterial
@@ -825,8 +838,20 @@ func _test_night_weather(env: Environment) -> void:
 	check(fog.b > fog.r * 1.4 and mist.b > mist.r and env.ambient_light_color.b > env.ambient_light_color.r * 1.5,
 		"the fog and the night's ambient light are cool, a little blue")
 	var moon := _level.get_node("Moonlight") as DirectionalLight3D
-	check(moon.light_color.b > moon.light_color.r * 1.4 and moon.light_energy >= 0.3 and moon.light_volumetric_fog_energy > 1.0,
-		"the moon gives cool blue light, strong enough to light the fog (%.2f, in the fog %.1f)" % [moon.light_energy, moon.light_volumetric_fog_energy])
+	var in_fog := moon.light_energy * moon.light_volumetric_fog_energy
+	check(moon.light_color.b > moon.light_color.r * 1.4 and in_fog >= 0.7,
+		"the moon gives cool blue light, strong enough to light the fog (%.2f x %.2f in the fog)" % [moon.light_energy, moon.light_volumetric_fog_energy])
+	# Owner, 5 Dec 2026, of the moon's sharp shadows under the overcast sky:
+	# "they should be dimmed definitely". Dimmed by weakening the moon's direct
+	# light, never by thinning its shadows (shadow_opacity < 1 lets moonlight
+	# through every wall and roof, into the building too). A lightning flash
+	# keeps its hard shadows.
+	var flash := (_level.get_node("Storm") as LightningStorm).flash
+	check(moon.shadow_enabled and is_equal_approx(moon.shadow_opacity, 1.0) and moon.light_energy <= 0.25
+		and moon.light_angular_distance >= 2.0 and moon.shadow_blur >= 1.5
+		and flash != null and is_zero_approx(flash.light_angular_distance),
+		"behind the cloud the moon is dim (%.2f) and its shadows soft (%.0f deg source, blur %.1f), yet solid: no moonlight through walls; a lightning flash still throws hard ones"
+		% [moon.light_energy, moon.light_angular_distance, moon.shadow_blur])
 	var lamps := _level.get_node("Street/Lights").get_children().filter(
 		func(l: Node) -> bool: return String(l.name).begins_with("Streetlight"))
 	check(not lamps.is_empty() and lamps.all(func(l: OmniLight3D) -> bool:

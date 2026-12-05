@@ -34,13 +34,19 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from gen_voices import FREE_TIERS, ROOT, client, plan  # noqa: E402
 
 SCRIPT = ROOT / "tools" / "audio" / "sfx_script.json"
-OUT = ROOT / "assets" / "audio" / "sfx"
+AUDIO = ROOT / "assets" / "audio"
+OUT = AUDIO / "sfx"
 MANIFEST = OUT / "sfx_manifest.json"
 AUDITION = ROOT / "docs" / "snapshots" / "sfx_audition_el"
 
 
 def load_script() -> dict:
     return json.loads(SCRIPT.read_text(encoding="utf-8"))
+
+
+def game_file(script: dict, name: str) -> pathlib.Path:
+    """Where the game's copy goes: assets/audio/<dir>/<name>.wav (`dir` defaults to sfx)."""
+    return AUDIO / script["sounds"][name].get("dir", "sfx") / f"{name}.wav"
 
 
 def variant_file(script: dict, name: str, n: int) -> pathlib.Path:
@@ -101,13 +107,14 @@ def generate(script: dict) -> None:
     today = datetime.date.today().isoformat()
     for name, s in script["sounds"].items():
         src = render(el, script, name, s["pick"])
-        dest = OUT / f"{name}.wav"
+        dest = game_file(script, name)
         shutil.copyfile(src, dest)
         old = manifest.get(f"{name}.wav", {})
         made = old["date"] if old.get("source") == src.name and old.get("date") else today
         manifest[f"{name}.wav"] = {"prompt": s["prompt"], "duration": s["duration"], "loop": s["loop"],
                                    "prompt_influence": s.get("prompt_influence", 0.5), "take": s.get("take", 1),
                                    "variant": s["pick"], "source": src.name, "model": script["model"],
+                                   "path": "res://" + dest.relative_to(ROOT).as_posix(),
                                    "plan": p["tier"], "date": made, "use": s["use"]}
         print(f"  {dest.relative_to(ROOT).as_posix()}  (variant {s['pick']})")
     MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent="\t", ensure_ascii=False) + "\n",
@@ -127,7 +134,8 @@ def check(script: dict) -> int:
     print("[Sound effects]")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     names = list(script["sounds"])
-    missing = [n for n in names if not (OUT / f"{n}.wav").exists() or not (OUT / f"{n}.wav.import").exists()]
+    missing = [n for n in names if not game_file(script, n).exists()
+               or not game_file(script, n).with_name(f"{n}.wav.import").exists()]
     report(not missing, f"every sound effect in sfx_script.json ({len(names)}) is in the game and imported",
            ", ".join(missing))
     stale = [n for n in names if manifest.get(f"{n}.wav", {}).get("source") != variant_file(script, n, script["sounds"][n]["pick"]).name

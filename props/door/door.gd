@@ -78,7 +78,13 @@ const RELEASE_DURATION := 1.6
 @export var open_sound: AudioStream
 @export var close_sound: AudioStream
 @export var slam_sound: AudioStream
+## Tried while locked: the handle and the leaf rattling against the lock
+## (owner, 5 Dec 2026: "when I open the locked doors which cannot be opened it
+## does not make any sound").
 @export var locked_sound: AudioStream
+## Tried while padlocked: the bolt and the padlock clanking on the hasp.
+## Falls back to `locked_sound` if empty.
+@export var padlock_sound: AudioStream
 @export var impact_sound: AudioStream
 @export var breach_sound: AudioStream
 
@@ -239,7 +245,7 @@ func _breach() -> void:
 
 
 func _rattle() -> void:
-	_play(locked_sound)
+	_play(padlock_sound if padlocked and padlock_sound else locked_sound, 0.06)
 	_kick(1.2)
 
 
@@ -297,7 +303,10 @@ func _refresh_prompt() -> void:
 		interactable.prompt = breach_prompt if breachable else locked_prompt
 
 
-func _play(stream: AudioStream) -> void:
+## `pitch_spread`: a little either way, so a sound tried again and again
+## (the rattle) is never twice exactly alike.
+func _play(stream: AudioStream, pitch_spread: float = 0.0) -> void:
 	if stream:
 		_audio.stream = stream
+		_audio.pitch_scale = randf_range(1.0 - pitch_spread, 1.0 + pitch_spread)
 		_audio.play()

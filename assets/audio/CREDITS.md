@@ -5,7 +5,10 @@ tools/audio/fetch_cc0_sounds.py). The voices in assets/audio/voice/ are
 ElevenLabs text-to-speech made on a paid plan (tools/audio/gen_voices.py;
 voice_manifest.json records each one). The sound effects listed in
 assets/audio/sfx/sfx_manifest.json (his breathing and panting, the doors'
-creak, close, pound and burst) are ElevenLabs text-to-sound, also made on
+creak, close, pound, burst and locked rattle, the padlocks, the steel
+gate's creak, clang and chain, the almirahs, the garbage drum's lid, the
+faulty tubes' buzz, the heavy rain over the drizzle) are ElevenLabs
+text-to-sound, also made on
 a paid plan (tools/audio/gen_sfx.py). Every other sound in assets/audio/
 is synthesised by the tools in tools/audio/ (placeholders until the final
 audio pass).

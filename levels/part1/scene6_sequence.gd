@@ -42,6 +42,8 @@ const LOCK := &"scene6"
 @export var chase: Chase
 @export var basement_door: Door
 @export var almirahs: Node3D
+## The garbage drum (Building/Drums), reset with the almirahs.
+@export var drums: Node3D
 
 @export_group("Sounds")
 @export var gasp_sound: AudioStream
@@ -218,9 +220,10 @@ func _restart_from_checkpoint() -> void:
 		GameState.set_flag(flag, false)
 	GameState.remove_item(&"generator_key")
 	guard.respawn_keys()
-	for node: Node in almirahs.get_children():
-		if node is Almirah:
-			(node as Almirah).reset()
+	for group: Node3D in [almirahs, drums]:
+		for node: Node in group.get_children() if group else []:
+			if node is HidingSpot:
+				(node as HidingSpot).reset()
 	if basement_door and not basement_door.is_open:
 		basement_door.open()
 	if generator_door:

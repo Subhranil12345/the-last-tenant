@@ -92,8 +92,15 @@ func _test_stroll() -> void:
 	Input.action_release(&"move_forward")
 	check(_player.global_position.distance_to((_level.get_node("Street/PlayerStart") as Node3D).global_position) > 1.0,
 		"the player can walk while he talks")
+	if Voice.is_playing:
+		await Voice.sequence_finished
+	var stroll_ended := _game_seconds()
 	await _wait_until(func() -> bool: return GameState.has_flag(StoryFlags.MESSAGE_RECEIVED), 60.0)
 	check(GameState.has_flag(StoryFlags.MESSAGE_RECEIVED), "the message arrives after the stroll (no input needed)")
+	# Owner, 5 Dec 2026: "bring it up like 10 seconds after the dialogue" (it was 3 s).
+	var quiet := _game_seconds() - stroll_ended
+	check(_prologue.message_delay >= 10.0 and quiet >= 9.5 and quiet < 12.0,
+		"about 10 s of quiet walking after his line before the phone buzzes (%.1f s)" % quiet)
 	check(_lines.slice(0, stroll.size()) == stroll, "every stroll line plays, in order, before the message",
 		"expected %s, actual %s" % [stroll, _lines])
 

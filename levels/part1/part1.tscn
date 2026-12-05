@@ -50,6 +50,9 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_near_2.wav" id="47_thunder_near2"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_far_1.wav" id="48_thunder_far1"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/thunder_far_2.wav" id="49_thunder_far2"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_heavy_loop.wav" id="50_rain_heavy"]
+[ext_resource type="Script" path="res://levels/part1/stairs_sighting.gd" id="51_sighting"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_close.wav" id="52_door_close"]
 
 [sub_resource type="Resource" id="Line_s4_blood_0"]
 script = ExtResource("8_line")
@@ -99,6 +102,12 @@ text = "The circular... the generator's in the basement."
 duration = 2.8
 delay_before = 0.6
 metadata/draft = "Not in the script (owner, 4 Dec 2026, Phase 1): only if he read 103's circular on the way up, before 307. For the dialogue review"
+
+[sub_resource type="Resource" id="Line_s2_lure"]
+script = ExtResource("8_line")
+text = "[Footsteps. A door shuts at the end of the corridor]"
+duration = 2.6
+metadata/source = "Caption (owner, 5 Dec 2026: something draws him down the ground floor's corridor)"
 
 [sub_resource type="Resource" id="Line_s5_0"]
 script = ExtResource("8_line")
@@ -238,9 +247,12 @@ environment = SubResource("Env")
 position = Vector3(0, 30, 0)
 rotation = Vector3(-0.52348, -3.11850, 0)
 light_color = Color(0.62, 0.74, 1, 1)
-light_energy = 0.35
-light_volumetric_fog_energy = 2.2
+light_energy = 0.2
+light_specular = 0.0
+light_volumetric_fog_energy = 3.85
+light_angular_distance = 4.0
 shadow_enabled = true
+shadow_blur = 2.5
 
 [node name="Street" parent="." instance=ExtResource("2_street")]
 
@@ -301,7 +313,12 @@ bus = &"Ambience"
 
 [node name="Rain" type="AudioStreamPlayer" parent="NightAmbience"]
 stream = ExtResource("45_rain")
-volume_db = -6.0
+volume_db = -8.0
+bus = &"Ambience"
+
+[node name="RainHeavy" type="AudioStreamPlayer" parent="NightAmbience"]
+stream = ExtResource("50_rain_heavy")
+volume_db = -13.0
 bus = &"Ambience"
 
 [node name="IndoorArea" type="Area3D" parent="NightAmbience"]
@@ -366,6 +383,19 @@ lines_after_notice = Array[ExtResource("8_line")]([SubResource("Line_s4_notice_0
 lines_recall = Array[ExtResource("8_line")]([SubResource("Line_s4_recall_0")])
 metadata/_doc = "Owner, 3 Dec 2026: 307 door slams, he turns gasping, blood, the dead lift, Maya's ghost on the stairs, he comes to in 103 (levels/part1/scene4_sequence.gd). Lines with metadata/draft are not in the script."
 
+[node name="Scene2" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "lure_from", "path", "landing_light")]
+script = ExtResource("51_sighting")
+ghost = NodePath("../MayaGhost")
+player = NodePath("../Player")
+lure_from = NodePath("../Building/Doors/Door_G-8")
+path = [NodePath("../Building/Story/Sighting/Path0"), NodePath("../Building/Story/Sighting/Path1"), NodePath("../Building/Story/Sighting/Path2")]
+landing_light = NodePath("../Building/Lights/Landing0")
+lure_steps = Array[AudioStream]([ExtResource("29_step3"), ExtResource("27_step1")])
+lure_door_sound = ExtResource("52_door_close")
+lure_caption = Array[ExtResource("8_line")]([SubResource("Line_s2_lure")])
+steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
+metadata/_doc = "Owner, 5 Dec 2026: on the way in, bare footsteps and a door shutting at the far end of the ground floor's corridor answer his 'Hello?' (the lure, PROPOSED); from that end, looking back, he sees a woman's silhouette go up the stairs (levels/part1/stairs_sighting.gd)."
+
 [node name="Scene5" type="Node" parent="." node_paths=PackedStringArray("source")]
 script = ExtResource("32_scene5")
 source = NodePath("../Building/Story/SoundAbove")
@@ -375,7 +405,7 @@ lines_heard = Array[ExtResource("8_line")]([SubResource("Line_s5_0")])
 lines_moving_on = Array[ExtResource("8_line")]([])
 metadata/_doc = "Owner, 4 Dec 2026 (Phase 2): Scene 5, a creak and a heavy footstep from the floor above as he leaves the 1st floor after 103; the script's Scene 5 lines; no laugh, no figure (levels/part1/scene5_sequence.gd)."
 
-[node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "basement_door", "almirahs")]
+[node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "basement_door", "almirahs", "drums")]
 script = ExtResource("31_chase")
 ghost = NodePath("../MayaGhost")
 player = NodePath("../Player")
@@ -384,10 +414,11 @@ start_marker = NodePath("../Building/Story/GhostChaseStart")
 exit_marker = NodePath("../Building/Story/GhostExit")
 basement_door = NodePath("../Building/Doors/Door_Basement")
 almirahs = NodePath("../Building/Almirahs")
+drums = NodePath("../Building/Drums")
 footstep_sounds = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-metadata/_doc = "Maya's ghost chases him after the red light; he can hide in the basement's almirahs; she searches two (levels/part1/chase.gd). Owner, 3 Dec 2026."
+metadata/_doc = "Maya's ghost chases him after the red light; he can hide in the basement's almirahs or its garbage drum (owner, 5 Dec 2026); she searches two (levels/part1/chase.gd). Owner, 3 Dec 2026."
 
-[node name="Scene6" type="Node" parent="." node_paths=PackedStringArray("player", "generator_door", "guard", "compound_gate", "ghost", "chase", "basement_door", "almirahs")]
+[node name="Scene6" type="Node" parent="." node_paths=PackedStringArray("player", "generator_door", "guard", "compound_gate", "ghost", "chase", "basement_door", "almirahs", "drums")]
 script = ExtResource("23_scene6")
 player = NodePath("../Player")
 generator_door = NodePath("../Building/Doors/Door_GeneratorRoom")
@@ -397,6 +428,7 @@ ghost = NodePath("../MayaGhost")
 chase = NodePath("../Chase")
 basement_door = NodePath("../Building/Doors/Door_Basement")
 almirahs = NodePath("../Building/Almirahs")
+drums = NodePath("../Building/Drums")
 gasp_sound = ExtResource("19_gasp")
 breath_sound = ExtResource("20_breath")
 lights_sound = ExtResource("24_lights")

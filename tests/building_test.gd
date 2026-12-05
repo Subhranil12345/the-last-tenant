@@ -52,6 +52,8 @@ func _ready() -> void:
 	_test_sounds()
 	_test_emergency_lamps()
 	_test_scene5_setting()
+	_test_drums()
+	_test_sighting_setting()
 	await _test_lamp_states()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
@@ -86,6 +88,23 @@ func _test_sounds() -> void:
 	check(wooden.size() > 20 and silent.is_empty(),
 		"every wooden door (%d) creaks open and thuds shut (door_creak_open, door_close)" % wooden.size(),
 		", ".join(silent))
+	# Owner, 5 Dec 2026: "when I open the locked doors which cannot be opened it
+	# does not make any sound": every locked door says so when tried.
+	var mute: PackedStringArray = []
+	var locked_doors := 0
+	var padlocked_doors := 0
+	for d in wooden:
+		if not d.locked:
+			continue
+		locked_doors += 1
+		padlocked_doors += 1 if d.padlocked else 0
+		var rattle := d.padlock_sound if d.padlocked else d.locked_sound
+		var want := "padlock_rattle.wav" if d.padlocked else "door_locked_rattle.wav"
+		if rattle == null or rattle.resource_path != SFX + want:
+			mute.append(String(d.name))
+	check(locked_doors > 20 and padlocked_doors > 10 and mute.is_empty(),
+		"every locked door rattles when tried: %d locked, %d of them padlocked, which clank their bolt and padlock (door_locked_rattle, padlock_rattle)"
+		% [locked_doors, padlocked_doors], ", ".join(mute))
 	var creak := wooden[0].open_sound if not wooden.is_empty() else null
 	check(creak != null and creak.get_length() >= 1.5,
 		"the creak is long and slow, like a horror film's (%.1f s)" % (creak.get_length() if creak else 0.0))
@@ -97,9 +116,13 @@ func _test_sounds() -> void:
 		"307 has no slam of its own: Scene 4 plays the slam, so it never sounds twice")
 	var audio := door_307.get_node("Audio") as AudioStreamPlayer3D
 	check(audio.bus == &"SFX", "door sounds play on the SFX bus")
+	# Owner, 5 Dec 2026: yes to the gate's own iron creak.
 	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
-	check(gate.open_sound == null or not gate.open_sound.resource_path.ends_with("door_creak_open.wav"),
-		"the steel compound gate does not creak like a wooden door")
+	check(gate.open_sound != null and gate.open_sound.resource_path == SFX + "gate_creak_open.wav"
+		and gate.close_sound != null and gate.close_sound.resource_path == SFX + "gate_close.wav",
+		"the steel compound gate groans open on rusty iron and clangs shut, unlike the wooden doors (gate_creak_open, gate_close)")
+	check(gate.locked_sound != null and gate.locked_sound.resource_path == SFX + "gate_locked_rattle.wav",
+		"locked, the gate rattles its chain when tried (gate_locked_rattle)")
 
 	var scene4 := _level.get_node("Scene4")
 	var scene6 := _level.get_node("Scene6")
@@ -273,6 +296,77 @@ func _test_lamp_states() -> void:
 	for lamp in made:
 		lamp.queue_free()
 
+	# Owner, 5 Dec 2026: "some flickering randomly". A minute of each style
+	# (60 steps a second): how long it is lit, how often it strikes again.
+	var stats := {}
+	var twins: Array[PackedFloat32Array] = []
+	for style: int in [PoweredLight.FlickerStyle.DROPOUTS, PoweredLight.FlickerStyle.STUTTER,
+			PoweredLight.FlickerStyle.STUTTER, PoweredLight.FlickerStyle.DYING]:
+		var omni: Node = OmniLight3D.new()
+		omni.set_script(load("res://props/lights/powered_light.gd"))
+		var lamp := omni as PoweredLight
+		lamp.flicker = true
+		lamp.flicker_style = style as PoweredLight.FlickerStyle
+		add_child(lamp)
+		lamp.set_process(false)
+		var lit := 0
+		var strikes := 0
+		var was_lit := true
+		var trace := PackedFloat32Array()
+		for step in 3600:
+			var level: float = lamp.call(&"_flicker_intensity", 1.0 / 60.0)
+			trace.append(level)
+			lit += 1 if level > 0.5 else 0
+			strikes += 1 if level > 0.5 and not was_lit else 0
+			was_lit = level > 0.5
+		if style == PoweredLight.FlickerStyle.STUTTER:
+			twins.append(trace)
+		stats[style] = [lit / 3600.0, strikes]
+		lamp.queue_free()
+	var drop: Array = stats[PoweredLight.FlickerStyle.DROPOUTS]
+	var stutter: Array = stats[PoweredLight.FlickerStyle.STUTTER]
+	var dying: Array = stats[PoweredLight.FlickerStyle.DYING]
+	check(drop[0] > 0.7 and stutter[0] > 0.5 and stutter[0] < 0.95 and int(stutter[1]) > 20 and dying[0] < 0.45 and int(dying[1]) > 5,
+		"the flicker styles differ: drop-outs lit %d%% of a minute; a stuttering tube lit %d%%, striking %d times; a dying one lit %d%%, striking %d times"
+		% [roundi(drop[0] * 100), roundi(stutter[0] * 100), stutter[1], roundi(dying[0] * 100), dying[1]])
+	check(twins.size() == 2 and twins[0] != twins[1], "two tubes flickering the same way never flicker in step")
+
+	# A flickering tube buzzes while it has power, and is silent without it.
+	var buzzer: Node = OmniLight3D.new()
+	buzzer.set_script(load("res://props/lights/powered_light.gd"))
+	var tube := buzzer as PoweredLight
+	tube.flicker = true
+	tube.flicker_style = PoweredLight.FlickerStyle.STUTTER
+	tube.buzz_sound = load("res://assets/audio/sfx/tube_buzz_loop.wav")
+	GameState.set_flag(StoryFlags.POWER_OUT, false)
+	add_child(tube)
+	var buzz := tube.get_node_or_null("Buzz") as AudioStreamPlayer3D
+	var buzzing := buzz != null and buzz.playing and buzz.bus == &"SFX"
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	var silent := buzz != null and not buzz.playing
+	var loops := tube.buzz_sound is AudioStreamWAV and (tube.buzz_sound as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED
+	check(buzzing and silent and loops, "a flickering tube buzzes (a loop, on the SFX bus) while it has power and falls silent at the power cut")
+	GameState.set_flag(StoryFlags.POWER_OUT, false)
+
+	# A steady lamp's moment of trouble (the stairs sighting's landing lamp):
+	# it blinks for the time asked, then burns steady again.
+	var shaky: Node = OmniLight3D.new()
+	shaky.set_script(load("res://props/lights/powered_light.gd"))
+	var steady := shaky as PoweredLight
+	add_child(steady)
+	var levels: Array[float] = []
+	steady.burst(0.6)
+	for i in 20:
+		await get_tree().physics_frame
+		levels.append(steady.light_energy)
+	await seconds(0.8)
+	var blinked := levels.any(func(e: float) -> bool: return e < 0.3) and levels.any(func(e: float) -> bool: return e > 0.7)
+	check(blinked and not steady.flicker and steady.visible and is_equal_approx(steady.light_energy, 1.0) and not steady.is_processing(),
+		"a steady lamp's burst blinks it on and off, then it burns steady again")
+	GameState.set_flag(StoryFlags.POWER_OUT, had_power_out)
+	steady.queue_free()
+	tube.queue_free()
+
 
 ## The chain and padlock on the compound gate (owner, 4 Dec 2026, Phase 2;
 ## tools/blender/build_props_kit.py gate_chain): there once the gate has
@@ -361,6 +455,130 @@ func _test_307_window() -> void:
 ## Scene 5 (owner, 4 Dec 2026, Phase 2; levels/part1/scene5_sequence.gd): the
 ## 1st floor's landing listens once he has come to in 103 and read the
 ## circular; the sound comes from the 2nd floor, above it; the script's lines.
+## The garbage drums (owner, 5 Dec 2026: "When I go down in the basement near
+## the generator room there should be a drum for garbage where i should be
+## able to hide and another tripped over and fallen"; tools/blender/
+## build_drum.py, props/drum): one standing by the generator-room door to hide
+## in, its front to the hall, clear of the door, reachable, searched by the
+## chase; one knocked over against the south wall, its rubbish spilled out of
+## its mouth, its lid on the floor with a collider of its own.
+func _test_drums() -> void:
+	var drum := _level.get_node_or_null("Building/Drums/Drum0") as GarbageDrum
+	if not check(drum != null, "a garbage drum to hide in stands in the basement (Building/Drums/Drum0)"):
+		return
+	var gen_door := _level.get_node("Building/Doors/Door_GeneratorRoom") as Door
+	var box := _visual_aabb(drum)
+	var at := drum.global_position
+	var doorway := Vector2(gen_door.global_position.x, gen_door.global_position.z - 0.5)   # the opening z -2.5..-1.5
+	var near := Vector2(at.x, at.z).distance_to(doorway)
+	var east_gap := 21.0 - box.end.x
+	var clear_of_door := box.end.z < -2.5 - 0.5 or box.position.z > -1.5 + 0.5
+	check(absf(at.y + 3.0) < 0.001 and near < 2.5 and clear_of_door and drum.global_basis.z.x < -0.99
+		and east_gap > 0.015 and east_gap < 0.03,
+		"it stands on the hall's floor %.1f m from the generator-room door, clear of its swing, its front to the hall, %.1f cm off the east wall"
+		% [near, east_gap * 100.0])
+	var lid_bodies := drum.get_node("LidHinge").find_children("*", "CollisionObject3D", true, false)
+	var problems := CollisionAudit.run(drum)
+	check(not _body_rids(drum.get_node("Model")).is_empty() and lid_bodies.is_empty() and problems.is_empty(),
+		"it collides as its round shell (its convex hull, matching it); its loose lid is visual only", "; ".join(problems))
+	check(drum.occupant == null and not drum.is_open and is_zero_approx((drum.get_node("LidHinge") as Node3D).rotation.x),
+		"it is shut, its lid on, and empty")
+	check(drum.open_sound != null and drum.open_sound.resource_path.ends_with("drum_lid_open.wav")
+		and drum.close_sound != null and drum.close_sound.resource_path.ends_with("drum_lid_close.wav"),
+		"its lid scrapes off and clangs back on (drum_lid_open, drum_lid_close)")
+	var eye := Vector3(at.x, at.y + 1.62, at.z) + drum.global_basis.z * 1.0
+	var aim := PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * 0.6, 1 | Interactable.LAYER_INTERACTABLE, [_player.get_rid()])
+	aim.collide_with_areas = true
+	var seen := _space.intersect_ray(aim)
+	var prompt := (seen.collider as Interactable).prompt if not seen.is_empty() and seen.collider is Interactable else ""
+	check(prompt == "Hide in the drum", "looked at from in front, it offers 'Hide in the drum' (%s)" % (prompt if prompt else "nothing"))
+	var way := _level.get_node_or_null("Building/Story/ChaseWays/Drum0") as Marker3D
+	var links: PackedStringArray = way.get_meta(&"links", PackedStringArray()) if way else PackedStringArray()
+	check(way != null and (way.global_position - at).dot(drum.global_basis.z) > 0.9 and links.size() >= 2,
+		"the ghost has a way to the front of it, so the chase can search it (links %s)" % ", ".join(links))
+
+	var fallen := _level.get_node_or_null("Building/Drums/DrumFallen") as Node3D
+	var lid := _level.get_node_or_null("Building/Drums/DrumFallenLid") as Node3D
+	if not check(fallen != null and lid != null, "a second drum lies knocked over, its lid by it (Building/Drums/DrumFallen, DrumFallenLid)"):
+		return
+	var lying := _visual_aabb(fallen)
+	var mouth := fallen.global_basis.x                                    # its open end, in the model
+	var floor_y := _hit(fallen.global_position + Vector3(0.0, 0.05, 0.0) + mouth * 0.8, Vector3.DOWN).y
+	var south_gap := 2.0 - lying.end.z
+	check(absf(lying.position.y - floor_y) < 0.003 and absf(lying.size.y - 0.62) < 0.01 and mouth.z < -0.99
+		and south_gap > 0.015 and south_gap < 0.03 and fallen.global_position.x > 17.0,
+		"it lies on its side on the floor (%.2f m high), its closed end %.1f cm off the south wall, its mouth to the hall, near the generator room"
+		% [lying.size.y, south_gap * 100.0])
+	var mouth_at := fallen.global_position + mouth * 0.46
+	var spilled: PackedStringArray = []
+	for piece: Node3D in _level.get_node("Building/Clutter").get_children():
+		if piece.scene_file_path.ends_with("Trashbag.glb") and Vector2(piece.global_position.x - mouth_at.x, piece.global_position.z - mouth_at.z).length() < 1.2:
+			spilled.append(String(piece.name))
+	check(spilled.size() >= 2, "its rubbish has spilled out of its mouth (%s)" % ", ".join(spilled))
+	var lid_box := _visual_aabb(lid)
+	var lid_floor := _hit(lid.global_position + Vector3(0.45, 0.2, 0.0), Vector3.DOWN).y
+	var lid_problems := CollisionAudit.run(lid) + CollisionAudit.run(fallen)
+	check(absf(lid_box.position.y - lid_floor) < 0.003 and lid_problems.is_empty() and not _body_rids(lid).is_empty(),
+		"its lid lies on the floor with a collider round it; both match what is drawn", "; ".join(lid_problems))
+	var probe := BoxShape3D.new()
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = probe
+	query.collision_mask = 1
+	var embedded: PackedStringArray = []
+	for thing: Node3D in [drum, fallen, lid]:
+		var b := _visual_aabb(thing)
+		probe.size = b.size - Vector3.ONE * 0.02
+		query.transform = Transform3D(Basis.IDENTITY, b.get_center())
+		query.exclude = _body_rids(thing) + [_player.get_rid()]
+		for hit: Dictionary in _space.intersect_shape(query, 4):
+			embedded.append("%s in %s" % [thing.name, _level.get_path_to(hit.collider)])
+	check(embedded.is_empty(), "neither drum nor the lid is pushed into a wall or another piece", "; ".join(embedded))
+
+
+## Owner, 5 Dec 2026: something draws him down the ground floor's corridor,
+## and from its far end, looking back, he sees a woman's silhouette go up the
+## stairs (levels/part1/stairs_sighting.gd). What it stands on: "Hello?" in
+## the lobby sets lobby_called_out; the lure comes from the padlocked door at
+## the corridor's end (G-8); the trigger takes the corridor's end, before the
+## power cut; her way starts out of sight of that end (in the lobby), crosses
+## where it can be seen (the foot of the stairs, against the lit landing) and
+## ends out of sight again (the half-landing); between him and her the lamp is
+## dead and the landing's lamp burns, so she is a dark shape against light.
+func _test_sighting_setting() -> void:
+	var hello := _level.get_node("Building/Triggers/LobbyHello") as StoryTrigger
+	check(hello.set_flags.has(StoryFlags.LOBBY_CALLED_OUT), "his 'Hello?' in the lobby sets lobby_called_out")
+	var sighting := _level.get_node("Scene2") as StairsSighting
+	var door := sighting.lure_from as Door
+	check(door != null and door.name == "Door_G-8" and door.padlocked,
+		"the door that shuts at the corridor's end is G-8, which turns out to be padlocked from outside")
+	var trigger := _level.get_node("Building/Triggers/CorridorEnd") as StoryTrigger
+	var shape := (trigger.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var lo := trigger.global_position - shape.size / 2.0
+	var hi := trigger.global_position + shape.size / 2.0
+	check(trigger.set_flags.has(StoryFlags.CORRIDOR_END_REACHED) and trigger.blocking_flags.has(StoryFlags.POWER_OUT)
+		and lo.x >= 22.0 and hi.x >= 26.9 and lo.z <= -1.59 and hi.z >= -0.01 and absf(lo.y) < 0.01,
+		"the corridor's end (x %.1f..%.1f, wall to wall) is a trigger, until the power cut" % [lo.x, hi.x])
+	var eye := Vector3(25.5, 1.62, -0.8)
+	var path := sighting.path
+	var sees := func(p: Vector3) -> bool:
+		var q := PhysicsRayQueryParameters3D.create(eye, p + Vector3.UP * 1.2, 1, [_player.get_rid()])
+		return _space.intersect_ray(q).is_empty()
+	check(path.size() == 3 and not sees.call(path[0].global_position) and sees.call(path[1].global_position)
+		and not sees.call(path[2].global_position),
+		"from the corridor's end she can't be seen where she starts (the lobby) or ends (the half-landing), and can at the foot of the stairs")
+	var floors_ok := true
+	for marker in path:
+		floors_ok = floors_ok and absf(_hit(marker.global_position + Vector3.UP * 0.5, Vector3.DOWN).y - marker.global_position.y) < 0.05
+	check(floors_ok, "her way is on the floor and up the flight (each point within 5 cm of what is under it)")
+	var landing := _level.get_node_or_null("Building/Lights/Landing0") as PoweredLight
+	check(sighting.landing_light == landing and landing != null and not landing.flicker
+		and _level.get_node_or_null("Building/Lights/Corridor0_6") == null,
+		"the landing behind her is lit by a steady lamp, the corridor's lamp nearest it is dead: she shows as a shape against the light")
+	check(sighting.lure_caption.size() == 1 and sighting.lure_caption[0].text.begins_with("[")
+		and sighting.lure_door_sound != null and sighting.lure_steps.size() >= 2,
+		"the lure is two footsteps and a door, captioned (%s)" % (sighting.lure_caption[0].text if sighting.lure_caption.size() else "none"))
+
+
 func _test_scene5_setting() -> void:
 	var trigger := _level.get_node("Building/Triggers/SoundAbove") as StoryTrigger
 	var shape := (trigger.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
@@ -396,13 +614,13 @@ func _test_chase_setting() -> void:
 	check(almirahs.size() == 5 and placed.is_empty(),
 		"five almirahs stand in the basement hall by the generator room, shut and empty, a place to hide inside each",
 		", ".join(placed))
-	# Owner, 4 Dec 2026: "the almirah door opening sound is bad": a new one, and
-	# its own sound for shutting (tools/audio/gen_scene6_sfx.py almirah()).
+	# Owner, 5 Dec 2026: "change the almirah hiding place opening and closing
+	# sound": recordings (tools/audio/gen_sfx.py) in place of the synthesised pair.
 	var unsounded: PackedStringArray = []
 	for node: Node in almirahs:
 		var a := node as Almirah
-		var opens := a != null and a.door_sound != null and a.door_sound.resource_path.ends_with("almirah_door.wav")
-		var shuts := a != null and a.close_sound != null and a.close_sound.resource_path.ends_with("almirah_close.wav")
+		var opens := a != null and a.door_sound != null and a.door_sound.resource_path.ends_with("almirah_open.wav")
+		var shuts := a != null and a.close_sound != null and a.close_sound.resource_path.ends_with("almirah_shut.wav")
 		if not opens or not shuts:
 			unsounded.append(String(node.name))
 	check(not almirahs.is_empty() and unsounded.is_empty(),
@@ -630,36 +848,52 @@ func _test_flat_307_furniture() -> void:
 ## colour of the light, and what each lamp does while the building has power:
 ##   steady   lit
 ##   flicker  lit, dropping out like a dying tube
+##   stutter  lit, a failing starter: bursts of blinking, dark moments
+##   dying    mostly dark, struggling to strike
+##   hanging  come away from the ceiling at one end, hanging; lit, stuttering
 ##   dead     a spent tube: grey, no glow, no light
 ##   empty    the tube taken out: a bare batten, no light
+##   hanging_dead  hanging, with a spent tube
 ## In the story as built the power is cut before the player leaves the ground
-## floor, so above it the fittings are what shows, by torch.
+## floor, so above it the fittings are what shows, by torch. Owner, 5 Dec
+## 2026: "the lightings within the building are very uniform some of the
+## tubelights should be non functional some flickering randomly and some like
+## broken and hanging".
+const TUBE_SCENE := "res://props/lights/tube_light.tscn"
 const LIGHT_FITTINGS := {
-	"tube": {"glow": "Tube",
-		"steady": "res://props/lights/tube_light.tscn", "flicker": "res://props/lights/tube_light.tscn",
-		"dead": "res://props/lights/tube_light_dead.tscn", "empty": "res://props/lights/tube_light_empty.tscn"},
+	"tube": {"glow": "Tube", "glow_hanging": "Drop/Fitting/Tube",
+		"steady": TUBE_SCENE, "flicker": TUBE_SCENE, "stutter": TUBE_SCENE, "dying": TUBE_SCENE,
+		"hanging": "res://props/lights/tube_light_hanging.tscn",
+		"dead": "res://props/lights/tube_light_dead.tscn", "empty": "res://props/lights/tube_light_empty.tscn",
+		"hanging_dead": "res://props/lights/tube_light_hanging_dead.tscn"},
 	"dome": {"glow": "Lamp_Dome_Glass",
 		"steady": "res://props/lights/dome_light.tscn", "flicker": "res://props/lights/dome_light.tscn"},
 }
+const LIT_STATES: Array[String] = ["steady", "flicker", "stutter", "dying", "hanging"]
+## How each flickering state flickers (PoweredLight.FlickerStyle).
+const FLICKER_STYLES := {"flicker": PoweredLight.FlickerStyle.DROPOUTS, "stutter": PoweredLight.FlickerStyle.STUTTER,
+	"dying": PoweredLight.FlickerStyle.DYING, "hanging": PoweredLight.FlickerStyle.STUTTER}
 const TUBE_PARTS: Array[String] = ["Tube", "EndL", "EndR"]   # what an empty batten has lost
 const FLOOR_LIGHTS := {
 	-1: {"name": "basement", "fitting": "tube", "warm": false,
 		"lamps": {"LandingB1": "steady", "BasementHall": "flicker"}},
+	# Seen with the power on: dead by the stairs (the lit landing stands out
+	# beyond it), steady, hanging and stuttering, dying at the dead end.
 	0: {"name": "ground", "fitting": "tube", "warm": false,
-		"lamps": {"LobbyLight": "flicker", "Corridor0_6": "steady", "Corridor0_12": "steady", "Corridor0_18": "steady",
-			"Corridor0_24": "steady", "Landing0": "steady"}},
+		"lamps": {"LobbyLight": "flicker", "Corridor0_6": "dead", "Corridor0_12": "steady", "Corridor0_18": "hanging",
+			"Corridor0_24": "dying", "Landing0": "steady"}},
 	# Looked after: dome lamps with a bulb in them, all of them working.
 	1: {"name": "1st", "fitting": "dome", "warm": true,
 		"lamps": {"Corridor1_6": "steady", "Corridor1_12": "steady", "Corridor1_18": "steady", "Corridor1_24": "steady",
 			"Landing1": "steady"}},
-	# Damp, the repairs given up: one tube flickers outside 203, the far half
-	# is out, and the last batten, by the step ladder, has no tube in it.
+	# Damp, the repairs given up: one tube stutters outside 203, the far half
+	# is out (one batten hangs), and the last batten, by the step ladder, has no tube in it.
 	2: {"name": "2nd", "fitting": "tube", "warm": false,
-		"lamps": {"Corridor2_6": "steady", "Corridor2_12": "flicker", "Corridor2_18": "dead", "Corridor2_24": "empty",
+		"lamps": {"Corridor2_6": "steady", "Corridor2_12": "stutter", "Corridor2_18": "hanging_dead", "Corridor2_24": "empty",
 			"Landing2": "steady"}},
-	# Dark: only the tube outside 307 still comes on, and it flickers.
+	# Dark: only the tube outside 307 still comes on, and it flickers; one dead batten hangs.
 	3: {"name": "3rd", "fitting": "tube", "warm": false,
-		"lamps": {"Corridor3_6": "dead", "Corridor3_12": "dead", "Corridor3_18": "dead", "Corridor3_24": "flicker",
+		"lamps": {"Corridor3_6": "dead", "Corridor3_12": "hanging_dead", "Corridor3_18": "dead", "Corridor3_24": "flicker",
 			"Landing3": "steady"}},
 	# Abandoned, behind the grill gate: nothing works.
 	4: {"name": "4th", "fitting": "tube", "warm": false,
@@ -679,6 +913,8 @@ func _test_building_lights() -> void:
 	var glowing: PackedStringArray = []
 	var miscoloured: PackedStringArray = []
 	var by_floor: PackedStringArray = []
+	var hanging: PackedStringArray = []
+	var low_hanging: PackedStringArray = []
 	for storey: int in FLOOR_LIGHTS:
 		var floor_lights: Dictionary = FLOOR_LIGHTS[storey]
 		var kind: Dictionary = LIGHT_FITTINGS[floor_lights.fitting]
@@ -686,7 +922,7 @@ func _test_building_lights() -> void:
 		var counts := {}
 		for lamp: String in lamps:
 			var state: String = lamps[lamp]
-			var lit := state == "steady" or state == "flicker"
+			var lit := LIT_STATES.has(state)
 			named += 1
 			working += 1 if lit else 0
 			counts[state] = int(counts.get(state, 0)) + 1
@@ -706,6 +942,14 @@ func _test_building_lights() -> void:
 				misplaced.append("%s: %.3f m under the ceiling, its top %.3f m" % [lamp, gap, ceiling.y - box.end.y])
 			elif roundi((ceiling.y - 2.8) / 3.0) != storey:
 				misplaced.append("%s: under the ceiling at %.2f m, which is not the %s floor's" % [lamp, ceiling.y, floor_lights.name])
+			if state.begins_with("hanging"):
+				# Hangs from the ceiling at one end, its loose end well down, but
+				# above the head of anyone walking under it (it has no collision).
+				var drop := ceiling.y - box.position.y
+				var clearance := box.position.y - (ceiling.y - 2.8)
+				hanging.append("%s %.2f m down" % [lamp, drop])
+				if drop < 0.5 or clearance < 1.95 or not fixture.find_children("*", "CollisionObject3D", true, false).is_empty():
+					low_hanging.append("%s: hangs %.2f m, its lowest point %.2f m over the floor" % [lamp, drop, clearance])
 
 			var light := lights.get_node_or_null(lamp) as PoweredLight
 			if not lit:
@@ -732,7 +976,7 @@ func _test_building_lights() -> void:
 							emissive.append(String(mesh.name))
 				if not emissive.is_empty():
 					glowing.append("%s: %s, but its %s can glow" % [lamp, state, ", ".join(emissive)])
-				elif battens == 0 or shown.size() != (TUBE_PARTS.size() if state == "dead" else 0):
+				elif battens == 0 or shown.size() != (TUBE_PARTS.size() if state in ["dead", "hanging_dead"] else 0):
 					glowing.append("%s: %s, but shows %d part(s) of the batten and of the tube %s"
 						% [lamp, state, battens, "nothing" if shown.is_empty() else ", ".join(shown)])
 				continue
@@ -740,19 +984,35 @@ func _test_building_lights() -> void:
 			# A lamp that works: its light is wired to this fitting's glass, hangs
 			# clear under it (the fitting does not stand in its own light) and
 			# close to the ceiling, and flickers only if the design says so.
-			var glow := fixture.get_node_or_null(String(kind.glow)) as MeshInstance3D
+			var glow_path := String(kind.get("glow_" + state, kind.glow))
+			var glow := fixture.get_node_or_null(glow_path) as MeshInstance3D
 			if light == null or glow == null or light.lit_mesh != glow:
-				miswired.append("%s: no light wired to its %s" % [lamp, kind.glow])
+				miswired.append("%s: no light wired to its %s" % [lamp, glow_path])
 				continue
-			var aside := Vector2(light.global_position.x - fixture.global_position.x,
-				light.global_position.z - fixture.global_position.z).length()
-			var clear := box.position.y - light.global_position.y
-			var below := ceiling.y - light.global_position.y
-			if aside > 0.01 or clear < 0.02 or below > 0.3:
-				miswired.append("%s: its light is %.2f m to the side, %.3f m under the fitting's lowest point, %.2f m under the ceiling"
-					% [lamp, aside, clear, below])
-			elif light.flicker != (state == "flicker"):
+			if state == "hanging":
+				# By the hanging tube's middle (its LightAt), not under the ceiling.
+				var at := fixture.get_node("LightAt") as Node3D
+				var off := light.global_position.distance_to(at.global_position)
+				var by_tube := light.global_position.distance_to(glow.global_position)
+				if off > 0.01 or by_tube > 0.12:
+					miswired.append("%s: its light is %.3f m from the hanging tube's LightAt, %.2f m from the tube" % [lamp, off, by_tube])
+			else:
+				var aside := Vector2(light.global_position.x - fixture.global_position.x,
+					light.global_position.z - fixture.global_position.z).length()
+				var clear := box.position.y - light.global_position.y
+				var below := ceiling.y - light.global_position.y
+				if aside > 0.01 or clear < 0.02 or below > 0.3:
+					miswired.append("%s: its light is %.2f m to the side, %.3f m under the fitting's lowest point, %.2f m under the ceiling"
+						% [lamp, aside, clear, below])
+			var flickers := state != "steady"
+			var buzz := light.buzz_sound.resource_path.get_file() if light.buzz_sound else ""
+			var wants_buzz := "tube_buzz_loop.wav" if flickers and floor_lights.fitting == "tube" else ""
+			if light.flicker != flickers:
 				miswired.append("%s: %s" % [lamp, "flickers" if light.flicker else "does not flicker"])
+			elif flickers and light.flicker_style != FLICKER_STYLES[state]:
+				miswired.append("%s: flickers in style %d, where the design has %s" % [lamp, light.flicker_style, state])
+			elif buzz != wants_buzz:
+				miswired.append("%s: buzz '%s', where the design has '%s'" % [lamp, buzz, wants_buzz])
 			elif not light.shadow_enabled:
 				miswired.append("%s: casts no shadows" % lamp)
 
@@ -780,7 +1040,7 @@ func _test_building_lights() -> void:
 			if (warm and (warmth < 0.25 or glass_warmth < 0.25)) or (not warm and (warmth > 0.1 or glass_warmth > 0.1)):
 				miscoloured.append("%s: light %s, glass %s" % [lamp, light.light_color, glass.emission])
 		var parts: PackedStringArray = []
-		for state: String in ["steady", "flicker", "dead", "empty"]:
+		for state: String in ["steady", "flicker", "stutter", "dying", "hanging", "dead", "empty", "hanging_dead"]:
 			if counts.has(state):
 				parts.append("%d %s" % [counts[state], state])
 		by_floor.append("%s %s" % [floor_lights.name, ", ".join(parts)])
@@ -796,6 +1056,16 @@ func _test_building_lights() -> void:
 		"; ".join(glowing))
 	check(miscoloured.is_empty(), "the 1st floor's dome lamps give a warm light, the tubes of the other floors a cold one",
 		"; ".join(miscoloured))
+	check(hanging.size() >= 3 and low_hanging.is_empty(),
+		"battens that have come down at one end hang from the ceiling, their loose end above head height (%s)" % ", ".join(hanging),
+		"; ".join(low_hanging))
+	# The ground floor is the one seen lit: no two of its corridor lamps alike.
+	var ground: Dictionary = FLOOR_LIGHTS[0].lamps
+	var kinds := {}
+	for lamp: String in ground:
+		if lamp.begins_with("Corridor"):
+			kinds[ground[lamp]] = true
+	check(kinds.size() == 4, "the ground floor's corridor lamps are all different (%s)" % ", ".join(kinds.keys()))
 
 
 ## Common-area clutter (Building/Clutter, Frames, Pipes): what the generator's

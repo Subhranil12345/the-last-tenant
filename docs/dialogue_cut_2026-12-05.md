@@ -69,9 +69,11 @@ The bracketed captions (sounds, "[Phone buzzes]") are not dialogue and stay.
   (their scenes regenerated), levels/part1/part1.tscn,
   tools/audio/voice_script.json, and the three tests that list the lines.
 
-## To decide
+## Decided: the message comes 10 s after his line
 
-With one stroll line, Puja's message now comes about 6 s after the start
-(the line, then `message_delay` 3 s). It used to come after about 15 s of
-lines. If the walk before the phone buzzes feels too short, raise
-`message_delay` on the Prologue node.
+With one stroll line, Puja's message came about 6 s after the start (the
+line, then `message_delay` 3 s). On 5 Dec 2026 the owner first said no to
+a longer walk. Later the same day, after playing it, the owner asked for more:
+"it should take more time ... bring it up like 10 seconds after the
+dialogue". So `message_delay` is now 10 s of quiet walking after the stroll
+line (levels/part1/prologue.gd); prologue_test checks it.

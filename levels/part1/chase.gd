@@ -13,8 +13,10 @@ extends Node
 ##           own floor, else along the building's ways (Story/ChaseWays: a
 ##           Marker3D per place, metadata "links") to the place nearest him.
 ##           Within catch_distance she has him: `caught`.
-##   search  He has shut himself in an almirah (Almirahs/): she walks down to
-##           them and opens search_count of them, picked at random
+##   search  He has shut himself in a hiding place (a HidingSpot: the almirahs
+##           in Almirahs/, the garbage drum in Drums/; owner, 5 Dec 2026: "a
+##           drum for garbage where i should be able to hide"): she walks down
+##           to them and opens search_count of them, picked at random
 ##           (`forced_search` for tests). If he is in one of those: `caught`.
 ##           If he steps out where she can see him, she runs at him again.
 ##   leave   None of them: she walks back out through the basement door to the
@@ -33,22 +35,26 @@ enum State { IDLE, CHASE, SEARCH, LEAVE }
 @export var start_marker: Marker3D
 @export var exit_marker: Marker3D
 @export var basement_door: Door
-## Almirahs/: Almirah0..4 (the ways' "Almirah<n>" stand in front of each).
+## Almirahs/: Almirah0..4. Each hiding place has a way of its own name in
+## front of it (Story/ChaseWays/Almirah0...).
 @export var almirahs: Node3D
+## Drums/: the garbage drum Drum0 (its way: Drum0). Hiding places after the
+## almirahs: forced_search counts the almirahs 0..4, then the drum.
+@export var drums: Node3D
 ## A little under his sprint (3.3 m/s): running flat out he gains on her.
 @export var run_speed: float = 2.9
 @export var walk_speed: float = 1.1
 @export var catch_distance: float = 0.85
 @export var sight_distance: float = 14.0
 @export var search_count: int = 2
-## Tests only: the almirahs (indices) she opens, in this order. Empty: at random.
+## Tests only: the hiding places (indices) she opens, in this order. Empty: at random.
 @export var forced_search: Array[int] = []
 @export var footstep_sounds: Array[AudioStream] = []
 @export var step_every_run: float = 0.32
 @export var step_every_walk: float = 0.62
 
 var state: State = State.IDLE
-## The almirahs she opened in this search, in order.
+## The hiding places she opened in this search, in order.
 var opened: Array[int] = []
 
 var _places: Dictionary[StringName, Vector3] = {}
@@ -77,8 +83,8 @@ func _ready() -> void:
 		for b in _links[a]:
 			if not _links[StringName(b)].has(String(a)):
 				_links[StringName(b)].append(String(a))
-	for almirah in _almirahs():
-		almirah.hidden.connect(_on_hidden)
+	for spot in _spots():
+		spot.hidden.connect(_on_hidden)
 
 
 ## She comes, running.
@@ -104,7 +110,7 @@ func stop() -> void:
 
 
 func is_hidden() -> bool:
-	return _almirahs().any(func(a: Almirah) -> bool: return a.occupant != null)
+	return _spots().any(func(a: HidingSpot) -> bool: return a.occupant != null)
 
 
 func _physics_process(delta: float) -> void:
@@ -116,7 +122,7 @@ func _physics_process(delta: float) -> void:
 
 func _chase(delta: float) -> void:
 	if is_hidden():
-		return                                             # the almirah's signal starts the search
+		return                                             # the hiding place's signal starts the search
 	if _sees_player():
 		_path.clear()
 		_step_toward(player.global_position, run_speed, delta)
@@ -150,20 +156,20 @@ func _search() -> void:
 	var picks: Array[int] = forced_search.duplicate()
 	if picks.is_empty():
 		var all: Array[int] = []
-		for i in _almirahs().size():
+		for i in _spots().size():
 			all.append(i)
 		for i in mini(search_count, all.size()):
 			picks.append(all.pop_at(_rng.randi_range(0, all.size() - 1)))
 	for index in picks:
-		var almirah := _almirahs()[index]
-		if not await _walk_to(_places[StringName("Almirah%d" % index)], run):
+		var spot := _spots()[index]
+		if not await _walk_to(_places[StringName(spot.name)], run):
 			return
-		ghost.face(almirah.global_position)
+		ghost.face(spot.global_position)
 		ghost.play(&"Idle")
 		await get_tree().create_timer(0.7, false).timeout
 		if run != _run_id or state != State.SEARCH:
 			return
-		var found := await almirah.search_open()
+		var found: Player = await spot.search_open()
 		opened.append(index)
 		if found:
 			_got_him()
@@ -330,9 +336,13 @@ func _footsteps(delta: float) -> void:
 		_steps.play()
 
 
-func _almirahs() -> Array[Almirah]:
-	var list: Array[Almirah] = []
-	for node in almirahs.get_children():
-		if node is Almirah:
-			list.append(node as Almirah)
+## Every place he can hide: the almirahs, then the drums.
+func _spots() -> Array[HidingSpot]:
+	var list: Array[HidingSpot] = []
+	for group: Node3D in [almirahs, drums]:
+		if group == null:
+			continue
+		for node in group.get_children():
+			if node is HidingSpot:
+				list.append(node as HidingSpot)
 	return list

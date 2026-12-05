@@ -4,7 +4,8 @@ extends TestSuite
 ## restarts from the guard again which is the checkpoint"; levels/part1/
 ## chase.gd, scene6_sequence.gd). building_playthrough_test walks the way he
 ## lives through it; this has him die both ways and checks what the restart
-## puts back.
+## puts back, and has him hide in the garbage drum (owner, 5 Dec 2026): found
+## in it once, safe in it once.
 ##
 ##   Godot_console.exe --headless --path . res://tests/chase_test.tscn
 
@@ -72,7 +73,67 @@ func _ready() -> void:
 	check(almirah.occupant == null and not almirah.is_open
 		and not (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled and _player.is_physics_processing(),
 		"the almirah is shut and empty again, and he has his body back")
+
+	# Owner, 5 Dec 2026: "a drum for garbage where i should be able to hide".
+	# It is one more place she searches: the almirahs are 0..4, the drum 5.
+	section("Found in the garbage drum she opens")
+	var drum := _level.get_node("Building/Drums/Drum0") as GarbageDrum
+	var head_y := _player.head.position.y
+	_chase.forced_search = [5, 0]
+	await _take_keys()
+	await _hide_in(drum)
+	check(drum.occupant == _player and not drum.is_open and _player.is_input_locked()
+		and (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"he crouches in the drum and pulls the lid down over him")
+	var eyes := (drum.get_node("Model") as Node3D).find_child("EyeSocket", true, false) as Node3D
+	var view := -_player.camera.global_basis.z
+	check(_player.head.global_position.distance_to(eyes.global_position) < 0.02 and view.dot(drum.global_basis.z) > 0.95,
+		"his eyes are at the crack under the lid, looking out of the drum's front (%.2f m off)" % _player.head.global_position.distance_to(eyes.global_position))
+	await _until(func() -> bool: return _scene6.deaths == 3, 60.0)
+	check(_scene6.deaths == 3 and _chase.opened.size() >= 1 and _chase.opened[0] == 5,
+		"she comes down to the drum and tips its lid up first: he dies (opened %s)" % [_chase.opened])
+	await _until(func() -> bool: return GameState.objective == "Take the guard's keys" and not _player.is_input_locked(), 15.0)
+	_check_restart("after dying in the drum")
+	check(drum.occupant == null and not drum.is_open and is_zero_approx((drum.get_node("LidHinge") as Node3D).rotation.x)
+		and is_equal_approx(_player.head.position.y, head_y)
+		and not (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled and _player.is_physics_processing(),
+		"the drum is shut and empty again, and he stands at his full height with his body back")
+
+	section("Safe in the drum")
+	_chase.forced_search = [0, 1]
+	await _take_keys()
+	await _hide_in(drum)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CHASE_SURVIVED), 90.0)
+	check(GameState.has_flag(StoryFlags.CHASE_SURVIVED) and _scene6.deaths == 3 and drum.occupant == _player
+		and not _chase.opened.has(5), "she searches two almirahs, not the drum, and goes: he lives (opened %s)" % [_chase.opened])
+	_player.interactor.enabled = true
+	var out := InputEventAction.new()
+	out.action = &"interact"
+	out.pressed = true
+	Input.parse_input_event(out)
+	await _until(func() -> bool: return drum.occupant == null and not _player.is_input_locked(), 5.0)
+	out.pressed = false
+	Input.parse_input_event(out)
+	var stood := _player.global_position - drum.global_position
+	check(drum.occupant == null and is_equal_approx(_player.head.position.y, head_y)
+		and stood.dot(drum.global_basis.z) > 0.6 and absf(stood.y) < 0.05,
+		"pressing interact, he climbs out in front of the drum and stands up (%.2f m out)" % stood.dot(drum.global_basis.z))
+	var lid := drum.get_node("LidHinge") as Node3D
+	await _until(func() -> bool: return is_zero_approx(lid.rotation.x), 3.0)
+	check(not drum.is_open and is_zero_approx(lid.rotation.x), "and puts the lid back on")
 	finish()
+
+
+## Runs to the drum from the guard and gets in, the way a player would: in
+## front of it, looking at it, interact.
+func _hide_in(drum: GarbageDrum) -> void:
+	_player.global_position = drum.global_position + drum.global_basis.z * 0.9 + Vector3.UP * 0.02
+	var look := drum.global_position + Vector3.UP * 0.6 - (_player.global_position + Vector3.UP * 1.62)
+	_player.rotation.y = atan2(-look.x, -look.z)
+	_player.head.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())
+	await frames(4)
+	_player.interactor.try_interact(_player)
+	await _until(func() -> bool: return drum.occupant == _player and not drum.is_open, 5.0)
 
 
 ## What the restart puts back: the keys on the guard's belt, the lamps as they

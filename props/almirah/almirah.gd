@@ -1,5 +1,5 @@
 class_name Almirah
-extends Node3D
+extends HidingSpot
 ## A steel almirah the player can hide in (owner, 3 Dec 2026: "keep a wardrobe
 ## or a few wardrobes down outside the generator room so that the player can
 ## hide there and the ghost will open lets say 2 out 5 of them to search for
@@ -10,21 +10,16 @@ extends Node3D
 ## through the gap between them (no moving, no looking round). Interact again:
 ## he steps out. The ghost opens it with search_open().
 
-signal hidden(player: Player)
-signal came_out(player: Player)
-
 const LOCK := &"almirah"
 ## Degrees the doors swing open (the left one one way, the right the other).
 @export var open_degrees: float = 105.0
-## Opening: the handle, the rods, the hinge's creak (tools/audio/gen_scene6_sfx.py).
+## Opening: the handle, the rods, the thin steel doors (almirah_open.wav,
+## tools/audio/gen_sfx.py; owner, 5 Dec 2026: "change the almirah hiding place
+## opening and closing sound").
 @export var door_sound: AudioStream
-## Shutting: the creak, the door meeting the frame, the rods locking. Falls
+## Shutting: the sheet-metal clang, the rods locking (almirah_shut.wav). Falls
 ## back to `door_sound` if empty.
 @export var close_sound: AudioStream
-
-## Who is inside, or null.
-var occupant: Player
-var is_open: bool = false
 
 var _hinge_l: Node3D
 var _hinge_r: Node3D

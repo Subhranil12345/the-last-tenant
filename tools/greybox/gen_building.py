@@ -785,6 +785,10 @@ against("B_Cement3", "Cement_Bag", -3.0, 0.2, e=21.0 - 0.55, s=2.0)
 against("B_Crate", "Crate_Plastic", -3.0, SIDEWAYS, e=21.0, z=-0.5)
 against("B_Can", "Water_Can", -3.0, 0.4, e=21.0, z=0.15)
 against("B_Chair", "Chair_Wooden", -3.0, math.pi, x=19.4, n=-6.0)   # facing the wall, far corner
+# What spilled out of the knocked-over garbage drum (Drums/DrumFallen, below):
+# two bags lying out of its mouth, into the hall, clear of the walked middle.
+against("B_Spill1", "Trashbag", -3.0, 0.5, x=19.15, z=0.70)
+against("B_Spill2", "Trashbag", -3.0, -0.3, x=19.85, z=0.55)
 
 tail.append('[node name="Clutter" type="Node3D" parent="."]\n')
 for name, piece, (x, y, z), yaw in clutter:
@@ -1164,8 +1168,17 @@ for i, (text, (x, y, z), yaw, size) in enumerate(labels):
 # on the stair landing do while the building has power:
 #   steady    lit
 #   flicker   lit, dropping out like a dying tube
+#   stutter   lit, a failing starter: steady spells, bursts of blinking, dark
+#             moments before it strikes again
+#   dying     mostly dark, struggling: weak glows and blinks
+#   hanging   come away from the ceiling at one end and hanging from the other
+#             (tube_light_hanging.tscn), still lit, stuttering
 #   dead      a spent tube: grey, no glow, no light (tube_light_dead.tscn)
 #   empty     the tube taken out: a bare batten, no light (tube_light_empty.tscn)
+#   hanging_dead  hanging, with a spent tube (tube_light_hanging_dead.tscn)
+# Owner, 5 Dec 2026: "the lightings within the building are very uniform some
+# of the tubelights should be non functional some flickering randomly and some
+# like broken and hanging". Every flickering tube buzzes (tube_buzz_loop.wav).
 # In the story as built the power is cut before the player leaves the ground
 # floor, so above it the fittings are what shows, by torch; what the lamps do
 # shows only while the building has power. building_test checks all of it
@@ -1176,22 +1189,38 @@ TUBE_LIGHT = (0.88, 1.0, 0.86)      # old tubes: a greenish white
 BULB_LIGHT = (1.0, 0.82, 0.58)      # a bulb behind opal glass
 DEAD_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_dead.tscn")
 EMPTY_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_empty.tscn")
+HANGING_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_hanging.tscn")
+HANGING_DEAD_TUBE = ext_id("PackedScene", "res://props/lights/tube_light_hanging_dead.tscn")
 DOME = ext_id("PackedScene", "res://props/lights/dome_light.tscn")
 FITTINGS = {   # fitting -> the mesh in it that glows, its scene per state
-    "tube": ("Tube", {"steady": TUBE, "flicker": TUBE, "dead": DEAD_TUBE, "empty": EMPTY_TUBE}),
+    "tube": ("Tube", {"steady": TUBE, "flicker": TUBE, "stutter": TUBE, "dying": TUBE, "hanging": HANGING_TUBE,
+                      "dead": DEAD_TUBE, "empty": EMPTY_TUBE, "hanging_dead": HANGING_DEAD_TUBE}),
     "dome": ("Lamp_Dome_Glass", {"steady": DOME, "flicker": DOME}),
 }
-LIT = ("steady", "flicker")
+GLOW_PATH = {"hanging": "Drop/Fitting/Tube"}     # where the glowing mesh is, if not at the top
+LIT = ("steady", "flicker", "stutter", "dying", "hanging")
+FLICKER_STYLE = {"flicker": 0, "stutter": 1, "dying": 2, "hanging": 1}   # PoweredLight.FlickerStyle
+BUZZ = ext_id("AudioStream", "res://assets/audio/sfx/tube_buzz_loop.wav")
+# The hanging batten's light sits by the tube's middle, not under the ceiling
+# (props/lights/tube_light_hanging.tscn LightAt, in the fitting's frame).
+HANGING_LIGHT_AT = (0.140143, -0.452478)
 FLOOR_LIGHTS = {   # storey -> fitting, light colour, the corridor's four lamps, the landing's
     -1: ("tube", TUBE_LIGHT, (), "steady"),
-    0: ("tube", TUBE_LIGHT, ("steady", "steady", "steady", "steady"), "steady"),
+    # The ground floor, the only one seen with the power on: the batten nearest
+    # the stairs is dead, so the landing beyond stands out lit (where the
+    # figure is seen going up: Scene 2, levels/part1/stairs_sighting.gd); one
+    # burns steady; one has come down at one end and hangs, stuttering; the
+    # one at the dead end is dying.
+    0: ("tube", TUBE_LIGHT, ("dead", "steady", "hanging", "dying"), "steady"),
     # Looked after: dome lamps with a bulb in them, all of them working.
     1: ("dome", BULB_LIGHT, ("steady", "steady", "steady", "steady"), "steady"),
-    # Damp, the repairs given up: one tube flickers outside 203, the far half
-    # is out, and the last batten, by the step ladder, has no tube in it.
-    2: ("tube", TUBE_LIGHT, ("steady", "flicker", "dead", "empty"), "steady"),
-    # Dark: only the tube outside 307 still comes on, and it flickers.
-    3: ("tube", TUBE_LIGHT, ("dead", "dead", "dead", "flicker"), "steady"),
+    # Damp, the repairs given up: one tube stutters outside 203, the far half
+    # is out (one batten has come down at one end), and the last batten, by the
+    # step ladder, has no tube in it.
+    2: ("tube", TUBE_LIGHT, ("steady", "stutter", "hanging_dead", "empty"), "steady"),
+    # Dark: only the tube outside 307 still comes on, and it flickers; one of
+    # the dead battens hangs from the ceiling.
+    3: ("tube", TUBE_LIGHT, ("dead", "hanging_dead", "dead", "flicker"), "steady"),
     # Abandoned, behind the grill gate: nothing works.
     4: ("tube", TUBE_LIGHT, ("dead", "dead", "dead", "dead"), "dead"),
 }
@@ -1217,15 +1246,22 @@ for name, (x, y, z), yaw, rng, energy, state, n in light_specs:
     if state not in LIT:
         continue                    # a dead tube, an empty batten: nothing to light
     fitting, colour = FLOOR_LIGHTS[n][:2]
+    at = (x, y - LIGHT_BELOW, z)
+    if state == "hanging":          # by the tube's middle, where it hangs
+        hx, hy = HANGING_LIGHT_AT
+        at = (x + hx * math.cos(yaw), y - TUBE_GAP + hy, z - hx * math.sin(yaw))
+    flickers = state in FLICKER_STYLE
     tail.append("\n".join([
         f'[node name="{name}" type="OmniLight3D" parent="Lights" node_paths=PackedStringArray("lit_mesh")]',
-        f"position = {v3(x, y - LIGHT_BELOW, z)}", "light_color = Color({:g}, {:g}, {:g}, 1)".format(*colour),
+        f"position = {v3(*at)}", "light_color = Color({:g}, {:g}, {:g}, 1)".format(*colour),
         f"light_energy = {energy}", "shadow_enabled = true",
         "distance_fade_enabled = true", "distance_fade_begin = 22.0", "distance_fade_shadow = 12.0",
         "distance_fade_length = 6.0",
         f"omni_range = {rng}", f'script = ExtResource("{LIGHT}")',
-        f"flicker = {'true' if state == 'flicker' else 'false'}",
-        f'lit_mesh = NodePath("../../Fixtures/{name}/{FITTINGS[fitting][0]}")', ""]))
+        f"flicker = {'true' if flickers else 'false'}",
+        *([f"flicker_style = {FLICKER_STYLE[state]}"] if flickers and FLICKER_STYLE[state] else []),
+        *([f'buzz_sound = ExtResource("{BUZZ}")'] if flickers and fitting == "tube" else []),
+        f'lit_mesh = NodePath("../../Fixtures/{name}/{GLOW_PATH.get(state, FITTINGS[fitting][0])}")', ""]))
 
 # Battery emergency lamps (owner, 4 Dec 2026, Phase 2: "battery emergency
 # light fittings" and "restrict the red event to the emergency lights, not all
@@ -1840,7 +1876,18 @@ def trigger(name, center, size, props):
         f'[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/{name}"]',
         f'shape = SubResource("{sid}")', ""]))
 
-trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lobby_0')}"])
+trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lobby_0')}",
+                                                       'set_flags = Array[StringName]([&"lobby_called_out"])'])
+# Owner, 5 Dec 2026: something draws him down the ground floor's corridor
+# before he goes up, and from its far end, looking back, he sees a woman's
+# silhouette go up the stairs (levels/part1/stairs_sighting.gd; the lure is
+# PROPOSED). The box takes the corridor's last 4.5 m (x 22.5..27, past the
+# last doors) before the power cut; Story/Sighting holds the lure's door and
+# her way: out of the lobby (hidden from the corridor by its south wall),
+# across the landing, the foot of flight A, the half-landing.
+trigger("CorridorEnd", ((22.5 + END_X) / 2, 1.2, CORR_N / 2), (END_X - 22.5, 2.4, -CORR_N), [
+    'blocking_flags = Array[StringName]([&"power_out"])',
+    'set_flags = Array[StringName]([&"corridor_end_reached"])'])
 trigger("PowerCutStairs", (0.7, 1.0, -2.2), (1.4, 2.0, 1.0), [
     'set_flags = Array[StringName]([&"power_out"])',
     'blocking_flags = Array[StringName]([&"power_out"])',
@@ -1949,6 +1996,47 @@ for i, (x, z, yaw) in enumerate(ALMIRAHS):
     tail.append("\n".join([f'[node name="Almirah{i}" parent="Almirahs" instance=ExtResource("{ALMIRAH}")]',
                            f"position = {v3(x, -STOREY, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
 
+# The garbage drums (owner, 5 Dec 2026: "When I go down in the basement near
+# the generator room there should be a drum for garbage where i should be
+# able to hide and another tripped over and fallen"; tools/blender/build_drum.py,
+# tests/specs/drum.json):
+#   Drums/Drum0       a GarbageDrum (props/drum) to hide in: against the hall's
+#                     east wall just north of the generator-room door (clear of
+#                     its swing), its front to the hall; the chase searches it
+#                     with the almirahs
+#   Drums/DrumFallen  one knocked over against the south wall, between the
+#                     step ladder and the cement, its mouth to the hall and its
+#                     rubbish spilled out of it (Clutter/B_Spill1, B_Spill2)
+#   Drums/DrumFallenLid  its lid on the floor by the wall, with a collider of
+#                     its own (a flat cylinder round it, within 1 cm)
+DRUM = ext_id("PackedScene", "res://props/drum/garbage_drum.tscn")
+DRUM_FALLEN = ext_id("PackedScene", "res://assets/models/drum/Drum_Steel_Fallen.glb")
+DRUM_LID = ext_id("PackedScene", "res://assets/models/drum/Drum_Steel_Lid.glb")
+DRUM_SPEC = json.loads((ROOT / "tests" / "specs" / "drum.json").read_text(encoding="utf-8"))["pieces"]
+LID_R = DRUM_SPEC["Drum_Steel_Lid"]["bounds"][1][0]                     # 0.314: the lid, wider than the drum
+LID_LOW, LID_HIGH = DRUM_SPEC["Drum_Steel_Lid"]["bounds"][0][2], DRUM_SPEC["Drum_Steel_Lid"]["bounds"][1][2]
+FALLEN_HALF = DRUM_SPEC["Drum_Steel_Fallen"]["bounds"][1][0]             # half its length, lying
+HALL_EAST, HALL_SOUTH = 21.0, 2.0
+DRUM_STAND = (HALL_EAST - WALL_GAP - LID_R, -3.4)                       # x, z; its front (+Z) turned to -X
+DRUM_FALLEN_AT = (19.2, HALL_SOUTH - WALL_GAP - FALLEN_HALF)             # its open end (+X) turned to -Z
+DRUM_LID_YAW = 0.4                                                        # dropped, not squared up
+LID_REACH = LID_R * (abs(math.cos(DRUM_LID_YAW)) + abs(math.sin(DRUM_LID_YAW)))   # its turned bounding box
+DRUM_FALLEN_LID = (18.25, HALL_SOUTH - WALL_GAP - LID_REACH)
+tail.append('[node name="Drums" type="Node3D" parent="."]\n')
+tail.append("\n".join([
+    f'[node name="Drum0" parent="Drums" instance=ExtResource("{DRUM}")]',
+    f"position = Vector3({DRUM_STAND[0]:.4f}, {-STOREY:.4f}, {DRUM_STAND[1]:.4f})", f"rotation = Vector3(0, {-math.pi / 2:.6f}, 0)", "",
+    f'[node name="DrumFallen" parent="Drums" instance=ExtResource("{DRUM_FALLEN}")]',
+    f"position = Vector3({DRUM_FALLEN_AT[0]:.4f}, {-STOREY:.4f}, {DRUM_FALLEN_AT[1]:.4f})", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)", "",
+    f'[node name="DrumFallenLid" parent="Drums" instance=ExtResource("{DRUM_LID}")]',
+    f"position = Vector3({DRUM_FALLEN_LID[0]:.4f}, {-STOREY - LID_LOW + 0.001:.4f}, {DRUM_FALLEN_LID[1]:.4f})",
+    f"rotation = Vector3(0, {DRUM_LID_YAW}, 0)", "",
+    '[node name="Collider" type="StaticBody3D" parent="Drums/DrumFallenLid"]',
+    'metadata/collision_visual = NodePath("../Drum_Steel_Lid_Detail")', "",
+    '[node name="Shape" type="CollisionShape3D" parent="Drums/DrumFallenLid/Collider"]',
+    f"position = Vector3(0, {(LID_LOW + LID_HIGH) / 2:.4f}, 0)", 'shape = SubResource("Shape_DrumLid")', ""]))
+subs.append(f'[sub_resource type="CylinderShape3D" id="Shape_DrumLid"]\nheight = {LID_HIGH - LID_LOW:.4f}\nradius = {LID_R:.4f}\n')
+
 ways = {}            # name -> (x, y, z)
 links = []           # (a, b)
 
@@ -1988,6 +2076,9 @@ for i, (x, z, yaw) in enumerate(ALMIRAHS):     # in front of each almirah, 0.75 
     way(f"Almirah{i}", (x, -STOREY, front))
 links += [("Almirah0", "H12"), ("Almirah0", "Almirah1"), ("Almirah1", "Almirah2"), ("Almirah2", "Almirah3"),
           ("Almirah3", "H18"), ("Almirah4", "H15")]
+# In front of the drum, 0.75 m out from its side.
+way("Drum0", (DRUM_STAND[0] - DRUM_SPEC["Drum_Steel"]["bounds"][1][0] - 0.75, -STOREY, DRUM_STAND[1]),
+    "GenDoor", "H18", "Almirah3")
 tail.append('[node name="ChaseWays" type="Node3D" parent="Story"]\n')
 for name, (x, y, z) in ways.items():
     near = sorted({b for a, b in links if a == name} | {a for a, b in links if b == name})
@@ -1997,6 +2088,12 @@ for name, (x, y, z), yaw in (("GhostChaseStart", (24.5, 0.0, -0.8), math.pi / 2)
     tail.append("\n".join([f'[node name="{name}" type="Marker3D" parent="Story"]', f"position = {v3(x, y, z)}",
                            f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
 
+tail.append('[node name="Sighting" type="Node3D" parent="Story"]\n')
+SIGHTING_PATH = [(1.0, 0.0, 1.3),                                            # in the lobby, by the landing
+                 ((LANE_A[0] + LANE_A[1]) / 2, 0.0, LANDING_Z + 0.4),        # the foot of flight A, clear of its ramp
+                 ((LANE_A[0] + LANE_A[1]) / 2, 1.6, (MID_Z0 + MID_Z1) / 2)]  # the half-landing
+for i, (x, y, z) in enumerate(SIGHTING_PATH):
+    tail.append("\n".join([f'[node name="Path{i}" type="Marker3D" parent="Story/Sighting"]', f"position = {v3(x, y, z)}", ""]))
 for name, (x, y, z), yaw in (("GhostStart", ((LANE_A[0] + LANE_A[1]) / 2, STOREY, -1.25), 0.0),
                              ("GhostWatch", ((LANE_A[0] + LANE_A[1]) / 2, MID_LANDING_1, MID_Z0 - 0.55), math.pi),
                              ("WakeIn103", (13.3, STOREY, 5.6), 0.0),

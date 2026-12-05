@@ -17,6 +17,16 @@ const POWER_OUT := &"power_out"
 const SPRINT_UNLOCKED := &"sprint_unlocked"
 
 # Part I - story beats
+## Scene 2: he has called "Hello?" in the empty lobby (LobbyHello).
+const LOBBY_CALLED_OUT := &"lobby_called_out"
+## The answer: bare footsteps and a door shutting at the far end of the ground
+## floor's corridor, which draws him down it (owner, 5 Dec 2026; StairsSighting).
+const CORRIDOR_SOUND_HEARD := &"corridor_sound_heard"
+## He has been to the far end of the ground floor's corridor (before the power cut).
+const CORRIDOR_END_REACHED := &"corridor_end_reached"
+## Looking back from there, he has seen a woman's silhouette go up the stairs
+## (owner, 5 Dec 2026; StairsSighting). Nobody names her.
+const FIGURE_ON_STAIRS := &"figure_on_stairs"
 const HEARD_PUJA_SCREAM := &"heard_puja_scream"
 const DOOR_307_BREACHED := &"door_307_breached"
 const TV_SWITCHED_OFF := &"tv_switched_off"

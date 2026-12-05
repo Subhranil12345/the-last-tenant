@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://props/lights/tube_light_hanging.tscn" id="1_hanging"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_dead"]
+resource_name = "tube_dead"
+albedo_color = Color(0.5, 0.51, 0.47, 1)
+roughness = 0.35
+
+[node name="TubeLightHangingDead" instance=ExtResource("1_hanging")]
+metadata/_doc = "The hanging batten (tube_light_hanging.tscn) with a spent tube: grey, no glow, no light behind it. For floors seen only by torch."
+
+[node name="Tube" parent="Drop/Fitting" index="3"]
+material_override = SubResource("Mat_dead")

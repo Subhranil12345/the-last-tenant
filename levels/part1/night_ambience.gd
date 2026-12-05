@@ -19,9 +19,13 @@ extends Node
 ##            answers (owner: "dog howling sounds too with the dogs but not too
 ##            frequent")
 ##   Horn     a far-off car horn now and then
-##   Rain     the drizzle (owner, 5 Dec 2026: "cloudy and rainy or rather
-##            drizzles"), a CC0 recording of light rain, if the level has a
-##            Rain player; the thunder is LightningStorm's [PROPOSED]
+##   Rain     the rain (owner, 5 Dec 2026: "cloudy and rainy or rather
+##            drizzles", later "make the rain a little heavier"), two layers
+##            if the level has the players: Rain, a CC0 recording of light
+##            rain whose patter carries indoors, and RainHeavy, a denser,
+##            brighter rain on top (ElevenLabs, tools/audio/gen_sfx.py) that
+##            the indoor low-pass all but removes. The thunder is
+##            LightningStorm's.
 ## Indoors (`indoor_area`, Maya's building) it all drops and is muffled through
 ## the Ambience bus's low-pass filter.
 ##
@@ -53,11 +57,11 @@ const SILENT := 0.001                 # linear level counted as silent (-60 dB)
 @export var chorus_off_seconds: Vector2 = Vector2(15.0, 40.0)
 @export var chorus_fade_in: float = 4.0
 @export var chorus_fade_out: float = 6.0
-@export var chorus_volume_db: float = -6.0
+@export var chorus_volume_db: float = -10.0
 ## The single crickets: a bout, the quiet after it.
 @export var cricket_on_seconds: Vector2 = Vector2(5.0, 14.0)
 @export var cricket_off_seconds: Vector2 = Vector2(10.0, 35.0)
-@export var cricket_volume_db: float = -10.0
+@export var cricket_volume_db: float = -14.0
 ## A cricket this close to the player stops; it starts again a while after he
 ## has gone further than cricket_resume_distance.
 @export var cricket_hush_distance: float = 4.5
@@ -72,9 +76,11 @@ const SILENT := 0.001                 # linear level counted as silent (-60 dB)
 @export var gust_volume_db: Vector2 = Vector2(-14.0, -8.0)
 @export var gusts: Array[AudioStream] = []
 
-@export_group("Drizzle")
-## The drizzle's volume outside (inside it drops and is muffled with the rest).
-@export var rain_volume_db: float = -6.0
+@export_group("Rain")
+## The light rain's volume outside, and the heavy rain's over it (inside both
+## drop and are muffled with the rest).
+@export var rain_volume_db: float = -8.0
+@export var rain_heavy_volume_db: float = -13.0
 
 @export_group("Dogs howling")
 ## Seconds between howls (a far dog, perhaps answered by a street dog).
@@ -116,6 +122,7 @@ var _howl_timer: float = 0.0
 @onready var _gust: AudioStreamPlayer = $Gust
 @onready var _howl: AudioStreamPlayer3D = $Howl
 @onready var _rain: AudioStreamPlayer = get_node_or_null("Rain")
+@onready var _rain_heavy: AudioStreamPlayer = get_node_or_null("RainHeavy")
 
 
 func _ready() -> void:
@@ -143,6 +150,9 @@ func _ready() -> void:
 	if _rain:
 		_rain.volume_db = rain_volume_db
 		_rain.play()
+	if _rain_heavy:
+		_rain_heavy.volume_db = rain_heavy_volume_db
+		_rain_heavy.play()
 	_gust_timer = _rng.randf_range(gust_interval.x * 0.4, gust_interval.y * 0.6)
 	_howl_timer = _rng.randf_range(howl_interval.x * 0.5, howl_interval.y)
 	_find_emitters.call_deferred()                             # the street is a sibling: ready after us
@@ -164,6 +174,8 @@ func advance(delta: float) -> void:
 	_advance_wind(delta, room_db)
 	if _rain:
 		_rain.volume_db = rain_volume_db + room_db
+	if _rain_heavy:
+		_rain_heavy.volume_db = rain_heavy_volume_db + room_db
 	_gust_timer -= delta
 	if _gust_timer <= 0.0:
 		play_gust()

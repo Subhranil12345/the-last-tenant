@@ -8,6 +8,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_close.wav" id="6_close"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_pound.wav" id="7_pound"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_burst_open.wav" id="8_burst"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_locked_rattle.wav" id="9_rattle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/padlock_rattle.wav" id="10_padlock"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_panel"]
 size = Vector3(0.05, 2.08, 0.98)
@@ -22,6 +24,8 @@ size = Vector3(0.7, 2.0, 0.98)
 script = ExtResource("1_door")
 open_sound = ExtResource("5_creak")
 close_sound = ExtResource("6_close")
+locked_sound = ExtResource("9_rattle")
+padlock_sound = ExtResource("10_padlock")
 impact_sound = ExtResource("7_pound")
 breach_sound = ExtResource("8_burst")
 

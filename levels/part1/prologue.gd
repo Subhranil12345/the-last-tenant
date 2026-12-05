@@ -31,8 +31,10 @@ const EARLY_TRIGGER_GROUP := &"prologue_message_now"
 @export var after_reading_lines: Array[DialogueLine] = []
 
 @export_group("Timing")
-## Quiet walking between the last stroll line and the buzz.
-@export var message_delay: float = 3.0
+## Quiet walking between the last stroll line and the buzz (owner, 5 Dec
+## 2026: "it should take more time ... bring it up like 10 seconds after the
+## dialogue"; it was 3 s).
+@export var message_delay: float = 10.0
 ## From the buzz to taking the phone out.
 @export var take_out_delay: float = 2.2
 
