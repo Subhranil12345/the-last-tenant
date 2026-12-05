@@ -6,8 +6,11 @@ extends InvestigationBeat
 ##             no stairs between; the register lies open with his name in it
 ##             ([name TBD] — FLAT 307, no date); three knocks upstairs. Out of
 ##             the compound gate: he is back inside, at the far end of the
-##             ground floor's corridor. Out of the lobby's way out: the 3rd
-##             floor's corridor, 307's door open, the TV glowing.
+##             ground floor's corridor; turning back, a tall thin dark figure
+##             crosses the lit landing, stops, and goes slowly up the stairs
+##             (levels/part1/stairs_sighting.gd, armed by back_inside). Out of
+##             the lobby's way out: the 3rd floor's corridor, 307's door open,
+##             the TV glowing. Down the stairs from there: the 3rd floor again.
 ##   307       the TV shows the room live from the bedroom's corner: he sits
 ##             on the iron cot (his camcorder sees it too; his eyes don't).
 ##             The seated him raises its head. Three slow knocks behind him:
@@ -53,9 +56,13 @@ func _physics_process(_delta: float) -> void:
 		Stage.GATE:
 			if at.z > 14.3 and at.y > -0.5:                 # out through the compound gate
 				_arrive(&"CorridorEndArrive")
+				flag(&"back_inside")                        # the tall figure, on the stairs (stairs_sighting.gd)
 				stage = Stage.LOBBY_EXIT
 		Stage.LOBBY_EXIT:
-			if at.z > 8.0 and at.z < 9.5 and at.x > 2.8 and at.x < 5.2 and absf(at.y) < 0.5:
+			# The lobby's way out (or anywhere outside the building, should he
+			# have got past it).
+			var doorway := at.z > 8.0 and at.z < 9.5 and at.x > 2.8 and at.x < 5.2 and absf(at.y) < 0.5
+			if doorway or (at.z > 9.5 and at.y > -0.5):
 				_arrive(&"ThirdFloorArrive")
 				tv.set_on(true, false)
 				stage = Stage.FLAT_307
@@ -63,6 +70,11 @@ func _physics_process(_delta: float) -> void:
 			if at.x > 21.2 and at.z > 0.3 and at.z < 4.2 and at.y > 8.5 and at.y < 10.5:
 				stage = Stage.DONE
 				_finale()
+			elif at.y < 7.6:
+				# Back down the stairs (owner, 6 Dec 2026: he walked down and out
+				# to the street): at the half-landing he is on the 3rd floor
+				# again. The only way on is 307.
+				_arrive(&"ThirdFloorArrive")
 
 
 ## The building puts him somewhere else, facing the way the mark faces.

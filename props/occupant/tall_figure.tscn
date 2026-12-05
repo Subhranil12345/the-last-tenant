@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/occupant/occupant.gd" id="1_occupant"]
+[ext_resource type="PackedScene" path="res://assets/models/people/tall_figure/Tall_Figure.glb" id="2_model"]
+
+[node name="TallFigure" type="Node3D"]
+script = ExtResource("1_occupant")
+metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird looking separate ghost'; 6 Dec: a CC0 tall slender figure): tools/blender/build_tall_figure.py, a MakeHuman man drawn too long (2.34 m), starved thin, an egg for a head, no face. Drawn near black by props/occupant/occupant.gd. Faces -Z; feet at the origin. Animations Idle and Walk."
+
+[node name="Figure" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+bus = &"SFX"
+unit_size = 6.0

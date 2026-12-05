@@ -49,16 +49,21 @@ def start() -> None:
 
 
 def human(phenotype: dict, *, rig: str, skin: str, eyes: str, eyebrows: str, eyelashes: str,
-          hair: str = "", clothes: tuple[str, ...] = ()) -> tuple[bpy.types.Object, bpy.types.Object]:
-    """The body (MakeHuman macro sliders `phenotype`), its rig and the named
-    assets ("folder/file.mhclo" / ".mhmat" under MakeHuman's library). Returns
-    (body, rig). Everything is fitted to the body; nothing is subdivided."""
+          hair: str = "", clothes: tuple[str, ...] = (),
+          targets: dict[str, float] | None = None) -> tuple[bpy.types.Object, bpy.types.Object]:
+    """The body (MakeHuman macro sliders `phenotype`, and detail `targets` by
+    name: "measure-upperarm-length-incr": 1.0), its rig and the named assets
+    ("folder/file.mhclo" / ".mhmat" under MakeHuman's library; "" for none).
+    Returns (body, rig). Everything is fitted to the body; nothing is
+    subdivided."""
     from bl_ext.user_default.mpfb.services.humanservice import HumanService
     info = HumanService._create_default_human_info_dict()
     info["phenotype"].update(phenotype)
     info.update({"rig": rig, "eyes": eyes, "eyebrows": eyebrows, "eyelashes": eyelashes, "hair": hair,
                  "clothes": list(clothes), "skin_mhmat": skin, "skin_material_type": "GAMEENGINE",
                  "alternative_materials": {}})
+    if targets:
+        info["targets"] = [{"target": name, "value": value} for name, value in targets.items()]
     settings = HumanService.get_default_deserialization_settings()
     settings["subdiv_levels"] = 0
     body = HumanService.deserialize_from_dict(info, settings)

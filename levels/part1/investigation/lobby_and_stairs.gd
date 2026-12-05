@@ -3,8 +3,9 @@ extends InvestigationBeat
 ## Scenes 1 and 2 (docs/investigation/02 v2). The 5 Dec lure and silhouette
 ## are levels/part1/stairs_sighting.gd (the Occupant imitating the last tenant).
 ##
-##   knocks       three slow knocks from upstairs, as the silhouette goes out
-##                of sight, or when he first stands at the foot of the stairs;
+##   knocks       three slow knocks from upstairs, when he reaches the far end
+##                of the corridor (where the lure drew him) or first stands at
+##                the foot of the stairs;
 ##                "Probably a loose door."; the playback hint
 ##   103's TV     on the 1st floor a television murmurs inside 103 (which has
 ##                none), and stops as he comes near: the Occupant at home
@@ -31,12 +32,8 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 	if not value:
 		return
 	match name:
-		StoryFlags.FIGURE_ON_STAIRS:
-			await until(func() -> bool: return not sighting.is_walking, 30.0)
+		StoryFlags.CORRIDOR_END_REACHED, &"at_stairs_foot":
 			_knocks_upstairs()
-		&"at_stairs_foot":
-			if not has(StoryFlags.FIGURE_ON_STAIRS) or not sighting.is_walking:
-				_knocks_upstairs()
 		StoryFlags.POWER_OUT:
 			objective("Find the flat from the photo")
 		&"tv_103_heard":

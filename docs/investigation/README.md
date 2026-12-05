@@ -126,6 +126,19 @@ Status:
   - the Blender model;
   - unit tests;
   - captures in `docs/snapshots/camcorder/after/`.
+- **Owner's notes of 5 Dec 2026 (night), applied 6 Dec 2026:**
+  - F (or N) is the camcorder's night vision; there is no phone torch, and
+    the phone is for messages, on Tab. Night vision brought up by F stays up
+    while he runs (his only light in the hunt);
+  - the walk up the stairs left the opening for Scene 12: a tall, thin,
+    faceless figure crosses the landing and goes slowly up once the gate has
+    put him back inside. Its own CC0 model (owner, 6 Dec 2026): MakeHuman
+    via `tools/blender/build_tall_figure.py`, 2.34 m, an egg for a head;
+    Scene 1 keeps the lure; its knocks come at the corridor's end;
+  - the camcorder model rebuilt (bevelled body, grip, stepped lens with
+    rings and a ribbed focus ring, microphone grille, rocker, record button,
+    flip screen in a bezel, padded strap; its own materials). Captures in
+    `docs/snapshots/camcorder/rebuild/` (12-15: the model on its own).
 
 Every phase ends the same way:
 - `run_tests.py` all PASS;

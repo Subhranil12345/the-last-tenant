@@ -6541,7 +6541,7 @@ position = Vector3(0, 1.25, -1.5)
 rotation = Vector3(0, 1.570796, 0)
 press_lines = Array[ExtResource("38_dialogue_line")]([SubResource("Line_lift_0"), SubResource("Line_lift_1")])
 lines_after_power_cut = Array[ExtResource("38_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_2")])
-tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"
+tutorial_after_power_cut = "Press {flashlight} for the camcorder's night vision"
 
 [node name="TV" parent="Props" instance=ExtResource("32_haunted_tv")]
 position = Vector3(21.25, 9.53309, 1.65)
@@ -6583,7 +6583,7 @@ set_flags = Array[StringName]([&"power_out"])
 blocking_flags = Array[StringName]([&"power_out"])
 lines = Array[ExtResource("38_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_2")])
 interrupt_dialogue = true
-tutorial_prompt = "Press {flashlight} for your phone flashlight"
+tutorial_prompt = "Press {flashlight} for the camcorder's night vision"
 tutorial_duration = 5.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/PowerCutStairs"]

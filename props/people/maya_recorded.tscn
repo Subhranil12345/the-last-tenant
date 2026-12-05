@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/people/maya_recorded.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/people/maya/Maya_Ghost.glb" id="2_model"]
+[ext_resource type="Material" path="res://assets/materials/kit/maya_alive_skin.tres" id="3_skin"]
+[ext_resource type="Material" path="res://assets/materials/kit/maya_alive_eyes.tres" id="4_eyes"]
+[ext_resource type="Material" path="res://assets/materials/kit/maya_alive_kameez.tres" id="5_kameez"]
+[ext_resource type="Material" path="res://assets/materials/kit/maya_alive_salwar.tres" id="6_salwar"]
+
+[node name="MayaRecorded" type="Node3D"]
+script = ExtResource("1_script")
+skin = ExtResource("3_skin")
+eyes = ExtResource("4_eyes")
+kameez = ExtResource("5_kameez")
+salwar = ExtResource("6_salwar")
+metadata/_doc = "Maya alive, in her own last recording (props/people/maya_recorded.gd; owner, 6 Dec 2026). Her ghost's model with her living skin, brown eyes and clean clothes; animation Talk. Faces -Z; feet at the origin. Seen on the tape only (the beat sets its layers)."
+
+[node name="Figure" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+bus = &"SFX"
+unit_size = 6.0

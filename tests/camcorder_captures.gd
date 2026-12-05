@@ -54,24 +54,62 @@ func _tour() -> void:
 	for i in cam.zoom_steps:
 		cam.step_zoom(-1)
 	await _seconds(2.0)
-	# The power cut: by torch, then the night mode.
+	# The power cut: no torch (owner, 5 Dec 2026); F is the camcorder's night vision.
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	cam.lower()
-	_player.flashlight.toggle()
 	await _seconds(0.5)
-	await _take("dark_torch_in_hand", "After the power cut: the phone torch, camcorder in hand")
+	await _take("dark_in_hand", "After the power cut, camcorder in hand: no torch")
 	cam.raise()
-	await _take("dark_viewfinder_torch", "Raised, by the torch's light")
-	_player.flashlight.toggle()
 	await _seconds(0.3)
-	await _take("dark_viewfinder_no_light", "Raised, torch off: what a cheap sensor sees in the dark")
-	cam.set_night_mode(true)
+	await _take("dark_viewfinder_no_light", "Raised without night mode: what a cheap sensor sees in the dark")
+	cam.lower()
+	cam.toggle_night_view()                         # F
 	await _seconds(0.3)
-	await _take("dark_night_mode", "Night mode, torch off: green-grey mono, the infrared lamp lighting a few metres")
+	await _take("dark_night_mode", "F: night vision, green-grey mono, the infrared lamp lighting a few metres")
 	cam.start_recording()
 	cam.lower()
 	await _seconds(0.5)
 	await _take("dark_night_in_hand", "Lowered, recording in night mode: the flip screen in the dark")
+	cam.stop_recording()
+	await _close_ups()
+
+
+## The model on its own, lit, from four sides (the rebuild after the owner's
+## note of 5 Dec 2026, "very crude"): his view from behind and above, the
+## lens, the strap side, the flip screen.
+func _close_ups() -> void:
+	var stage := Node3D.new()
+	add_child(stage)
+	stage.global_position = Vector3(10.0, 1.3, 22.5)       # the street, in the open
+	var ui := get_node_or_null(^"/root/UI") as CanvasLayer
+	if ui:
+		ui.visible = false
+	var model := (load("res://assets/models/camcorder/Camcorder_Handheld.glb") as PackedScene).instantiate() as Node3D
+	stage.add_child(model)
+	for at: Vector3 in [Vector3(0.6, 0.5, 0.5), Vector3(-0.5, 0.3, -0.4)]:
+		var lamp := OmniLight3D.new()
+		lamp.omni_range = 2.0
+		lamp.light_energy = 1.4 if at.x > 0.0 else 0.5
+		lamp.light_color = Color(1.0, 0.95, 0.88)
+		stage.add_child(lamp)
+		lamp.position = at
+	var view := Camera3D.new()
+	view.fov = 32.0
+	view.near = 0.01
+	stage.add_child(view)
+	view.current = true
+	for shot: Array in [
+			["model_his_view", "The model: from behind and above, as he holds it", Vector3(-0.12, 0.2, 0.32)],
+			["model_lens", "The model: the lens, the REC and infrared lamps, the microphone grille", Vector3(0.18, 0.08, -0.32)],
+			["model_strap_side", "The model: the strap side (right), the record button at the back", Vector3(0.36, 0.06, 0.08)],
+			["model_screen_side", "The model: the flip screen swung out, facing him", Vector3(-0.2, 0.05, 0.34)]]:
+		view.position = shot[2]
+		view.look_at(stage.global_position + Vector3(-0.02, 0.0, 0.0))
+		await _take(shot[0], shot[1])
+	stage.queue_free()
+	_player.camera.current = true
+	if ui:
+		ui.visible = true
 
 
 ## Puts him at `feet`, looking at `look`.

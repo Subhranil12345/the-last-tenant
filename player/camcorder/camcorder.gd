@@ -14,8 +14,12 @@ extends Node3D
 ##             still interacts.)
 ##   zoom      [zoom_in] / [zoom_out] while raised: 70 down to 7 degrees, at
 ##             the speed of a small zoom motor. Mouse look slows with it.
-##   night     [night_mode] while raised: green-grey mono, the gain up, and an
-##             infrared lamp that lights a few metres ahead.
+##   night     [flashlight] (F; owner, 5 Dec 2026: "when we click F we should
+##             rather have nightvision mode in the camcorder") or [night_mode]:
+##             night vision. Lowered, it comes up in night mode and stays up
+##             until F again; raised, F turns night mode on and off. Green-grey
+##             mono, the gain up, an infrared lamp that lights a few metres. (He
+##             has no torch: the phone is for messages, on Tab.)
 ##   playback  [playback]: the clips on its card (playback.gd). It stops a
 ##             recording and lowers the camera first.
 ##
@@ -111,6 +115,8 @@ var _eye_fov: float = 72.0
 var _base_mask: int = 0
 var _sample_wait: float = 0.0
 var _viewfinder_forced: bool = false
+## Raised by F for night vision: stays up until F again.
+var _night_view: bool = false
 var _ir: SpotLight3D
 var _lcd_wait: float = 0.0
 var _lcd_material := ShaderMaterial.new()
@@ -166,14 +172,19 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not available or playback.is_open():
 		return
-	# Letting go always lowers it, even if control was taken meanwhile.
+	# Letting go always lowers it, even if control was taken meanwhile (but
+	# not when F holds it up for night vision).
 	if hold_to_raise and event.is_action_released(&"camera_raise"):
-		lower()
+		if not _night_view:
+			lower()
 		return
 	if _player.is_input_locked():
 		return
 	if event.is_action_pressed(&"playback"):
 		open_playback()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"flashlight") or event.is_action_pressed(&"night_mode"):
+		toggle_night_view()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"camera_raise"):
 		if is_raised and not hold_to_raise:
@@ -192,9 +203,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"zoom_out"):
 		step_zoom(-1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"night_mode"):
-		set_night_mode(not is_night)
-		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -211,7 +219,10 @@ func _process(delta: float) -> void:
 			_sample()
 		if card_used >= card_minutes * 60.0:
 			stop_recording()
-	if is_raised and _player.is_sprinting:
+	# Sprinting lowers it, except night vision brought up by F: in the dark it
+	# is his only light (owner, 5 Dec 2026: no phone torch). The phone coming
+	# out puts it away (the phone is drawn for his eyes, not the lens).
+	if is_raised and ((_player.is_sprinting and not _night_view) or _phone_out()):
 		lower()
 	zoom = move_toward(zoom, zoom_target, zoom_rate * delta)
 	if is_raised:
@@ -243,7 +254,7 @@ func is_lcd_live() -> bool:
 
 ## Brings it up to his eye: the view becomes the viewfinder.
 func raise() -> void:
-	if not available or is_raised or battery <= 0.0 or _player.is_sprinting:
+	if not available or is_raised or battery <= 0.0 or (_player.is_sprinting and not _night_view):
 		return
 	is_raised = true
 	_camera.cull_mask = CameraLayers.lens_mask(_base_mask)
@@ -263,8 +274,26 @@ func show_viewfinder(on: bool) -> void:
 	_viewfinder.set_active(on, self)
 
 
+## F: night vision. Lowered, it comes up in night mode (and stays up);
+## raised in night mode, night mode goes off (and if F brought it up, it
+## comes down); raised without it, night mode comes on.
+func toggle_night_view() -> void:
+	if is_raised and is_night:
+		var brought_up := _night_view
+		set_night_mode(false)
+		if brought_up:
+			lower()
+		return
+	set_night_mode(true)
+	if not is_raised:
+		_night_view = true
+		raise()
+		_night_view = is_raised
+
+
 ## Takes it from his eye. A recording runs on.
 func lower() -> void:
+	_night_view = false
 	if not is_raised:
 		return
 	is_raised = false
@@ -417,10 +446,16 @@ static func timecode(seconds: float) -> String:
 
 ## The model in his hand (not while it is at his eye), its screen and its lamp.
 func _show_hand() -> void:
-	_model.visible = available and not is_raised
+	_model.visible = available and not is_raised and not _phone_out()
 	_lcd_material.set_shader_parameter(&"on", 1.0 if is_lcd_live() else 0.0)
 	_lcd_material.set_shader_parameter(&"night", 1.0 if is_night else 0.0)
 	_rec_lamp.material_override = _rec_material if is_recording else null
+
+
+## His phone is in his hands (reading): the camcorder goes down out of view.
+func _phone_out() -> bool:
+	var held := get_parent().get_node_or_null("HeldPhone") as Node3D
+	return held != null and held.visible
 
 
 func _rate() -> float:

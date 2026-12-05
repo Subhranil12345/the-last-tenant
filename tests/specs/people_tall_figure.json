@@ -1,0 +1,35 @@
+{
+	"_comment": "Scene 12's tall figure (tools/blender/build_tall_figure.py; owner, 5 Dec 2026: \"some tall weird looking separate ghost\"; 6 Dec: a CC0 tall slender figure). Our own figure: a MakeHuman man (CC0) at the macro sliders' extremes (thinnest, no muscle, height 0.72) with MakeHuman's measurement targets (longer arms, legs, neck, torso and fingers; narrower waist and hips), no eyes, hair or clothes; the head cut away at the head bone and an egg on that bone in its place. Designed to stand about 2.3 m (2.25 m in its stoop, clear of the landing lamp under the 2.8 m ceiling). Blender axes (X across, it faces -Y, Z up), metres; feet on z = 0, MakeHuman's rest pose (arms out and forward). Skinned on Tall_Figure_Rig (the game-engine rig, 53 bones) with Idle and Walk. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"blend": "art_source/blender/people/tall_figure.blend",
+	"glb_dir": "res://assets/models/people/tall_figure",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Tall_Figure": {
+			"objects": [
+				"Tall_Figure_Rig",
+				"Tall_Figure_Body",
+				"Tall_Figure_Head"
+			],
+			"bounds": [
+				[
+					-0.725,
+					-0.5478,
+					0.0
+				],
+				[
+					0.725,
+					0.0804,
+					2.3379
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"tall_figure_skin"
+			],
+			"max_tris": 22000,
+			"tolerance_m": 0.01
+		}
+	}
+}

@@ -1141,7 +1141,8 @@ func _camcorder_tests() -> void:
 	Events.camcorder_raised.connect(on_raised)
 
 	section("Camcorder: lowered, raised, recording")
-	check(cam != null and cam.available, "the sandbox hands him the camcorder")
+	check(cam != null and not cam.available, "the sandbox has no camcorder of its own (its F is the phone torch)")
+	cam.available = true
 	check(view.cull_mask & eye_bit != 0 and view.cull_mask & (lens_bit | tape_bit) == 0,
 		"lowered, he sees with his own eyes", "mask %x" % view.cull_mask)
 	check(not cam.is_raised and not cam.is_recording, "it starts lowered, not recording")
@@ -1246,6 +1247,29 @@ func _camcorder_tests() -> void:
 		and raised_events.back() == false, "lowered: no infrared, his normal view and look",
 		"ir %s look %.3f fov %.1f events %s" % [ir.visible, _player.look_scale, view.fov, raised_events])
 
+	section("Camcorder: F is night vision (owner, 5 Dec 2026)")
+	var torch := _player.flashlight
+	torch.set_on(false, false)
+	_action(&"flashlight", true)
+	await _settle()
+	_action(&"flashlight", false)
+	await _settle()
+	check(cam.is_raised and cam.is_night and ir.visible and not torch.is_on,
+		"lowered, F brings the camcorder up in night vision; the phone torch stays off")
+	await seconds(0.5)
+	check(cam.is_raised, "and it stays up without the right mouse button held")
+	_action(&"flashlight", true)
+	await _settle()
+	_action(&"flashlight", false)
+	await _settle()
+	check(not cam.is_raised and not cam.is_night and not ir.visible and not torch.is_on, "F again: night vision off, the camcorder down")
+	torch.set_on(true, false)                       # brings the phone out (the torch pose)
+	await seconds(0.6)
+	check(not model.visible, "with the phone out in his hands, the camcorder goes down out of view")
+	torch.set_on(false, false)
+	await seconds(1.2)
+	check(model.visible, "and comes back when the phone goes away")
+
 	section("Camcorder: sprinting lowers it")
 	GameState.set_flag(&"sprint_unlocked")
 	_action(&"camera_raise", true)
@@ -1258,6 +1282,21 @@ func _camcorder_tests() -> void:
 	Input.action_release(&"move_forward")
 	_action(&"camera_raise", false)
 	await _settle()
+	_action(&"flashlight", true)                    # night vision by F: his only light in the dark
+	await _settle()
+	_action(&"flashlight", false)
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	await seconds(0.5)
+	check(cam.is_raised and cam.is_night and _player.is_sprinting,
+		"but night vision brought up by F stays up while he runs")
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
+	_action(&"flashlight", true)
+	await _settle()
+	_action(&"flashlight", false)
+	await _settle()
+	check(not cam.is_raised and not cam.is_night, "F again puts it down")
 
 	section("Camcorder: battery")
 	var drain := cam.record_drain

@@ -29,11 +29,13 @@ on F, phone on Tab, pause on Esc). They need the owner's OK.
 | **Raised** | Hold right mouse (a toggle in settings) | The view becomes the viewfinder: REC or STBY, timecode, battery, card time left, zoom bar, NIGHT badge. A slight frame and grain; no VHS look (BIBLE 7.4). |
 | **Recording** | Left mouse while raised (E still interacts) | The REC dot blinks and the timecode runs. Recording continues when lowered, as a real camera would. |
 | **Zoom** | Mouse wheel while raised | Optical zoom up to 10× (field of view 70° down to 7°), with a slow motor whine. |
-| **Night mode** | N while raised | Green-grey mono, raised gain, heavier grain. The IR lamp lights about 6 m ahead, seen only through the camera (§5). |
+| **Night mode** | F or N (owner, 5 Dec 2026). Lowered, it brings the camera up in night mode and keeps it up; F again puts it down. No phone torch | Green-grey mono, raised gain, heavier grain. The IR lamp lights about 6 m ahead, seen only through the camera (§5). |
 | **Playback** | V | The clip list (§6). The world keeps running: watching footage means not watching the room. |
 
 - The camera is never required to be held (BIBLE).
-- Walking speed does not change. Sprinting lowers the camera.
+- Walking speed does not change. Sprinting lowers the camera, except night
+  vision brought up by F (owner, 5 Dec 2026: no phone torch, so in the dark
+  it is his only light; the hunt is run by it).
 
 ## 3. What it shows (BIBLE: REC, timecode, battery, basic interface)
 

@@ -7,7 +7,8 @@ extends MayaGhost
 ## [PLACEHOLDER figure: Maya's model drawn near black (the same trick as the
 ## 5 Dec stairs silhouette), until its own figure is made: a human-shaped
 ## absence, docs/investigation/06 section 4.] Being Maya's shape keeps the
-## bible's "it imitates the last tenant" true for now.
+## bible's "it imitates the last tenant" true for now. Scene 12's tall figure
+## is this script on its own model (props/occupant/tall_figure.tscn).
 ##
 ## Who can see it is a layer choice (CameraLayers): everyone, the lens only
 ## (seen through the camcorder, recorded), or the tape only (in playback).

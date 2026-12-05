@@ -71,12 +71,12 @@ Objective: *Investigate Shanti Niwas.*
    - Bare footsteps answer from the far end of the ground-floor corridor,
      then a padlocked door pulls shut. It is captioned.
    - This is the Occupant: footsteps in a flat nobody can be in.
-5. APPROVED (built), optional: at the corridor's end he turns round.
-   - A dark figure crosses the lit stair landing, stops, faces him, and goes
-     up.
-   - It is the Occupant imitating the last tenant (D3).
+5. **Owner, 5 Dec 2026 (night):** "remove the walking scene in the
+   beginning ... put it somewhere else in the story ... some tall weird
+   looking separate ghost". The figure on the stairs is moved to Scene 12.
 6. BIBLE: Three knocks from upstairs.
-   - They come as the figure goes out of sight.
+   - They come when he reaches the far end of the corridor, where the lure
+     drew him.
    - If he never went down the corridor, they come at the foot of the stairs.
    - **v2:** **"Probably a loose door."**
 7. BIBLE: He checks the camera: the knocks are on the clip, faint but audible.
@@ -98,11 +98,11 @@ Objective: *Find where the knocking came from.*
    - Through the camera, a shadow crosses the far end of the corridor.
    - Lowered, nothing.
    - Short, and no line.
-5. BIBLE: The power fails (the built trigger on the stairs). The phone torch
-   comes on.
-   - The camera keeps working; the night-mode hint comes here.
-   - Torch in the left hand, camcorder in the right: both at once, no
-     switching (08 §1.8).
+5. BIBLE: The power fails (the built trigger on the stairs).
+   - **Owner, 5 Dec 2026 (night):** F is the camcorder's night vision, and
+     there is no phone torch. The phone is for messages, on Tab. The hint
+     here says so.
+   - The camera keeps working.
 6. APPROVED (voiced; reused if the new voice fits), optional: **"Third floor.
    Great."**
 7. BIBLE: The third floor. 307's door is the only one standing open.
@@ -272,6 +272,9 @@ Objective: *Find the generator.*
 4. Maya's camcorder on its charger chirps, boots and plays by itself.
 5. Her final recording. Her face is clear for the first time, and the player
    can match her to the woman on the stairs. No line says so.
+   - **Owner, 6 Dec 2026:** on her tape she is alive, not her ghost: her own
+     skin and eyes, clean clothes, standing in 307 and talking to her camera
+     (`props/people/maya_recorded.gd`, the same figure as the ghost).
    - BIBLE: **"There's something in the empty rooms."**
    - BIBLE: **"I thought it was someone moving around. But there was nobody
      there."**
@@ -280,6 +283,9 @@ Objective: *Find the generator.*
    - BIBLE: (pause) **"The more I record... the closer it gets."**
    - PROPOSED: **"I'm leaving tonight."**
    - **v2:** A knock at her door. She turns. **"Don't let it—"** It cuts off.
+     (Built: the knock comes in the pause before her last words; her door is
+     behind her camera, so she looks past the lens at it, then back to the
+     lens for "Don't let it—", and the tape ends on it.)
 6. He understands now. No line.
 
 ## Scene 11 — The final recording
@@ -310,6 +316,14 @@ In the basement hall, by the archive almirah, with the generator running.
 3. **v2:** Three knocks from upstairs: the same three as in the submission.
 4. BIBLE: The compound gate. Rain beyond it. He steps through, and he is back
    inside, at the far end of the ground-floor corridor, facing the stairs.
+   - **Owner, 5 Dec 2026 (night):** turning round, he sees a tall, thin,
+     faceless figure, about 2.3 m and plainly not Maya, cross the lit
+     landing. It stops facing him, then goes slowly up the stairs ahead of
+     him, toward 307. This was the 5 Dec walk, moved here.
+   - Its own figure (owner, 6 Dec 2026: a CC0 tall slender figure):
+     `tools/blender/build_tall_figure.py`, a MakeHuman man drawn too long,
+     starved thin, arms to the knees, an egg for a head; drawn near black.
+     Ours, not anyone's character: no suit, no tie.
 5. BIBLE: He tries another way. The lobby door opens onto the third-floor
    corridor.
 6. BIBLE: 307's door stands open, the TV glowing.

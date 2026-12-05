@@ -44,11 +44,12 @@ const EXPECTED_OBJECTIVES: Array[String] = [
 # Must come in this order (other flags may come between).
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"submission_shown", &"lobby_called_out", &"corridor_sound_heard", &"corridor_end_reached",
-	&"figure_on_stairs", &"knocks_heard", &"lobby_desk_seen", &"power_out", &"tv_103_heard", &"knocks_on_stairs",
+	&"knocks_heard", &"lobby_desk_seen", &"power_out", &"tv_103_heard", &"knocks_on_stairs",
 	&"second_floor_reached", &"entered_307", &"tv_woman_seen", &"footage_reviewed_307", &"maya_on_stairs",
 	&"maya_apparition_seen", &"residents_register_read", &"basement_keys_taken", &"maya_archive_found",
 	&"maya_card_played", &"occupant_seen", &"occupant_hunt_survived", &"generator_running",
-	&"maya_final_recording_heard", &"false_footage_seen", &"escape_started", &"trapped_in_307",
+	&"maya_final_recording_heard", &"false_footage_seen", &"escape_started", &"back_inside", &"figure_on_stairs",
+	&"trapped_in_307",
 ]
 
 # Each entry: [label, waypoint] or [label, Callable action].
@@ -122,7 +123,7 @@ func _build_route() -> void:
 		["into the ground-floor corridor", Vector3(6.0, 0, -0.8)],
 		["to the corridor's far end", Vector3(25.3, 0, -0.8)],
 		["try the door the sound came from: padlocked", _try_the_lure_door],
-		["turn round: a dark figure goes up the stairs, then knocks above", _see_it_on_the_stairs],
+		["at the corridor's end: knocks from upstairs", _knocks_at_the_end],
 		["back along the corridor", Vector3(6.0, 0, -0.8)],
 		["into the lobby", Vector3(3.6, 0, 0.6)],
 		["to the security desk", Vector3(5.6, 0, 5.8)],
@@ -193,6 +194,7 @@ func _build_route() -> void:
 		["run: out of the lobby", Vector3(4.0, 0, 9.2)],
 		["run: through the yard", Vector3(3.5, 0, 12.5)],
 		["out of the gate: and he is back inside", _out_of_the_gate],
+		["turn round: a tall thin figure goes slowly up the stairs", _the_tall_figure],
 		["run: back along the corridor", Vector3(6.0, 0, -0.8)],
 		["run: into the lobby", Vector3(3.6, 0, 0.6)],
 		["run: toward the way out", Vector3(4.0, 0, 7.4)],
@@ -276,12 +278,23 @@ func _try_the_lure_door() -> void:
 	check(door.padlocked and not door.is_open, "G-8 is padlocked: it clanks when he tries it and stays shut")
 
 
-## He turns round toward the stairs: the Occupant, a dark shape imitating the
-## last tenant, crosses the landing and goes up; then three knocks above.
-func _see_it_on_the_stairs() -> void:
-	var sighting := _level.get_node("Scene2") as StairsSighting
-	var figure := _level.get_node("Occupant") as Occupant
+## At the corridor's far end (where the lure drew him): three knocks from
+## upstairs. Nothing on the stairs yet: that is Scene 12's.
+func _knocks_at_the_end() -> void:
 	_player.rotation.y = PI / 2.0                       # facing -X: back along the corridor
+	await _until(func() -> bool: return GameState.has_flag(&"knocks_heard"), 10.0)
+	check(GameState.has_flag(&"knocks_heard") and not GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS)
+		and not (_level.get_node("TallFigure") as Node3D).visible,
+		"three knocks from upstairs; nobody on the stairs")
+	await _wait_voice()
+
+
+## Scene 12: back inside at the corridor's end, he turns round: the tall,
+## thin figure crosses the lit landing, stops facing him, goes slowly up.
+func _the_tall_figure() -> void:
+	var sighting := _level.get_node("Scene2") as StairsSighting
+	var figure := _level.get_node("TallFigure") as Occupant
+	_player.rotation.y = PI / 2.0
 	_player.head.rotation.x = 0.0
 	var shown := 0.0
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS), 12.0)
@@ -289,11 +302,11 @@ func _see_it_on_the_stairs() -> void:
 		await get_tree().physics_frame
 		if figure.visible:
 			shown += get_physics_process_delta_time()
-	check(GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS) and shown > 4.0,
-		"turning round, he sees a dark figure cross the landing and go up (%.1f s)" % shown)
-	await _until(func() -> bool: return GameState.has_flag(&"knocks_heard"), 10.0)
-	check(GameState.has_flag(&"knocks_heard"), "then three knocks from upstairs")
-	await _wait_voice()
+	var tall := 0.0                                         # its own model, 2.34 m (build_tall_figure.py)
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		tall = maxf(tall, (mesh.global_transform * mesh.get_aabb()).end.y - figure.global_position.y)
+	check(GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS) and shown > 4.0 and tall > 2.2,
+		"turning round, a tall thin figure (%.2f m) crosses the landing and goes slowly up (%.1f s)" % [tall, shown])
 
 
 func _the_desk_on_arrival() -> void:
@@ -428,7 +441,32 @@ func _watch_maya() -> void:
 	await _aim_and_use(camera.global_position + Vector3(0, 1.15, 0.1))
 	var generator := _level.get_node("Generator") as GeneratorAndDouble
 	check(_cam.playback.is_open() and _cam.playback.clip == generator.maya_clip, "her last recording plays")
-	await _until(func() -> bool: return _cam.playback.t >= _cam.playback.clip.last_time() - 0.05, 60.0)
+	# Alive on her own tape (owner, 6 Dec 2026), not her ghost.
+	var her := _level.get_node("MayaRecorded") as MayaRecorded
+	await frames(3)
+	var alive_skin := false
+	for mesh: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			var worn := mesh.get_active_material(i)
+			alive_skin = alive_skin or (worn != null and worn.resource_path.ends_with("maya_alive_skin.tres"))
+	var on_tape := true
+	for mesh: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+		on_tape = on_tape and mesh.layers == CameraLayers.bit(CameraLayers.TAPE)
+	check(her.visible and alive_skin and on_tape and not (_level.get_node("MayaGhost") as Node3D).visible,
+		"on her tape: Maya alive (her own skin, the tape only), not her ghost")
+	var lens_yaw := her.rotation.y
+	var turned := 0.0
+	var talked := false
+	var deadline := Time.get_ticks_msec() + int(60.0 * 1000.0 / Engine.time_scale)
+	while _cam.playback.t < _cam.playback.clip.last_time() - 0.05 and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		turned = maxf(turned, absf(angle_difference(lens_yaw, her.rotation.y)))
+		for mesh: MeshInstance3D in her.find_children("*", "MeshInstance3D", true, false):
+			var shape := mesh.find_blend_shape_by_name(&"Scream")
+			talked = talked or (shape >= 0 and mesh.get_blend_shape_value(shape) > 0.05)
+	check(talked, "her mouth moves with her lines")
+	check(turned > 0.2 and absf(angle_difference(lens_yaw, her.rotation.y)) < 0.05,
+		"at the knock she looks past the lens to her door (%.0f deg), and back for her last words" % rad_to_deg(turned))
 	await seconds(0.5)
 	await _press(&"playback")
 	check(GameState.has_flag(StoryFlags.MAYA_FINAL_RECORDING_HEARD), "watched to its end: \"Don't let it—\"")
@@ -480,6 +518,10 @@ func _out_of_the_lobby() -> void:
 	await _walk_until(Vector3(4.0, 0, 9.0), func() -> bool: return _player.global_position.y > 8.5, "out of the lobby's way out")
 	await frames(3)
 	check(_player.global_position.y > 8.5, "the 3rd floor's corridor")
+	_player.global_position = Vector3(5.0, 6.05, -0.8)           # as if back down the stairs: the 2nd floor
+	await frames(3)
+	check(_player.global_position.distance_to(Vector3(5.0, 9.0, -0.8)) < 0.5,
+		"back down the stairs: the 3rd floor again (the only way on is 307)")
 
 
 func _the_end() -> void:

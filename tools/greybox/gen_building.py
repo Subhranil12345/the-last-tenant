@@ -1861,7 +1861,7 @@ tail.append("\n".join([
     f"position = {v3(0.0, 1.25, -1.5)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)",
     f"press_lines = {line_array('lift_0', 'lift_1')}",
     f"lines_after_power_cut = {line_array('cut_0', 'cut_2')}",
-    'tutorial_after_power_cut = "Press {flashlight} for your phone flashlight"', "",
+    'tutorial_after_power_cut = "Press {flashlight} for the camcorder\'s night vision"', "",
     # The haunted TV (it replaced the GDD's radio): the interior kit's CRT on
     # 307's small table, facing into the front room. Table top = its published height.
     f'[node name="TV" parent="Props" instance=ExtResource("{TV}")]',
@@ -1900,7 +1900,7 @@ trigger("PowerCutStairs", (0.7, 1.0, -2.2), (1.4, 2.0, 1.0), [
     'set_flags = Array[StringName]([&"power_out"])',
     'blocking_flags = Array[StringName]([&"power_out"])',
     f"lines = {line_array('cut_0', 'cut_2')}", "interrupt_dialogue = true",
-    'tutorial_prompt = "Press {flashlight} for your phone flashlight"', "tutorial_duration = 5.0"])
+    'tutorial_prompt = "Press {flashlight} for the camcorder\'s night vision"', "tutorial_duration = 5.0"])
 # [The Puja story's scream on the 2nd floor's stairs: retired 5 Dec 2026. Its
 # other beats below (DoorSounds307, Leaving307, StairsGhost, SoundAbove,
 # GuardFound, the blood, the guard, the gate chain) wait on flags The

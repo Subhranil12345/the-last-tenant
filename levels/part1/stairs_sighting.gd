@@ -58,6 +58,16 @@ extends Node
 @export var walk_animation_speed: float = 0.6
 @export var turn_seconds: float = 1.8
 
+@export_group("When")
+## The flag that arms it: from then on, looking back along the ground floor's
+## corridor sets it walking. (Owner, 5 Dec 2026: "remove the walking scene in
+## the beginning try and put it somewhere else in the story": The
+## Investigation arms it in Scene 12, when the gate puts him back inside at
+## the corridor's far end: back_inside.)
+@export var arm_flag: StringName = StoryFlags.CORRIDOR_END_REACHED
+## The flag that cancels it (empty: nothing does).
+@export var cancel_flag: StringName = StoryFlags.POWER_OUT
+
 ## The dark she is drawn in: her surfaces keep their shapes (the hair's
 ## alpha) but lose their colour.
 const SILHOUETTE := Color(0.012, 0.012, 0.015)
@@ -89,10 +99,10 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 		return
 	if flag == StoryFlags.LOBBY_CALLED_OUT:
 		_lure()
-	elif flag == StoryFlags.CORRIDOR_END_REACHED and not GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS):
+	elif flag == arm_flag and not GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS):
 		_armed = true
 		set_process(true)
-	elif flag == StoryFlags.POWER_OUT:
+	elif flag == cancel_flag and not cancel_flag.is_empty():
 		_armed = false
 		set_process(false)
 		if is_walking:

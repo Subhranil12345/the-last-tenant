@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for the investigator's camcorder (tools/blender/build_camcorder.py; story bible v1.0 section 6, docs/investigation/04_camera_spec.md, owner approved 5 Dec 2026), written from the design, NOT generated from the asset: a body 55 mm wide, 108 mm long, 48 mm tall (-30..18 mm) with a half-round top (radius 27 mm on the top face's line) and a zoom rocker to 49.5 mm; the battery 14 mm deep behind it and the record button 3.5 mm proud of the battery (back to -75.5 mm); the lens barrel 30 mm long from 1 mm inside the front (50 mm) with its glass and bright ring 1.5 mm proud of the mouth (to 80.5 mm); the flip LCD swung out 64 mm to the left (-91.5 mm); the hand strap's outermost ring at 41.6 mm on the right. Blender axes: X right, Y the way the lens looks (Godot -Z), Z up; pivot the middle of the body. Hand-held: never collides. _Screen is the LCD picture with 0..1 UVs; _RecLamp the red REC lamp (lit by player/camcorder/camcorder.gd).",
+	"_comment": "Expected values for the investigator's camcorder (tools/blender/build_camcorder.py; story bible v1.0 section 6, docs/investigation/04_camera_spec.md; rebuilt after the owner's note of 5 Dec 2026, \"very crude\"), written from the design, NOT generated from the asset: a body 56 mm wide, 92 mm long (-50..42 mm), 60 mm tall (-30..30 mm, the underside flush with the tripod socket 0.1 mm proud), a grip on top to 40 mm and the zoom rocker's nub to 44.2 mm; the battery 14 mm deep behind it and its latch 1.2 mm proud (back to -65.2 mm); the lens barrel from 2 mm inside the front to its hood's lip 30.5 mm out (70.5 mm); the flip screen swung out 70 mm to the left from 1.5 mm off the side (-99.5 mm); the strap's outer face at 38 + 1.5 + 3.57 mm on the right (43.07 mm). Blender axes: X right, Y the way the lens looks (Godot -Z), Z up; pivot the middle of the body. Hand-held: never collides. _Screen is the flip screen's picture with 0..1 UVs, 1.2 mm in front of its panel; _RecLamp the red REC lamp (lit by player/camcorder/camcorder.gd). Under 8000 triangles: it is always near the eye.",
 	"blend": "art_source/blender/camcorder/camcorder.blend",
 	"glb_dir": "res://assets/models/camcorder",
 	"material_library": "assets/materials/kit",
@@ -14,27 +14,28 @@
 			],
 			"bounds": [
 				[
-					-0.0915,
-					-0.0755,
-					-0.03
+					-0.0995,
+					-0.0652,
+					-0.0301
 				],
 				[
-					0.0416,
-					0.0805,
-					0.0495
+					0.04307,
+					0.0705,
+					0.0442
 				]
 			],
 			"collision": "NONE",
 			"materials": [
-				"phone_body",
-				"chrome",
-				"phone_lens",
-				"phone_flash",
+				"camcorder_body",
+				"camcorder_panel",
+				"camcorder_rubber",
+				"camcorder_metal",
+				"camcorder_lens",
+				"camcorder_grille",
 				"lamp_tail_red",
-				"fabric_rexine",
 				"phone_screen"
 			],
-			"max_tris": 1000
+			"max_tris": 8000
 		}
 	}
 }

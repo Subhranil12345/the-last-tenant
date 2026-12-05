@@ -7,7 +7,10 @@ extends InvestigationBeat
 ##              tubes and the basement come back. Maya's camcorder on its
 ##              charger chirps and wakes (props/decor/charging_camcorder.gd).
 ##   her clip   watching it plays her last recording: her face, clear for the
-##              first time; her lines; a knock at her door; "Don't let it-".
+##              first time, alive (props/people/maya_recorded.gd; owner,
+##              6 Dec 2026: not her ghost), talking to her camera; her lines;
+##              a knock at her door, she turns; back to the lens: "Don't let
+##              it-", and it cuts off.
 ##   his double his footsteps go on two steps after he stops. Through the
 ##              camera, at the hall's far end, a man in his clothes with his
 ##              back to him; played back, it raises its head before he does.
@@ -20,7 +23,8 @@ extends InvestigationBeat
 
 @export var generator: GeneratorSet
 @export var maya_camcorder: ChargingCamcorder
-@export var maya: MayaGhost
+## Maya alive, on her own tape (owner, 6 Dec 2026: not her ghost).
+@export var maya_recorded: MayaRecorded
 ## His double: standing (the hall, behind him), the clip-A walker, and seated (clip B).
 @export var double: StandInMan
 @export var walker: StandInMan
@@ -32,7 +36,14 @@ extends InvestigationBeat
 @export var his_line_audio: AudioStream
 @export_multiline var his_line_caption: String = "[From the stairwell, his own voice: “Let's see if there's anything here...”]"
 
+## Her last recording: where her camera stood, where she stood, her door.
+const MAYA_LENS := Vector3(23.25, 10.42, 1.3)
+const MAYA_AT := Vector3(22.2, 9.0, 1.25)
+const MAYA_DOOR := Vector3(25.5, 10.2, 0.4)
+
 var maya_clip: CamcorderClip
+var _maya_speech: Array[Vector2] = []    # [start, end] of each of her lines on the tape
+var _maya_knock_at: float = 0.0
 var clip_a: CamcorderClip
 var clip_b: CamcorderClip
 var _maya_watched: float = 0.0
@@ -70,33 +81,57 @@ func _on_generator() -> void:
 func _maya_clip() -> CamcorderClip:
 	var clip := CamcorderClip.new()
 	clip.label = "MAYA'S CAMERA: LAST CLIP"
-	var seconds := 4.0
+	# Her lines on the tape (the voice starts with it), the knock in the pause
+	# before her last words, and the cut on them.
+	_maya_speech.clear()
+	var t := 0.0
 	for line in lines_maya:
-		seconds += line.delay_before + line.get_duration()
-	seconds += 2.0
-	var eye := Vector3(23.25, 10.42, 1.3)
-	for i in int(seconds * 12.0):
-		var t := i / 12.0
-		var drift := Vector3(sin(t * 0.7) * 0.01, sin(t * 1.3) * 0.008, 0)
-		clip.times.append(t)
-		clip.poses.append(Transform3D(Basis.IDENTITY, eye + drift).looking_at(Vector3(22.2, 10.47, 1.25)))
+		t += line.delay_before
+		_maya_speech.append(Vector2(t, t + line.get_duration()))
+		t += line.get_duration()
+	var last: Vector2 = _maya_speech.back()
+	_maya_knock_at = last.x - 1.7
+	var seconds := last.y + 0.15
+	for i in int(seconds * 12.0) + 1:
+		var at := i / 12.0
+		var drift := Vector3(sin(at * 0.7) * 0.01, sin(at * 1.3) * 0.008, 0)
+		clip.times.append(at)
+		clip.poses.append(Transform3D(Basis.IDENTITY, MAYA_LENS + drift).looking_at(Vector3(22.2, 10.47, 1.25)))
 		clip.fovs.append(50.0)
 		clip.night.append(0)
 	clip.start_clock = 0.0
 	clip.length = seconds
-	clip.cues.append({"t": seconds - 2.6, "stream": knock, "position": Vector3(25.5, 10.2, 0.4), "volume_db": 2.0})
+	clip.cues.append({"t": _maya_knock_at, "stream": knock, "position": MAYA_DOOR, "volume_db": 2.0})
 	clip.tags.append(&"maya_last")
 	clip.on_play = func() -> void:
-		maya.appear(Vector3(22.2, 9.0, 1.25), eye)
-		InvestigationBeat.show_to(maya, CameraLayers.bit(CameraLayers.TAPE))
+		maya_recorded.appear(MAYA_AT, MAYA_LENS)
+		InvestigationBeat.show_to(maya_recorded, CameraLayers.bit(CameraLayers.TAPE))
+		_stage_maya(0.0)
 		_light(Vector3(23.1, 10.6, 1.35), 0.9)
 		Voice.play(lines_maya, true)
 	clip.on_stop = func() -> void:
 		Voice.stop()
-		maya.vanish()
-		InvestigationBeat.show_to(maya, 1)
+		maya_recorded.vanish()
+		InvestigationBeat.show_to(maya_recorded, 1)
 		_light(Vector3.ZERO, 0.0)
 	return clip
+
+
+## Maya on her tape at `t`: alive, talking to her camera (her mouth moves while
+## a line of hers is spoken); at the knock she turns to the door, and back to
+## the lens for her last words.
+func _stage_maya(t: float) -> void:
+	maya_recorded.hold(&"Talk", t)
+	var open := 0.0
+	for span in _maya_speech:
+		if t >= span.x and t <= span.y:
+			open = 0.08 + 0.12 * absf(sin(t * 9.0)) + 0.06 * absf(sin(t * 23.0 + 1.0))
+	maya_recorded.set_mouth(open)
+	var last: Vector2 = _maya_speech.back()
+	var turned := smoothstep(_maya_knock_at + 0.3, _maya_knock_at + 0.7, t) 			* (1.0 - smoothstep(last.x - 0.5, last.x - 0.15, t))
+	var to_lens := MAYA_LENS - MAYA_AT
+	var to_door := MAYA_DOOR - MAYA_AT
+	maya_recorded.rotation.y = lerp_angle(atan2(-to_lens.x, -to_lens.z), atan2(-to_door.x, -to_door.z), turned)
 
 
 func _watch_maya() -> void:
@@ -135,6 +170,7 @@ func _on_shown(clip: CamcorderClip, t: float) -> void:
 	var dt := get_process_delta_time()
 	if clip == maya_clip:
 		_maya_watched += dt
+		_stage_maya(t)
 	elif clip == clip_a or clip == clip_b:
 		_false_watched += dt
 		if clip == clip_a:

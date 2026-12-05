@@ -26,6 +26,11 @@ Animations (Godot loops those ending in "-loop" and drops the suffix):
              player"): bent forward, arms reaching for you, mouth half open;
              a stride every 10 frames, 1.93 m a cycle at 30 fps (2.9 m/s)
   Walk-loop  hunched, head hanging, arms limp: searching, and going away
+  Talk-loop  alive, in her own last recording (owner, 6 Dec 2026): upright,
+             facing her camera, hands together in front of her, shoulders
+             up; she nods as she talks and once glances aside at the door.
+             No face track: Godot moves her mouth with her lines
+             (levels/part1/investigation/generator_and_double.gd)
 
 Writes assets/models/people/maya/Maya_Ghost.glb, her textures (assets/textures/people/maya_*,
 copied from MakeHuman's library) and art_source/blender/people/maya.blend;
@@ -57,6 +62,11 @@ TEXTURES = {   # assets/textures/people/<name> <- MakeHuman's library (CC0)
     "maya_brows_albedo.png": ("eyebrows/eyebrow001/eyebrow001.png", 512),
     "maya_lashes_albedo.png": ("eyelashes/eyelashes01/eyelashes01.png", 512),
     "maya_eyes_albedo.png": ("eyes/materials/grey_eye.png", 512),
+    # Alive, in her own recording (owner, 6 Dec 2026): her skin as it was (no
+    # painted sockets or grey lips: paint_face only touches maya_skin) and
+    # brown eyes. props/people/maya_recorded.gd puts them on.
+    "maya_alive_skin_albedo.png": ("skins/young_caucasian_female/young_lightskinned_female_diffuse.png", 2048),
+    "maya_alive_eyes_albedo.png": ("eyes/materials/brown_eye.png", 512),
 }
 SCREAM = {"mouth-open": 1.0, "neck-platysma": 0.8, "mouth-depression-retraction": 0.5,
           "nose-left-dilatation": 0.5, "nose-right-dilatation": 0.5}
@@ -370,6 +380,33 @@ def lunge(rig: bpy.types.Object, jitter: float = 0.0) -> None:
     mh.turn(rig, "foot_r", X, -20)
 
 
+def talk(rig: bpy.types.Object, nod: float = 0.0, glance: float = 0.0, breath: float = 0.0) -> None:
+    """Alive, speaking to her camera: upright, a little forward, shoulders
+    up, hands together in front of her waist; `nod` -1..1 tips her head,
+    `glance` 0..1 turns it toward the door at her right, `breath` lifts her
+    chest."""
+    mh.clear_pose(rig)
+    for side, sign in (("l", 1), ("r", -1)):
+        mh.turn(rig, f"upperarm_{side}", Y, 34 * sign)
+        mh.turn(rig, f"upperarm_{side}", X, TALK_ARM)
+        mh.turn(rig, f"lowerarm_{side}", X, TALK_FOREARM)
+        mh.turn(rig, f"lowerarm_{side}", Y, 30 * sign)
+        claw(rig, side, 0.25)
+    mh.turn(rig, "spine_02", X, 3 - 1.5 * breath)
+    mh.turn(rig, "spine_03", X, 2 - 1.5 * breath)
+    mh.turn(rig, "neck_01", X, 2)
+    mh.turn(rig, "head", X, -3 + 5 * nod)
+    mh.turn(rig, "head", Y, -3)
+    mh.turn(rig, "neck_01", Z, -10 * glance)
+    mh.turn(rig, "head", Z, -24 * glance)
+
+
+TALK_ARM, TALK_FOREARM = -6, -10     # arms a little forward; forearms up toward the waist
+TALK_KEYS = ((0, 0.0, 0.0, 0.0), (22, 0.8, 0.0, 0.6), (40, -0.2, 0.0, 0.0), (64, 0.5, 0.0, 0.8), (90, 0.0, 0.0, 0.2),
+             (104, 0.0, 1.0, 0.4), (124, 0.1, 1.0, 0.6), (138, 0.0, 0.0, 0.3), (160, 0.7, 0.0, 0.8),
+             (180, 0.0, 0.0, 0.0))
+
+
 # Run and walk cycles: (frame, left thigh, left knee, right thigh, right knee,
 # twist), degrees; a thigh's minus swings it forward, a knee's plus bends it.
 RUN_KEYS = ((0, -36, 12, 30, 55, 1.0), (5, -4, 20, -38, 85, 0.0), (10, 30, 55, -36, 12, -1.0),
@@ -463,6 +500,14 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
         scream.keyframe_insert("value", frame=cycle[-1][0])
         _track(keys.animation_data, face_action, name)
         keys.animation_data.action = None
+    # Talk-loop, 6 s: her last recording. The rig only (the mouth is Godot's).
+    action = bpy.data.actions.new("Talk-loop")
+    rig.animation_data.action = action
+    for frame, nod, glance, breath in TALK_KEYS:
+        talk(rig, nod, glance, breath)
+        mh.key_pose(rig, frame)
+    _track(rig.animation_data, action)
+    rig.animation_data.action = None
     mh.clear_pose(rig)
     scream.value = 0.0
 
@@ -498,6 +543,13 @@ def preview(objects: list[bpy.types.Object], rig: bpy.types.Object, body: bpy.ty
                           views=((0, "front"), (70, "side")))
     stride(rig, RUN_KEYS[1][1:], True)
     preview_people.render(PREVIEWS / "maya_run", target=(0, -0.1, 0.9), dist=2.6, views=((70, "side"), (20, "front")))
+    body.data.shape_keys.key_blocks["Scream"].value = 0.0
+    talk(rig)
+    preview_people.render(PREVIEWS / "maya_talk", target=(0, 0, 0.8), dist=2.6,
+                          views=((0, "front"), (35, "three_q"), (90, "side")))
+    talk(rig, glance=1.0)
+    preview_people.render(PREVIEWS / "maya_talk_glance", target=(0, 0, 1.2), dist=1.6, views=((0, "front"),))
+    body.data.shape_keys.key_blocks["Scream"].value = 1.0
     head = rig.matrix_world @ rig.pose.bones["head"].head
     preview_people.render(PREVIEWS / "maya_scream", target=tuple(head + Vector((0, -0.02, 0.06))), dist=0.6,
                           views=((10, "face"),), res=(640, 640))
