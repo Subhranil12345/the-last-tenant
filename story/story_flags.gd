@@ -70,3 +70,9 @@ const LIGHTS_RED := &"lights_red"
 const CHASE_STARTED := &"chase_started"
 ## She searched the almirahs, did not find him and went: he lived through it.
 const CHASE_SURVIVED := &"chase_survived"
+
+# --- The Investigation (story bible v1.0, approved 5 Dec 2026; docs/investigation/) ---
+## He has started the basement's diesel generator (Scene 10): the stair and
+## corridor tubes, the basement hall and its sockets have power again. Until
+## then the camcorder's battery never runs below its floor.
+const GENERATOR_RUNNING := &"generator_running"

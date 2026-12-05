@@ -50,6 +50,7 @@ func _ready() -> void:
 	_offset = _pose_transform(Pose.POCKET)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a hand-held light must not shadow itself
+		mesh.layers = CameraLayers.bit(CameraLayers.EYE_ONLY)               # his eyes see his hands; the camcorder's lens does not
 	_screen = find_child("Phone_Smartphone_Screen", true, false) as MeshInstance3D
 	_screen_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # the screen gives its own light
 	_torch_screen.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

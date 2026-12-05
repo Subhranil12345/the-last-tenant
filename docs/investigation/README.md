@@ -31,6 +31,8 @@ suggestions". So:
 | 6. Reuse, redesign, retire | [05_reuse_redesign_retire.md](05_reuse_redesign_retire.md) |
 | 7. Art direction and assets | [06_art_direction_and_asset_plan.md](06_art_direction_and_asset_plan.md) |
 | 8. Owner approval | this page, below |
+| Screenplay Draft 1.0 (pasted 5 Dec, after approval) | [07_screenplay_draft_1_0.md](07_screenplay_draft_1_0.md) |
+| Its review against this pack (owner's choice open) | [08_draft_1_0_review.md](08_draft_1_0_review.md) |
 
 Labels:
 - **BIBLE**: the bible's own content.
@@ -104,7 +106,20 @@ can be settled scene by scene.
 | D21 | The last frame: someone sitting on the cot, or empty | Owner's call; I lean to a figure, barely visible | 02 Scene 12 |
 | D22 | "The 33 screenshots" means `docs/snapshots/2026-12-03/` | Confirm | 06 §1 |
 
-## 9. Implementation phases (not started; only after approval)
+## 9. Implementation phases
+
+Status:
+- **Phase 0 done** (5 Dec 2026). Full suite PASS. Committed `60a52f5`, tagged
+  `part1-puja-story`. Branch `feature/investigation`.
+- **Phase 1 built** (5 Dec 2026):
+  - the camcorder in the sandbox: raise, record, zoom, night mode, battery,
+    clock;
+  - the viewfinder;
+  - the flip screen and REC lamp;
+  - render layers;
+  - the Blender model;
+  - unit tests;
+  - captures in `docs/snapshots/camcorder/after/`.
 
 Every phase ends the same way:
 - `run_tests.py` all PASS;

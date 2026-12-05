@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _flag_reveal_tests()
 	_zfight_audit_tests()
 	await _voice_tests()
+	await _camcorder_tests()
 	finish()
 
 
@@ -1110,3 +1111,212 @@ func _voice_tests() -> void:
 			"the game's %d recorded voices load and none is empty" % real.lines.size(), "bad: %s" % [bad])
 		var sandbox_cry := DialogueLine.make("HELP!", "Puja (distant)")
 		check(sandbox_cry.get_audio() != null, "Puja's cry finds its recording")
+
+# --- Camcorder (docs/investigation/04_camera_spec.md, owner 5 Dec 2026) ----------
+
+func _camcorder_tests() -> void:
+	section("Camcorder: who sees what (CameraLayers)")
+	var eye_bit := CameraLayers.bit(CameraLayers.EYE_ONLY)
+	var lens_bit := CameraLayers.bit(CameraLayers.LENS)
+	var tape_bit := CameraLayers.bit(CameraLayers.TAPE)
+	var everything := (1 << 20) - 1
+	var eye := CameraLayers.eye_mask(everything)
+	var lens := CameraLayers.lens_mask(everything)
+	var tape := CameraLayers.tape_mask(everything)
+	check(eye & eye_bit != 0 and eye & (lens_bit | tape_bit) == 0, "his eyes see eye_only, never lens or tape")
+	check(lens & lens_bit != 0 and lens & (eye_bit | tape_bit) == 0, "the viewfinder sees lens, never eye_only or tape")
+	check(tape & (lens_bit | tape_bit) == (lens_bit | tape_bit) and tape & eye_bit == 0,
+		"a recording holds lens and tape, never eye_only")
+	var tv_screen := 1 << 19
+	check(eye & tv_screen != 0 and lens & tv_screen != 0 and tape & tv_screen != 0
+		and tv_screen & (eye_bit | lens_bit | tape_bit) == 0, "layer 20 (307's TV screen) is none of them and stays seen")
+
+	await _fresh_level()
+	var cam := _player.camcorder
+	var view := _player.camera
+	var eye_fov := view.fov
+	var raised_events: Array[bool] = []
+	var on_raised := func(raised: bool) -> void: raised_events.append(raised)
+	Events.camcorder_raised.connect(on_raised)
+
+	section("Camcorder: lowered, raised, recording")
+	check(cam != null and cam.available, "the sandbox hands him the camcorder")
+	check(view.cull_mask & eye_bit != 0 and view.cull_mask & (lens_bit | tape_bit) == 0,
+		"lowered, he sees with his own eyes", "mask %x" % view.cull_mask)
+	check(not cam.is_raised and not cam.is_recording, "it starts lowered, not recording")
+	check(Camcorder.timecode(cam.start_clock) == "23:07:00", "the night's clock starts at 23:07:00",
+		Camcorder.timecode(cam.start_clock))
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	check(not cam.is_recording, "a click while lowered does not record")
+	_action(&"camera_raise", true)
+	await _settle()
+	check(cam.is_raised and raised_events == [true], "holding the raise key brings it up (and says so on Events)")
+	check(view.cull_mask & lens_bit != 0 and view.cull_mask & (eye_bit | tape_bit) == 0,
+		"raised, the view is the lens", "mask %x" % view.cull_mask)
+	check(is_equal_approx(view.fov, cam.wide_fov), "at its widest", "fov %.1f" % view.fov)
+	check((cam.get_node("Viewfinder") as Viewfinder).visible, "the viewfinder shows")
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	check(cam.is_recording, "a click while raised records")
+	await seconds(2.0)
+	_action(&"camera_raise", false)
+	await _settle()
+	check(not cam.is_raised and cam.is_recording, "lowered, the recording runs on")
+	check(view.cull_mask & lens_bit == 0 and is_equal_approx(view.fov, eye_fov)
+		and not (cam.get_node("Viewfinder") as Viewfinder).visible, "lowered: his own view back, no viewfinder")
+	_action(&"camera_raise", true)
+	await _settle()
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	check(not cam.is_recording and cam.clips.size() == 1, "a second click ends the clip and files it")
+	if cam.clips.size() == 1:
+		var clip := cam.clips[0]
+		check(clip["number"] == 1 and float(clip["length"]) > 1.9 and float(clip["length"]) < 2.6
+			and float(clip["start_clock"]) > cam.start_clock, "the clip has its number, its start and its length",
+			str(clip))
+
+	section("Camcorder: in his hand")
+	var model := cam.get_node("Model") as Node3D
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var on_eye_layer := meshes.size() >= 3
+	for mesh: MeshInstance3D in meshes:
+		on_eye_layer = on_eye_layer and mesh.layers == eye_bit and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	check(on_eye_layer, "the camcorder in his hand is drawn for his eyes only, casting no shadow", "%d meshes" % meshes.size())
+	var phone_meshes := _player.get_node("Head/Camera3D/HeldPhone").find_children("*", "MeshInstance3D", true, false)
+	var phone_eye := not phone_meshes.is_empty()
+	for mesh: MeshInstance3D in phone_meshes:
+		phone_eye = phone_eye and mesh.layers == eye_bit
+	check(phone_eye, "so is the phone: the lens never sees the hands")
+	check(not model.visible, "at his eye, the model is not in his hand")
+	var rec_lamp := model.find_child("Camcorder_Handheld_RecLamp", true, false) as MeshInstance3D
+	check(rec_lamp.material_override == null, "not recording, the REC lamp is dark")
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	_action(&"camera_raise", false)
+	await _settle()
+	check(model.visible and cam.is_lcd_live() and rec_lamp.material_override != null,
+		"recording in his hand: the model shows, its screen is live, the REC lamp lit",
+		"model %s raised %s recording %s lamp %s" % [model.visible, cam.is_raised, cam.is_recording, rec_lamp.material_override])
+	var before := cam.lcd_frames
+	await seconds(1.0)
+	check(absi(cam.lcd_frames - before - int(cam.lcd_rate)) <= 2, "its picture is redrawn about 15 times a second",
+		"%d in 1 s" % (cam.lcd_frames - before))
+	_action(&"camera_raise", true)
+	await _settle()
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	await _settle()
+	check(not cam.is_lcd_live() and rec_lamp.material_override == null and cam.clips.size() == 2,
+		"stopped: the screen and the lamp go dark")
+
+	section("Camcorder: zoom")
+	for i in cam.zoom_steps + 2:
+		_action(&"zoom_in", true)
+		await _settle()
+		_action(&"zoom_in", false)
+	await seconds(1.0 / cam.zoom_rate + 0.3)
+	check(is_equal_approx(cam.zoom, 1.0) and absf(view.fov - cam.tele_fov) < 0.05,
+		"the wheel runs the zoom to full tele, and no further", "zoom %.2f fov %.2f" % [cam.zoom, view.fov])
+	check(absf(_player.look_scale - cam.tele_fov / eye_fov) < 0.01, "mouse look slows with the zoom",
+		"%.3f" % _player.look_scale)
+	_action(&"zoom_out", true)
+	await _settle()
+	_action(&"zoom_out", false)
+	await seconds(0.5)
+	check(absf(cam.zoom - (1.0 - 1.0 / cam.zoom_steps)) < 0.001 and view.fov > cam.tele_fov,
+		"one step back out", "zoom %.3f" % cam.zoom)
+
+	section("Camcorder: night mode")
+	var ir := cam.get_node("InfraredLamp") as SpotLight3D
+	_action(&"night_mode", true)
+	await _settle()
+	_action(&"night_mode", false)
+	check(cam.is_night and ir.visible, "N turns night mode and the infrared lamp on")
+	_action(&"camera_raise", false)
+	await _settle()
+	check(not ir.visible and is_equal_approx(_player.look_scale, 1.0) and is_equal_approx(view.fov, eye_fov)
+		and raised_events.back() == false, "lowered: no infrared, his normal view and look",
+		"ir %s look %.3f fov %.1f events %s" % [ir.visible, _player.look_scale, view.fov, raised_events])
+
+	section("Camcorder: sprinting lowers it")
+	GameState.set_flag(&"sprint_unlocked")
+	_action(&"camera_raise", true)
+	await _settle()
+	Input.action_press(&"move_forward")
+	Input.action_press(&"sprint")
+	await seconds(0.5)
+	check(not cam.is_raised, "it comes down when he sprints")
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
+	_action(&"camera_raise", false)
+	await _settle()
+
+	section("Camcorder: battery")
+	var drain := cam.record_drain
+	cam.battery = 9.0
+	cam.record_drain = 600.0                        # 10 % a second
+	_action(&"camera_raise", true)
+	await _settle()
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	await seconds(1.0)
+	check(is_equal_approx(cam.battery, cam.battery_floor) and cam.is_recording,
+		"before the generator runs it stops at 8%, still recording", "%.2f%%" % cam.battery)
+	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
+	await seconds(1.5)
+	check(cam.battery == 0.0 and not cam.is_recording and not cam.is_raised,
+		"after that it can run flat, and shuts itself down", "%.2f%%" % cam.battery)
+	_action(&"camera_raise", false)
+	await _settle()
+	_action(&"camera_raise", true)
+	await _settle()
+	check(not cam.is_raised, "flat, it cannot be raised")
+	_action(&"camera_raise", false)
+	cam.record_drain = drain
+	cam.charge(50.0)
+	_action(&"camera_raise", true)
+	await _settle()
+	check(cam.is_raised and absf(cam.battery - 50.0) < 0.1, "charged, it works again", "%.2f%%" % cam.battery)
+	_action(&"camera_raise", false)
+	await _settle()
+
+	section("Camcorder: not his yet")
+	_action(&"camera_raise", true)
+	await _settle()
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	cam.available = false
+	await _settle()
+	check(not cam.is_raised and not cam.is_recording, "taking it away stops the recording and lowers it")
+	_action(&"camera_raise", false)
+	await _settle()
+	_action(&"camera_raise", true)
+	await _settle()
+	check(not cam.is_raised, "without it, the raise key does nothing")
+	_action(&"camera_raise", false)
+	await _settle()
+	Events.camcorder_raised.disconnect(on_raised)
+
+
+## Sends an input action as the player's keys would.
+func _action(action: StringName, pressed: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+## Lets queued input reach the game. Input is flushed once per idle frame,
+## and at this time scale several physics frames can pass inside one, so
+## counting physics frames is not enough.
+func _settle() -> void:
+	for i in 3:
+		await get_tree().process_frame

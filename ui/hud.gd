@@ -14,6 +14,8 @@ var _objective_token: int = 0
 @onready var _blur: ColorRect = $ScreenBlur
 var _blur_tween: Tween
 @onready var _crosshair: Control = $Crosshair
+var _inspecting: bool = false
+var _camcorder_up: bool = false
 @onready var _interaction_prompt: Label = $InteractionPrompt
 @onready var _subtitles: RichTextLabel = $Subtitles
 @onready var _tutorial: Label = $Tutorial
@@ -37,6 +39,7 @@ func _ready() -> void:
 	Events.tutorial_prompt_hidden.connect(_fade.bind(_tutorial, false))
 	Events.inspect_started.connect(_on_inspect_started)
 	Events.inspect_ended.connect(_on_inspect_ended)
+	Events.camcorder_raised.connect(_on_camcorder_raised)
 	GameState.objective_changed.connect(_on_objective_changed)
 
 
@@ -96,13 +99,25 @@ func _on_inspect_started(item: ItemData) -> void:
 	_inspect_description.text = item.description
 	_inspect_hint.text = "Move mouse to rotate    %s  Put away" % InputHints.format("{interact}")
 	_fade(_inspect_info, true)
-	_crosshair.visible = false
+	_inspecting = true
+	_show_crosshair()
 	_fade(_interaction_prompt, false)
 
 
 func _on_inspect_ended(_item: ItemData) -> void:
 	_fade(_inspect_info, false)
-	_crosshair.visible = true
+	_inspecting = false
+	_show_crosshair()
+
+
+## The viewfinder has its own centre mark.
+func _on_camcorder_raised(raised: bool) -> void:
+	_camcorder_up = raised
+	_show_crosshair()
+
+
+func _show_crosshair() -> void:
+	_crosshair.visible = not _inspecting and not _camcorder_up
 
 
 func _fade(node: CanvasItem, fade_in: bool) -> void:

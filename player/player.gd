@@ -68,6 +68,10 @@ var _dizzy_tween: Tween
 @onready var flashlight: PhoneFlashlight = $Head/Camera3D/PhoneFlashlight
 @onready var inspector: ItemInspector = $Head/Camera3D/ItemInspector
 @onready var _footstep_player: AudioStreamPlayer3D = $FootstepPlayer
+## His camcorder (player/camcorder/): off until a level hands it to him.
+@onready var camcorder: Camcorder = $Head/Camera3D/Camcorder
+## Mouse look is scaled by this (the camcorder slows it as it zooms in).
+var look_scale: float = 1.0
 
 
 func _ready() -> void:
@@ -200,7 +204,7 @@ func get_up(seconds: float) -> void:
 
 
 func _look(relative: Vector2) -> void:
-	var sensitivity := base_look_sensitivity * Settings.mouse_sensitivity
+	var sensitivity := base_look_sensitivity * Settings.mouse_sensitivity * look_scale
 	var pitch_sign := 1.0 if Settings.invert_y else -1.0
 	rotate_y(-relative.x * sensitivity)
 	var max_pitch := deg_to_rad(max_pitch_degrees)

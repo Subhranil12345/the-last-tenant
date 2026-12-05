@@ -1,0 +1,40 @@
+{
+	"_comment": "Expected values for the investigator's camcorder (tools/blender/build_camcorder.py; story bible v1.0 section 6, docs/investigation/04_camera_spec.md, owner approved 5 Dec 2026), written from the design, NOT generated from the asset: a body 55 mm wide, 108 mm long, 48 mm tall (-30..18 mm) with a half-round top (radius 27 mm on the top face's line) and a zoom rocker to 49.5 mm; the battery 14 mm deep behind it and the record button 3.5 mm proud of the battery (back to -75.5 mm); the lens barrel 30 mm long from 1 mm inside the front (50 mm) with its glass and bright ring 1.5 mm proud of the mouth (to 80.5 mm); the flip LCD swung out 64 mm to the left (-91.5 mm); the hand strap's outermost ring at 41.6 mm on the right. Blender axes: X right, Y the way the lens looks (Godot -Z), Z up; pivot the middle of the body. Hand-held: never collides. _Screen is the LCD picture with 0..1 UVs; _RecLamp the red REC lamp (lit by player/camcorder/camcorder.gd).",
+	"blend": "art_source/blender/camcorder/camcorder.blend",
+	"glb_dir": "res://assets/models/camcorder",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Camcorder_Handheld": {
+			"objects": [
+				"Camcorder_Handheld",
+				"Camcorder_Handheld_Screen",
+				"Camcorder_Handheld_RecLamp"
+			],
+			"bounds": [
+				[
+					-0.0915,
+					-0.0755,
+					-0.03
+				],
+				[
+					0.0416,
+					0.0805,
+					0.0495
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"phone_body",
+				"chrome",
+				"phone_lens",
+				"phone_flash",
+				"lamp_tail_red",
+				"fabric_rexine",
+				"phone_screen"
+			],
+			"max_tris": 1000
+		}
+	}
+}
