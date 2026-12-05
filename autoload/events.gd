@@ -29,3 +29,5 @@ signal screen_blur_requested(amount: float, seconds: float)
 ## The camcorder came up to his eye (true) or down (false): the HUD hides its
 ## crosshair under the viewfinder (player/camcorder/camcorder.gd).
 signal camcorder_raised(raised: bool)
+## The camcorder's playback opened (true) or closed: the HUD hides its crosshair.
+signal camcorder_playback(open: bool)

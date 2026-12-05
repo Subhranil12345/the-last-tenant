@@ -4,7 +4,7 @@
 	"output_format": "mp3_44100_128",
 	"cast": {
 		"": {
-			"role": "The protagonist: a young Indian man in his mid-twenties, alone at night, worn out and guilty about Puja, then more and more frightened",
+			"role": "The protagonist (The Investigation, approved 5 Dec 2026): a small YouTube paranormal investigator, Indian, late twenties, natural and conversational, a little performative to the camera at first, then restrained and frightened. [Voice kept from the Puja story as a placeholder until the owner's audition, D18]",
 			"voice_id": "gzqn8LXDDRSbWvn19pDo",
 			"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
 			"stability": 0.35,
@@ -17,46 +17,218 @@
 			"stability": 0.25,
 			"similarity_boost": 0.8,
 			"_note": "Recorded dry. The walls and two floors between are the game's VoiceDistant bus (default_bus_layout.tres), which every speaker ending in '(distant)' plays through: tunable by ear without a new recording."
+		},
+		"Maya (recording)": {
+			"role": "Maya Sen in her own last recording: quiet, tired, frightened, trying to explain something she cannot fully understand (bible 12)",
+			"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+			"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+			"stability": 0.45,
+			"similarity_boost": 0.8
 		}
 	},
 	"audition": {
 		"": [
-			"Another night walking around because I can't sleep.",
-			"Seriously... Maya's place? After a whole fucking month?",
-			"Pu... Puja?",
-			"PUJA! OPEN THE DOOR! IT'S ME!",
-			"Oh god. Oh god, no..."
+			"All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.",
+			"Probably a loose door.",
+			"That was not normal.",
+			"Help me."
 		],
 		"Puja (distant)": [
 			"HELP!"
+		],
+		"Maya (recording)": [
+			"There's something in the empty rooms.",
+			"The camera keeps showing me things I can't see.",
+			"The more I record... the closer it gets.",
+			"Don't let it—"
 		]
 	},
 	"lines": {
-		"Another night walking around because I can't sleep.": {"tags": "[tired] [sighs]", "scene": "Scene 0, the stroll"},
-		"...Puja?": {"tags": "[surprised] [quietly]", "scene": "Scene 0, her message arrives"},
-		"Seriously... Maya's place? After a whole fucking month?": {"tags": "[incredulous] [hurt]", "scene": "Scene 0, reading her message"},
-		"Come on, Maya. Please be home.": {"tags": "[anxious] [under his breath]", "scene": "Scene 0, at Shanti Niwas"},
-		"Colony gate's shut for the night.": {"tags": "[mutters] [annoyed]", "scene": "Scene 0, the colony gate"},
-		"Dug up again. Of course.": {"tags": "[dry] [annoyed]", "scene": "Scene 0, the roadworks"},
-		"Hello?": {"tags": "[calling out] [uncertain]", "scene": "The lobby, nobody at the desk"},
-		"Still no power...": {"tags": "[frustrated] [mutters]", "scene": "The lift, after the power cut"},
-		"Where the hell is the key?": {"tags": "[frustrated] [anxious]", "scene": "The generator room, locked"},
-		"I came through here. It was open.": {"tags": "[confused] [uneasy]", "scene": "The compound gate, locked behind him"},
-		"Third floor. Great.": {"tags": "[sarcastic] [tired]", "scene": "The lights cut out"},
-		"HELP!": {"tags": "[screams] [terrified]", "scene": "Puja screams from upstairs"},
-		"Pu... Puja?": {"tags": "[shocked] [stammering]", "scene": "He hears Puja scream"},
-		"PUJA! OPEN THE DOOR! IT'S ME!": {"tags": "[shouting] [desperate]", "scene": "Pounding on 307's door", "stability": 0.25},
-		"Why is this here?": {"tags": "[whispers] [disturbed]", "scene": "Puja's necklace in 307"},
-		"Blood...": {"tags": "[whispers] [horrified]", "scene": "Scene 4, the blood trail"},
-		"Puja? PUJA!": {"tags": "[panicked] [shouting]", "scene": "Scene 4, the blood trail", "stability": 0.25},
-		"Generator... where the hell is the generator?": {"tags": "[panicked] [breathless]", "scene": "Scene 4, the dead lift"},
-		"Ugh... fuck...": {"tags": "[groans] [groggy]", "scene": "Scene 4, waking in 103"},
-		"How did I get in here?": {"tags": "[confused] [frightened]", "scene": "Scene 4, waking in 103"},
-		"Of course. Basement.": {"tags": "[grim] [dry]", "scene": "Scene 4, the circular"},
-		"The circular... the generator's in the basement.": {"tags": "[realizing]", "scene": "Scene 4, remembering the circular"},
-		"What was that?": {"tags": "[startled] [whispers]", "scene": "Scene 5, the creak above"},
-		"Security? There was nobody at that desk...": {"tags": "[uneasy] [whispers]", "scene": "Scene 6, the note"},
-		"Uncle...?": {"tags": "[hesitant] [whispers]", "scene": "Scene 6, the guard"},
-		"Is it... gone?": {"tags": "[whispers] [terrified] [out of breath]", "scene": "Scene 6, after the escape"}
+		"Another night walking around because I can't sleep.": {
+			"tags": "[tired] [sighs]",
+			"scene": "Scene 0, the stroll"
+		},
+		"...Puja?": {
+			"tags": "[surprised] [quietly]",
+			"scene": "Scene 0, her message arrives"
+		},
+		"Seriously... Maya's place? After a whole fucking month?": {
+			"tags": "[incredulous] [hurt]",
+			"scene": "Scene 0, reading her message"
+		},
+		"Come on, Maya. Please be home.": {
+			"tags": "[anxious] [under his breath]",
+			"scene": "Scene 0, at Shanti Niwas"
+		},
+		"Colony gate's shut for the night.": {
+			"tags": "[mutters] [annoyed]",
+			"scene": "Scene 0, the colony gate"
+		},
+		"Dug up again. Of course.": {
+			"tags": "[dry] [annoyed]",
+			"scene": "Scene 0, the roadworks"
+		},
+		"Hello?": {
+			"tags": "[calling out] [uncertain]",
+			"scene": "The lobby, nobody at the desk"
+		},
+		"Still no power...": {
+			"tags": "[frustrated] [mutters]",
+			"scene": "The lift, after the power cut"
+		},
+		"Where the hell is the key?": {
+			"tags": "[frustrated] [anxious]",
+			"scene": "The generator room, locked"
+		},
+		"I came through here. It was open.": {
+			"tags": "[confused] [uneasy]",
+			"scene": "The compound gate, locked behind him"
+		},
+		"Third floor. Great.": {
+			"tags": "[sarcastic] [tired]",
+			"scene": "The lights cut out"
+		},
+		"HELP!": {
+			"tags": "[screams] [terrified]",
+			"scene": "Puja screams from upstairs"
+		},
+		"Pu... Puja?": {
+			"tags": "[shocked] [stammering]",
+			"scene": "He hears Puja scream"
+		},
+		"PUJA! OPEN THE DOOR! IT'S ME!": {
+			"tags": "[shouting] [desperate]",
+			"scene": "Pounding on 307's door",
+			"stability": 0.25
+		},
+		"Why is this here?": {
+			"tags": "[whispers] [disturbed]",
+			"scene": "Puja's necklace in 307"
+		},
+		"Blood...": {
+			"tags": "[whispers] [horrified]",
+			"scene": "Scene 4, the blood trail"
+		},
+		"Puja? PUJA!": {
+			"tags": "[panicked] [shouting]",
+			"scene": "Scene 4, the blood trail",
+			"stability": 0.25
+		},
+		"Generator... where the hell is the generator?": {
+			"tags": "[panicked] [breathless]",
+			"scene": "Scene 4, the dead lift"
+		},
+		"Ugh... fuck...": {
+			"tags": "[groans] [groggy]",
+			"scene": "Scene 4, waking in 103"
+		},
+		"How did I get in here?": {
+			"tags": "[confused] [frightened]",
+			"scene": "Scene 4, waking in 103"
+		},
+		"Of course. Basement.": {
+			"tags": "[grim] [dry]",
+			"scene": "Scene 4, the circular"
+		},
+		"The circular... the generator's in the basement.": {
+			"tags": "[realizing]",
+			"scene": "Scene 4, remembering the circular"
+		},
+		"What was that?": {
+			"tags": "[startled] [whispers]",
+			"scene": "Scene 5, the creak above"
+		},
+		"Security? There was nobody at that desk...": {
+			"tags": "[uneasy] [whispers]",
+			"scene": "Scene 6, the note"
+		},
+		"Uncle...?": {
+			"tags": "[hesitant] [whispers]",
+			"scene": "Scene 6, the guard"
+		},
+		"Is it... gone?": {
+			"tags": "[whispers] [terrified] [out of breath]",
+			"scene": "Scene 6, after the escape"
+		},
+		"All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.": {
+			"tags": "[confident] [to camera]",
+			"scene": "Scene 0, the building comes into view"
+		},
+		"Let's see if there's anything here besides a good thumbnail.": {
+			"tags": "[wry] [to camera]",
+			"scene": "Scene 0, after the tip"
+		},
+		"No watchman. That's convenient.": {
+			"tags": "[dry] [quietly]",
+			"scene": "Scene 1, the empty desk"
+		},
+		"Probably a loose door.": {
+			"tags": "[uneasy] [trying to sound calm]",
+			"scene": "Scene 1, the knocks"
+		},
+		"This is the flat from the photo.": {
+			"tags": "[hushed] [recognising]",
+			"scene": "Scene 3, entering 307"
+		},
+		"That was not normal.": {
+			"tags": "[shaken] [breathing hard]",
+			"scene": "Scene 3, after the TV"
+		},
+		"I didn't see anyone standing there.": {
+			"tags": "[quiet] [disturbed]",
+			"scene": "Scene 4, the playback"
+		},
+		"That's the same three knocks.": {
+			"tags": "[slowly] [unsettled]",
+			"scene": "Scene 5, 303's tape"
+		},
+		"Someone else was filming this place.": {
+			"tags": "[quiet] [realising]",
+			"scene": "Scene 5, 305's notebook"
+		},
+		"This pipe's dry. Then where's all the water coming from?": {
+			"tags": "[puzzled] [quietly]",
+			"scene": "Scene 5, 203"
+		},
+		"Looks like this place used to be pretty full.": {
+			"tags": "[softly] [thoughtful]",
+			"scene": "Scene 5, 103's photograph"
+		},
+		"Maya Sen.": {
+			"tags": "[quietly] [reading]",
+			"scene": "Scene 7, the residents' register"
+		},
+		"Help me.": {
+			"tags": "[whispering] [terrified]",
+			"scene": "Scene 12, Maya at the door"
+		},
+		"There's something in the empty rooms.": {
+			"tags": "[tired] [frightened] [quietly]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"I thought it was someone moving around. But there was nobody there.": {
+			"tags": "[tired] [hesitant]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"The camera keeps showing me things I can't see.": {
+			"tags": "[frightened] [whispering]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"I saw it in the camera before I saw it in front of me.": {
+			"tags": "[frightened] [quietly]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"The more I record... the closer it gets.": {
+			"tags": "[very quietly] [afraid]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"I'm leaving tonight.": {
+			"tags": "[determined] [quietly]",
+			"scene": "Scene 10, Maya's last recording"
+		},
+		"Don't let it—": {
+			"tags": "[startled] [whispering]",
+			"scene": "Scene 10, Maya's last recording, cut off"
+		}
 	}
 }

@@ -32,7 +32,7 @@ func _ready() -> void:
 	_probe.radius = PROBE_RADIUS
 	_probe.height = PROBE_HEIGHT
 	_level = LEVEL.instantiate()
-	(_level.get_node("Prologue") as Prologue).autostart = false  # tested in prologue_test
+	(_level.get_node("Arrival") as Arrival).autostart = false  # tested in prologue_test
 	add_child(_level)
 	_player = _level.get_node("Player")
 	await frames(6)
@@ -921,40 +921,20 @@ func _test_props() -> void:
 
 
 func _test_maya_windows() -> void:
-	var lights := _level.get_node("MayaWindowLights").get_children().filter(func(l: Node) -> bool: return l is PoweredLight)
-	var curtains: Array[StandardMaterial3D] = []
-	for light: PoweredLight in lights:
-		curtains.append(light.lit_mesh.material_override as StandardMaterial3D)
-	check(lights.size() == 4 and lights.all(func(l: Node) -> bool: return (l as PoweredLight).is_powered)
-		and curtains.all(func(m: StandardMaterial3D) -> bool: return m.emission_energy_multiplier > 0.5),
-		"four of Maya's flats (incl. 307) glow behind their curtains when you arrive")
+	# The Investigation (docs/investigation/01 B4, B5; owner, 5 Dec 2026): nobody
+	# has lived in Shanti Niwas for years, so no flat's window is lit to his
+	# eyes; 307's window glows only through the camcorder (render layer 18, lens).
+	check(_level.get_node_or_null("MayaWindowLights") == null, "no flat of Shanti Niwas is lit for the eye (the lit stand-ins are gone)")
+	var glow := _level.get_node("Flat307LensGlow").get_children()
+	var lens := CameraLayers.bit(CameraLayers.LENS)
+	var on_lens := glow.size() == 2
+	for node: Node in glow:
+		on_lens = on_lens and node is MeshInstance3D and (node as MeshInstance3D).layers == lens
+	check(on_lens, "307's two bedroom windows glow on the lens layer only")
+	check(_player.camera.cull_mask & lens == 0, "his own eyes (the camera, lowered) do not see that glow")
 	GameState.set_flag(StoryFlags.POWER_OUT)
-	check(lights.all(func(l: Node) -> bool: return not (l as PoweredLight).is_powered and is_zero_approx((l as Light3D).light_energy))
-		and curtains.all(func(m: StandardMaterial3D) -> bool: return is_zero_approx(m.emission_energy_multiplier)),
-		"the power cut turns her windows dark")
-	# What is still drawn once the glow is gone. An unshaded material shows its
-	# albedo whatever its emission is: the curtains were as bright after the
-	# power cut as before it (found in renders, 2 Dec 2026). The glow has to
-	# come from the emission alone, over a dark cloth.
-	# (307's is a real curtain now, lit through by a lamp on its bedroom
-	# ceiling: owner, 4 Dec 2026. Its lit_mesh is that lamp's glass.)
-	var still_bright: PackedStringArray = []
-	for light: PoweredLight in lights:
-		if light.name == &"Flat307":
-			continue
-		var cloth := light.lit_mesh.material_override as StandardMaterial3D
-		if cloth.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or cloth.albedo_color.get_luminance() > 0.15:
-			still_bright.append(String(light.name))
-	check(still_bright.is_empty(), "a curtain without power has nothing bright left to show (dark cloth, lit only by its glow)",
-		", ".join(still_bright))
-	# Scene 7: once the gate has slammed, only 307 is lit again, the power still out.
-	var flat_307 := _level.get_node("MayaWindowLights/Flat307") as PoweredLight
-	GameState.set_flag(StoryFlags.GATE_LOCKED)
-	check(flat_307.is_powered and flat_307.visible and (flat_307.lit_mesh.material_override as StandardMaterial3D).emission_energy_multiplier > 0.5
-		and lights.all(func(l: Node) -> bool: return l == flat_307 or not (l as PoweredLight).is_powered),
-		"once the gate has slammed, 307's window alone is lit again, the power still out")
-	GameState.set_flag(StoryFlags.GATE_LOCKED, false)
-	check(not flat_307.is_powered, "(and dark again when the flag is taken back)")
+	check(glow.all(func(n: Node) -> bool: return (n as Node3D).visible), "the power cut does not put it out: it is not the mains")
+	GameState.set_flag(StoryFlags.POWER_OUT, false)
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:

@@ -1,4 +1,23 @@
 {
+	"him_03ce80aafd33_33b3e790.mp3": {
+		"speaker": "",
+		"text": "Looks like this place used to be pretty full.",
+		"tags": "[softly] [thoughtful]",
+		"spoken": "[softly] [thoughtful] Looks like this place used to be pretty full.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2058678000,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 67,
+		"used_in": [
+			"levels/part1/part1.tscn::L_full"
+		]
+	},
 	"him_0deed36581e4_670336e9.mp3": {
 		"speaker": "",
 		"text": "Security? There was nobody at that desk...",
@@ -75,6 +94,25 @@
 			"levels/part1/part1.tscn::Line_s4_blood_0 (DRAFT)"
 		]
 	},
+	"him_30b18b814f60_2889000a.mp3": {
+		"speaker": "",
+		"text": "This is the flat from the photo.",
+		"tags": "[hushed] [recognising]",
+		"spoken": "[hushed] [recognising] This is the flat from the photo.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3149116139,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 55,
+		"used_in": [
+			"levels/part1/part1.tscn::L_photo"
+		]
+	},
 	"him_3188b097177f_67445cbc.mp3": {
 		"speaker": "",
 		"text": "Dug up again. Of course.",
@@ -92,6 +130,44 @@
 		"characters": 40,
 		"used_in": [
 			"levels/street/street_greybox.tscn::Line_roadworks"
+		]
+	},
+	"him_33bb8965df62_9bf29456.mp3": {
+		"speaker": "",
+		"text": "Let's see if there's anything here besides a good thumbnail.",
+		"tags": "[wry] [to camera]",
+		"spoken": "[wry] [to camera] Let's see if there's anything here besides a good thumbnail.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 735718595,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 78,
+		"used_in": [
+			"levels/part1/part1.tscn::L_thumbnail"
+		]
+	},
+	"him_34d124f3d916_0328094e.mp3": {
+		"speaker": "",
+		"text": "No watchman. That's convenient.",
+		"tags": "[dry] [quietly]",
+		"spoken": "[dry] [quietly] No watchman. That's convenient.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 4043934528,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 47,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_watchman_0"
 		]
 	},
 	"him_358e1766a5d4_bf0eda93.mp3": {
@@ -208,6 +284,25 @@
 			"levels/building/building_greybox.tscn::Line_cut_2"
 		]
 	},
+	"him_64295c2ea3ca_65f90684.mp3": {
+		"speaker": "",
+		"text": "All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.",
+		"tags": "[confident] [to camera]",
+		"spoken": "[confident] [to camera] All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2457182972,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 181,
+		"used_in": [
+			"levels/part1/part1.tscn::L_intro"
+		]
+	},
 	"him_750c340dd9ac_e3087b31.mp3": {
 		"speaker": "",
 		"text": "Puja? PUJA!",
@@ -303,6 +398,101 @@
 			"levels/part1/part1.tscn::Line_s4_notice_0"
 		]
 	},
+	"him_913376b7377a_257f3626.mp3": {
+		"speaker": "",
+		"text": "That's the same three knocks.",
+		"tags": "[slowly] [unsettled]",
+		"spoken": "[slowly] [unsettled] That's the same three knocks.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 2710898729,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 50,
+		"used_in": [
+			"levels/part1/part1.tscn::L_same_knocks"
+		]
+	},
+	"him_97628c8cb498_4bc32fa5.mp3": {
+		"speaker": "",
+		"text": "This pipe's dry. Then where's all the water coming from?",
+		"tags": "[puzzled] [quietly]",
+		"spoken": "[puzzled] [quietly] This pipe's dry. Then where's all the water coming from?",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 584044051,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 76,
+		"used_in": [
+			"levels/part1/part1.tscn::L_pipe"
+		]
+	},
+	"him_99ed5b48a718_8937be6b.mp3": {
+		"speaker": "",
+		"text": "Maya Sen.",
+		"tags": "[quietly] [reading]",
+		"spoken": "[quietly] [reading] Maya Sen.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 1357699821,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 29,
+		"used_in": [
+			"levels/part1/part1.tscn::L_maya_sen"
+		]
+	},
+	"him_a14938b988e4_faaf6a3f.mp3": {
+		"speaker": "",
+		"text": "I didn't see anyone standing there.",
+		"tags": "[quiet] [disturbed]",
+		"spoken": "[quiet] [disturbed] I didn't see anyone standing there.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 986001946,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 55,
+		"used_in": [
+			"levels/part1/part1.tscn::L_didnt_see"
+		]
+	},
+	"him_a685121de1ef_8fd1c72a.mp3": {
+		"speaker": "",
+		"text": "Help me.",
+		"tags": "[whispering] [terrified]",
+		"spoken": "[whispering] [terrified] Help me.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 222206469,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 33,
+		"used_in": [
+			"levels/part1/part1.tscn::L_help"
+		]
+	},
 	"him_bfb80d2a1374_ede18793.mp3": {
 		"speaker": "",
 		"text": "Still no power...",
@@ -339,6 +529,25 @@
 		"characters": 53,
 		"used_in": [
 			"levels/street/street_greybox.tscn::Line_gate"
+		]
+	},
+	"him_cbce8aecb27d_a59eb6a8.mp3": {
+		"speaker": "",
+		"text": "That was not normal.",
+		"tags": "[shaken] [breathing hard]",
+		"spoken": "[shaken] [breathing hard] That was not normal.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 351530555,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 46,
+		"used_in": [
+			"levels/part1/part1.tscn::L_not_normal"
 		]
 	},
 	"him_ccb940c87611_99360399.mp3": {
@@ -455,6 +664,44 @@
 			"levels/street/street_greybox.tscn::Line_arrive_1"
 		]
 	},
+	"him_f10abcc3b83a_880fd000.mp3": {
+		"speaker": "",
+		"text": "Someone else was filming this place.",
+		"tags": "[quiet] [realising]",
+		"spoken": "[quiet] [realising] Someone else was filming this place.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 492175754,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 56,
+		"used_in": [
+			"levels/part1/part1.tscn::L_filming"
+		]
+	},
+	"him_f6b9dff009d3_0d288c92.mp3": {
+		"speaker": "",
+		"text": "Probably a loose door.",
+		"tags": "[uneasy] [trying to sound calm]",
+		"spoken": "[uneasy] [trying to sound calm] Probably a loose door.",
+		"voice_id": "gzqn8LXDDRSbWvn19pDo",
+		"voice_name": "Shivay - Natural Conversational (owner pick, 5 Dec 2026)",
+		"model": "eleven_v4",
+		"stability": 0.35,
+		"similarity_boost": 0.8,
+		"seed": 3119957234,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 54,
+		"used_in": [
+			"levels/part1/part1.tscn::L_loose_door"
+		]
+	},
 	"him_fca6de3db687_59ebb31a.mp3": {
 		"speaker": "",
 		"text": "Ugh... fuck...",
@@ -472,6 +719,272 @@
 		"characters": 32,
 		"used_in": [
 			"levels/part1/part1.tscn::Line_s4_wake_0"
+		]
+	},
+	"maya_recording_15368e6d22aa_892c9e10.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "There's something in the empty rooms.",
+		"tags": "[tired] [frightened] [quietly]",
+		"spoken": "[tired] [frightened] [quietly] There's something in the empty rooms.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 500075303,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 68,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m1"
+		]
+	},
+	"maya_recording_15368e6d22aa_c1628ef0.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "There's something in the empty rooms.",
+		"tags": "[tired] [frightened] [quietly]",
+		"spoken": "[tired] [frightened] [quietly] There's something in the empty rooms.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 500075303,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 68,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m1"
+		]
+	},
+	"maya_recording_60ee6fb9eebe_3f9870c4.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "The more I record... the closer it gets.",
+		"tags": "[very quietly] [afraid]",
+		"spoken": "[very quietly] [afraid] The more I record... the closer it gets.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 1839769268,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 64,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m5"
+		]
+	},
+	"maya_recording_60ee6fb9eebe_5fcfaf00.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "The more I record... the closer it gets.",
+		"tags": "[very quietly] [afraid]",
+		"spoken": "[very quietly] [afraid] The more I record... the closer it gets.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 1839769268,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 64,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m5"
+		]
+	},
+	"maya_recording_6cd08b520dd0_40ce6389.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I saw it in the camera before I saw it in front of me.",
+		"tags": "[frightened] [quietly]",
+		"spoken": "[frightened] [quietly] I saw it in the camera before I saw it in front of me.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 2792338900,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 77,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m4"
+		]
+	},
+	"maya_recording_6cd08b520dd0_649f7e3d.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I saw it in the camera before I saw it in front of me.",
+		"tags": "[frightened] [quietly]",
+		"spoken": "[frightened] [quietly] I saw it in the camera before I saw it in front of me.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 2792338900,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 77,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m4"
+		]
+	},
+	"maya_recording_7c1ffe68eef8_7da238e8.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "The camera keeps showing me things I can't see.",
+		"tags": "[frightened] [whispering]",
+		"spoken": "[frightened] [whispering] The camera keeps showing me things I can't see.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 2609173262,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 73,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m3"
+		]
+	},
+	"maya_recording_7c1ffe68eef8_add74a06.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "The camera keeps showing me things I can't see.",
+		"tags": "[frightened] [whispering]",
+		"spoken": "[frightened] [whispering] The camera keeps showing me things I can't see.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 2609173262,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 73,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m3"
+		]
+	},
+	"maya_recording_b8257286f02e_5bbf0dc8.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I thought it was someone moving around. But there was nobody there.",
+		"tags": "[tired] [hesitant]",
+		"spoken": "[tired] [hesitant] I thought it was someone moving around. But there was nobody there.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 409535210,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 86,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m2"
+		]
+	},
+	"maya_recording_b8257286f02e_7bdc638b.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I thought it was someone moving around. But there was nobody there.",
+		"tags": "[tired] [hesitant]",
+		"spoken": "[tired] [hesitant] I thought it was someone moving around. But there was nobody there.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 409535210,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 86,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m2"
+		]
+	},
+	"maya_recording_dae9ffe7e11c_3cb355c5.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I'm leaving tonight.",
+		"tags": "[determined] [quietly]",
+		"spoken": "[determined] [quietly] I'm leaving tonight.",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 3997002726,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 43,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m6"
+		]
+	},
+	"maya_recording_dae9ffe7e11c_686da448.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "I'm leaving tonight.",
+		"tags": "[determined] [quietly]",
+		"spoken": "[determined] [quietly] I'm leaving tonight.",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 3997002726,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 43,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m6"
+		]
+	},
+	"maya_recording_f2a847ef3376_13c23c9c.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "Don't let it—",
+		"tags": "[startled] [whispering]",
+		"spoken": "[startled] [whispering] Don't let it—",
+		"voice_id": "czJCkBWzf2yfuBgx4Rmz",
+		"voice_name": "Kriti - Sad & Heartbroken Character (my pick, 5 Dec 2026: soft, trembling, quiet breaths; the owner chooses by ear from docs/snapshots/voice_audition/maya_recording/)",
+		"model": "eleven_v4",
+		"stability": 0.45,
+		"similarity_boost": 0.8,
+		"seed": 2210024592,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 37,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m7"
+		]
+	},
+	"maya_recording_f2a847ef3376_7b9060b9.mp3": {
+		"speaker": "Maya (recording)",
+		"text": "Don't let it—",
+		"tags": "[startled] [whispering]",
+		"spoken": "[startled] [whispering] Don't let it—",
+		"voice_id": "TR2HFBrIppQT4AeYb9za",
+		"voice_name": "Kriti - Raw Fear & Anxiety [PLACEHOLDER until the owner's audition for Maya]",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 2210024592,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-05",
+		"characters": 37,
+		"used_in": [
+			"levels/part1/part1.tscn::L_m7"
 		]
 	},
 	"puja_distant_8e543fd2d136_a2df247e.mp3": {

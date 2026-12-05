@@ -7,8 +7,7 @@
 script = ExtResource("1_item")
 id = &"cassette_player_flat_303"
 display_name = "Cassette player"
-description = "A pocket cassette player, set on a stool in flat 303 with every chair in the place turned to face it.
-[What it was playing: TBD]"
+description = "A pocket cassette player, set on a stool in flat 303 with seven chairs turned to face it. A tape is in it. He presses play."
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.6
 inspect_rotation_degrees = Vector3(80, 0, 0)

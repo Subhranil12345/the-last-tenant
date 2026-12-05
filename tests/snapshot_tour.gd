@@ -26,7 +26,7 @@ func _ready() -> void:
 			_out = arg.trim_prefix("--out=").trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(_out)
 	_level = LEVEL.instantiate() as Node3D
-	(_level.get_node("Prologue") as Prologue).autostart = false
+	(_level.get_node("Arrival") as Arrival).autostart = false
 	add_child(_level)
 	_player = _level.get_node("Player")
 	_player.global_position = Vector3(-30.0, ROAD_Y + 0.05, 61.2)     # out of every shot and trigger
@@ -102,14 +102,14 @@ func _tour() -> void:
 
 func _phone_shots() -> void:
 	var phone := _level.get_node("Phone") as Phone
-	var prologue := _level.get_node("Prologue") as Prologue
+	var arrival := _level.get_node("Arrival") as Arrival
 	_player.global_position = Vector3(11.0, ROAD_Y + 0.02, 40.0)    # the east lane, facing the main road
 	_player.rotation.y = 0.0
 	_player.camera.current = true
 	await _frames(10)
-	phone.receive(prologue.message)
+	phone.receive(arrival.submission)
 	await _frames(20)
-	_save("phone_banner", "Puja's message arrives: buzz and banner with her first line")
+	_save("phone_banner", "The anonymous tip arrives: buzz and banner with its first line")
 	phone.open()
 	await _seconds(1.6)
 	_save("phone_typing", "Reading: her first bubble, then 'Puja is typing...' before each next one")
@@ -132,7 +132,9 @@ func _phone_shots() -> void:
 
 
 func _necklace_inspect() -> void:
-	var pickup := _level.get_node("Building/Props/Necklace") as Node3D
+	var pickup := _level.get_node_or_null("Building/Props/Necklace") as Node3D
+	if pickup == null:
+		return                       # retired with the Puja story (tag part1-puja-story)
 	_player.global_position = Vector3(25.2, 9.02, 6.3)
 	var look := pickup.global_position - (_player.global_position + Vector3.UP * 1.6)
 	_player.rotation.y = atan2(-look.x, -look.z)

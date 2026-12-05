@@ -16,10 +16,13 @@ var _blur_tween: Tween
 @onready var _crosshair: Control = $Crosshair
 var _inspecting: bool = false
 var _camcorder_up: bool = false
+var _playback: bool = false
 @onready var _interaction_prompt: Label = $InteractionPrompt
 @onready var _subtitles: RichTextLabel = $Subtitles
 @onready var _tutorial: Label = $Tutorial
 @onready var _objective: Label = $Objective
+## The objectives as a checklist, top right (ui/objective_list.gd).
+var objectives: ObjectiveList
 @onready var _inspect_info: Control = $InspectInfo
 @onready var _inspect_name: Label = $InspectInfo/Name
 @onready var _inspect_description: Label = $InspectInfo/Description
@@ -40,6 +43,17 @@ func _ready() -> void:
 	Events.inspect_started.connect(_on_inspect_started)
 	Events.inspect_ended.connect(_on_inspect_ended)
 	Events.camcorder_raised.connect(_on_camcorder_raised)
+	Events.camcorder_playback.connect(_on_camcorder_playback)
+	objectives = ObjectiveList.new()
+	objectives.name = "ObjectiveList"
+	objectives.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+	objectives.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	objectives.offset_right = -56.0
+	objectives.offset_left = -56.0
+	objectives.offset_top = 112.0
+	objectives.offset_bottom = 112.0
+	add_child(objectives)
+	_objective.visible = false              # the checklist says it now
 	GameState.objective_changed.connect(_on_objective_changed)
 
 
@@ -82,6 +96,7 @@ func _on_tutorial_prompt_shown(text: String, duration: float) -> void:
 
 
 func _on_objective_changed(text: String) -> void:
+	objectives.set_objective(text)
 	if text.is_empty():
 		_fade(_objective, false)
 		return
@@ -116,8 +131,13 @@ func _on_camcorder_raised(raised: bool) -> void:
 	_show_crosshair()
 
 
+func _on_camcorder_playback(open: bool) -> void:
+	_playback = open
+	_show_crosshair()
+
+
 func _show_crosshair() -> void:
-	_crosshair.visible = not _inspecting and not _camcorder_up
+	_crosshair.visible = not _inspecting and not _camcorder_up and not _playback
 
 
 func _fade(node: CanvasItem, fade_in: bool) -> void:

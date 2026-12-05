@@ -8,6 +8,8 @@ class_name CameraLayers
 ##   eye_only  seen by his eyes, never through the camcorder
 ##   lens      seen through the camcorder (viewfinder, flip screen) and recorded
 ##   tape      only in recordings, never live
+##   body      his own body: seen only by a feed camera (307's TV), never by
+##             his eyes, the lens or the tape (the camera is in his head)
 ##
 ## A figure meant for one of them goes on that layer alone. Its shadow is not
 ## covered by the masks (shadow maps ignore the camera), so such a figure is
@@ -16,6 +18,7 @@ class_name CameraLayers
 const EYE_ONLY := 17
 const LENS := 18
 const TAPE := 19
+const BODY := 16
 
 
 static func bit(layer: int) -> int:
@@ -24,14 +27,14 @@ static func bit(layer: int) -> int:
 
 ## What his eyes see (camcorder lowered).
 static func eye_mask(base: int) -> int:
-	return (base | bit(EYE_ONLY)) & ~(bit(LENS) | bit(TAPE))
+	return (base | bit(EYE_ONLY)) & ~(bit(LENS) | bit(TAPE) | bit(BODY))
 
 
 ## What the viewfinder and the flip screen show live.
 static func lens_mask(base: int) -> int:
-	return (base | bit(LENS)) & ~(bit(EYE_ONLY) | bit(TAPE))
+	return (base | bit(LENS)) & ~(bit(EYE_ONLY) | bit(TAPE) | bit(BODY))
 
 
 ## What a recording holds.
 static func tape_mask(base: int) -> int:
-	return (base | bit(LENS) | bit(TAPE)) & ~bit(EYE_ONLY)
+	return (base | bit(LENS) | bit(TAPE)) & ~(bit(EYE_ONLY) | bit(BODY))

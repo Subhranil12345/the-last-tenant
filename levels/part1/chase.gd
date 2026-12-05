@@ -96,6 +96,8 @@ func start() -> void:
 	_path.clear()
 	state = State.CHASE
 	set_physics_process(true)
+	if is_hidden():
+		_search()                      # he hid before she came: she searches straight away
 
 
 ## Gone, as before she came (a checkpoint restart).
@@ -181,7 +183,8 @@ func _search() -> void:
 	state = State.LEAVE
 	if not await _walk_to(exit_marker.global_position, run):
 		return
-	basement_door.slam_shut(false)                       # behind her
+	if basement_door:
+		basement_door.slam_shut(false)                   # behind her (none: it leaves the door as it was)
 	ghost.vanish()
 	_steps.stop()
 	state = State.IDLE

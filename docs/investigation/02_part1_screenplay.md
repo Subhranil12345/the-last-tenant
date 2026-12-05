@@ -1,13 +1,28 @@
-# Part I: The Investigation — revised screenplay (for approval)
+# Part I: The Investigation — screenplay, version 2 (approved)
 
-Step 3. The bible's scenes 0–12, worked into a playable order in the
-existing building. Labels: BIBLE / APPROVED / PROPOSED / UNRESOLVED (see 01).
-[DRAFT] marks a line of mine that needs the owner's dialogue review. Camera
-moments use the bible's types: A (camera only), B (seen, and the footage shows
-more), C (out of time).
+The bible's scenes 0–12, worked into a playable order in the existing
+building.
+- **Version 1** was approved on 5 Dec 2026 ("lets go with your suggestions").
+- **Version 2** merges in the best of the owner's Screenplay Draft 1.0 (07),
+  as recommended in 08 and approved the same day ("yes i like your
+  recommendation").
 
-Two presences, one rule (PROPOSED, 01 B1): **pale is Maya, dark is the
-Occupant.**
+Labels say where each beat comes from. All of it is approved.
+- BIBLE: the story bible.
+- APPROVED: an earlier owner decision.
+- PROPOSED: mine, in version 1.
+- **v2**: taken from Draft 1.0.
+
+[DRAFT] lines are approved as drafts and may still change in voice
+production. Camera moments use the bible's types:
+- A: camera only.
+- B: seen, and the footage shows more.
+- C: out of time.
+
+Two rules hold throughout:
+- **Pale is Maya, dark is the Occupant.**
+- **The Occupant never speaks.** It only plays back his own recorded words
+  (v2, adapted: Draft 1.0 had it speak in his voice).
 
 ---
 
@@ -23,343 +38,323 @@ Street outside Shanti Niwas. Rain.
 2. BIBLE, when the building first comes into view: **"All right. Shanti Niwas.
    I've had a few people send this place in. Apparently it's been empty for
    years, but someone keeps seeing a light on the third floor."**
-3. BIBLE: He shows the submission.
-   - PROPOSED: his phone comes up in front of the lens with the photo: the
-     third-floor window, lit.
-   - Afterwards the phone keeps the message, the photo and the knock
-     recording, and any of them can be opened again.
+3. BIBLE: He shows the submission. PROPOSED: his phone comes up in front of
+   the lens with the photo of the lit third-floor window.
+   - **v2:** the message reads **"Nobody lives there anymore. Then who keeps
+     knocking?"**
+   - **v2:** the audio is three slow knocks, then something like faint
+     breathing. It is never explained.
+   - The phone keeps all three.
+   - Who sent it stays unknown. At most there is a feeling that it was not
+     sent to give him a story; the game never claims it.
 4. BIBLE: **"Let's see if there's anything here besides a good thumbnail."**
 5. BIBLE: The building is dark.
-   - PROPOSED, Type A, optional: if he records the facade, his footage shows
-     307's curtains faintly lit. To his eyes they are dark.
+   - PROPOSED, and Draft 1.0 agrees, Type A, optional: through the camera,
+     307's window is lit. Lowered, it is dark.
 6. APPROVED (existing, voiced): the remark at the colony gate or the
-   roadworks, whichever he reaches first. These are the believable edges.
-7. BIBLE: The compound gate is open. Its creak (existing) and the walk in are
-   the transition.
+   roadworks, whichever he reaches first.
+7. BIBLE: The compound gate is open. Its creak and the walk in are the
+   transition.
 
-Objective (PROPOSED): *Investigate Shanti Niwas.*
-Retired: the stroll, Puja's message, every Puja and Maya line.
+Objective: *Investigate Shanti Niwas.*
 
 ## Scene 1 — The empty lobby
 1. BIBLE: The lobby, the security desk with its empty chair, the residents'
-   noticeboard (new) and the lift.
+   noticeboard and the lift.
 2. BIBLE, at the empty chair: **"No watchman. That's convenient."**
-3. BIBLE: The visitors' register on the desk (new; text in 03).
-   - The entries thin out over the years.
+3. BIBLE: The visitors' register on the desk.
+   - The entries thin out.
    - The last line that is a resident's own is 307's, its name smudged by
-     water (PROPOSED, 01 B3).
-   - The drawer under it is locked (PROPOSED).
+     water.
+   - The drawer under it is locked.
 4. APPROVED (owner, 5 Dec; built): **"Hello?"**
-   - PROPOSED (built): bare footsteps answer from the far end of the
-     ground-floor corridor, then a padlocked door pulls shut. It is captioned.
+   - Bare footsteps answer from the far end of the ground-floor corridor,
+     then a padlocked door pulls shut. It is captioned.
    - This is the Occupant: footsteps in a flat nobody can be in.
-5. APPROVED (owner, 5 Dec; built), optional: at the corridor's end he turns
-   round.
+5. APPROVED (built), optional: at the corridor's end he turns round.
    - A dark figure crosses the lit stair landing, stops, faces him, and goes
-     up the flight.
-   - UNRESOLVED, owner decision (01 B10): Maya, as asked on 5 Dec, or the
-     Occupant imitating the last tenant (my recommendation; nothing in the
-     build changes).
+     up.
+   - It is the Occupant imitating the last tenant (D3).
 6. BIBLE: Three knocks from upstairs.
-   - PROPOSED: they come as the figure goes out of sight. If he never went
-     down the corridor, they come when he first stands at the foot of the
-     stairs.
+   - They come as the figure goes out of sight.
+   - If he never went down the corridor, they come at the foot of the stairs.
+   - **v2:** **"Probably a loose door."**
 7. BIBLE: He checks the camera: the knocks are on the clip, faint but audible.
-   - PROPOSED: the first playback hint comes here.
-   - If he had stopped recording, they come again on the stairs and are
-     recorded there. No clue can be missed for good.
+   - The first playback hint comes here.
+   - If he had stopped recording, the knocks come again on the stairs.
 
-Objective (PROPOSED): *Find where the knocking came from.*
+Objective: *Find where the knocking came from.*
 
 ## Scene 2 — The staircase
-1. BIBLE: The lift does not answer its call button (existing).
-2. BIBLE: He records the landings and the doors. This is free; nothing is
-   required.
-3. BIBLE: On the first-floor landing the camera picks up more knocks, from
-   above.
-   - PROPOSED, sound discrepancy: played back, they come from below.
-   - [DRAFT], optional: **"Echo. Has to be."**
-4. BIBLE: The power fails (existing trigger on the stairs). The phone torch
-   comes on (existing).
-   - The camera keeps working. PROPOSED: the night-mode hint comes here.
-5. APPROVED (existing, voiced; reused if the new voice fits): **"Third floor.
+1. BIBLE: The lift does not answer its call button.
+2. **v2:** On the first floor, a television plays somewhere inside 103: a
+   voice, a laugh track. It stops as he comes near.
+   - 103 has no television.
+   - The Occupant is imitating a household. Rule 2.
+3. BIBLE: On the way up to the second floor the camera picks up more knocks,
+   from above.
+   - Played back, they come from below.
+4. **v2, Type A:** On the second-floor landing a light flickers.
+   - Through the camera, a shadow crosses the far end of the corridor.
+   - Lowered, nothing.
+   - Short, and no line.
+5. BIBLE: The power fails (the built trigger on the stairs). The phone torch
+   comes on.
+   - The camera keeps working; the night-mode hint comes here.
+   - Torch in the left hand, camcorder in the right: both at once, no
+     switching (08 §1.8).
+6. APPROVED (voiced; reused if the new voice fits), optional: **"Third floor.
    Great."**
-6. BIBLE: The third floor. 307's door is the only one standing open, and a
-   grey flicker of static shows in the gap (PROPOSED).
+7. BIBLE: The third floor. 307's door is the only one standing open.
 
-Objective (PROPOSED): *Find the flat from the photo.*
-Retired: Puja's scream, "Pu... Puja?".
+Objective: *Find the flat from the photo.*
 
 ## Scene 3 — Apartment 307
 1. BIBLE: The door is ajar. He records the entrance and goes in.
 2. BIBLE, on entering or at the bedroom window: **"This is the flat from the
    photo."**
-3. BIBLE: Sparse. The CRT on a small table, showing static (built).
-   - PROPOSED (01 B6): an old inverter under the table, its green light on.
-4. BIBLE: He records the TV.
-   - PROPOSED: the beat starts once he is within 2 m of the TV and facing it.
-   - If he is not recording, one hint to record comes first. The beat does not
-     wait for it.
-5. BIBLE: The TV shows a warped view of the room (the built feed camera), and
-   it does not match his camera's view.
-   - In it, a woman stands behind him. PROPOSED: pale, so Maya.
-   - NEW: this needs a body for the protagonist that only the TV and
-     recordings can see (06).
-6. BIBLE: He turns. Nobody is there. The TV goes back to static.
-   **"What the hell?"**
-7. BIBLE: He thinks of interference or a reflection. There is no line for it;
-   he keeps recording.
+3. BIBLE: Sparse: the cot, the CRT on a small table, an old inverter under the
+   table with its green light on (PROPOSED).
+   - **v2:** the TV is **off**, its screen dusty and black.
+4. **v2:** Three knocks, from behind the TV. He turns. Nothing.
+5. **v2:** The TV switches on by itself: a burst of static, loud.
+6. BIBLE: The screen shows the room from where nobody stands (the built feed
+   camera).
+   - It does not match his camera's view.
+   - In it he stands at the TV, and a woman stands near the doorway behind
+     him: pale, so Maya.
+7. BIBLE: He turns. The doorway is empty. The TV goes back to static, then
+   (v2) off.
+8. **v2:** **"That was not normal."** (in place of "What the hell?")
+   - He considers interference or a reflection, but says nothing more.
+
+Objective (**v2**): *Review the footage.*
 
 ## Scene 4 — Playback
-1. BIBLE: He reviews his footage.
-   - PROPOSED: player-driven. The objective *Review the footage* stays up
-     until he opens the clip.
-2. BIBLE, Type A: In the 307 clip a figure stands by the bedroom door.
-   - PROPOSED: it is dark, so the Occupant.
-   - It is small in frame. He pauses, rewinds and zooms to make it out (the
-     playback controls; 04).
-3. BIBLE: He looks at the real bedroom doorway. It is empty.
-   **"I didn't see anyone standing there."**
-4. BIBLE: He saves the recording. PROPOSED: a prompt marks the clip with a
-   star.
-5. BIBLE, Type C: Some frames show the figure in the room before he entered.
-   - PROPOSED: the clip begins in the corridor as he pushes the door. For six
-     frames the burnt-in timecode jumps back about three minutes, and through
-     the gap the figure is already in the bedroom doorway. Then the timecode
-     carries on.
-   - This is the first inconsistency he cannot explain away.
+1. BIBLE: He reviews his footage. It is player-driven, and the objective stays
+   up until he opens the clip.
+2. BIBLE, Type A: In the 307 clip a dark figure stands by the bedroom door.
+   It is small in frame; he pauses, rewinds and zooms to make it out.
+3. BIBLE, Type C: Six frames as he pushed the door open carry a timecode about
+   three minutes earlier. Through the gap the figure is already in the
+   bedroom doorway. This is the first inconsistency he cannot explain away.
+4. **v2, adapted:** In his clip of the TV, the woman on its screen turns her
+   head toward where he stood. Live, she did not move.
+5. BIBLE: He looks at the real bedroom doorway. It is empty. **"I didn't see
+   anyone standing there."**
+6. BIBLE: He saves the recording, with a star.
 
-Flag (PROPOSED): `footage_reviewed_307`. It opens 303 and 305 (in place of
-the old `has_necklace` stand-in).
+Flag `footage_reviewed_307`: it opens 303 and 305.
+Objective (v2): *Search the other flats.* They remain optional; the story
+goes on from Scene 6 whether he searches them or not.
 
 ## Scene 5 — The other apartments (optional)
-The order falls from top to bottom: 305 and 303, then 203, then 103. None of
-it is required.
+Each flat has one thing to remember (v2). Top to bottom: 305 and 303, then
+203, then 103.
 
-- **305** (third floor):
-  - BIBLE: notebook, with the list before leaving. Its last entry (BIBLE
-    text): "I watched the footage again. Someone was standing beside the
+- **305:**
+  - BIBLE: the notebook of the resident who was leaving. The list, then the
+    entry: "I watched the footage again. Someone was standing beside the
     cupboard. I didn't see anyone when I was there."
+  - **v2:** its last page reads, over and over, "Stop recording. Stop
+    recording."
   - **"Someone else was filming this place."** (BIBLE)
-  - PROPOSED (01 B11): a few signs that are too recent:
-    - a chair pulled out;
-    - the bed pressed as if someone sat on it;
-    - the dust on the desk wiped in one place.
-- **303** (third floor):
-  - BIBLE: seven chairs in a circle, a folding chair missing. Built: seven
-    seats with the gap toward the door.
-  - PROPOSED: four small marks in the dust show where the folding chair
-    stood.
-  - The cassette player can be played. BIBLE and APPROVED (3 Dec):
-    - a quiet corridor;
-    - a distant tube buzz;
-    - footsteps;
-    - a stop at a door;
-    - three slow knocks;
-    - silence.
-  - **"That's the same three knocks."** (BIBLE). The notebook text is [TBD]
-    (03).
-- **203** (second floor):
-  - BIBLE: the job sheet, the dry joint, standing water.
-  - **"This pipe's dry. Then where's all the water coming from?"** (BIBLE),
-    on examining the joint or the sheet.
-- **103** (first floor):
-  - BIBLE: the terrace photograph (a new print in place of the faded studio
-    portrait).
-  - **"Looks like this place used to be pretty full."** (BIBLE)
-  - No face in it may be Maya's (PROPOSED).
+  - PROPOSED: a few too-recent signs (a chair out, the bed pressed, the dust
+    wiped).
+- **303:**
+  - BIBLE: seven chairs in a ring, the folding chair's marks in the dust.
+  - The cassette plays its recording (APPROVED; no voice): a quiet corridor,
+    a tube buzz, footsteps, a stop at a door, three slow knocks, silence.
+  - **"That's the same three knocks."** (BIBLE)
+  - **v2:** As the tape ends, three knocks at 303's own door. Nobody is
+    outside.
+- **203:**
+  - BIBLE: the job sheet, the dry joint, standing water. **"This pipe's dry.
+    Then where's all the water coming from?"**
+  - **v2, Type A:** wet footprints cross the room and stop at the closed
+    bedroom door. Inside, the floor is dry. Through the camera the footprints
+    go on in, to a dark figure by the far wall. Lowered, nothing; raised
+    again, nothing.
+- **103:**
+  - BIBLE: the terrace photograph of the old residents (no face may be
+    Maya's). **"Looks like this place used to be pretty full."**
+  - **v2, adapted:** an old woman humming in the next room, heard only when he
+    plays back what he recorded there. It is not Maya's voice: it is the
+    Occupant imitating the couple who lived here.
 
 ## Scene 6 — Maya's apparition
-Staircase, going down. PROPOSED trigger: the second-floor landing, after
-`footage_reviewed_307`, the first time he goes down past it.
+Staircase, going down, the first time he passes the second-floor landing
+after `footage_reviewed_307`.
 
-1. BIBLE: A sound below him. PROPOSED: one bare footstep on the flight below.
-2. BIBLE: He points the camera at the stairs.
-   - PROPOSED: she appears when he faces the flight below, or after 6 s
-     whatever he does.
-3. BIBLE: A woman in an off-white salwar kameez on the landing below, her hair
-   over her face. She looks at him and raises one hand, palm out.
-   - NEW: a hand-raise animation. Maya's model is reused.
-4. BIBLE: Before he can go nearer, she moves fast into the dark stairwell and
-   is gone.
-   - PROPOSED: downward, toward the basement.
-5. BIBLE, Type B: Played back, she stands closer than she seemed.
-   - PROPOSED: the recording renders a second her, two steps higher, that only
-     the tape sees (04, "tape" layer).
-6. No line (BIBLE: fear takes over).
+1. **v2:** Slow, unhurried footsteps on the flight above. He turns.
+2. BIBLE: A woman in an off-white salwar kameez, her hair over her face, on
+   the half-landing above him. Seen with his eyes and through the camera
+   alike.
+3. BIBLE: She raises one hand, palm out.
+   - **v2:** then she points down the stairs.
+4. **v2:** Below, a door opens. She looks toward the sound, back at him, steps
+   back into the dark, and is gone.
+5. **v2, adapted:** From below, his own voice calls **"Hello?"**. It is his
+   recording from the lobby, played back by the Occupant, a little wrong.
+   - Through the camera, for a moment, a figure at the foot of the stairs in
+     his clothes.
+6. BIBLE, Type B: Played back, Maya stood two steps closer than she seemed.
+7. No line. Here the Occupant lures and Maya warns, and the player cannot yet
+   tell which is which.
 
-Objective (PROPOSED): *Find out who lived in 307* (the desk downstairs).
-UNRESOLVED: the trigger place. The old Scene 4 attack spot, the half-landing
-between the second and first floors, works too.
+Objective: *Find out who lived in 307.*
 
 ## Scene 7 — The last resident
-1. BIBLE: Back at the desk.
-   - PROPOSED (01 B3): the drawer that was locked now stands open. Nobody
-     remarks on it.
-2. BIBLE: The residents' register: **Maya Sen — 307**.
-   - She is the last tenant. No move-out entry. Keys never returned.
-   - [DRAFT], optional: **"Maya Sen. Three-oh-seven."**
-3. PROPOSED (01 B2): The guard's night log, in the drawer. Its last entries:
+1. PROPOSED: The desk drawer that was locked now stands open.
+2. BIBLE: The residents' register: **Maya Sen — 307**. Last tenant, no
+   move-out, keys not returned.
+   - **v2:** **"Maya Sen."**
+3. PROPOSED: The guard's night log. Its last entries:
    - heavy rain;
    - power failure at 11:52;
-   - the generator not starting;
+   - generator not starting;
    - "307 madam going out".
-   - Nothing after that. Text in 03.
-4. BIBLE: Old building keys and maintenance records.
-   - PROPOSED: a key ring on a nail in the drawer, tagged BASEMENT (the
-     existing key-ring model).
-   - PROPOSED: a maintenance file in which the generator's service entries
-     end in "fault not found".
-5. BIBLE: The basement can now be reached. The basement door on the stair
-   landing opens with the ring.
-   - APPROVED line, optional (voiced; reused if the voice fits): **"Of course.
-     Basement."**
+   - Then nothing.
+4. **v2:** A complaint sheet: 307 reports people inside vacant flats.
+   "Inspected. Nobody found." Twice.
+5. **v2:** A missing-person notice: **MAYA SEN — LAST KNOWN RESIDENCE: FLAT
+   307**.
+   - Its photograph is water-damaged and faceless, so her face stays for
+     Scene 10.
+   - No explanation of what happened.
+6. BIBLE: The building's keys, the ring tagged BASEMENT, and the maintenance
+   file ("fault not found").
 
-Objective (PROPOSED): *Go down to the basement.*
+Objective: *Go down to the basement.*
 
 ## Scene 8 — The basement archive
-1. BIBLE: Dark, damp, industrial, with pools of battery emergency light
-   (built).
-2. BIBLE: Maintenance documents and signs of an earlier investigation.
-   - PROPOSED (01 B13): one of the five almirahs holds Maya's box:
-     - SD cards labelled 103, 203, 303, 305, 307 and BSMT;
-     - a notebook of dates;
-     - a hand-drawn plan of the building with flats crossed off;
-     - no string, no wall of photos.
-3. BIBLE: The card labelled 307. He plays it in his own camera.
-   - Maya, filming her own corridor. It is silent: her voice is kept for
-     Scene 10.
-   - It is corrupt and stops early.
-   - Something dark moves in the background.
+1. BIBLE: Dark, damp, industrial; pools of battery emergency light.
+2. PROPOSED: One of the five almirahs holds Maya's box:
+   - SD cards labelled 103, 203, 303, 305, 307 and BSMT;
+   - a notebook of dates;
+   - a plan of the building with flats crossed off.
+3. BIBLE: The card labelled 307, played in his own camera. It is silent and
+   corrupt.
+   - Maya walks the third-floor corridor toward 307, filming.
+   - **v2:** A bang; the camera drops. From the floor: at the corridor's end a
+     woman's figure, too far to see her face, and beside her a second figure,
+     dark, standing perfectly still. It ends.
 4. PROPOSED: Her camcorder hangs on its charger at a socket on the hall wall.
    Dead.
-5. BIBLE: The generator-room door. PROPOSED: the basement ring opens it.
+5. The basement ring opens the generator-room door.
 
-Objective (PROPOSED): *Find the generator.* Scene 9 starts when he turns from
-the box toward the generator-room door.
+Objective: *Find the generator.*
 
 ## Scene 9 — The Occupant
-1. BIBLE: Physical manifestations.
-   - PROPOSED: an almirah door swings open on its own, and the fallen drum's
-     lid rolls.
-2. BIBLE, Type A: A dark human shape at the far end of the hall, seen through
-   the camera only.
-   - Lowered, nothing is there. Raised again, it is closer.
-   - PROPOSED: 3 m closer each time.
-3. BIBLE: The lights fail.
-   - PROPOSED: the emergency lamps die one after another from the far end.
-     Dark is the Occupant's, so the old red light is not used.
-4. BIBLE: He must hide.
-   - Built: the five almirahs and the drum.
-   - Objective (PROPOSED): *Hide.*
-5. BIBLE: It searches the hiding places.
-   - Built: today's search. PROPOSED: the noise and suspicion rules of the
-     4 Dec design (easing doors shut, holding his breath).
-   - Inside, his eyes see only doors moving. Through the camera, held to the
-     louvres or the drum's crack, he sees it (01 B14).
-6. If it finds him: black, then restart at the basement door (PROPOSED;
-   today's checkpoint).
-7. If he survives: it is gone, and the battery lamps come back weak.
-   - APPROVED line (voiced; reused if the voice fits): **"Is it... gone?"**
-8. BIBLE: independent of Maya. She does not appear here.
+1. BIBLE: Physical manifestations: an almirah door swings open; the fallen
+   drum's lid rolls.
+2. BIBLE, Type A: A dark human shape at the hall's far end, seen through the
+   camera only.
+   - Lowered, nothing. Raised again, it is 3 m closer.
+3. BIBLE: The emergency lamps die one after another from the far end.
+4. BIBLE: He hides in an almirah or the drum (built).
+5. BIBLE: It searches (built; plus the noise and suspicion rules).
+   - Inside, he sees only doors moving. Through the camera at the louvres or
+     the crack, he sees it.
+   - It breathes. It never speaks (v2 had "Are you still there?": dropped).
+6. If it finds him: black, then restart at the basement door. If he survives:
+   it is gone.
+   - APPROVED (voiced; reused if the voice fits): **"Is it... gone?"**
+7. Maya does not appear here.
 
 ## Scene 10 — The generator
-1. BIBLE: The old diesel generator (new room, new set).
-   - PROPOSED: the room is bigger inside than the building allows. That is
-     Rule 5, and it keeps the old canon's image.
-   - UNRESOLVED: the layout needs owner approval.
-2. BIBLE: He restores the power.
-   - PROPOSED: two actions, the fuel valve and the start switch. It coughs,
-     catches, runs.
-3. BIBLE: The building's own lights come back where they are wired.
-   - PROPOSED: the stair and corridor tubes, the basement hall and the
-     basement sockets. Not the lift, not the flats.
-   - The 5 Dec dead and flickering tubes stay as they are.
-4. BIBLE: For a moment it feels normal: hum and light.
-5. BIBLE: Something sounds from the recording equipment.
-   - PROPOSED: Maya's camcorder on its charger chirps, boots and plays.
-6. BIBLE, her final recording:
-   - **"There's something in the empty rooms."**
-   - **"I thought it was someone moving around. But there was nobody there."**
-   - **"The camera keeps showing me things I can't see."**
-   - (pause) **"The more I record... the closer it gets."**
-   - PROPOSED (01 B2), cut off: **"I'm leaving tonight. Before it—"**
-   - PROPOSED: her face is clear on her own recording. Here the player can
-     match her to the woman on the stairs. No line says so.
-7. BIBLE: It cuts off. He understands now. No line.
+1. BIBLE: The old diesel generator, in a room bigger inside than the building
+   allows (Rule 5). Its layout comes to the owner first.
+2. Two actions, the fuel valve and the start switch. It coughs, catches and
+   runs.
+3. BIBLE: The stair and corridor tubes, the basement hall and its sockets come
+   back. Not the lift, not the flats. For a moment it feels normal.
+4. Maya's camcorder on its charger chirps, boots and plays by itself.
+5. Her final recording. Her face is clear for the first time, and the player
+   can match her to the woman on the stairs. No line says so.
+   - BIBLE: **"There's something in the empty rooms."**
+   - BIBLE: **"I thought it was someone moving around. But there was nobody
+     there."**
+   - BIBLE: **"The camera keeps showing me things I can't see."**
+   - **v2:** **"I saw it in the camera before I saw it in front of me."**
+   - BIBLE: (pause) **"The more I record... the closer it gets."**
+   - PROPOSED: **"I'm leaving tonight."**
+   - **v2:** A knock at her door. She turns. **"Don't let it—"** It cuts off.
+6. He understands now. No line.
 
 ## Scene 11 — The final recording
-At the archive almirah in the basement hall, the generator running behind the
-open door (PROPOSED, 01 gap 9).
+In the basement hall, by the archive almirah, with the generator running.
 
-1. BIBLE: He goes through his footage.
-   - PROPOSED: two clips he never recorded sit in his list, numbered after his
-     own, but stamped earlier.
-2. BIBLE, Type C: Clip A shows him walking in through the compound gate.
-   - It is stamped 22:41, before his arrival at 23:07.
-   - PROPOSED (01 B7): it is shot from inside the lobby, where nobody stood,
-     and his figure walks the path his own Scene 0 footage recorded.
-3. BIBLE: Clip B shows him somewhere he has not been yet.
-   - UNRESOLVED (01 B8). I recommend 307's cot, sitting, head down.
-4. BIBLE: He checks the live view. A figure stands behind him.
-   - PROPOSED: dark at first. Closer, it wears his clothes.
-5. BIBLE: He turns. Nobody. Back to the camera: it is closer.
-6. BIBLE objective: **GET OUT.**
+1. **v2:** He walks. His footsteps go on for two steps after he stops. Silence.
+2. **v2, Type A:** Through the camera, at the far end of the hall, a man
+   stands with his back to him, in his clothes. Lowered, nobody.
+3. **v2:** Played back, it is him. On the recording it raises its head before
+   he does, and turns toward the camera. Its face is unclear.
+4. BIBLE, Type C: Two clips in his list that he never recorded, stamped earlier
+   than his own.
+   - Clip A: him walking in through the compound gate, stamped 22:41, before
+     he arrived at 23:07. It is filmed from inside the lobby, along the path
+     his own Scene 0 footage recorded.
+   - Clip B: him sitting on 307's cot, head down (D13).
+5. **v2, adapted:** From the stairwell, his own voice: **"Let's see if
+   there's anything here..."**, his opening line, played back.
+6. BIBLE: The live view: a figure stands behind him, in his clothes. He turns.
+   Nobody. Back to the camera: closer.
+7. BIBLE objective: **GET OUT.**
 
 ## Scene 12 — The next tenant
-1. BIBLE: He runs for the entrance. The corridors are familiar, but wrong.
-   - PROPOSED: one clear wrongness. The basement door opens straight into the
-     lobby, with no flight of stairs between.
-   - In the lobby the drawer is shut and locked again, and the register is dry.
-2. BIBLE: The compound gate. Rain beyond it. He opens it and steps through.
-3. BIBLE: He is back inside.
-   - PROPOSED: at the far end of the ground-floor corridor, facing the stairs:
-     the view from Scene 1.
-4. BIBLE: He tries another way.
-   - PROPOSED: the lobby door to the street opens onto the third-floor
-     corridor.
-5. BIBLE: 307's door stands open.
-   - PROPOSED, optional: Maya in the corridor between him and the door, her
-     hand raised. She is gone when he comes near (01 B10).
-6. BIBLE: He goes in. The flat is exactly as before.
-   - The TV turns on, showing the room live (the feed camera).
-   - In it he sits on the iron cot. He is standing by the TV. His camcorder
-     shows the same.
-7. BIBLE: He looks again. The seated him raises its head and looks into the
-   camera.
-8. BIBLE: Static. The door shuts. He is trapped.
-   - PROPOSED: control fades from the TV turning on. He can look, not leave.
-9. BIBLE: Final shot. The camcorder, left recording where it fell, faces the
-   TV. The REC light is on and the TV shows static.
-   - UNRESOLVED: whether someone now sits on the cot in that last frame.
-10. BIBLE: Black. **THE LAST TENANT — PART I — THE INVESTIGATION**
+1. BIBLE: He runs for the entrance. The basement door opens straight into the
+   lobby, with no flight of stairs between.
+2. **v2:** On the desk the register lies open. The page no longer shows Maya.
+   It shows **his** name: **[name TBD] — FLAT 307**, with no date beside it.
+3. **v2:** Three knocks from upstairs: the same three as in the submission.
+4. BIBLE: The compound gate. Rain beyond it. He steps through, and he is back
+   inside, at the far end of the ground-floor corridor, facing the stairs.
+5. BIBLE: He tries another way. The lobby door opens onto the third-floor
+   corridor.
+6. BIBLE: 307's door stands open, the TV glowing.
+7. BIBLE: The TV shows the room live. In it he sits on the iron cot, while he
+   is standing by the TV. His camcorder shows the same. The seated him raises
+   its head and looks into the camera.
+8. **v2:** Three slow knocks behind him. He turns. Maya stands in the doorway,
+   sorrowful, and shakes her head.
+9. **v2:** **"Help me."** (his last line)
+10. **v2:** She takes one step toward him.
+    - BIBLE: The TV floods with static. The door shuts. Dark.
+11. BIBLE: The last shot is from his camcorder, left recording where it fell.
+    The REC light is on, the TV shows static, and on the cot a figure is
+    barely visible (D21).
+12. **v2:** Over black: three knocks, a long pause, a fourth.
+13. BIBLE: **THE LAST TENANT — PART I — THE INVESTIGATION**
 
 ---
 
 ## Critical path and optional content
 
 Required, in order:
-1. arrive;
-2. the lobby, and the knocks;
+1. the arrival;
+2. the lobby and the knocks;
 3. the stairs and the power failure;
 4. 307: the TV, then the playback;
 5. the apparition on the stairs;
-6. the residents' register, and the basement keys;
-7. the archive card;
+6. the residents' register and the basement keys;
+7. card 307;
 8. surviving the hunt;
-9. the generator, and Maya's recording;
-10. the false clips;
+9. the generator and Maya's recording;
+10. his double and the false clips;
 11. the escape and 307.
 
 Optional:
-- the corridor lure and the figure on the stairs (Scene 1);
-- facade footage (Scene 0);
+- the corridor lure and the figure on the stairs;
+- the facade footage;
+- the TV at 103's door;
+- the corridor shadow;
 - the four flats;
 - the guard's log;
-- the maintenance file;
-- every camera moment the story does not need.
+- the complaint sheet;
+- the maintenance file.
 
-## Flags and objectives (PROPOSED names)
+## Flags and objectives
 
 Kept from the build:
 - `lobby_called_out`
@@ -382,10 +377,12 @@ New:
 - `maya_card_played`
 - `occupant_seen`
 - `occupant_hunt_survived`
-- `generator_running`
+- `generator_running` (exists)
 - `maya_final_recording_heard`
+- `double_seen` (v2)
 - `false_footage_seen`
 - `escape_started`
+- `his_name_in_register` (v2)
 - `trapped_in_307`
 
 Objectives, in order:
@@ -393,21 +390,26 @@ Objectives, in order:
 2. Find where the knocking came from
 3. Find the flat from the photo
 4. Review the footage
-5. Find out who lived in 307
-6. Go down to the basement
-7. Find the generator
-8. Hide
-9. GET OUT
+5. Search the other flats (optional)
+6. Find out who lived in 307
+7. Go down to the basement
+8. Find the generator
+9. Hide
+10. GET OUT
 
 ## Dialogue count
 
 | | Lines |
 |---|---|
 | BIBLE, protagonist | 10 (6 on the required path, 4 in the optional flats) |
-| APPROVED lines already voiced, reused if the new voice fits | "Hello?", "Third floor. Great.", "Of course. Basement.", "Is it... gone?", colony gate, roadworks (6) |
-| [DRAFT], mine, optional | "Echo. Has to be.", "Maya Sen. Three-oh-seven." (2) |
-| Maya, her recording | 4 BIBLE + 1 PROPOSED |
+| APPROVED, voiced, reused if the voice fits | "Hello?", "Third floor. Great.", "Is it... gone?", colony gate, roadworks (5) |
+| **v2** | "Probably a loose door.", "That was not normal.", "Maya Sen.", "Help me." (4) |
+| Cut in v2 | "What the hell?" (replaced), [DRAFT] "Echo. Has to be.", [DRAFT] "Maya Sen. Three-oh-seven.", "Of course. Basement." |
+| Maya, her recording | 7 (4 BIBLE, 2 v2, 1 PROPOSED) |
+| The Occupant | none of its own; it plays back "Hello?" and "Let's see if there's anything here..." |
 
-That makes at most 18 protagonist lines (26 today). He goes silent after
-Scene 6 except for "Is it... gone?". That follows the bible's "stop speaking
-when genuine fear takes over".
+So the protagonist has 19 written lines (26 today), and a player hears at
+most 18 of them, because only one of the two edge remarks plays.
+
+He goes quiet after Scene 4, except in the optional flats and for "Maya
+Sen.", "Is it... gone?" and his last "Help me.".

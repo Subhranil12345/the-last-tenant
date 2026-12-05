@@ -30,6 +30,7 @@ func _ready() -> void:
 	_zfight_audit_tests()
 	await _voice_tests()
 	await _camcorder_tests()
+	await _objective_list_tests()
 	finish()
 
 
@@ -1175,9 +1176,10 @@ func _camcorder_tests() -> void:
 	check(not cam.is_recording and cam.clips.size() == 1, "a second click ends the clip and files it")
 	if cam.clips.size() == 1:
 		var clip := cam.clips[0]
-		check(clip["number"] == 1 and float(clip["length"]) > 1.9 and float(clip["length"]) < 2.6
-			and float(clip["start_clock"]) > cam.start_clock, "the clip has its number, its start and its length",
-			str(clip))
+		check(clip.number == 1 and clip.length > 1.9 and clip.length < 2.6 and clip.start_clock > cam.start_clock,
+			"the clip has its number, its start and its length", "%d %.2f %.1f" % [clip.number, clip.length, clip.start_clock])
+		check(absi(clip.sample_count() - int(clip.length * 12.0)) <= 3 and clip.poses.size() == clip.sample_count(),
+			"it kept the camera's path, 12 samples a second", "%d samples" % clip.sample_count())
 
 	section("Camcorder: in his hand")
 	var model := cam.get_node("Model") as Node3D
@@ -1287,6 +1289,80 @@ func _camcorder_tests() -> void:
 	_action(&"camera_raise", false)
 	await _settle()
 
+	section("Camcorder: playback")
+	var playback := cam.playback
+	cam.clips.clear()
+	_action(&"camera_raise", true)
+	await _settle()
+	_action(&"record", true)
+	await _settle()
+	_action(&"record", false)
+	var knock := AudioStreamGenerator.new()
+	cam.hear(knock, _player.global_position + Vector3(0, 1, -3))
+	cam.tag(&"test_clip")
+	cam.splice(-180.0, 6)
+	_player.rotate_y(0.8)                                # he pans while filming
+	await seconds(1.0)
+	_action(&"camera_raise", false)
+	await _settle()
+	_action(&"playback", true)
+	await _settle()
+	_action(&"playback", false)
+	var clip := cam.clips[0] if not cam.clips.is_empty() else null
+	check(playback.is_open() and not cam.is_recording and _player.is_input_locked(),
+		"V stops the recording and opens it full screen; he cannot move meanwhile")
+	check(clip != null and clip.cues.size() == 1 and clip.has_tag(&"test_clip") and cam.find_clip(&"test_clip") == clip,
+		"the clip kept what its microphone heard and what the story tagged it with")
+	if clip:
+		var first := clip.poses[0]
+		var turned := clip.poses[clip.poses.size() - 1]
+		check(absf(first.basis.z.angle_to(turned.basis.z) - 0.8) < 0.15, "its path follows the pan", "%.2f rad" % first.basis.z.angle_to(turned.basis.z))
+		var spliced := int(clip.splices[0]["from"]) if not clip.splices.is_empty() else 0
+		check(spliced + 6 < clip.sample_count()
+			and is_equal_approx(clip.timecode_at(clip.times[spliced]), clip.times[spliced] - 180.0)
+			and is_equal_approx(clip.timecode_at(clip.times[spliced + 6]), clip.times[spliced + 6]),
+			"six spliced frames carry a timecode three minutes early; the next is true again")
+		var replay := playback.get_child(0).get_child(0) as Camera3D
+		check(replay.cull_mask & tape_bit != 0 and replay.cull_mask & eye_bit == 0, "playback films with the tape layer on")
+		check(replay.global_transform.origin.distance_to(first.origin) < 0.2, "it starts at the clip's first frame")
+		_action(&"ui_accept", true)
+		await _settle()
+		_action(&"ui_accept", false)
+		var paused_at := playback.t
+		await seconds(0.3)
+		check(not playback.playing and is_equal_approx(playback.t, paused_at), "space pauses it")
+		_action(&"ui_right", true)
+		await _settle()
+		_action(&"ui_right", false)
+		await _settle()
+		check(playback.t > paused_at, "right steps it on", "%.3f -> %.3f" % [paused_at, playback.t])
+		_action(&"zoom_in", true)
+		await _settle()
+		_action(&"zoom_in", false)
+		_action(&"interact", true)
+		await _settle()
+		_action(&"interact", false)
+		check(playback.zoom == 2 and clip.starred, "the wheel zooms in, E saves (stars) the clip")
+	_action(&"playback", true)
+	await _settle()
+	_action(&"playback", false)
+	await _settle()
+	check(not playback.is_open() and not _player.is_input_locked(), "V closes it, and he can move again")
+	var authored := CamcorderClip.new()
+	var played: Array[String] = []
+	authored.times = PackedFloat64Array([0.0, 1.0])
+	authored.poses = [Transform3D.IDENTITY, Transform3D.IDENTITY]
+	authored.fovs = PackedFloat32Array([60.0, 60.0])
+	authored.night = PackedByteArray([0, 0])
+	authored.label = "MAYA 307"
+	authored.on_play = func() -> void: played.append("on")
+	authored.on_stop = func() -> void: played.append("off")
+	cam.add_clip(authored)
+	check(cam.open_playback(authored) and played == ["on"], "a clip he never shot can be put on the card; it sets its scene as it plays")
+	playback.close()
+	check(played == ["on", "off"] and authored.title() == "MAYA 307", "and clears it when it stops")
+	await _settle()
+
 	section("Camcorder: not his yet")
 	_action(&"camera_raise", true)
 	await _settle()
@@ -1320,3 +1396,30 @@ func _action(action: StringName, pressed: bool) -> void:
 func _settle() -> void:
 	for i in 3:
 		await get_tree().process_frame
+
+
+# --- The objective checklist (owner, 5 Dec 2026) ---------------------------------------
+
+func _objective_list_tests() -> void:
+	section("Objectives: a checklist in the corner")
+	var list := (get_node("/root/UI/HUD") as Node).get(&"objectives") as ObjectiveList
+	if not check(list != null, "the HUD has an objective checklist"):
+		return
+	GameState.set_objective("")
+	for row in list.get_children():
+		row.free()
+	list.current = ""
+	GameState.set_objective("Check one")
+	check(list.rows() == [["Check one", false]], "a new objective shows with an empty box", str(list.rows()))
+	GameState.set_objective("Check two")
+	check(list.rows() == [["Check one", true], ["Check two", false]], "the next ticks the one before", str(list.rows()))
+	GameState.set_objective("")
+	check(list.rows() == [["Check one", true], ["Check two", true]], "an empty objective ticks the current one", str(list.rows()))
+	GameState.set_objective("Check three")
+	GameState.set_objective("Check four")
+	check(list.rows().size() == 3 and list.rows()[2] == ["Check four", false], "at most three rows, the current last",
+		str(list.rows()))
+	var box := list.get_global_rect()
+	check(box.position.y >= 100.0 and box.end.x > get_viewport().get_visible_rect().size.x - 80.0,
+		"top right, below the viewfinder's read-outs", str(box))
+	GameState.set_objective("")

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/kit/metal_paint_worn.tres" id="1_paint"]
+
+[sub_resource type="BoxMesh" id="Box_inverter"]
+size = Vector3(0.32, 0.24, 0.2)
+
+[sub_resource type="BoxMesh" id="Box_battery"]
+size = Vector3(0.36, 0.22, 0.18)
+
+[sub_resource type="SphereMesh" id="Sphere_led"]
+radius = 0.006
+height = 0.012
+
+[sub_resource type="StandardMaterial3D" id="Mat_led"]
+shading_mode = 0
+albedo_color = Color(0.25, 1, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_battery"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.7
+
+[node name="Inverter" type="Node3D"]
+metadata/_doc = "[PLACEHOLDER] A home inverter and its battery under 307's TV table (docs/investigation/01 B6): the sceptic's answer for a TV that runs with the power out, its green light on after years. Visual only (it stands under the table, out of the way). Feet at the origin, front +Z."
+
+[node name="Inverter_Detail" type="MeshInstance3D" parent="." groups=["visual_only"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("Box_inverter")
+surface_material_override/0 = ExtResource("1_paint")
+
+[node name="Battery_Detail" type="MeshInstance3D" parent="." groups=["visual_only"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 0.11, -0.01)
+mesh = SubResource("Box_battery")
+surface_material_override/0 = SubResource("Mat_battery")
+
+[node name="Led_Detail" type="MeshInstance3D" parent="." groups=["visual_only"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.19, 0.103)
+mesh = SubResource("Sphere_led")
+surface_material_override/0 = SubResource("Mat_led")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0.19, 0.13)
+light_color = Color(0.3, 1, 0.4, 1)
+light_energy = 0.15
+omni_range = 0.6

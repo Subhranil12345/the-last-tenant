@@ -28,5 +28,11 @@ static func key_label(action: StringName) -> String:
 			var keycode := DisplayServer.keyboard_get_keycode_from_physical(key_event.physical_keycode)
 			return OS.get_keycode_string(keycode)
 		if event is InputEventMouseButton:
-			return "Mouse %d" % (event as InputEventMouseButton).button_index
+			var index := (event as InputEventMouseButton).button_index
+			match index:
+				MOUSE_BUTTON_LEFT: return "Left mouse"
+				MOUSE_BUTTON_RIGHT: return "Right mouse"
+				MOUSE_BUTTON_WHEEL_UP: return "Wheel up"
+				MOUSE_BUTTON_WHEEL_DOWN: return "Wheel down"
+			return "Mouse %d" % index
 	return String(action)

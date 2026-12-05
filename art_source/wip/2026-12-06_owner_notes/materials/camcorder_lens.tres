@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" load_steps=1 format=3]
+
+[resource]
+resource_name = "camcorder_lens"
+albedo_color = Color(0.02, 0.025, 0.045, 1)
+metallic = 0.15
+metallic_specular = 0.9
+roughness = 0.03
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.05
+uv1_triplanar = true
+uv1_scale = Vector3(60.0, 60.0, 60.0)
+metadata/_doc = "The investigator's camcorder (tools/blender/build_camcorder.py, owner 5 Dec 2026). Coated lens glass: near black, a blue sheen."

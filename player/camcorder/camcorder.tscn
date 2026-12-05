@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://player/camcorder/camcorder.gd" id="1_camcorder"]
 [ext_resource type="Script" path="res://player/camcorder/viewfinder.gd" id="2_viewfinder"]
 [ext_resource type="PackedScene" path="res://assets/models/camcorder/Camcorder_Handheld.glb" id="3_model"]
+[ext_resource type="Script" path="res://player/camcorder/playback.gd" id="4_playback"]
 
 [node name="Camcorder" type="Node3D"]
 script = ExtResource("1_camcorder")
@@ -22,3 +23,8 @@ near = 0.05
 layer = 5
 visible = false
 script = ExtResource("2_viewfinder")
+
+[node name="Playback" type="CanvasLayer" parent="."]
+layer = 8
+visible = false
+script = ExtResource("4_playback")

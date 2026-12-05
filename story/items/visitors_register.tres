@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/notebook_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"visitors_register"
+display_name = "Visitors' register"
+description = "The watchman's register: date, name, flat, in, out. Crowded pages at the front; then a line a month, then a line a season.
+The last line written by a resident: \"307 — [the name has run in the damp] — in 21:10\". Nothing after it.
+[DRAFT text]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.2
+inspect_rotation_degrees = Vector3(78, 0, 0)

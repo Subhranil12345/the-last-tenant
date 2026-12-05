@@ -47,15 +47,14 @@ CATEGORIES = [
                          ("building", godot_scene("building_test"), 600),
                          ("street (Scene 0)", godot_scene("street_test"), 600)]),
     ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
-                             ("phone + prologue (Scene 0)", godot_scene("prologue_test"), 600),
+                             ("phone + arrival (Scene 0)", godot_scene("prologue_test"), 600),
                              ("voices: every spoken line recorded",
                               [sys.executable, str(ROOT / "tools/audio/gen_voices.py"), "--check"], 120),
                              ("sound effects: made on a paid plan, picked take in the game",
                               [sys.executable, str(ROOT / "tools/audio/gen_sfx.py"), "--check"], 120)]),
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
                           ("building playthrough", godot_scene("building_playthrough_test"), 600),
-                          ("chase: dying and the checkpoint", godot_scene("chase_test"), 600),
-                          ("103 circular: read early or not", godot_scene("circular_test"), 600)]),
+                          ("the Occupant's hunt: dying and the restart", godot_scene("chase_test"), 600)]),
 ]
 
 LINE = re.compile(r"^  (ok|FAIL|SKIP)  (.*)$")

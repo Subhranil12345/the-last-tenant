@@ -156,6 +156,87 @@
 			"variants": 3,
 			"pick": 1,
 			"use": "a flickering tube light's buzz, louder as it struggles (props/lights/powered_light.gd buzz). Owner, 5 Dec 2026 (night): 'some flickering randomly'"
+		},
+		"knocks_three": {
+			"prompt": "Three slow, heavy knocks on an old wooden apartment door, knuckles, evenly spaced, about one second apart, in a quiet concrete stairwell, close up, no music, no voices",
+			"duration": 4.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation: the three knocks (the tip, the lobby, the stairs, 303, 307, the end). Owner approved the story 5 Dec 2026"
+		},
+		"knock_single": {
+			"prompt": "One single slow heavy knock on an old wooden apartment door, knuckles, in a quiet room, close up, no music, no voices",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, the end: the fourth knock"
+		},
+		"tv_through_wall": {
+			"prompt": "An old television playing in another apartment, heard muffled through a wall: indistinct dialogue and a faint laugh track, low and dull, no music",
+			"duration": 8.0,
+			"loop": false,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 2: a TV inside 103, which has none"
+		},
+		"humming_old_woman": {
+			"prompt": "An old woman softly humming a slow simple tune to herself in the next room, faint and a little distant, no words, no music instruments",
+			"duration": 7.0,
+			"loop": false,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 5: 103, heard only on his recording"
+		},
+		"generator_crank": {
+			"prompt": "An old diesel generator's starter motor cranking, the engine coughing and failing to start, then silence, in a concrete basement room",
+			"duration": 3.0,
+			"loop": false,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 10: no fuel"
+		},
+		"generator_start": {
+			"prompt": "An old diesel generator cranking, coughing, catching and roaring into a steady running rumble, in a concrete basement room",
+			"duration": 4.0,
+			"loop": false,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 10: it starts"
+		},
+		"generator_run_loop": {
+			"prompt": "A diesel generator running steadily, a deep mechanical rumble and engine knock, in a concrete basement room, constant, no music",
+			"duration": 8.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 10: it runs"
+		},
+		"camcorder_chirp": {
+			"prompt": "A small electronic camcorder powering on, a short double beep and a tiny lens motor whirr, close up, no music",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 10: Maya's camcorder wakes on its charger"
+		},
+		"valve_turn": {
+			"prompt": "A small rusty metal fuel valve handle being turned by hand, a short metallic squeak and clunk, close up, no music",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 2,
+			"pick": 1,
+			"use": "The Investigation, Scene 10: the generator's fuel valve"
 		}
 	}
 }

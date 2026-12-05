@@ -8,7 +8,8 @@ script = ExtResource("1_item")
 id = &"job_sheet_flat_203"
 display_name = "Job sheet"
 description = "A repair job sheet on a clipboard, left in flat 203 with the work half done. The ink has run.
-[What the job was, who it was for and the date: TBD]"
+\"Joint checked. DRY. Water on floor again next morning. Source not found.\"
+[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(78, 0, 0)

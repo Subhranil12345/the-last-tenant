@@ -76,3 +76,19 @@ const CHASE_SURVIVED := &"chase_survived"
 ## corridor tubes, the basement hall and its sockets have power again. Until
 ## then the camcorder's battery never runs below its floor.
 const GENERATOR_RUNNING := &"generator_running"
+## Maya on the stairs, going down after the 307 footage (Scene 6): the watchman's
+## drawer downstairs stands open from now on.
+const MAYA_APPARITION_SEEN := &"maya_apparition_seen"
+## He has watched his 307 clip (Scene 4): 303 and 305 open.
+const FOOTAGE_REVIEWED_307 := &"footage_reviewed_307"
+## He took the building's keys from the drawer (Scene 7): the basement and
+## generator-room doors open.
+const BASEMENT_KEYS_TAKEN := &"basement_keys_taken"
+## The Occupant searched the hiding places and went (Scene 9).
+const OCCUPANT_HUNT_SURVIVED := &"occupant_hunt_survived"
+## He has seen Maya's last recording (Scene 10).
+const MAYA_FINAL_RECORDING_HEARD := &"maya_final_recording_heard"
+## GET OUT (Scene 11).
+const ESCAPE_STARTED := &"escape_started"
+## The end of Part I (Scene 12).
+const TRAPPED_IN_307 := &"trapped_in_307"

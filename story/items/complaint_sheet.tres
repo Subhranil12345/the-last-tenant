@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/job_sheet_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"complaint_sheet"
+display_name = "Complaint sheet"
+description = "A society complaint sheet, two entries in the same hand.
+\"Flat 307: people heard and seen inside vacant flats.\" — \"Inspected. Nobody found.\"
+\"Flat 307: again.\" — \"Inspected. Nobody found.\"
+[DRAFT text]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.0
+inspect_rotation_degrees = Vector3(78, 0, 0)

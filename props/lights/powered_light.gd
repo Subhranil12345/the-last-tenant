@@ -34,6 +34,11 @@ enum FlickerStyle {
 ## Story: once this flag is set the lamp burns, whatever the power does (307's
 ## bedroom lamp, lit again after the gate slams). Empty: never.
 @export var lit_flag: StringName = &""
+## The basement generator feeds it (The Investigation, Scene 10: the stair
+## and corridor tubes, the basement hall; never a flat's lamp): once it runs
+## (StoryFlags.GENERATOR_RUNNING) a mains lamp that is not dead burns again,
+## and a battery lamp, its job done, goes dark.
+@export var on_generator: bool = true
 ## Story: once this flag is set the lamp burns red, flickering, power or no
 ## power (owner, 3 Dec 2026: "suddenly the lights turn red in the building";
 ## 4 Dec 2026: only the battery emergency lamps, even dead ones, never the
@@ -117,6 +122,8 @@ func should_be_lit() -> bool:
 		return true
 	if dead:
 		return false
+	if on_generator and GameState.has_flag(StoryFlags.GENERATOR_RUNNING):
+		return not battery
 	return GameState.has_flag(power_out_flag) == battery
 
 
@@ -267,7 +274,7 @@ func go_normal() -> void:
 
 
 func _on_flag_changed(flag: StringName, value: bool) -> void:
-	if flag == power_out_flag or (flag == lit_flag and not lit_flag.is_empty()):
+	if flag == power_out_flag or flag == StoryFlags.GENERATOR_RUNNING or (flag == lit_flag and not lit_flag.is_empty()):
 		set_powered(should_be_lit())
 	elif flag == red_flag and value and not is_red:
 		if red_delay > 0.0:

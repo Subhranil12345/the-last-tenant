@@ -1,5 +1,8 @@
 # Screenplay Draft 1.0: review against the approved pack
 
+**Decided, 5 Dec 2026:** the owner chose option 1, the merge ("yes i like your
+recommendation"). 02 is now version 2, with every taken idea marked **v2**.
+
 The owner pasted "Complete Screenplay — Draft 1.0" (07) on 5 Dec 2026, after
 the pack (01–06) was approved. The draft calls itself "for owner review, not
 final canon" and "not permission to implement". So this is a review, and

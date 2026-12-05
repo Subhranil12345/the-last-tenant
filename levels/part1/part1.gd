@@ -1,15 +1,17 @@
 extends Node3D
-## Part I (greybox): the opening street (Scene 0) and Maya's building
-## (Scenes 1-12) as ONE seamless space. Chapter director: generic beats are
-## StoryTriggers / props inside the sub-scenes; the prologue (stroll, Puja's
-## message) is the Prologue node; reactions to story progress live here.
+## Part I, The Investigation (story bible v1.0; screenplay
+## docs/investigation/02 v2, owner approved 5 Dec 2026): the street (Scene 0)
+## and Shanti Niwas (Scenes 1-12) as ONE seamless space. Chapter director:
+## generic beats are StoryTriggers and props inside the sub-scenes
+## (Building/Investigation, Building/Triggers); each scene's beats are a node
+## here (levels/part1/investigation/*.gd); this starts the arrival and keeps
+## what belongs to the whole night.
 ##
-## Implemented: Scene 0 (street, stroll, message), Scenes 1-3 (arrival ->
-## necklace). Next: Scenes 4-12 once the open story decisions are made.
+## The Puja story this replaced is tagged part1-puja-story in Git.
 
 @onready var player: Player = $Player
 @onready var power_cut_audio: AudioStreamPlayer = $PowerCutAudio
-@onready var prologue: Prologue = $Prologue
+@onready var arrival: Arrival = $Arrival
 @onready var _player_start: Marker3D = $Street/PlayerStart
 
 
@@ -17,15 +19,14 @@ func _ready() -> void:
 	GameState.reset()
 	GameState.flag_changed.connect(_on_flag_changed)
 	player.global_transform = _player_start.global_transform
-	if prologue.autostart:
-		prologue.start()
+	# His body is seen by 307's TV only, never by his eyes or his camera.
+	($Player/Body as StandInMan).seen_by(CameraLayers.bit(CameraLayers.BODY))
+	if arrival.autostart:
+		arrival.start()
 
 
 func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if not value:
 		return
-	if flag == StoryFlags.POWER_OUT:
-		if power_cut_audio.stream:
-			power_cut_audio.play()
-	elif flag == StoryFlags.HAS_NECKLACE:
-		GameState.set_objective("Find a way to restore the power")
+	if flag == StoryFlags.POWER_OUT and power_cut_audio.stream:
+		power_cut_audio.play()

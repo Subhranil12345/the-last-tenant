@@ -16,6 +16,13 @@ extends Node3D
 ##             the speed of a small zoom motor. Mouse look slows with it.
 ##   night     [night_mode] while raised: green-grey mono, the gain up, and an
 ##             infrared lamp that lights a few metres ahead.
+##   playback  [playback]: the clips on its card (playback.gd). It stops a
+##             recording and lowers the camera first.
+##
+## A clip (CamcorderClip) keeps the camera's path at 12 samples a second and
+## what its microphone heard: the story calls hear() for its sounds, tag()
+## to mark what a clip holds, splice() for a stretch whose timecode is wrong
+## (Type C), and add_clip() for clips he never shot.
 ##
 ## In his hand (lowered) the model shows; recording, its flip screen shows
 ## the lens live (a small SubViewport at `lcd_rate` frames a second) and its
@@ -32,6 +39,8 @@ extends Node3D
 signal raised_changed(raised: bool)
 signal recording_changed(recording: bool)
 signal night_mode_changed(on: bool)
+## A clip went onto the card.
+signal clip_saved(clip: CamcorderClip)
 
 ## Whether he has it. Taking it away stops a recording and lowers it.
 @export var available: bool = false:
@@ -91,21 +100,25 @@ var clock: float = 0.0
 var card_used: float = 0.0
 ## Pictures the flip screen has drawn (it draws at lcd_rate while live).
 var lcd_frames: int = 0
-## The clips recorded, in order: {"number": int, "start_clock": float,
-## "length": float}.
-var clips: Array[Dictionary] = []
+## The clips on the card, in order.
+var clips: Array[CamcorderClip] = []
+## The clip being recorded (null when not recording).
+var recording_clip: CamcorderClip
 
 var _player: Player
 var _camera: Camera3D
 var _eye_fov: float = 72.0
 var _base_mask: int = 0
-var _clip_started: float = 0.0
+var _sample_wait: float = 0.0
+var _viewfinder_forced: bool = false
 var _ir: SpotLight3D
 var _lcd_wait: float = 0.0
 var _lcd_material := ShaderMaterial.new()
 var _rec_material := StandardMaterial3D.new()
 
 @onready var _viewfinder: Viewfinder = $Viewfinder
+## The card's clips, full screen.
+@onready var playback: Playback = $Playback
 @onready var _model: Node3D = $Model
 @onready var _lcd: SubViewport = $LcdViewport
 @onready var _lcd_camera: Camera3D = $LcdViewport/LcdCamera
@@ -151,7 +164,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not available:
+	if not available or playback.is_open():
 		return
 	# Letting go always lowers it, even if control was taken meanwhile.
 	if hold_to_raise and event.is_action_released(&"camera_raise"):
@@ -159,7 +172,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _player.is_input_locked():
 		return
-	if event.is_action_pressed(&"camera_raise"):
+	if event.is_action_pressed(&"playback"):
+		open_playback()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"camera_raise"):
 		if is_raised and not hold_to_raise:
 			lower()
 		else:
@@ -189,6 +205,10 @@ func _process(delta: float) -> void:
 		_drain(delta)
 	if is_recording:
 		card_used += delta
+		_sample_wait -= delta
+		if _sample_wait <= 0.0:
+			_sample_wait += 1.0 / 12.0
+			_sample()
 		if card_used >= card_minutes * 60.0:
 			stop_recording()
 	if is_raised and _player.is_sprinting:
@@ -197,6 +217,8 @@ func _process(delta: float) -> void:
 	if is_raised:
 		_camera.fov = fov_at(zoom)
 		_player.look_scale = _camera.fov / _eye_fov
+		_viewfinder.show_state(self)
+	elif _viewfinder_forced:
 		_viewfinder.show_state(self)
 	elif is_lcd_live():
 		_lcd_wait -= delta
@@ -234,6 +256,13 @@ func raise() -> void:
 	raised_changed.emit(true)
 
 
+## Shows the viewfinder's read-outs over whatever camera is drawing (the
+## last shot: the camcorder left recording on the floor of 307).
+func show_viewfinder(on: bool) -> void:
+	_viewfinder_forced = on
+	_viewfinder.set_active(on, self)
+
+
 ## Takes it from his eye. A recording runs on.
 func lower() -> void:
 	if not is_raised:
@@ -260,7 +289,11 @@ func start_recording() -> void:
 	if is_recording or not available or battery <= 0.0 or card_used >= card_minutes * 60.0:
 		return
 	is_recording = true
-	_clip_started = clock
+	recording_clip = CamcorderClip.new()
+	recording_clip.number = clips.size() + 1
+	recording_clip.start_clock = clock
+	_sample_wait = 1.0 / 12.0
+	_sample()
 	_show_hand()
 	recording_changed.emit(true)
 
@@ -270,9 +303,73 @@ func stop_recording() -> void:
 	if not is_recording:
 		return
 	is_recording = false
-	clips.append({"number": clips.size() + 1, "start_clock": _clip_started, "length": clock - _clip_started})
+	_sample()
+	var clip := recording_clip
+	recording_clip = null
+	clip.number = clips.size() + 1
+	clip.length = clock - clip.start_clock
+	clips.append(clip)
 	_show_hand()
 	recording_changed.emit(false)
+	clip_saved.emit(clip)
+
+
+## Its microphone hears `stream` at `position` (only while recording).
+## `tape_only` sounds are not played here: the caller plays the live ones.
+func hear(stream: AudioStream, position: Vector3, volume_db: float = 0.0) -> void:
+	if is_recording and stream:
+		recording_clip.cues.append({"t": clock, "stream": stream, "position": position, "volume_db": volume_db})
+
+
+## Marks what the clip being recorded holds.
+func tag(what: StringName) -> void:
+	if is_recording and not recording_clip.tags.has(what):
+		recording_clip.tags.append(what)
+
+
+## The next `samples` of the clip being recorded carry a timecode `offset`
+## seconds off (Type C: frames from another time).
+func splice(offset: float, samples: int) -> void:
+	if is_recording:
+		recording_clip.splices.append({"from": recording_clip.sample_count(), "count": samples, "offset": offset})
+
+
+## Puts a clip he never shot onto the card.
+func add_clip(clip: CamcorderClip) -> void:
+	clip.number = clips.size() + 1
+	clips.append(clip)
+	clip_saved.emit(clip)
+
+
+## The newest clip with `what` in its tags, or null.
+func find_clip(what: StringName) -> CamcorderClip:
+	for i in range(clips.size() - 1, -1, -1):
+		if clips[i].has_tag(what):
+			return clips[i]
+	return null
+
+
+## Opens playback (on `which`, or the newest clip). False with an empty card.
+func open_playback(which: CamcorderClip = null) -> bool:
+	if not available or clips.is_empty() and not is_recording:
+		return false
+	stop_recording()
+	lower()
+	return playback.open(self, _player, _base_mask, which)
+
+
+## Where the camera is filming from: his eye when raised, his hand when not.
+func lens_transform() -> Transform3D:
+	if is_raised:
+		return _camera.global_transform
+	return _camera.global_transform * Transform3D(Basis.IDENTITY, Vector3(0.17, -0.2, -0.3))
+
+
+func _sample() -> void:
+	recording_clip.times.append(clock)
+	recording_clip.poses.append(lens_transform())
+	recording_clip.fovs.append(_camera.fov if is_raised else fov_at(zoom))
+	recording_clip.night.append(1 if is_night else 0)
 
 
 ## One wheel step toward tele (+1) or wide (-1).

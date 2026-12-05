@@ -42,6 +42,11 @@ const SCREEN_LAYER := 1 << 19
 ## room, looking back at the TV and whoever stands in front of it.
 @export var feed_offset: Vector3 = Vector3(0.6, 2.0, 3.0)
 @export var feed_look_at: Vector3 = Vector3(0.0, 0.6, 0.0)
+## Now and then, by itself, the snow clears onto the room. Off when the story
+## decides when it shows (The Investigation, Scene 3: show_feed()).
+@export var glimpses: bool = true
+## He can switch it on and off.
+@export var switchable: bool = true
 
 var is_on: bool = false
 
@@ -83,6 +88,7 @@ func _ready() -> void:
 	_feed_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_glimpse_timer = randf_range(glimpse_every.x, glimpse_every.y)
 	_interactable.interacted.connect(_on_interacted)
+	_interactable.enabled = switchable
 	set_on(start_on, false)
 	_power = 1.0 if start_on else 0.0
 
@@ -153,6 +159,21 @@ func is_glimpsing() -> bool:
 	return _glimpsing
 
 
+## The snow clears onto the room for `seconds` (it must be on).
+func show_feed(seconds: float) -> void:
+	if not is_on:
+		return
+	_glimpsing = true
+	_crackle = maxf(_crackle, 0.6)
+	_feed_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_glimpse_timer = seconds
+
+
+## The camera the feed is filmed with (to point it somewhere else).
+func feed_camera() -> Camera3D:
+	return _feed_camera
+
+
 func _on_interacted(_by: Node3D) -> void:
 	set_on(not is_on)
 	if not is_on and turns_itself_back_on:
@@ -170,11 +191,12 @@ func _restart_after_delay() -> void:
 
 
 func _update_glimpse(delta: float) -> void:
-	_glimpse_timer -= delta
+	if glimpses or _glimpsing:
+		_glimpse_timer -= delta
 	if _glimpse_timer <= 0.0:
 		if _glimpsing:
 			_end_glimpse()
-		else:
+		elif glimpses:
 			var viewer := get_viewport().get_camera_3d()
 			if viewer and viewer.global_position.distance_to(global_position) <= glimpse_range:
 				_glimpsing = true
