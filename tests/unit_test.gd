@@ -1366,18 +1366,127 @@ func _camcorder_tests() -> void:
 	await _settle()
 	_action(&"night_mode", false)
 	check(cam.is_night and ir.visible, "N turns night mode and the infrared lamp on")
-	check(ir.spot_range <= 5.0 and ir.shadow_enabled and ir.spot_attenuation >= 2.0,
-		"the infrared lamp throws 5 m, falling off steeply, and casts shadows (owner, 11 Dec 2026: go forward to see what's in the dark)",
+	check(ir.spot_range >= 4.0 and ir.spot_range <= 4.5 and ir.shadow_enabled and ir.spot_attenuation >= 2.0,
+		"the infrared lamp throws 4 to 4.5 m (owner, 11 Dec 2026: at most 5 m, go forward to see what's in the dark; room redesign, 12 Dec 2026: from a doorway, half a room), falling off steeply, and casts shadows",
 		"range %.1f attenuation %.1f shadows %s" % [ir.spot_range, ir.spot_attenuation, ir.shadow_enabled])
-	var vf_code := (load("res://player/camcorder/viewfinder.gdshader") as Shader).code
-	var floor_at := vf_code.find("uniform float night_floor = ")
-	check(floor_at >= 0 and vf_code.substr(floor_at + 28, 6).to_float() > 0.0 and vf_code.contains("max(luma - night_floor, 0.0) * night_gain"),
-		"night mode cuts the dim before its gain: past the lamp's throw stays black")
+	# spot_angle_attenuation, measured in this engine: under 1 a flat pool
+	# with a hard edge; over 1 a fade from the middle out.
+	check(ir.spot_angle >= 26.0 and ir.spot_angle <= 28.0 and ir.spot_angle_attenuation > 1.0
+		and ir.spot_angle_attenuation <= 2.0,
+		"its cone is 26 to 28 degrees off its axis (he sweeps a room) and fades to a soft dark rim, not a hard circle",
+		"angle %.1f rim %.2f" % [ir.spot_angle, ir.spot_angle_attenuation])
+	var mount := ir.position
+	var crossing := Vector3(0.0, 0.0, -cam.ir_converge)
+	var axis := -ir.transform.basis.z.normalized()
+	var miss := ((crossing - mount) - axis * (crossing - mount).dot(axis)).length()
+	check(mount.x >= 0.05 and mount.y <= -0.05 and mount.z < 0.0 and mount.length() >= 0.1 and miss < 0.01,
+		"the lamp sits on the camcorder's front, right of and below his eye, aimed where the lens looks: what it lights throws shadows he can see",
+		"at %s, misses the view's axis by %.3f m" % [mount, miss])
+	var floors := {}
+	var gained := true
+	for file: String in ["viewfinder", "playback", "lcd_screen"]:
+		var code := (load("res://player/camcorder/%s.gdshader" % file) as Shader).code
+		var at := code.find("uniform float night_floor = ")
+		floors[file] = code.substr(at + 28, 6).to_float() if at >= 0 else -1.0
+		gained = gained and code.contains("max(luma - night_floor, 0.0) * night_gain")
+	check(gained and floors["viewfinder"] >= 0.03 and floors["viewfinder"] <= 0.06,
+		"night mode cuts the dim before its gain: past the lamp's throw stays black", "%s" % [floors])
+	check(floors["playback"] >= 0.0 and floors["playback"] <= 0.02 and floors["lcd_screen"] == floors["playback"]
+		and floors["playback"] < floors["viewfinder"],
+		"the tape (playback, and the flip screen that shows what it records) keeps a lower floor: it sees a little more than he did",
+		"%s" % [floors])
 	_action(&"camera_raise", false)
 	await _settle()
 	check(not ir.visible and is_equal_approx(_player.look_scale, 1.0) and is_equal_approx(view.fov, eye_fov)
 		and raised_events.back() == false, "lowered: no infrared, his normal view and look",
 		"ir %s look %.3f fov %.1f events %s" % [ir.visible, _player.look_scale, view.fov, raised_events])
+
+	section("Camcorder: autofocus (room redesign, 12 Dec 2026)")
+	cam.lower()
+	cam.set_night_mode(false)
+	cam.zoom = 0.0
+	cam.zoom_target = 0.0
+	var vf := cam.get_node("Viewfinder") as Viewfinder
+	var view_at := view.global_transform
+	var ahead := -view_at.basis.z
+	var photo := STANDING_PHOTO.instantiate() as Node3D
+	_level.add_child(photo)
+	photo.global_position = view_at.origin + ahead * 1.6
+	await _settle()
+	photo.global_position += view_at.origin + ahead * 1.6 - Camcorder.visual_bounds(photo).get_center()
+	var clutter := MeshInstance3D.new()                # an ordinary thing, not a clue
+	clutter.mesh = BoxMesh.new()
+	clutter.mesh.size = Vector3(0.3, 0.3, 0.3)
+	_level.add_child(clutter)
+	clutter.global_position = view_at.origin + ahead * 1.2 + view_at.basis.x * 0.25
+	cam.raise()
+	await seconds(0.4)
+	check(cam.focus_target == photo and photo.is_in_group(Camcorder.FOCUS_GROUP),
+		"raised, the autofocus settles on a thing he can look at in the middle of the picture, 1.6 m off, not on the clutter beside it",
+		"focus %s" % [cam.focus_target])
+	await seconds(0.6)
+	var brackets := vf.focus_brackets()
+	var seen_at := view.unproject_position(Camcorder.visual_bounds(photo).get_center())
+	check(brackets.has_area() and brackets.grow(2.0).has_point(seen_at) and brackets.size.x < 600.0,
+		"its brackets close in round it", "%s round %s" % [brackets, seen_at])
+	photo.global_position += ahead * 2.0
+	await seconds(0.4)
+	check(cam.focus_target == null, "3.6 m off it is out of reach: the autofocus lets go",
+		"focus %s" % [cam.focus_target])
+	photo.global_position = view_at.origin + ahead * 1.2 + view_at.basis.x * 1.6
+	await seconds(0.4)
+	check(cam.focus_target == null, "near, but at the picture's edge: nothing", "focus %s" % [cam.focus_target])
+	photo.global_position += view_at.origin + ahead * 1.6 - Camcorder.visual_bounds(photo).get_center()
+	var screen := StaticBody3D.new()                    # a wall between
+	var screen_shape := CollisionShape3D.new()
+	screen_shape.shape = BoxShape3D.new()
+	(screen_shape.shape as BoxShape3D).size = Vector3(1.5, 1.5, 0.05)
+	screen.add_child(screen_shape)
+	_level.add_child(screen)
+	screen.global_transform = Transform3D(view_at.basis, view_at.origin + ahead * 0.9)
+	await seconds(0.4)
+	check(cam.focus_target == null, "behind a wall it is not seen, so not focused on", "focus %s" % [cam.focus_target])
+	screen.queue_free()
+	await seconds(0.4)
+	check(cam.focus_target == photo, "the wall gone, it is found again")
+	cam.lower()
+	check(cam.focus_target == null, "lowered, the autofocus lets go")
+	photo.queue_free()
+	clutter.queue_free()
+	await _settle()
+
+	section("Camcorder: night on tape (room redesign, 12 Dec 2026)")
+	cam.set_night_mode(true)
+	cam.raise()
+	cam.start_recording()
+	await seconds(0.6)
+	cam.lower()                                        # in his hand: night mode, no lamp
+	await seconds(0.5)
+	cam.stop_recording()
+	var night_clip := cam.clips[cam.clips.size() - 1]
+	var first_t := night_clip.times[0]
+	var last_t := night_clip.times[night_clip.sample_count() - 1]
+	check(night_clip.lamp_at(first_t) and night_clip.night_at(last_t) and not night_clip.lamp_at(last_t),
+		"the clip knows where his lamp was lit (night mode at his eye) and where it was not (night mode in his hand)",
+		"%s" % [night_clip.night])
+	cam.open_playback(night_clip)
+	var tape_lamp := cam.playback.get_node_or_null("TapeLamp") as SpotLight3D
+	cam.playback.step(-100)
+	await _settle()
+	var lamp_where := night_clip.pose_at(cam.playback.t) * cam.ir_lamp_mount()
+	check(tape_lamp != null and tape_lamp.visible and tape_lamp.global_position.distance_to(lamp_where.origin) < 0.01
+		and is_equal_approx(tape_lamp.spot_range, cam.ir_range) and tape_lamp.shadow_enabled,
+		"in playback a lamp like his stands where it was and lights the tape again",
+		"%s at %s, expected %s" % [tape_lamp.visible if tape_lamp else false, tape_lamp.global_position if tape_lamp else Vector3.ZERO, lamp_where.origin])
+	cam.playback.step(100)
+	await _settle()
+	check(tape_lamp != null and not tape_lamp.visible, "where it was not lit, the tape has no lamp")
+	cam.playback.step(-100)
+	await _settle()
+	cam.playback.close()
+	check(tape_lamp != null and not tape_lamp.visible, "and closing playback puts it out")
+	cam.set_night_mode(false)
+	await _settle()
 
 	section("Camcorder: F is night vision (owner, 5 Dec 2026)")
 	var torch := _player.flashlight

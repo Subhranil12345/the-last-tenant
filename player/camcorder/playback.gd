@@ -14,6 +14,10 @@ extends CanvasLayer
 ## It films the world again along the clip's recorded path (CamcorderClip)
 ## in a small SubViewport with the `tape` layer on, so what stood there only
 ## for the tape is there; grainy, with the clip's own timecode burnt in.
+## Where his infrared lamp was lit (CamcorderClip.lamp_at), a lamp like it
+## stands where it was and lights the world again; the tape's night floor is
+## lower than the viewfinder's, so the tape shows a little more of the dark
+## than he saw (playback.gdshader).
 ## What the microphone heard plays from the same direction relative to the
 ## camera. The world keeps going while he watches, and he cannot move.
 
@@ -49,6 +53,8 @@ var _bar: ColorRect
 var _bar_fill: ColorRect
 var _speakers: Array[AudioStreamPlayer3D] = []
 var _heard_until: float = 0.0
+## His infrared lamp, where it was while the clip was shot (lit only there).
+var _lamp: SpotLight3D
 
 
 func _ready() -> void:
@@ -118,6 +124,12 @@ func open(camcorder: Camcorder, player: Player, base_mask: int, which: Camcorder
 	_clips = camcorder.clips
 	if _clips.is_empty():
 		return false
+	if _lamp == null:
+		_lamp = camcorder.make_ir_lamp()
+		_lamp.name = "TapeLamp"
+		_lamp.visible = false
+		_lamp.top_level = true
+		add_child(_lamp)
 	_camera.cull_mask = CameraLayers.tape_mask(base_mask)
 	visible = true
 	_player.lock_input(LOCK)
@@ -133,6 +145,8 @@ func close() -> void:
 	visible = false
 	playing = false
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if _lamp:
+		_lamp.visible = false
 	for speaker in _speakers:
 		speaker.stop()
 	_player.unlock_input(LOCK)
@@ -250,6 +264,9 @@ func _hear(from: float, to: float) -> void:
 func _show() -> void:
 	_camera.global_transform = clip.pose_at(t)
 	_camera.fov = clip.fov_at(t)
+	_lamp.visible = clip.lamp_at(t)
+	if _lamp.visible:
+		_lamp.global_transform = _camera.global_transform * _camcorder.ir_lamp_mount()
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_material.set_shader_parameter(&"zoom", float(zoom))
 	_material.set_shader_parameter(&"night", 1.0 if clip.night_at(t) else 0.0)

@@ -11,6 +11,10 @@ extends CanvasLayer
 ##   bottom left   the timecode (the night's clock)
 ##   bottom right  card time left
 ##   right edge    the zoom bar, W at the bottom, T at the top
+##   autofocus     corner brackets that close in on a thing he can look at
+##                 or take, within reach and near the middle of the picture
+##                 (Camcorder.find_focus): how a clue stands out from the
+##                 clutter, with no icon and no glow
 ##
 ## It sits under the game's UI (layer 10), so captions and prompts stay on
 ## top. No VHS look: the bible keeps found footage to the camera's own screen.
@@ -39,6 +43,10 @@ var _low: bool = false
 var _tween: Tween
 var _static_tween: Tween
 var _static_token: int = 0
+## The autofocus brackets: where they are, where they go, how much they show.
+var _af_rect := Rect2()
+var _af_goal := Rect2()
+var _af_alpha: float = 0.0
 
 
 func _ready() -> void:
@@ -74,6 +82,7 @@ func set_active(on: bool, camcorder: Camcorder) -> void:
 	if _tween:
 		_tween.kill()
 	if on:
+		_af_alpha = 0.0
 		show_state(camcorder)
 		visible = true
 		_root.modulate.a = 0.0
@@ -137,10 +146,32 @@ func show_state(camcorder: Camcorder) -> void:
 	var left := maxf(camcorder.card_minutes * 60.0 - camcorder.card_used, 0.0)
 	_card.text = "REMAIN %d:%02d" % [floori(left / 3600.0), floori(left / 60.0) % 60]
 	_zoom = camcorder.zoom
+	_follow_focus(camcorder.focus_rect(), get_process_delta_time())
 	var material := _screen.material as ShaderMaterial
 	material.set_shader_parameter(&"night", 1.0 if camcorder.is_night else 0.0)
 	material.set_shader_parameter(&"seed", fposmod(camcorder.clock * 13.0, 97.0))
 	_frame.queue_redraw()
+
+
+## The autofocus: from the middle of the picture the brackets close in on
+## `goal` and settle (a short hunt); with nothing to focus on they fade.
+func _follow_focus(goal: Rect2, delta: float) -> void:
+	if goal.has_area():
+		goal = goal.grow(12.0)
+		if _af_alpha <= 0.01:
+			var mid := _root.size / 2.0
+			_af_rect = Rect2(mid - Vector2(110, 70), Vector2(220, 140))
+		_af_goal = goal
+		_af_alpha = move_toward(_af_alpha, 1.0, delta * 6.0)
+	else:
+		_af_alpha = move_toward(_af_alpha, 0.0, delta * 5.0)
+	var k := 1.0 - exp(-10.0 * delta)
+	_af_rect = Rect2(_af_rect.position.lerp(_af_goal.position, k), _af_rect.size.lerp(_af_goal.size, k))
+
+
+## Where the autofocus brackets are now (an empty Rect2 while they are faded out).
+func focus_brackets() -> Rect2:
+	return _af_rect if _af_alpha > 0.01 else Rect2()
 
 
 func _label(preset: Control.LayoutPreset, align: HorizontalAlignment, offset: Vector2) -> Label:
@@ -173,6 +204,16 @@ func _draw_frame() -> void:
 		var sy := 1.0 if c.y == 0.0 else -1.0
 		_frame.draw_line(at, at + Vector2(arm * sx, 0), tint, line)
 		_frame.draw_line(at, at + Vector2(0, arm * sy), tint, line)
+	# Autofocus: four small corners round what it has settled on.
+	if _af_alpha > 0.01:
+		var af_tint := Color(WHITE, 0.9 * _af_alpha)
+		var af_arm := clampf(minf(_af_rect.size.x, _af_rect.size.y) * 0.22, 10.0, 30.0)
+		for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+			var at := _af_rect.position + _af_rect.size * c
+			var sx := 1.0 if c.x == 0.0 else -1.0
+			var sy := 1.0 if c.y == 0.0 else -1.0
+			_frame.draw_line(at, at + Vector2(af_arm * sx, 0), af_tint, 2.0)
+			_frame.draw_line(at, at + Vector2(0, af_arm * sy), af_tint, 2.0)
 	var mid := area / 2.0
 	_frame.draw_line(mid - Vector2(14, 0), mid + Vector2(14, 0), Color(WHITE, 0.6), 2.0)
 	_frame.draw_line(mid - Vector2(0, 14), mid + Vector2(0, 14), Color(WHITE, 0.6), 2.0)

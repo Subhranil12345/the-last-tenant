@@ -9,7 +9,11 @@ uniform float night : hint_range(0.0, 1.0) = 0.0;
 uniform float night_gain = 7.0;
 // Night mode cuts what is darker than this before its gain: the far end of a
 // corridor that only the dim ambient lights stays black, and only what the
-// lamp throws on (5 m) shows (owner, 11 Dec 2026).
+// lamp throws on shows (owner, 11 Dec 2026). The room redesign (12 Dec 2026)
+// tried 0.04 and 0.05: the 3rd floor's grimy walls went black inside the
+// lamp's reach, so it stays 0.03, and the shorter throw (4.5 m) keeps past
+// the lamp black. The tape's floor is lower (playback.gdshader,
+// lcd_screen.gdshader): it sees a little more.
 uniform float night_floor = 0.03;
 uniform float grain = 0.025;
 uniform float vignette = 0.5;

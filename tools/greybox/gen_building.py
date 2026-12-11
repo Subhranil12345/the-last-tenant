@@ -1682,6 +1682,47 @@ FLAT_307_LAMP = (24.0, 3 * STOREY + CEIL, 5.2)
 tail.append("\n".join([f'[node name="Flat307Lamp" parent="." instance=ExtResource("{DOME}")]',
                        f"position = {v3(FLAT_307_LAMP[0], FLAT_307_LAMP[1] - TUBE_GAP, FLAT_307_LAMP[2])}", ""]))
 
+# --- Haze per room (room redesign, owner approved 12 Dec 2026) ------------------------
+# levels/part1/part1.tscn fills the building with one thin dark haze
+# (IndoorHaze, 0.012, under BuildingHaze and BasementHaze). These volumes add
+# to it, room by room, so each space has its own air: dust in the lobby's
+# emergency light, the stairwell thicker the higher he climbs, 103's settled
+# dust, 203's damp mist lying low over its wet floor, 303's shut-up air, 305
+# stuffy behind its blocked windows, the basement's cold ground mist. 307 takes
+# most of the haze away (a negative volume with IndoorHaze's own albedo, so
+# what is left is the same haze, thinner): the clearest air in the building,
+# which feels wrong (bible 7.3, "unnaturally quiet"). The corridors keep the
+# baseline. No glow of their own: like IndoorHaze they show only where a lamp,
+# or the camcorder's lamp, throws light. A low volume (`falloff` > 0) is
+# densest from its floor to its middle and thins above (FogMaterial
+# height_falloff is measured from the volume's centre). street_test checks the
+# table's rules: inside the fog-cleared boxes, never over the flooded room.
+HAZE_ALBEDO = (0.30, 0.31, 0.33)     # part1.tscn IndoorHaze: change both together
+WARM_GREY, COOL_GREEN, NEUTRAL, WARM, COLD = \
+    (0.33, 0.31, 0.28), (0.27, 0.31, 0.29), (0.31, 0.31, 0.31), (0.34, 0.31, 0.27), (0.27, 0.30, 0.35)
+ROOM_HAZE = [  # name, (x0, x1, y0, y1, z0, z1), extra density, albedo, height falloff, edge fade
+    ("Lobby", (0.0, 9.0, 0.0, CEIL, 0.2, SOUTH_FACADE), 0.004, HAZE_ALBEDO, 0.0, 0.1),
+    *[(f"Stairs{n}", (0.0, CORE_X1, n * STOREY, (n + 1) * STOREY, MID_Z1, LANDING_Z), round(0.010 * n / 3, 4),
+       HAZE_ALBEDO, 0.0, 0.1) for n in (1, 2, 3)],
+    ("Flat103", (*BAY_INSIDE[1], STOREY, STOREY + CEIL, 0.2, SOUTH_FACADE), 0.006, WARM_GREY, 0.0, 0.1),
+    ("Flat203", (*BAY_INSIDE[1], 2 * STOREY - 0.1, 2 * STOREY + 0.9, 0.2, SOUTH_FACADE), 0.020, COOL_GREEN, 3.0, 0.5),
+    ("Flat303", (*BAY_INSIDE[1], 3 * STOREY, 3 * STOREY + CEIL, 0.2, SOUTH_FACADE), 0.012, NEUTRAL, 0.0, 0.1),
+    ("Flat305", (*BAY_INSIDE[2], 3 * STOREY, 3 * STOREY + CEIL, 0.2, SOUTH_FACADE), 0.008, WARM, 0.0, 0.1),
+    ("Flat307", (*FLAT_307_X, 3 * STOREY, 3 * STOREY + CEIL, 0.2, SOUTH_FACADE), -0.008, HAZE_ALBEDO, 0.0, 0.1),
+    ("BasementHall", (CORE_X1, 21.0, -STOREY - 0.1, -STOREY + 0.9, -6.0, 2.0), 0.020, COLD, 2.5, 0.5),
+]
+tail.append('[node name="Haze" type="Node3D" parent="."]\n')
+for name, (x0, x1, y0, y1, z0, z1), density, albedo, falloff, fade in ROOM_HAZE:
+    sid = f"Haze_{name}"
+    subs.append("\n".join([
+        f'[sub_resource type="FogMaterial" id="{sid}"]', f"density = {density:g}",
+        "albedo = Color({:g}, {:g}, {:g}, 1)".format(*albedo),
+        *([f"height_falloff = {falloff:g}"] if falloff else []), f"edge_fade = {fade:g}", ""]))
+    tail.append("\n".join([
+        f'[node name="{name}" type="FogVolume" parent="Haze"]',
+        f"position = {v3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)}",
+        f"size = {v3(x1 - x0, y1 - y0, z1 - z0)}", f'material = SubResource("{sid}")', ""]))
+
 # --- Inside the optional flats ------------------------------------------------------
 # What stands in the rooms the player may walk into (owner, 2 Dec 2026;
 # docs/interior_expansion_plan.md, section 5). Per flat: its own furniture

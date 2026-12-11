@@ -660,10 +660,18 @@ func _test_sky_and_ambience() -> void:
 		% [rain.volume_db, ambience.rain_volume_db, rain_heavy.volume_db, ambience.rain_heavy_volume_db])
 	check(is_equal_approx(env.fog_density, weather.indoor_fog_density) and is_zero_approx(env.fog_height_density - weather.indoor_height_density),
 		"inside the building the fog thins out: corridors are not misty (distance fog %.3f)" % env.fog_density)
+	# Room redesign (owner approved 12 Dec 2026): indoors the volumetric fog's
+	# froxels are spread over the rooms' depth, not the street's.
+	check(is_equal_approx(env.volumetric_fog_length, weather.indoor_fog_length)
+		and weather.indoor_fog_length >= 24.0 and weather.indoor_fog_length <= 32.0,
+		"inside, the volumetric fog is worked out over %.0f m, not the street's %.0f: finer haze near the lens, same cost"
+		% [env.volumetric_fog_length, weather.outdoor_fog_length])
 	teleport(_player, Vector3(4.0, 0.02, 12.0), 0.0)                 # back out in the yard
 	await seconds(2.0)
 	check(not ambience.is_indoors and lowpass.cutoff_hz > 19000.0, "back outside it opens up again")
 	check(is_equal_approx(env.fog_density, weather.outdoor_fog_density), "back outside the fog closes in again (%.3f)" % env.fog_density)
+	check(is_equal_approx(env.volumetric_fog_length, weather.outdoor_fog_length) and weather.outdoor_fog_length >= 90.0,
+		"and its volumetric fog reaches %.0f m down the street again" % env.volumetric_fog_length)
 	_test_night_weather(env)
 
 
@@ -921,6 +929,43 @@ func _test_night_weather(env: Environment) -> void:
 		hazy = hazy and haze.size.is_equal_approx(clear.size)
 	check(exact, "the clearing volumes cancel the night fog exactly: its density, colour and glow")
 	check(hazy, "a thin, dark haze fills the building and the basement, no glow of its own: lit only where a lamp throws")
+	# Room redesign (owner approved 12 Dec 2026): each space its own air, added
+	# to that haze (gen_building.py ROOM_HAZE).
+	var base := (_level.get_node("BuildingHaze") as FogVolume).material as FogMaterial
+	var room_hazes := _level.get_node("Building/Haze").get_children()
+	var inside := true
+	var plain := true
+	var spaces: Array[String] = []
+	for node: Node in room_hazes:
+		var vol := node as FogVolume
+		var m := vol.material as FogMaterial if vol else null
+		if m == null:
+			plain = false
+			continue
+		var box := AABB(vol.global_position - vol.size / 2.0, vol.size)
+		inside = inside and clears.any(func(c: AABB) -> bool: return c.grow(0.001).encloses(box)) \
+			and not box.intersects(flooded.grow(-0.01))
+		plain = plain and m.emission.get_luminance() < 0.001 and m.albedo.get_luminance() < 0.4 and absf(m.density) <= 0.02
+		spaces.append(String(vol.name))
+	check(room_hazes.size() >= 10 and inside and plain,
+		"each space has its own haze (%s): inside the fog-cleared building, never over the flooded room, thin and dark with no glow" % ", ".join(spaces))
+	var haze := func(space: String) -> FogMaterial:
+		var vol := _level.get_node_or_null("Building/Haze/" + space) as FogVolume
+		return vol.material as FogMaterial if vol else FogMaterial.new()
+	var stairs: Array[float] = []
+	for space: String in ["Stairs1", "Stairs2", "Stairs3"]:
+		stairs.append((haze.call(space) as FogMaterial).density)
+	check(0.0 < stairs[0] and stairs[0] < stairs[1] and stairs[1] < stairs[2],
+		"the stairwell's air thickens floor by floor as he climbs (%s)" % [stairs])
+	var cut: FogMaterial = haze.call("Flat307")
+	var left := base.density + cut.density
+	check(cut.density < 0.0 and left > 0.0 and left <= base.density * 0.5 and cut.albedo.is_equal_approx(base.albedo),
+		"307 has the clearest air in the building (%.3f of %.3f left): the same haze, thinner, which feels wrong" % [left, base.density])
+	var low := true
+	for space: String in ["Flat203", "BasementHall"]:
+		var vol := _level.get_node("Building/Haze/" + space) as FogVolume
+		low = low and (vol.material as FogMaterial).height_falloff > 0.0 and vol.size.y <= 1.2
+	check(low, "203's damp mist and the basement's cold mist lie low: under a metre deep, thinning upward")
 	# The same day: "the lighting placements should be optimised such that the
 	# shadows are utilized to full extent". Indoors the ambient light is a
 	# third of the street's, so what no lamp reaches goes dark.

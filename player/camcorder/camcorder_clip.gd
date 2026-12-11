@@ -17,7 +17,10 @@ var number: int = 0
 ## The clock (seconds after midnight) when it began, and how long it ran.
 var start_clock: float = 0.0
 var length: float = 0.0
-## The samples: clock time, camera transform, field of view, night mode.
+## The samples: clock time, camera transform, field of view, night mode
+## (0 day, 1 night, 2 night with his infrared lamp lit: the camcorder at his
+## eye, where playback lights the tape with a lamp like it; an authored clip
+## that is shot in the dark brings its own light and says 1).
 var times := PackedFloat64Array()
 var poses: Array[Transform3D] = []
 var fovs := PackedFloat32Array()
@@ -69,7 +72,13 @@ func fov_at(t: float) -> float:
 
 func night_at(t: float) -> bool:
 	var i := index_at(t)
-	return i >= 0 and night[i] == 1
+	return i >= 0 and night[i] >= 1
+
+
+## Whether his infrared lamp was lit at `t` (night mode, at his eye).
+func lamp_at(t: float) -> bool:
+	var i := index_at(t)
+	return i >= 0 and night[i] == 2
 
 
 ## The time burnt into the picture at `t`: the clock, unless a splice says

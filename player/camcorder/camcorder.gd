@@ -46,6 +46,12 @@ signal night_mode_changed(on: bool)
 ## A clip went onto the card.
 signal clip_saved(clip: CamcorderClip)
 
+## What the autofocus may settle on: the things he can look at or take
+## (ExamineItem, PickupItem), never the clutter round them.
+const FOCUS_GROUP := &"camera_focus"
+## How often the autofocus looks for something (seconds).
+const FOCUS_INTERVAL := 0.1
+
 ## Whether he has it. Taking it away stops a recording and lowers it.
 @export var available: bool = false:
 	set(value):
@@ -85,12 +91,43 @@ signal clip_saved(clip: CamcorderClip)
 @export_group("Night mode")
 ## How far the infrared lamp throws (owner, 11 Dec 2026: "it can only be
 ## thrown at a max distance of lets say 5m so that the player has to go
-## forward to see what's in the dark"); it falls off steeply toward it and
-## casts shadows (it sits at his hand, off his eye, so they show).
-@export var ir_range: float = 5.0
-@export var ir_energy: float = 3.0
+## forward to see what's in the dark"; the room redesign, approved 12 Dec
+## 2026, takes it to 4.5 m: from a doorway he sees half a room). It falls off
+## steeply toward it and casts shadows.
+@export var ir_range: float = 4.5
+## Brighter than before the redesign (3.0): the cone is narrower and its rim
+## softer, and a corridor's walls must still show to about 3 m.
+@export var ir_energy: float = 3.5
+## The lamp's cone: degrees from its axis to its rim (SpotLight3D
+## spot_angle; 56 degrees edge to edge, was 64): less of the room in each
+## look, so he sweeps.
+@export var ir_cone: float = 28.0
+## How the light fades toward the cone's rim (SpotLight3D
+## spot_angle_attenuation). Measured in this engine (12 Dec 2026, a wall lit
+## at each value): under 1 the pool stays flat and stops at a hard circle;
+## over 1 it fades from the middle out (at 90% of the radius 1 keeps a fifth
+## of the middle's light, 2 a tenth). 1.2 softens the rim and still lights a
+## 1.2 m corridor's walls, which stand at the cone's edges (at 1.5 and 2 the
+## 3rd floor's grimy walls went black).
+@export var ir_rim: float = 1.2
+## Where the lamp sits while the camcorder is at his eye, from his eye: right
+## of and below the eyepiece. Off his eye, so what it lights throws shadows he
+## can see, and they move as he does. Only 4 cm ahead: further forward, the
+## first hand's breadth of its beam, where it lights the haze hardest, came
+## into the bottom of the picture as a bright blob.
+@export var ir_mount := Vector3(0.10, -0.09, -0.04)
+## Where its beam and the lens's view cross, ahead of the lens.
+@export var ir_converge: float = 3.0
 ## How much of it the indoor haze scatters back into the lens.
 @export var ir_fog_energy: float = 0.08
+
+@export_group("Autofocus")
+## How near a thing must be for the autofocus to settle on it (metres from
+## the lens to its middle; room redesign, approved 12 Dec 2026). It is how a
+## clue stands out from the clutter: no icon, no glow.
+@export var focus_range: float = 2.5
+## How near the middle of the picture: a share of half the picture's height.
+@export var focus_cone: float = 0.6
 
 @export_group("Flip screen")
 ## How often its picture updates while it is live (frames a second).
@@ -117,6 +154,8 @@ var clips: Array[CamcorderClip] = []
 var open_on: CamcorderClip
 ## The clip being recorded (null when not recording).
 var recording_clip: CamcorderClip
+## What the autofocus has settled on while raised, or null.
+var focus_target: Node3D
 
 var _player: Player
 var _camera: Camera3D
@@ -128,6 +167,7 @@ var _viewfinder_forced: bool = false
 var _night_view: bool = false
 var _ir: SpotLight3D
 var _lcd_wait: float = 0.0
+var _focus_wait: float = 0.0
 var _lcd_material := ShaderMaterial.new()
 var _rec_material := StandardMaterial3D.new()
 ## The hand's rest pose (camcorder.tscn), and what moves it: coming down from
@@ -170,15 +210,9 @@ func _ready() -> void:
 	_base_mask = _camera.cull_mask
 	# His eyes never see what is only for the lens or the tape, camera or not.
 	_camera.cull_mask = CameraLayers.eye_mask(_base_mask)
-	_ir = SpotLight3D.new()
+	_ir = make_ir_lamp()
 	_ir.name = "InfraredLamp"
-	_ir.light_color = Color(0.92, 0.95, 1.0)
-	_ir.light_energy = ir_energy
-	_ir.spot_range = ir_range
-	_ir.spot_angle = 32.0
-	_ir.spot_attenuation = 2.0
-	_ir.shadow_enabled = true
-	_ir.light_volumetric_fog_energy = ir_fog_energy
+	_ir.transform = ir_lamp_mount()
 	_ir.visible = false
 	add_child(_ir)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
@@ -264,6 +298,10 @@ func _process(delta: float) -> void:
 	if is_raised:
 		_camera.fov = fov_at(zoom)
 		_player.look_scale = _camera.fov / _eye_fov
+		_focus_wait -= delta
+		if _focus_wait <= 0.0:
+			_focus_wait = FOCUS_INTERVAL
+			focus_target = find_focus()
 		_viewfinder.show_state(self)
 	elif _viewfinder_forced:
 		_viewfinder.show_state(self)
@@ -344,6 +382,8 @@ func lower() -> void:
 	_camera.fov = _eye_fov
 	_player.look_scale = 1.0
 	_ir.visible = false
+	focus_target = null
+	_focus_wait = 0.0
 	_viewfinder.set_active(false, self)
 	_show_hand()
 	Events.camcorder_raised.emit(false)
@@ -444,7 +484,9 @@ func _sample() -> void:
 	recording_clip.times.append(clock)
 	recording_clip.poses.append(lens_transform())
 	recording_clip.fovs.append(_camera.fov if is_raised else fov_at(zoom))
-	recording_clip.night.append(1 if is_night else 0)
+	# 2: night mode with the lamp lit (at his eye), 1: night mode without it
+	# (in his hand), 0: day (CamcorderClip.night).
+	recording_clip.night.append((2 if _ir.visible else 1) if is_night else 0)
 
 
 ## One wheel step toward tele (+1) or wide (-1).
@@ -471,6 +513,95 @@ func charge(percent: float) -> void:
 func shut_down() -> void:
 	stop_recording()
 	lower()
+
+
+## What the autofocus settles on now: the thing in FOCUS_GROUP nearest the
+## middle of the picture, within `focus_range` and `focus_cone`, that the
+## lens can see (no wall or furniture in between). Null if none.
+func find_focus() -> Node3D:
+	var eye := _camera.global_position
+	var ahead := -_camera.global_basis.z
+	var limit := deg_to_rad(_camera.fov * 0.5 * focus_cone)
+	var best: Node3D = null
+	for node in get_tree().get_nodes_in_group(FOCUS_GROUP):
+		var item := node as Node3D
+		if item == null or not item.is_visible_in_tree():
+			continue
+		var at := visual_bounds(item).get_center()
+		var to := at - eye
+		if to.length() > focus_range or to.length() < 0.01:
+			continue
+		var angle := ahead.angle_to(to)
+		if angle < limit and _in_sight(eye, at, item):
+			best = item
+			limit = angle
+	return best
+
+
+## Where the focus target stands in the picture, in the viewfinder's
+## coordinates (the canvas, 1920 x 1080), or an empty Rect2.
+func focus_rect() -> Rect2:
+	if focus_target == null or not is_instance_valid(focus_target):
+		return Rect2()
+	var box := visual_bounds(focus_target)
+	var rect := Rect2()
+	var found := false
+	for i in 8:
+		var corner := box.get_endpoint(i)
+		if _camera.is_position_behind(corner):
+			continue
+		var at := _camera.unproject_position(corner)
+		rect = rect.expand(at) if found else Rect2(at, Vector2.ZERO)
+		found = true
+	return rect if found else Rect2()
+
+
+## The box round what `node` shows (its meshes), in the world.
+static func visual_bounds(node: Node3D) -> AABB:
+	var box := AABB()
+	var found := false
+	for child in node.find_children("*", "VisualInstance3D", true, false):
+		var mesh := child as VisualInstance3D
+		if not mesh.is_visible_in_tree():
+			continue
+		var world := mesh.global_transform * mesh.get_aabb()
+		box = box.merge(world) if found else world
+		found = true
+	return box if found else AABB(node.global_position, Vector3.ZERO)
+
+
+## Nothing solid between the lens and `at` but `item` itself.
+func _in_sight(from: Vector3, at: Vector3, item: Node3D) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, at, 1)      # the world layer
+	if _player:
+		query.exclude = [_player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	var collider := hit["collider"] as Node
+	return collider != null and (collider == item or item.is_ancestor_of(collider))
+
+
+## A lamp like his infrared one, unlit and unplaced (playback lights the
+## tape with one).
+func make_ir_lamp() -> SpotLight3D:
+	var lamp := SpotLight3D.new()
+	lamp.light_color = Color(0.92, 0.95, 1.0)
+	lamp.light_energy = ir_energy
+	lamp.spot_range = ir_range
+	lamp.spot_angle = ir_cone
+	lamp.spot_attenuation = 2.0
+	lamp.spot_angle_attenuation = ir_rim
+	lamp.shadow_enabled = true
+	lamp.light_volumetric_fog_energy = ir_fog_energy
+	return lamp
+
+
+## The lamp's place and aim relative to the lens's view at his eye: at
+## `ir_mount`, aimed where the view's axis is `ir_converge` ahead.
+func ir_lamp_mount() -> Transform3D:
+	var mount := Transform3D(Basis.IDENTITY, ir_mount)
+	return mount.looking_at(Vector3(0.0, 0.0, -ir_converge), Vector3.UP)
 
 
 ## The field of view at a zoom between 0 (wide) and 1 (tele), as a zoom lens

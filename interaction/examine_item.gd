@@ -23,6 +23,7 @@ var times_examined: int = 0
 
 func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
+	add_to_group(Camcorder.FOCUS_GROUP)       # the camcorder's autofocus settles on it
 
 
 func _on_interacted(by: Node3D) -> void:

@@ -343,6 +343,58 @@ height = 0.5100
 radial_segments = 6
 rings = 1
 
+[sub_resource type="FogMaterial" id="Haze_Lobby"]
+density = 0.004
+albedo = Color(0.3, 0.31, 0.33, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Stairs1"]
+density = 0.0033
+albedo = Color(0.3, 0.31, 0.33, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Stairs2"]
+density = 0.0067
+albedo = Color(0.3, 0.31, 0.33, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Stairs3"]
+density = 0.01
+albedo = Color(0.3, 0.31, 0.33, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Flat103"]
+density = 0.006
+albedo = Color(0.33, 0.31, 0.28, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Flat203"]
+density = 0.02
+albedo = Color(0.27, 0.31, 0.29, 1)
+height_falloff = 3
+edge_fade = 0.5
+
+[sub_resource type="FogMaterial" id="Haze_Flat303"]
+density = 0.012
+albedo = Color(0.31, 0.31, 0.31, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Flat305"]
+density = 0.008
+albedo = Color(0.34, 0.31, 0.27, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_Flat307"]
+density = -0.008
+albedo = Color(0.3, 0.31, 0.33, 1)
+edge_fade = 0.1
+
+[sub_resource type="FogMaterial" id="Haze_BasementHall"]
+density = 0.02
+albedo = Color(0.27, 0.3, 0.35, 1)
+height_falloff = 2.5
+edge_fade = 0.5
+
 [sub_resource type="BoxShape3D" id="Shape_Trigger_LobbyHello"]
 size = Vector3(6, 2.4, 2.5)
 
@@ -6522,6 +6574,58 @@ red_delay = 0.6
 
 [node name="Flat307Lamp" parent="." instance=ExtResource("129_dome_light")]
 position = Vector3(24, 11.8, 5.2)
+
+[node name="Haze" type="Node3D" parent="."]
+
+[node name="Lobby" type="FogVolume" parent="Haze"]
+position = Vector3(4.5, 1.4, 4.2)
+size = Vector3(9, 2.8, 8)
+material = SubResource("Haze_Lobby")
+
+[node name="Stairs1" type="FogVolume" parent="Haze"]
+position = Vector3(1.5, 4.5, -3.467)
+size = Vector3(3, 3, 3.733)
+material = SubResource("Haze_Stairs1")
+
+[node name="Stairs2" type="FogVolume" parent="Haze"]
+position = Vector3(1.5, 7.5, -3.467)
+size = Vector3(3, 3, 3.733)
+material = SubResource("Haze_Stairs2")
+
+[node name="Stairs3" type="FogVolume" parent="Haze"]
+position = Vector3(1.5, 10.5, -3.467)
+size = Vector3(3, 3, 3.733)
+material = SubResource("Haze_Stairs3")
+
+[node name="Flat103" type="FogVolume" parent="Haze"]
+position = Vector3(12.1, 4.4, 4.2)
+size = Vector3(5.8, 2.8, 8)
+material = SubResource("Haze_Flat103")
+
+[node name="Flat203" type="FogVolume" parent="Haze"]
+position = Vector3(12.1, 6.4, 4.2)
+size = Vector3(5.8, 1, 8)
+material = SubResource("Haze_Flat203")
+
+[node name="Flat303" type="FogVolume" parent="Haze"]
+position = Vector3(12.1, 10.4, 4.2)
+size = Vector3(5.8, 2.8, 8)
+material = SubResource("Haze_Flat303")
+
+[node name="Flat305" type="FogVolume" parent="Haze"]
+position = Vector3(18, 10.4, 4.2)
+size = Vector3(5.6, 2.8, 8)
+material = SubResource("Haze_Flat305")
+
+[node name="Flat307" type="FogVolume" parent="Haze"]
+position = Vector3(24, 10.4, 4.2)
+size = Vector3(6, 2.8, 8)
+material = SubResource("Haze_Flat307")
+
+[node name="BasementHall" type="FogVolume" parent="Haze"]
+position = Vector3(12, -2.6, -2)
+size = Vector3(18, 1, 8)
+material = SubResource("Haze_BasementHall")
 
 [node name="Flats" type="Node3D" parent="."]
 

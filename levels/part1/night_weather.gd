@@ -14,6 +14,12 @@ extends Node
 ## misty, but the yard seen from the lobby is. It blends over `blend_seconds`
 ## as the player walks in or out, and jumps at once when the camera does (a
 ## cut, a teleport).
+##
+## The volumetric fog's depth blends the same way (room redesign, approved
+## 12 Dec 2026): outdoors its froxels run out to `outdoor_fog_length` for the
+## street's long views; indoors no room is deeper than the corridors, so the
+## same froxels are spread over `indoor_fog_length` and the haze near the lens
+## (the lamps' halos, the camcorder's beam) is finer, at the same cost.
 
 ## The level's environment.
 @export var world: WorldEnvironment
@@ -24,6 +30,9 @@ extends Node
 @export var indoor_fog_density: float = 0.002
 @export var outdoor_height_density: float = 0.2
 @export var indoor_height_density: float = 0.0
+## How far the volumetric fog is computed (Environment.volumetric_fog_length).
+@export var outdoor_fog_length: float = 96.0
+@export var indoor_fog_length: float = 28.0
 @export var blend_seconds: float = 1.2
 
 ## 0 = outdoor fog, 1 = indoor fog.
@@ -70,3 +79,6 @@ func _apply() -> void:
 	var env := world.environment
 	env.fog_density = lerpf(outdoor_fog_density, indoor_fog_density, indoor_blend)
 	env.fog_height_density = lerpf(outdoor_height_density, indoor_height_density, indoor_blend)
+	var length := lerpf(outdoor_fog_length, indoor_fog_length, indoor_blend)
+	if not is_equal_approx(env.volumetric_fog_length, length):
+		env.volumetric_fog_length = length
