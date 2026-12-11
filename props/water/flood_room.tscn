@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/water/flood_room.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/flood_water.gdshader" id="2_water"]
+
+[sub_resource type="ShaderMaterial" id="Water_mat"]
+shader = ExtResource("2_water")
+
+[sub_resource type="PlaneMesh" id="Water_plane"]
+material = SubResource("Water_mat")
+
+[sub_resource type="FastNoiseLite" id="Fog_noise"]
+frequency = 0.09
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture3D" id="Fog_wisps"]
+width = 48
+height = 24
+depth = 48
+seamless = true
+noise = SubResource("Fog_noise")
+
+[sub_resource type="FogMaterial" id="Fog_low"]
+density = 0.3
+albedo = Color(0.62, 0.66, 0.62, 1)
+height_falloff = 0.8
+edge_fade = 0.35
+density_texture = SubResource("Fog_wisps")
+
+[sub_resource type="FogMaterial" id="Fog_far"]
+density = 0.22
+albedo = Color(0.6, 0.64, 0.6, 1)
+edge_fade = 0.5
+density_texture = SubResource("Fog_wisps")
+
+[node name="FloodRoom" type="Node3D"]
+script = ExtResource("1_script")
+metadata/_doc = "The flooded generator room's water, fog, unseen steps and ambience (props/water/flood_room.gd; owner, 6 Dec 2026). This node sits at the water's surface, in the middle of it."
+
+[node name="Water" type="MeshInstance3D" parent="." groups=["visual_only"]]
+cast_shadow = 0
+mesh = SubResource("Water_plane")
+metadata/_doc = "Standing water: drawn only, no collision (the floor is under it). The plane's material is the water shader; _ready sizes a copy of the plane from `size`."
+
+[node name="FogLow" type="FogVolume" parent="."]
+material = SubResource("Fog_low")
+
+[node name="FogFar" type="FogVolume" parent="."]
+material = SubResource("Fog_far")
+
+[node name="Ambience" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+bus = &"SFX"
+unit_size = 14.0
+volume_db = -6.0
+
+[node name="Step0" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"
+unit_size = 5.0
+
+[node name="Step1" type="AudioStreamPlayer3D" parent="."]
+bus = &"SFX"
+unit_size = 5.0

@@ -27,18 +27,21 @@ func _ready() -> void:
 			var key := StringName(own.resource_path.get_file().get_basename()) if own else &""
 			if alive.get(key) != null:
 				mesh.set_surface_override_material(i, alive[key] as Material)
-		var shape := mesh.find_blend_shape_by_name(&"Scream")
+		var shape := mesh.find_blend_shape_by_name(&"Speak")
 		if shape >= 0:
 			_mouths.append([mesh, shape])
 
 
-## Her mouth, 0 shut to 1 wide (the model's one blend shape).
+## Her mouth, 0 shut to 1 wide open ("Speak": the mouth alone; "Scream" also
+## pulls the neck and nose, and pulsed it made her face twitch).
 func set_mouth(open: float) -> void:
 	for pair in _mouths:
 		(pair[0] as MeshInstance3D).set_blend_shape_value(pair[1] as int, open)
 
 
-## Holds `animation` at `t` seconds (looping), so a paused tape holds her still.
+## Holds the filmed pose deterministically. The Talk clip keeps its upright
+## first frame; the script animates her mouth and turn separately so repeated
+## playback cannot accumulate a bow or full-body wobble.
 func hold(animation: StringName, t: float) -> void:
 	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):
 		if not player.has_animation(animation):
@@ -46,4 +49,5 @@ func hold(animation: StringName, t: float) -> void:
 		if player.assigned_animation != animation:
 			player.play(animation)
 		player.pause()
-		player.seek(fmod(t, player.get_animation(animation).length), true)
+		var pose_time := 0.0 if animation == &"Talk" else fmod(t, player.get_animation(animation).length)
+		player.seek(pose_time, true)

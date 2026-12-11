@@ -7,7 +7,11 @@ Run from the project root:
 Opens the .blend named in the spec and checks every piece against it:
 naming, dimensions, applied transforms, mesh validity, loose/duplicate
 geometry, materials, UVs, collision presence/naming/fit, unexpected or hidden
-objects, triangle budget. Prints results in the TestSuite format, writes
+objects, triangle budget, consistent face winding (a face turned the wrong
+way inside a mesh renders as a hole: the door's peephole, 11 Dec 2026; a
+piece may name known exceptions in "winding_allow"), and, for a rigged
+piece, that every looping animation ("-loop") ends in the pose it starts
+in. Prints results in the TestSuite format, writes
 test_reports/blender_asset_audit_<spec>.md, and exits with the number of failures.
 """
 import json
@@ -42,11 +46,25 @@ def tris(obj) -> int:
     return len(obj.data.loop_triangles)
 
 
-def geometry_problems(obj) -> list[str]:
+def flipped_edges(bm) -> int:
+    """Edges between two faces wound opposite ways (both faces run the edge
+    from the same vertex): one of the two faces is turned inside out."""
+    count = 0
+    for e in bm.edges:
+        if len(e.link_faces) != 2:
+            continue
+        a, b = (next(l for l in f.loops if l.edge == e) for f in e.link_faces)
+        if a.vert == b.vert:
+            count += 1
+    return count
+
+
+def geometry_problems(obj, winding_allow: int = 0) -> list[str]:
     problems = []
     mesh = obj.data
     bm = bmesh.new()
     bm.from_mesh(mesh)
+    flipped = flipped_edges(bm)
     loose_verts = sum(1 for v in bm.verts if not v.link_edges)
     loose_edges = sum(1 for e in bm.edges if not e.link_faces)
     degenerate = sum(1 for f in bm.faces if f.calc_area() < 1e-8)
@@ -67,6 +85,49 @@ def geometry_problems(obj) -> list[str]:
         problems.append(f"{degenerate} zero-area faces")
     if duplicates:
         problems.append(f"{duplicates} duplicate vertices")
+    if flipped > winding_allow:
+        problems.append(f"{flipped} edges between faces wound opposite ways (allowed {winding_allow}): "
+                        "a face is turned inside out")
+    return problems
+
+
+def loop_problems(rig) -> list[str]:
+    """Every looping animation (its NLA track named "...-loop") must end in
+    the pose it starts in, bone by bone; a first frame keyed wrong (11 Dec
+    2026: Maya's Talk began bowed with her arms up) fails here."""
+    problems = []
+    anim = rig.animation_data
+    if anim is None:
+        return problems
+    for track in anim.nla_tracks:
+        if not track.name.endswith("-loop"):
+            continue
+        for strip in track.strips:
+            action = strip.action
+            slot = getattr(strip, "action_slot", None) or (action.slots[0] if action.slots else None)
+            curves = []
+            for layer in action.layers:
+                for st in layer.strips:
+                    bag = st.channelbag(slot) if slot else None
+                    if bag:
+                        curves += list(bag.fcurves)
+            first, last = action.frame_range
+            quats: dict = {}
+            bad = []
+            for fc in curves:
+                a, b = fc.evaluate(first), fc.evaluate(last)
+                if fc.data_path.endswith("rotation_quaternion"):
+                    q = quats.setdefault(fc.data_path, [[0.0] * 4, [0.0] * 4])
+                    q[0][fc.array_index], q[1][fc.array_index] = a, b
+                elif abs(a - b) > 0.001:
+                    bad.append(fc.data_path)
+            for path, (qa, qb) in quats.items():
+                if abs(sum(x * y for x, y in zip(qa, qb))) < 0.9998:      # about 2 degrees apart
+                    bad.append(path)
+            if bad:
+                bones = sorted({p.split('"')[1] for p in bad if '"' in p})
+                problems.append(f"{track.name}: ends in another pose than it starts in "
+                                f"({len(bones)} bones: {', '.join(bones[:6])}{' ...' if len(bones) > 6 else ''})")
     return problems
 
 
@@ -90,6 +151,8 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
     for o in rigs:
         if not NAME_RE.match(o.name) or re.search(r"\.\d{3}$", o.name):
             fails.append(f"bad name '{o.name}'")
+        if o.type == "ARMATURE":
+            fails += [f"{o.name}: {p}" for p in loop_problems(o)]
     for o in objs:
         if not NAME_RE.match(o.name) or re.search(r"\.\d{3}$", o.name):
             fails.append(f"bad name '{o.name}'")
@@ -98,7 +161,7 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
             continue
         if (o.scale - Vector((1, 1, 1))).length > 1e-6 or Vector(o.rotation_euler).length > 1e-6:
             fails.append(f"{o.name}: transforms not applied (scale {tuple(o.scale)}, rot {tuple(o.rotation_euler)})")
-        fails += [f"{o.name}: {p}" for p in geometry_problems(o)]
+        fails += [f"{o.name}: {p}" for p in geometry_problems(o, spec.get("winding_allow", {}).get(o.name, 0))]
         if o.hide_get() or o.hide_viewport:
             fails.append(f"{o.name} is hidden")
 

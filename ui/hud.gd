@@ -55,6 +55,7 @@ func _ready() -> void:
 	add_child(objectives)
 	_objective.visible = false              # the checklist says it now
 	GameState.objective_changed.connect(_on_objective_changed)
+	GameState.objective_failed.connect(objectives.fail_objective)
 
 
 func _on_interaction_prompt_changed(text: String) -> void:

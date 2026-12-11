@@ -41,6 +41,7 @@ func _ready() -> void:
 	_test_floor_finishes()
 	_test_basement_is_closed()
 	_test_basement_is_shaded_inside()
+	_test_flooded_generator_room()
 	_test_signs_are_paint()
 	_test_street_windows()
 	_test_optional_flats()
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_test_scene5_setting()
 	_test_drums()
 	_test_sighting_setting()
+	_test_owner_list_10_dec()
 	await _test_lamp_states()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
@@ -663,9 +665,13 @@ func _test_opened_doors_collision() -> void:
 
 
 func _test_dimensions() -> void:
-	# 3rd-floor corridor, between doors.
-	var width := _gap(Vector3(11, 10, -0.8), Vector3.BACK, Vector3.FORWARD)
-	check(absf(width - 1.6) < 0.005, "corridor is 1.6 m wide (%.3f)" % width)
+	# 3rd-floor corridor (owner, 11 Dec 2026: "narrower paths ... a more
+	# claustrophobic vibe"): between the doors both walls are lined to 1.2 m;
+	# round a door its alcove keeps the old 1.6 m.
+	var width := _gap(Vector3(10, 10, -0.8), Vector3.BACK, Vector3.FORWARD)
+	check(absf(width - 1.2) < 0.005, "between the doors the corridor is lined to 1.2 m wide (%.3f)" % width)
+	var alcove := _gap(Vector3(12.75, 10, -0.8), Vector3.BACK, Vector3.FORWARD)      # beside 303's doorway
+	check(absf(alcove - 1.6) < 0.005, "at a door its alcove keeps 1.6 m (%.3f)" % alcove)
 	var height := _gap(Vector3(11, 10, -0.8), Vector3.UP, Vector3.DOWN)
 	check(absf(height - 2.8) < 0.005, "corridor clear height is 2.8 m (%.3f)" % height)
 	# Stair lane A on a flight (between the core west wall and the mid wall).
@@ -699,20 +705,25 @@ func _test_door_layout() -> void:
 			var m := meshes[i] as MeshInstance3D
 			var b := (d.panel.global_transform.affine_inverse() * m.global_transform) * m.get_aabb()
 			leaf = b if i == 0 else leaf.merge(b)
-		var shape := (d.get_node("Hinge/Panel/CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+		var shape_box := AABB()
+		var shapes := d.panel.get_children().filter(func(n: Node) -> bool: return n is CollisionShape3D)
+		for i in shapes.size():
+			var cs := shapes[i] as CollisionShape3D
+			var part := AABB(cs.position - (cs.shape as BoxShape3D).size / 2.0, (cs.shape as BoxShape3D).size)
+			shape_box = part if i == 0 else shape_box.merge(part)
 		var is_gate := d.name == &"Gate_Compound"
 		var flat_door := String(d.name).begins_with("Door_") and d.name not in [&"Door_GeneratorRoom", &"Door_Basement"]
 		var peeling := d.finish != null and d.finish.resource_path.ends_with("wood_paint_peeling.tres")
 		var wants_peeling := not is_gate and (not flat_door or d.global_position.y >= 6.0 - 0.01 or d.global_position.y < -0.01)
-		var model := "Gate_Steel.glb" if is_gate else "Door_Panelled.glb"
-		var off := (leaf.size - shape.size).abs()
+		var model := "Gate_Steel.glb" if is_gate else ("Door_Panelled_Broken.glb" if d.broken else "Door_Panelled.glb")
+		var off := (leaf.size - shape_box.size).abs()
 		if not d.get_node("Hinge/Panel/Mesh").scene_file_path.ends_with(model) \
 				or (is_gate and d.finish != null) \
 				or off[off.max_axis_index()] > 0.005 or leaf.get_center().length() > 0.005 \
 				or peeling != wants_peeling:
 			leaf_problems.append("%s (%s, %s, size %s vs %s)" % [d.name, model, "peeling" if peeling else "unpainted",
-				leaf.size, shape.size])
-	check(leaf_problems.is_empty(), "every door is the panelled leaf, varnished on the ground and 1st floors, peeling paint above; the compound gate is the steel gate; each leaf the size of its collider",
+				leaf.size, shape_box.size])
+	check(leaf_problems.is_empty(), "every door is the panelled leaf (203's broken through), varnished on the ground and 1st floors, peeling paint above; the compound gate is the steel gate; each leaf the size of its collider",
 		"; ".join(leaf_problems.slice(0, 4)))
 
 
@@ -845,8 +856,11 @@ const FLICKER_STYLES := {"flicker": PoweredLight.FlickerStyle.DROPOUTS, "stutter
 	"dying": PoweredLight.FlickerStyle.DYING, "hanging": PoweredLight.FlickerStyle.STUTTER}
 const TUBE_PARTS: Array[String] = ["Tube", "EndL", "EndR"]   # what an empty batten has lost
 const FLOOR_LIGHTS := {
+	# The flooded generator room's tubes (on the generator's circuit) are the
+	# basement's too: one steady, one spent, one stuttering, one hanging spent.
 	-1: {"name": "basement", "fitting": "tube", "warm": false,
-		"lamps": {"LandingB1": "steady", "BasementHall": "flicker"}},
+		"lamps": {"LandingB1": "steady", "BasementHall": "flicker", "GenRoom25": "steady", "GenRoom30": "dead",
+			"GenRoom35": "stutter", "GenRoom40": "hanging_dead"}},
 	# Seen with the power on: dead by the stairs (the lit landing stands out
 	# beyond it), steady, hanging and stuttering, dying at the dead end.
 	0: {"name": "ground", "fitting": "tube", "warm": false,
@@ -1042,6 +1056,10 @@ func _test_building_lights() -> void:
 ## rules promise (tools/greybox/gen_building.py). Corridors run z -1.6..0 with
 ## flat doors at x 7, 13, 19 and 25 (1 m wide) in both walls; landings x 0..3.
 const CORRIDOR_Z := Vector2(-1.6, 0.0)
+## The corridors' linings (gen_building.py LINING_X0, DOOR_ALCOVE): from the
+## stair head's end, never within this of a doorway.
+const LINING_X0 := 4.4
+const LINING_ALCOVE := 0.5
 const DOOR_XS: Array[float] = [7.0, 13.0, 19.0, 25.0]
 const REACHABLE_STOREYS: Array[int] = [0, 1, 2, 3]   # the grill gate closes the 4th floor
 
@@ -1112,6 +1130,9 @@ func _test_clutter() -> void:
 	# front of a door, and on the 3rd floor nothing outside 307 or at the
 	# corridor end (Scenes 2-3 keep their stage).
 	var frames := _level.get_node("Building/Frames").get_children()
+	var linings := _level.get_node("Building/Geometry/Building").find_children("CorridorLining*", "CSGBox3D", true, false)
+	var in_alcove: PackedStringArray = []
+	var loose: PackedStringArray = []
 	var narrow: PackedStringArray = []
 	var in_front: PackedStringArray = []
 	var on_stage: PackedStringArray = []
@@ -1132,7 +1153,22 @@ func _test_clutter() -> void:
 			for door_x in DOOR_XS:
 				if at_wall and box.end.x > door_x - 0.1 and box.position.x < door_x + 1.1:
 					in_front.append("%s (door at x %.0f)" % [piece.name, door_x])
+		# The walls' linings (gen_building.py "Narrower corridors") stand in
+		# the corridor like the clutter does.
+		var lined_here: Array[AABB] = []
+		for lining: CSGBox3D in linings:
+			var at := lining.global_position
+			if at.y > floor_y and at.y < floor_y + 2.8:
+				var lbox := AABB(at - lining.size / 2.0, lining.size)
+				here.append(lbox)
+				lined_here.append(lbox)
+				for door_x in DOOR_XS:
+					if lbox.end.x > door_x - LINING_ALCOVE + 0.01 and lbox.position.x < door_x + 1.0 + LINING_ALCOVE - 0.01:
+						in_alcove.append("%s (door at x %.0f)" % [lining.name, door_x])
 		var x := 3.2
+		var narrowest := INF
+		var samples := 0
+		var tight := 0
 		while x <= 25.8:
 			var south := 0.0
 			var north := 0.0
@@ -1142,11 +1178,22 @@ func _test_clutter() -> void:
 						south = maxf(south, CORRIDOR_Z.y - box.position.z)
 					else:
 						north = maxf(north, box.end.z - CORRIDOR_Z.x)
-			if 1.6 - south - north < 0.999:
-				narrow.append("floor %d at x %.2f: %.2f m" % [storey, x, 1.6 - south - north])
+			var clear := 1.6 - south - north
+			narrowest = minf(narrowest, clear)
+			if x >= LINING_X0 and x <= 24.5 and (storey != 3 or x <= 20.5):
+				samples += 1
+				tight += 1 if clear <= 1.25 else 0
+			if clear < 0.899:
+				narrow.append("floor %d at x %.2f: %.2f m" % [storey, x, clear])
 				break
 			x += 0.05
-	check(narrow.is_empty(), "no corridor is narrowed below 1 m by clutter", "; ".join(narrow))
+		if float(tight) / maxi(samples, 1) < 0.4 or narrowest > 1.0:
+			loose.append("floor %d: %.0f%% of it 1.25 m or less, narrowest %.2f m" % [storey, 100.0 * tight / maxi(samples, 1), narrowest])
+	check(narrow.is_empty(), "no corridor is narrower than 0.9 m anywhere (its linings and clutter together)", "; ".join(narrow))
+	check(loose.is_empty(), "every reachable corridor is lined narrow along at least 40% of it, with a pinch point under 1 m (owner, 11 Dec 2026)",
+		"; ".join(loose))
+	check(in_alcove.is_empty() and not linings.is_empty(), "no lining stands in a door's alcove (%d linings)" % linings.size(),
+		", ".join(in_alcove))
 	check(in_front.is_empty(), "no clutter stands in front of a flat door", ", ".join(in_front))
 	check(on_stage.is_empty(), "3rd floor: nothing outside 307 or at the corridor end", ", ".join(on_stage))
 
@@ -1215,13 +1262,23 @@ func _test_story_chain() -> void:
 	var button := _level.get_node("Building/Props/LiftCallButton") as LiftCallButton
 	var lobby_light := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
 	check(lobby_light.is_powered, "lobby light is on before the power cut")
+	# Owner's playtest list, point 18 (the lift was never used) and point 4
+	# ("Third floor. Great." had no context): called, its motor hums and the
+	# car starts down toward him; the power dies with it on the way.
+	var car := button.lift_car
+	var car_y := car.position.y
+	var motor := button.get_node("LiftMotor") as AudioStreamPlayer3D
 	button.get_node("Interactable").interact(_player)
-	await seconds(0.3)
-	check(not GameState.has_flag(StoryFlags.POWER_OUT), "first lift press: nothing happens")
-	button.get_node("Interactable").interact(_player)
-	await seconds(button.power_cut_delay + 0.3)
-	check(GameState.has_flag(StoryFlags.POWER_OUT) and not lobby_light.is_powered,
-		"second lift press: the building power cuts out")
+	await seconds(button.power_cut_delay * 0.6)
+	var moving := motor.playing and car.position.y < car_y - 0.05 and not GameState.has_flag(StoryFlags.POWER_OUT)
+	await seconds(button.power_cut_delay * 0.4 + 0.3)
+	var stopped_at := car.position.y
+	await seconds(0.5)
+	var said := button.lines_after_power_cut.map(func(l: DialogueLine) -> String: return l.text)
+	check(moving and GameState.has_flag(StoryFlags.POWER_OUT) and not lobby_light.is_powered and not motor.playing
+		and is_equal_approx(car.position.y, stopped_at) and car.position.y < car_y - 0.5
+		and said == ["[The lights click off]", "Third floor. Great."],
+		"calling the lift: the motor hums and the car comes down %.2f m, then the power dies with it; %s" % [car_y - car.position.y, said])
 
 	# The Investigation: 307 stands ajar; 303 and 305 wait for his 307 footage
 	# (footage_reviewed_307, Scene 4). Until then, tried, they only rattle.
@@ -1256,8 +1313,10 @@ func _test_story_chain() -> void:
 		"once he has, %s are unlocked and stand ajar, to be pushed open" % flats_named, "; ".join(stuck))
 
 
-## Walks up every flight from the basement to the 3rd floor and checks the
-## feet against the visible steps on every physics frame.
+## Walks up every flight from the basement to the 3rd floor, and the flooded
+## generator room's steps (along X: up out of the water to the door, up onto
+## the plinth), and checks the feet against the visible steps on every
+## physics frame.
 func _test_every_flight() -> void:
 	for ramp in _level.get_node("Building/Ramps").get_children():
 		var flight: Dictionary = ramp.get_meta(&"flight")
@@ -1271,11 +1330,18 @@ func _walk_flight(label: String, f: Dictionary) -> void:
 	var rise: float = f.rise
 	var dir: int = f.dir
 	var risers: int = f.risers
-	var start_z: float = f.start_z
 	var base: float = f.base_y
-	var lane_center := (float(f.lane_x0) + float(f.lane_x1)) / 2.0
+	# Along Z (the stairwell), or along X (the generator room's steps): `along`
+	# reads the coordinate the flight climbs on; start_z and end_z are on it.
+	var on_x := String(f.get("axis", "z")) == "x"
+	var start_z: float = f.start_x if on_x else f.start_z
+	var lane_center := (float(f.lane_z0) + float(f.lane_z1)) / 2.0 if on_x else (float(f.lane_x0) + float(f.lane_x1)) / 2.0
 	var end_z := start_z + dir * (risers - 1) * run
-	await _teleport(Vector3(lane_center, base + 0.02, start_z - dir * 0.9), 0.0 if dir < 0 else PI)
+	var along := func() -> float: return _player.global_position.x if on_x else _player.global_position.z
+	if on_x:
+		await _teleport(Vector3(start_z - dir * 0.9, base + 0.02, lane_center), -PI / 2.0 if dir > 0 else PI / 2.0)
+	else:
+		await _teleport(Vector3(lane_center, base + 0.02, start_z - dir * 0.9), 0.0 if dir < 0 else PI)
 
 	var lowest := INF
 	var highest := -INF
@@ -1283,9 +1349,9 @@ func _walk_flight(label: String, f: Dictionary) -> void:
 	var samples := 0
 	Input.action_press(&"move_forward")
 	var deadline := Time.get_ticks_msec() + 5000
-	while dir * (_player.global_position.z - end_z) < 0.5 and Time.get_ticks_msec() < deadline:
+	while dir * (float(along.call()) - end_z) < 0.5 and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		var progress := dir * (_player.global_position.z - start_z)
+		var progress := dir * (float(along.call()) - start_z)
 		if progress < 0.0 or progress >= (risers - 1) * run:
 			continue
 		var feet := _player.global_position.y
@@ -1306,7 +1372,7 @@ func _test_upper_gate_blocks() -> void:
 	await seconds(2.0)
 	Input.action_release(&"move_forward")
 	check(_player.global_position.z > -1.35 and _player.global_position.y < 9.2,
-		"locked gate stops the climb above the 3rd floor (z %.2f)" % _player.global_position.z)
+		"the junk thrown down the flight stops the climb above the 3rd floor (z %.2f)" % _player.global_position.z)
 
 
 ## Each corridor above the ground floor has its own wall finish (owner,
@@ -1422,6 +1488,9 @@ const FLAT_DEPTH := Vector2(0.2, 8.2)   # corridor wall to street facade, inside
 const WINDOW_SILL := 0.9                # street windows: sill and head above the floor
 const WINDOW_HEAD := 2.1
 const COOKING_PLATFORM: Array[String] = ["PlatformSlab", "PlatformPier", "PlatformPier2", "PlatformPier3"]
+## A plywood screen (gen_building.py plywood_screen(); owner, 11 Dec 2026:
+## partitions in the flats): its panel, cap and post, in the flat's Built body.
+const SCREEN: Array[String] = ["Screen", "ScreenCap", "ScreenPost"]
 const OPTIONAL_FLATS := {
 	"103": {
 		"floor": 3.0, "x": Vector2(9.2, 15.0), "wall": "flat103_wall", "ground": "flat103_floor", "door": "ajar",
@@ -1452,7 +1521,8 @@ const OPTIONAL_FLATS := {
 			["to the nightstand under the bedroom window", Vector3(10.8, 3.0, 7.1)],
 			["back to the bedroom doorway", Vector3(10.6, 3.0, 5.9)],
 			["out of the bedroom into the front room", Vector3(13.1, 3.0, 5.9)],
-			["to the street window, beside the rocking chair", Vector3(13.1, 3.0, 7.3)],
+			["past the screen's post to the street window, beside the rocking chair", Vector3(13.1, 3.0, 7.3)],
+			["back round the screen", Vector3(13.1, 3.0, 5.9)],
 			["back to the door", Vector3(13.5, 3.0, 1.4)],
 			["out into the corridor", Vector3(13.5, 3.0, -0.8)],
 		],
@@ -1477,6 +1547,7 @@ const OPTIONAL_FLATS := {
 		# [103's circular, the Puja story's generator clue: retired 5 Dec 2026.]
 		"clues": {},
 		"built": {"room": "kitchen", "masonry": COOKING_PLATFORM, "pipes": ["PipeRiser", "PipeCoupling"]},
+		"screen": {"room": "front room", "hides": "RockingChair", "from": Vector3(13.5, 4.6, 0.8)},
 	},
 	"203": {
 		"floor": 6.0, "x": Vector2(9.2, 15.0), "wall": "flat203_wall", "ground": "flat203_floor", "door": "ajar",
@@ -1507,7 +1578,8 @@ const OPTIONAL_FLATS := {
 			["to the cupboard", Vector3(10.7, 6.0, 5.1)],
 			["back to the bedroom doorway", Vector3(10.9, 6.0, 5.9)],
 			["out of the bedroom into the front room", Vector3(13.1, 6.0, 5.9)],
-			["to the street window, between the rubbish bags and the chair", Vector3(13.1, 6.0, 7.3)],
+			["past the screen's post to the street window, between the rubbish bags and the chair", Vector3(13.1, 6.0, 7.3)],
+			["back round the screen", Vector3(13.1, 6.0, 5.9)],
 			["back to the door", Vector3(13.5, 6.0, 1.4)],
 			["out into the corridor", Vector3(13.5, 6.0, -0.8)],
 		],
@@ -1532,6 +1604,7 @@ const OPTIONAL_FLATS := {
 		"find": {"node": "JobSheet", "name": "job sheet", "item": &"job_sheet_flat_203", "stand": Vector3(10.5, 6.0, 1.15)},
 		"built": {"room": "kitchen", "masonry": COOKING_PLATFORM,
 			"pipes": ["PipeRiser", "PipeBranch", "PipeStub", "PipeTee", "PipeElbow", "PipeCoupling"]},
+		"screen": {"room": "front room", "hides": "WindowChair", "from": Vector3(13.5, 7.6, 0.8)},
 		"shelved": {"RackCrate": "Rack", "RackCan": "Rack", "RackPot": "Rack", "RackBottle": "Rack", "RackBasket": "Rack",
 			"RackKettle": "Rack", "RackCarton": "Rack"},
 	},
@@ -1581,6 +1654,7 @@ const OPTIONAL_FLATS := {
 		"find": {"node": "CassettePlayer", "name": "cassette player", "item": &"cassette_player_flat_303",
 			"stand": Vector3(12.62, 9.0, 5.68)},
 		"built": {"room": "kitchen", "masonry": COOKING_PLATFORM, "pipes": ["PipeRiser", "PipeCoupling"]},
+		"screen": {"room": "entrance", "hides": "SeatW", "name": "west seat of the ring", "from": Vector3(13.5, 10.6, 0.8)},
 		"ring": {"middle": "RingStool", "seats": ["SeatE", "SeatSE", "SeatS", "SeatSW", "SeatW", "SeatNW", "SeatN"],
 			"radius": 1.4, "way_in": Vector3(13.4, 9.0, 4.3)},
 	},
@@ -1630,6 +1704,7 @@ const OPTIONAL_FLATS := {
 		"tubes": {"FrontRoomTube": "front room", "BedroomTube": "bedroom"},
 		"find": {"node": "Notebook", "item": &"notebook_flat_305", "stand": Vector3(19.45, 9.0, 2.2)},
 		"built": {"room": "front room", "masonry": COOKING_PLATFORM, "pipes": []},
+		"screen": {"room": "bedroom", "hides": "Cupboard", "from": Vector3(19.3, 10.6, 6.9)},
 		"blocked": {"Cupboard": Vector2(15.9, 17.1), "Sofa": Vector2(18.9, 20.1)},
 	},
 }
@@ -2073,9 +2148,12 @@ func _test_optional_flat_dressing() -> void:
 		var pipes: Array = built_data.pipes
 		var built_room: Rect2 = rooms[built_data.room]
 		var bad_built: PackedStringArray = []
+		var screen_data: Dictionary = flat.get("screen", {})
 		var labels: Array = []
 		labels.append_array(masonry)
 		labels.append_array(pipes)
+		if not screen_data.is_empty():
+			labels.append_array(SCREEN)
 		if built == null:
 			bad_built.append("no Built node (a CSGCombiner3D) under Flat%s" % number)
 		elif not built.use_collision:
@@ -2087,10 +2165,18 @@ func _test_optional_flat_dressing() -> void:
 			if built:
 				shape = built.get_node_or_null(label) as CSGPrimitive3D
 			var is_pipe := pipes.has(label)
+			var is_screen := SCREEN.has(label) and not screen_data.is_empty()
 			if shape == null or (is_pipe and not (shape is CSGCylinder3D or shape is CSGSphere3D)) or (not is_pipe and not shape is CSGBox3D):
 				bad_built.append("%s is missing or not what it should be" % label)
 				continue
 			var box: AABB = shape.global_transform * shape.get_aabb()
+			if is_screen:
+				var screen_room: Rect2 = rooms[screen_data.room]
+				if box.position.x < screen_room.position.x - 0.001 or box.end.x > screen_room.end.x + 0.001 \
+						or box.position.z < screen_room.position.y - 0.001 or box.end.z > screen_room.end.y + 0.001 \
+						or box.end.y > floor_y + 2.2 or (label != "ScreenCap" and absf(box.position.y - floor_y) > 0.001):
+					bad_built.append("%s is not standing in the %s, under 2.2 m: %s" % [label, screen_data.room, box])
+				continue
 			# A riser comes up through the floor and goes on through the ceiling.
 			var slack := 0.02 if is_pipe else 0.001
 			if box.position.x < built_room.position.x - 0.001 or box.end.x > built_room.end.x + 0.001 \
@@ -2110,9 +2196,23 @@ func _test_optional_flat_dressing() -> void:
 				bad_built.append("%s is not solid: a ray at it ends %s" % [label,
 					"nowhere" if hit.is_empty() else "on %s at z %.3f" % [_level.get_path_to(hit.collider), (hit.position as Vector3).z]])
 		check(bad_built.is_empty(),
-			"%s: what is built into its %s is solid and in place: the cooking platform (%d pieces)%s" % [number, built_data.room, masonry.size(),
-				"" if pipes.is_empty() else " and %d lengths and fittings of pipe on the corridor wall" % pipes.size()],
+			"%s: what is built into its %s is solid and in place: the cooking platform (%d pieces)%s%s" % [number, built_data.room, masonry.size(),
+				"" if pipes.is_empty() else " and %d lengths and fittings of pipe on the corridor wall" % pipes.size(),
+				"" if screen_data.is_empty() else ", and a plywood screen in the %s" % screen_data.room],
 			"; ".join(bad_built.slice(0, 4)))
+
+		# The screen confines the room: seen from where he stands, it hides
+		# what it was put up to hide (a ray at the piece's middle ends on it).
+		if not screen_data.is_empty() and built != null:
+			var hidden_piece := furniture.get_node_or_null(String(screen_data.hides)) as Node3D
+			var from: Vector3 = screen_data.from
+			var target := _visual_aabb(hidden_piece).get_center() if hidden_piece else from
+			var ray := PhysicsRayQueryParameters3D.create(from, target)
+			ray.exclude = [_player.get_rid()]
+			var hit := _space.intersect_ray(ray)
+			check(hidden_piece != null and not hit.is_empty() and hit.collider == built,
+				"%s: from %s the plywood screen hides the %s" % [number, _round(from), screen_data.get("name", String(screen_data.hides).to_snake_case().replace("_", " "))],
+				"the ray ends %s" % ("nowhere" if hit.is_empty() else "on %s" % _level.get_path_to(hit.collider)))
 
 		# On the walls: flat against one, inside the flat, where a hand would hang
 		# them, and the right way up (a little crooked at most) unless they are
@@ -2315,7 +2415,8 @@ func _test_padlocked_doors() -> void:
 			continue
 		var label := String(node.name).trim_prefix("Door_")
 		var is_flat_door := String(node.name).begins_with("Door_") and label != "GeneratorRoom"
-		var never_opens := is_flat_door and door.locked and not door.breachable and door.unlock_flag.is_empty() and not lit.has(label)
+		var never_opens := is_flat_door and door.locked and not door.breachable and door.unlock_flag.is_empty() and not lit.has(label) \
+			and not door.boarded
 		var padlock := door.get_node_or_null("Hinge/Panel/Padlock") as Node3D
 		if door.padlocked != never_opens or (padlock != null) != never_opens:
 			wrong.append("%s %s" % [node.name, "has none" if never_opens else "has one"])
@@ -2329,6 +2430,8 @@ func _test_padlocked_doors() -> void:
 		var panel := _visual_aabb(door.get_node("Hinge/Panel/Mesh"))
 		# The corridor's centre line is z -0.8: north of the street-side doors, south of the others.
 		var off_face := (bolt.position.z - panel.end.z) if panel.get_center().z < -0.8 else (panel.position.z - bolt.end.z)
+		if door.grille:
+			off_face -= Door.GRILLE_PADLOCK_OUT  # on the grille, in front of the leaf
 		var bottom := bolt.position.y - door.global_position.y
 		var top := bolt.end.y - door.global_position.y
 		var past_latch := bolt.end.x - panel.end.x      # every flat door's panel runs east from its hinge
@@ -2642,7 +2745,7 @@ func _test_street_windows() -> void:
 	const BAY_EDGES: Array[float] = [0.0, 9.0, 15.0, 21.0, 27.0]
 	var windows := _level.get_node("Building/Windows")
 	var units := windows.get_children().filter(
-		func(n: Node) -> bool: return n.scene_file_path.ends_with("/Window_Grilled.glb"))
+		func(n: Node) -> bool: return n.scene_file_path.ends_with("/Window_Grilled.glb") or n.scene_file_path.ends_with("/Window_Grilled_Broken.glb"))
 	var curtains := windows.get_children().filter(func(n: Node) -> bool: return String(n.name).begins_with("Curtain"))
 	check(units.size() == 40,
 		"every street window is a window: frame, glazed shutters, iron grill, sill and sunshade (%d of 40)" % units.size())
@@ -2687,6 +2790,138 @@ func _test_street_windows() -> void:
 ## north wall was shaded as an outside wall (plinth stone, algae, moss; found
 ## 2 Dec 2026). Below ground the shader must call nothing outside. (Read from
 ## its source: a headless run has no renderer to ask.)
+## The flooded generator room (owner, 6 Dec 2026: "the generator room need to
+## be kinda submerged in water and larger with fog ... footsteps here and
+## there"; he chose the long flooded hall; tools/greybox/gen_building.py, "The
+## flooded generator room"). Behind the hall's east door: a landing level with
+## the hall, five steps down between two walls into water 30 cm deep, and a
+## hall 24 x 12 m, 3.8 m high, that runs on 18 m past the building's east wall,
+## under the ground. Two rows of four columns; the generator on a dry plinth
+## against the far wall, one step up out of the water. The water has no
+## collision; the unseen steps keep off the stairs, the plinth and the columns.
+## (Its steps are walked by _test_every_flight; its lamps are in FLOOR_LIGHTS.)
+const FLOODED := {"x": Vector2(21.2, 45.2), "z": Vector2(-8.0, 4.0), "floor": -4.0, "ceiling": -0.2, "water": 0.3,
+	"landing": Vector2(21.2, 22.6), "stairs_z": Vector2(-3.2, -0.8), "plinth": Rect2(40.4, -4.0, 4.8, 4.0),
+	"plinth_top": -3.6}
+const FLOODED_COLUMNS: Array[Vector2] = [Vector2(27, -5), Vector2(27, 1), Vector2(31, -5), Vector2(31, 1),
+	Vector2(35, -5), Vector2(35, 1), Vector2(39, -5), Vector2(39, 1)]
+
+
+func _test_flooded_generator_room() -> void:
+	var x: Vector2 = FLOODED.x
+	var z: Vector2 = FLOODED.z
+	var floor_y: float = FLOODED.floor
+	var ceiling_y: float = FLOODED.ceiling
+	# Its shell, measured from the open water at chest height (north of the
+	# stairs for the west wall: in front of them the way is open to the door).
+	var mid := Vector3(33.2, -2.5, -2.0)
+	var found := [_hit_shell(Vector3(33.2, -2.5, -6.2), Vector3.LEFT).x, _hit_shell(mid, Vector3.RIGHT).x,
+		_hit_shell(mid, Vector3.FORWARD).z, _hit_shell(mid, Vector3.BACK).z,
+		_hit_shell(mid, Vector3.DOWN).y, _hit_shell(mid, Vector3.UP).y]
+	var wanted := [x.x, x.y, z.x, z.y, floor_y, ceiling_y]
+	var off := 0.0
+	for i in wanted.size():
+		off = maxf(off, absf(float(found[i]) - float(wanted[i])))
+	check(off < 0.005, "the flooded room: %.1f x %.1f m inside, %.1f m from its floor to its ceiling, %.1f m deep under the hall's floor (worst %.3f m off)"
+		% [x.y - x.x, z.y - z.x, ceiling_y - floor_y, -3.0 - floor_y, off], "found %s" % [found])
+	check(x.y - 27.2 > 15.0, "it runs %.0f m past the building's east wall (x 27.2), under the ground: bigger inside than the building" % (x.y - 27.2))
+
+	# Closed all round: no ray from the water gets out of it.
+	var leaks: PackedStringArray = []
+	var rays := 0
+	for origin: Vector3 in [Vector3(27.0, -3.0, -6.5), Vector3(33.2, -2.0, -2.0), Vector3(40.0, -1.0, 2.5)]:
+		for step in 360:
+			for tilt: float in [-0.4, 0.0, 0.4]:
+				var direction := Vector3(cos(deg_to_rad(step)), tilt, sin(deg_to_rad(step))).normalized()
+				var end := _hit(origin, direction)
+				rays += 1
+				if end.x < x.x - 0.21 or end.x > x.y + 0.21 or end.z < z.x - 0.21 or end.z > z.y + 0.21 \
+						or end.y < floor_y - 0.21 or end.y > ceiling_y + 0.21:
+					if leaks.size() < 4:
+						leaks.append("from %s towards %s" % [_round(origin), _round(direction)])
+	check(leaks.is_empty(), "the flooded room is closed all round: no ray gets out (%d rays)" % rays, "; ".join(leaks))
+
+	# The way in: level with the hall behind the door, five steps down
+	# between two walls, the lowest two under the water; the plinth dry.
+	var water_y := floor_y + float(FLOODED.water)
+	var landing := _hit_shell(Vector3(22.0, -2.0, -2.0), Vector3.DOWN).y         # the visible steps, not their ramp
+	var treads: Array[float] = []
+	for i in 4:
+		treads.append(_hit_shell(Vector3(22.75 + 0.3 * i, -2.0, -2.0), Vector3.DOWN).y)
+	var plinth := _hit_shell(Vector3(40.75, -2.0, -0.6), Vector3.DOWN).y
+	var stair_walls := [_hit_shell(Vector3(23.0, -2.0, -2.0), Vector3.FORWARD).z, _hit_shell(Vector3(23.0, -2.0, -2.0), Vector3.BACK).z]
+	check(absf(landing + 3.0) < 0.005 and absf(treads[0] - (-3.2)) < 0.005 and absf(treads[3] - (-3.8)) < 0.005
+		and treads[2] > water_y and treads[3] < water_y and absf(plinth - float(FLOODED.plinth_top)) < 0.005 and plinth > water_y
+		and absf(float(stair_walls[0]) - FLOODED.stairs_z.x) < 0.005 and absf(float(stair_walls[1]) - FLOODED.stairs_z.y) < 0.005,
+		"in from the hall: a landing at its level (%.2f), steps down to %.2f between walls %.1f m apart, into water %.0f cm deep; the plinth %.0f cm above it"
+		% [landing, treads[3], float(stair_walls[1]) - float(stair_walls[0]), float(FLOODED.water) * 100.0, (plinth - water_y) * 100.0])
+
+	# Columns: two rows of four, floor to ceiling, solid.
+	var standing := 0
+	for c in FLOODED_COLUMNS:
+		var faces := 0
+		for y: float in [floor_y + 0.05, -2.0, ceiling_y - 0.05]:
+			faces += 1 if absf(_hit(Vector3(c.x - 1.0, y, c.y), Vector3.RIGHT).x - (c.x - 0.225)) < 0.005 else 0
+		standing += 1 if faces == 3 else 0
+	check(standing == FLOODED_COLUMNS.size(), "two rows of four columns, floor to ceiling (%d/%d found)" % [standing, FLOODED_COLUMNS.size()])
+
+	# Overhead: pipes on brackets along the north wall, a cable tray on rods;
+	# out of reach (over 3 m above the floor), so drawn only, and inside the room.
+	var overhead := _level.get_node("Building/GenRoomOverhead").get_children()
+	var misplaced_overhead: PackedStringArray = []
+	for mesh: MeshInstance3D in overhead:
+		var box := mesh.global_transform * mesh.get_aabb()
+		if not mesh.is_in_group(&"visual_only") or box.position.y < floor_y + 3.0 or box.end.y > ceiling_y + 0.011 				or box.position.x < x.x - 0.011 or box.end.x > x.y + 0.011 or box.position.z < z.x - 0.011 or box.end.z > z.y + 0.011:
+			misplaced_overhead.append("%s %s" % [mesh.name, _round(box.position)])
+	check(overhead.size() > 10 and misplaced_overhead.is_empty(),
+		"overhead pipes, brackets and a cable tray (%d pieces), out of reach over 3 m up, drawn only, wall to wall" % overhead.size(),
+		", ".join(misplaced_overhead.slice(0, 4)))
+
+	# The water: a surface 30 cm over the floor across the whole room, no
+	# collision, nothing dry where the unseen steps may land.
+	var room := _level.get_node("Building/FloodRoom") as FloodRoom
+	var water := room.get_node("Water") as MeshInstance3D
+	var surface := (water.mesh as PlaneMesh).size
+	var solid := room.find_children("*", "CollisionObject3D", true, false)
+	var drawn_with := water.get_active_material(0) as ShaderMaterial
+	check(drawn_with != null and drawn_with.shader.resource_path == "res://assets/shaders/flood_water.gdshader"
+		and water.get_active_material(0) == room.get(&"_material"),
+		"the water draws with the flood-water shader, the one its steps' rings are sent to (%s)"
+		% (drawn_with.shader.resource_path if drawn_with else "the default material"))
+	check(room.global_position.distance_to(Vector3((x.x + x.y) / 2.0, water_y, (z.x + z.y) / 2.0)) < 0.001
+		and room.size == Vector2(x.y - x.x, z.y - z.x) and is_equal_approx(room.depth, FLOODED.water)
+		and surface.x >= room.size.x and surface.y >= room.size.y and surface.x <= room.size.x + 0.4 and solid.is_empty()
+		and water.is_in_group(&"visual_only"),
+		"standing water %.0f cm deep over the whole room (its surface %.1f x %.1f m, edges inside the walls), drawn only: he walks on the floor under it"
+		% [room.depth * 100.0, surface.x, surface.y])
+	var plinth_rect: Rect2 = FLOODED.plinth
+	var dry_ok := room.is_dry(22.0, -2.0) and room.is_dry(23.5, -2.0) and room.is_dry(plinth_rect.get_center().x, plinth_rect.get_center().y) \
+		and room.is_dry(40.25, -2.0) and FLOODED_COLUMNS.all(func(c: Vector2) -> bool: return room.is_dry(c.x, c.y)) \
+		and not room.is_dry(33.2, -2.0) and not room.is_dry(29.0, 3.0) and not room.is_dry(25.0, -6.5)
+	check(dry_ok and room.wade_steps.size() == 3 and room.ambience != null,
+		"the unseen steps keep off the stairs, the plinth and the columns; three wading steps to splash with, drips and lapping for its sound")
+
+	# The generator on the plinth, room to stand at its valve and its panel.
+	var generator := _level.get_node("Building/Investigation/Generator") as GeneratorSet
+	var feet := generator.global_position
+	var valve := (generator.get_node("Valve") as Node3D).global_position
+	var switch := (generator.get_node("Switch") as Node3D).global_position
+	var at_valve := Vector2(valve.x - 0.7, valve.z)            # where he stands to open it, 0.3 m capsule
+	var at_switch := Vector2(switch.x, switch.z + 0.7)
+	var on_plinth := func(p: Vector2) -> bool: return plinth_rect.grow(-0.3).has_point(p)
+	check(absf(feet.y - float(FLOODED.plinth_top)) < 0.001 and plinth_rect.grow(-0.5).has_point(Vector2(feet.x - 1.3, feet.z - 0.6))
+		and plinth_rect.grow(-0.5).has_point(Vector2(feet.x + 1.3, feet.z + 0.6)) and on_plinth.call(at_valve) and on_plinth.call(at_switch),
+		"the generator stands on the dry plinth at the far end, long along the room, with room to stand at its valve and at its panel")
+	var cord := generator.get_node("WorkLamp/Cord_Detail") as MeshInstance3D
+	var cord_top := cord.global_position.y + (cord.mesh as CylinderMesh).height / 2.0
+	check(absf(cord_top - (ceiling_y + 0.01)) < 0.002, "its work lamp hangs on a cord from the ceiling (the cord's top %.3f m, the ceiling %.2f m)" % [cord_top, ceiling_y])
+
+	# Indoors: no rain, no outdoor fog in here; the night's fog volumes stop at the hall.
+	var weather := _level.get_node("NightWeather") as NightWeather
+	check(weather.is_indoors(Vector3(43.0, -2.4, -2.0)) and weather.is_indoors(Vector3(25.0, -2.4, 3.0)),
+		"the whole flooded room counts as indoors (the night ambience and fog), out to its far end")
+
+
 func _test_basement_is_shaded_inside() -> void:
 	var wall := load("res://assets/materials/kit/basement_wall.tres") as ShaderMaterial
 	var code := wall.shader.code
@@ -2729,7 +2964,11 @@ func _hit_shell(from: Vector3, direction: Vector3) -> Vector3:
 		if result.is_empty():
 			break
 		var collider: Node = result.collider
-		if collider == shell or doors.is_ancestor_of(collider) or windows.is_ancestor_of(collider):
+		# A door is a wall, never a floor or a ceiling: up and down, look through
+		# it (203's broken leaf stands ajar over its front room, its hole's
+		# edges level at 1.17 and 1.82 m).
+		var door_counts := absf(direction.y) < 0.9 and doors.is_ancestor_of(collider)
+		if collider == shell or door_counts or windows.is_ancestor_of(collider):
 			return result.position
 		unseen.append(result.rid)
 	return from + direction * 20.0
@@ -2749,3 +2988,141 @@ func _test_no_z_fighting() -> void:
 	var problems := ZFightAudit.run(_level)
 	check(problems.is_empty(), "no z-fighting: no overlapping coplanar surfaces (%d found)" % problems.size(),
 		"; ".join(problems.slice(0, 4)))
+
+
+## The owner's playtest list (7 Dec 2026), done 10 Dec 2026.
+##  6  through each reachable floor's corridor-end window there is something to
+##     see: rays out of it, level and up to 45 degrees either side, meet a wall
+##     or a building within 40 m (the side yard's walls, the neighbours' block).
+##  9  above the 3rd floor the flight is blocked by real junk lying on its steps
+##     (clutter kit pieces, collision their own), and one named proxy.
+##  5  203's wet footprints: left and right soles in turn, fresher toward the
+##     bedroom, for everyone up to its doorway and the lens after it.
+## 13/14  his body, his double and him on the cot are his own model
+##     (build_protagonist.py), the camcorder in his hand; the Occupant is its
+##     own faceless model (build_occupant.py), drawn by its own shader.
+func _test_owner_list_10_dec() -> void:
+	var space := _level.get_world_3d().direct_space_state
+	var void_rays: PackedStringArray = []
+	for storey in 4:
+		var eye := Vector3(27.35, storey * 3.0 + 1.6, -0.8)          # just outside the end wall's glass
+		for degrees: float in [-45.0, -25.0, 0.0, 25.0, 45.0]:
+			var dir := Vector3(cos(deg_to_rad(degrees)), 0.0, sin(deg_to_rad(degrees)))
+			var query := PhysicsRayQueryParameters3D.create(eye, eye + dir * 40.0, 1)
+			query.exclude = [_player.get_rid()]
+			if space.intersect_ray(query).is_empty():
+				void_rays.append("floor %d at %+d deg" % [storey, degrees])
+	check(void_rays.is_empty(), "out of every corridor's end window there are walls and buildings, not the void",
+		"nothing within 40 m: %s" % ", ".join(void_rays))
+	check(not _level.has_node("Building/WindowForest"), "the jacaranda screen is gone (its canopies reached into the building)")
+
+	var debris := _level.get_node("Building/UpperStairDebris")
+	var block := _level.get_node("Building/UpperStairBlock") as StaticBody3D
+	var bodies := 0
+	for piece in debris.get_children():
+		bodies += piece.find_children("*", "StaticBody3D", true, false).size()
+	check(debris.get_child_count() >= 8 and bodies >= debris.get_child_count() and block.is_in_group(&"collision_proxy")
+		and not _level.has_node("Building/UpperStairJunkCollider"),
+		"the climb above the 3rd floor: %d pieces of junk on the steps, each with its own collision, one named proxy" % debris.get_child_count())
+
+	var flats := _level.get_node("OtherFlats")
+	var prints: Array[MeshInstance3D] = []
+	for child in flats.get_children():
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh is PlaneMesh:
+			prints.append(child)
+	var alternate := prints.size() > 8
+	var fresher := true
+	var lens_after_door := true
+	var door := _level.get_node("Building/Investigation/Marks/PrintsDoor") as Node3D
+	var before := Vector2(door.global_position.x, door.global_position.z)
+	for i in range(1, prints.size()):
+		var a := prints[i - 1].material_override as StandardMaterial3D
+		var b := prints[i].material_override as StandardMaterial3D
+		alternate = alternate and a.albedo_texture != b.albedo_texture
+		fresher = fresher and b.albedo_color.a >= a.albedo_color.a - 0.001
+		alternate = alternate and not is_equal_approx(prints[i - 1].global_position.y, prints[i].global_position.y)
+	for print in prints:
+		var at := Vector2(print.global_position.x, print.global_position.z)
+		var lens := print.layers == CameraLayers.bit(CameraLayers.LENS)
+		lens_after_door = lens_after_door and (lens or print.layers == 1)
+	var first_lens := prints.filter(func(m: MeshInstance3D) -> bool: return m.layers != 1)
+	check(alternate and fresher and lens_after_door and not first_lens.is_empty()
+		and (first_lens[0] as MeshInstance3D).global_position.distance_to(door.global_position) < 0.5,
+		"203: %d wet prints, left and right in turn, never two in one plane, fresher toward the bedroom; the lens alone sees them past its doorway" % prints.size())
+
+	# 11: doors and windows not all alike.
+	var doors := _level.get_node("Building/Doors")
+	var variant_problems: PackedStringArray = []
+	var broken := doors.get_node("Door_203") as Door
+	var leaf_scene := broken.get_node("Hinge/Panel/Mesh").scene_file_path
+	var space_now := broken.get_world_3d().direct_space_state
+	var through := func(local: Vector3) -> Dictionary:
+		var a := broken.panel.global_transform * (local + Vector3(-0.2, 0, 0))
+		var b := broken.panel.global_transform * (local + Vector3(0.2, 0, 0))
+		var q := PhysicsRayQueryParameters3D.create(a, b, 1)
+		q.exclude = [_player.get_rid()]
+		return space_now.intersect_ray(q)
+	var hole := Door.BROKEN_HOLE.get_center()
+	var hit_hole: Dictionary = through.call(hole)
+	var hit_low: Dictionary = through.call(Vector3(0, -0.5, hole.z))
+	if not broken.broken or not leaf_scene.ends_with("Door_Panelled_Broken.glb") or (not hit_hole.is_empty() and hit_hole.collider == broken.panel) \
+			or hit_low.is_empty() or hit_low.collider != broken.panel:
+		variant_problems.append("203: %s, through the hole %s, below it %s" % [leaf_scene.get_file(), hit_hole.get("collider"), hit_low.get("collider")])
+	for label: String in ["106", "204", "207"]:
+		var d := doors.get_node("Door_" + label) as Door
+		var boards := d.get_node_or_null("Boards")
+		if not d.boarded or d.padlocked or not d.locked or d.breachable or boards == null or boards.find_children("*", "StaticBody3D", true, false).is_empty() \
+				or d.interactable.prompt != d.boarded_prompt:
+			variant_problems.append("%s is not nailed shut with boards" % label)
+	for label: String in ["102", "105", "G-6"]:
+		var d := doors.get_node("Door_" + label) as Door
+		var grille := d.get_node_or_null("Grille") as StaticBody3D
+		if not d.grille or not d.padlocked or grille == null or not (grille.get_node("Model").scene_file_path as String).ends_with("Door_Grille.glb"):
+			variant_problems.append("%s has no grille door" % label)
+	var dressing := _level.get_node("Building/DoorDressing").get_children()
+	var torans := dressing.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Door_Toran.glb"))
+	var plates := dressing.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Door_Nameplate.glb"))
+	for piece: Node3D in dressing:
+		var z := piece.global_position.z
+		if not (is_zero_approx(z) or is_equal_approx(z, -1.6)) or piece.global_position.y - floorf(piece.global_position.y / 3.0) * 3.0 < 1.4:
+			variant_problems.append("%s is off the corridor wall's face" % piece.name)
+		elif piece.global_position.y >= 9.0 and piece.global_position.y < 12.0:
+			variant_problems.append("%s is on the 3rd floor (its stage stays bare)" % piece.name)
+	var windows := _level.get_node("Building/Windows").get_children()
+	var broken_windows := windows.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Window_Grilled_Broken.glb"))
+	var boarded_windows := windows.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Window_Boards.glb"))
+	if torans.size() != 3 or plates.size() != 11 or broken_windows.size() != 2 or boarded_windows.size() != 1:
+		variant_problems.append("%d torans, %d nameplates, %d broken windows, %d boarded" % [torans.size(), plates.size(),
+			broken_windows.size(), boarded_windows.size()])
+	check(variant_problems.is_empty(), "doors and windows vary: 203 broken through (seen through, not climbed), 3 nailed shut, 3 behind grilles, torans and nameplates; 2 broken windows, 1 boarded",
+		"; ".join(variant_problems))
+	var gate := doors.get_node("Gate_Compound") as Door
+	var chain := gate.get_node_or_null("Hinge/Panel/LooseChain") as LooseChain
+	check(chain != null and chain.find_children("*", "MeshInstance3D", true, false).size() == 2
+		and chain.find_children("*", "MeshInstance3D", true, false).all(func(m: Node) -> bool: return m.is_in_group(&"visual_only")),
+		"a loose chain hangs on the compound gate's rail (visual only)")
+
+	var protagonist := "res://assets/models/people/protagonist/Protagonist.glb"
+	var problems: PackedStringArray = []
+	for path: String in ["Player/Body", "Double", "Seated"]:
+		var man := _level.get_node(path) as StandInMan
+		var model := man.get_node("Model")
+		if model.scene_file_path != protagonist:
+			problems.append("%s is %s" % [path, model.scene_file_path])
+		var anim := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		for name: StringName in [&"Idle", &"Walk", &"Bowed", &"Sit", &"SitBowed", &"Film", &"FilmWalk"]:
+			if anim == null or not anim.has_animation(name):
+				problems.append("%s has no %s" % [path, name])
+		if model.find_child("CamcorderSocket", true, false) == null or man.find_child("Camcorder", true, false) == null:
+			problems.append("%s: no camcorder in his hand" % path)
+	var body := _level.get_node("Player/Body") as StandInMan
+	if not body.holds_camcorder or body.follow != _player:
+		problems.append("his own body does not follow him with the camcorder")
+	var occupant := _level.get_node("Occupant") as Occupant
+	var occupant_model := occupant.get_node("Figure")
+	var drawn := occupant.find_children("*", "MeshInstance3D", true, false)
+	var shader := ((drawn[0] as MeshInstance3D).get_active_material(0) as ShaderMaterial) if not drawn.is_empty() else null
+	if not String(occupant_model.scene_file_path).ends_with("people/occupant/Occupant.glb") or occupant.darken 			or shader == null or not shader.shader.resource_path.ends_with("occupant.gdshader"):
+		problems.append("the Occupant is %s (darken %s, material %s)" % [occupant_model.scene_file_path, occupant.darken, shader])
+	check(problems.is_empty(), "his body, his double and him on the cot are his own model with the camcorder in his hand; the Occupant is its own faceless model in its own shader",
+		"; ".join(problems))

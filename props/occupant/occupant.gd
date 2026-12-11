@@ -4,11 +4,12 @@ extends MayaGhost
 ## dark, faceless human shape that imitates whoever lived here. It never
 ## speaks. Pale is Maya, dark is the Occupant.
 ##
-## [PLACEHOLDER figure: Maya's model drawn near black (the same trick as the
-## 5 Dec stairs silhouette), until its own figure is made: a human-shaped
-## absence, docs/investigation/06 section 4.] Being Maya's shape keeps the
-## bible's "it imitates the last tenant" true for now. Scene 12's tall figure
-## is this script on its own model (props/occupant/tall_figure.tscn).
+## Its figure is its own (tools/blender/build_occupant.py, 10 Dec 2026; it was
+## Maya's model drawn near black until then): a thin, faceless human shape,
+## drawn in assets/shaders/occupant.gdshader (near black, light-absorbing, its
+## edge crawling). Scene 12's tall figure is this script on its own model
+## (props/occupant/tall_figure.tscn), whose plain material `darken` turns to
+## the silhouette colour.
 ##
 ## Who can see it is a layer choice (CameraLayers): everyone, the lens only
 ## (seen through the camcorder, recorded), or the tape only (in playback).
@@ -18,11 +19,17 @@ const SILHOUETTE := Color(0.012, 0.012, 0.015)
 
 enum Seen { EVERYONE, LENS, TAPE }
 
+## Draw every surface in SILHOUETTE (a model with ordinary materials). Off
+## for a model already in the Occupant's own material.
+@export var darken: bool = true
+
 var seen: Seen = Seen.EVERYONE
 
 
 func _ready() -> void:
 	super._ready()
+	if not darken:
+		return
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
 			var own := mesh.get_active_material(i)

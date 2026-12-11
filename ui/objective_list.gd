@@ -44,6 +44,16 @@ func set_objective(text: String) -> void:
 		oldest.queue_free()
 
 
+## Marks the current row failed, without ticking it complete.
+func fail_objective(text: String) -> void:
+	if current != text or get_child_count() == 0:
+		return
+	var row := get_child(get_child_count() - 1) as ObjectiveRow
+	row.set_failed()
+	current = ""
+	_fade_later(row)
+
+
 ## The rows as shown: [text, done].
 func rows() -> Array:
 	var out: Array = []
@@ -54,11 +64,21 @@ func rows() -> Array:
 
 
 func _tick(row: ObjectiveRow) -> void:
-	if row == null or row.done:
+	if row == null or row.done or row.failed:
 		return
 	row.set_done()
+	_fade_later(row)
+
+
+func _fade_later(row: ObjectiveRow) -> void:
 	await get_tree().create_timer(done_fade_after, false).timeout
 	if is_instance_valid(row) and row.done:
+		var tween := row.create_tween()
+		tween.tween_property(row, "modulate:a", 0.0, 1.0)
+		await tween.finished
+		if is_instance_valid(row):
+			row.queue_free()
+	elif is_instance_valid(row) and row.failed:
 		var tween := row.create_tween()
 		tween.tween_property(row, "modulate:a", 0.0, 1.0)
 		await tween.finished
@@ -72,6 +92,7 @@ class ObjectiveRow:
 
 	var text: String = ""
 	var done: bool = false
+	var failed: bool = false
 	var _box: Control
 	var _label: Label
 
@@ -98,13 +119,22 @@ class ObjectiveRow:
 		_label.add_theme_color_override(&"font_color", DIM)
 		_box.queue_redraw()
 
+	func set_failed() -> void:
+		failed = true
+		_label.text = "%s — FAILED" % text
+		_label.add_theme_color_override(&"font_color", Color(0.95, 0.48, 0.42, 0.82))
+		_box.queue_redraw()
+
 	func _draw_box() -> void:
 		var s := _box.size
 		var r := Rect2(Vector2(2, 2), s - Vector2(4, 4))
-		var colour := DIM if done else WHITE
+		var colour := Color(0.95, 0.48, 0.42, 0.82) if failed else (DIM if done else WHITE)
 		_box.draw_rect(Rect2(r.position + Vector2(1, 1), r.size), Color(0, 0, 0, 0.6), false, 3.0)
 		_box.draw_rect(r, colour, false, 2.0)
-		if done:
+		if failed:
+			_box.draw_line(r.position + r.size * Vector2(0.22, 0.22), r.position + r.size * Vector2(0.78, 0.78), colour, 3.0)
+			_box.draw_line(r.position + r.size * Vector2(0.78, 0.22), r.position + r.size * Vector2(0.22, 0.78), colour, 3.0)
+		elif done:
 			_box.draw_polyline(PackedVector2Array([r.position + r.size * Vector2(0.18, 0.52),
 					r.position + r.size * Vector2(0.42, 0.78), r.position + r.size * Vector2(0.84, 0.2)]),
 					Color(0.55, 0.95, 0.6), 3.0)

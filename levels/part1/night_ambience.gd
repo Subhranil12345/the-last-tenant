@@ -18,7 +18,6 @@ extends Node
 ##            street dogs may answer it, or one of them starts and a far one
 ##            answers (owner: "dog howling sounds too with the dogs but not too
 ##            frequent")
-##   Horn     a far-off car horn now and then
 ##   Rain     the rain (owner, 5 Dec 2026: "cloudy and rainy or rather
 ##            drizzles", later "make the rain a little heavier"), two layers
 ##            if the level has the players: Rain, a CC0 recording of light
@@ -26,6 +25,8 @@ extends Node
 ##            brighter rain on top (ElevenLabs, tools/audio/gen_sfx.py) that
 ##            the indoor low-pass all but removes. The thunder is
 ##            LightningStorm's.
+## No car horns (owner, 11 Dec 2026: "the car horn sounds dont make any
+## sense"; they were removed).
 ## Indoors (`indoor_area`, Maya's building) it all drops and is muffled through
 ## the Ambience bus's low-pass filter.
 ##
@@ -47,9 +48,6 @@ const SILENT := 0.001                 # linear level counted as silent (-60 dB)
 @export var outdoor_volume_db: float = -4.0
 @export var indoor_volume_db: float = -15.0
 @export var indoor_cutoff_hz: float = 800.0
-## Seconds between distant horns (random in this range).
-@export var horn_interval: Vector2 = Vector2(25.0, 60.0)
-@export var horns: Array[AudioStream] = []
 
 @export_group("Crickets")
 ## Seconds a bout of the chorus lasts, and the quiet between bouts.
@@ -101,7 +99,6 @@ var gusts_played: int = 0
 
 var _lowpass: AudioEffectLowPassFilter
 var _tween: Tween
-var _horn_index: int = 0
 var _rng := RandomNumberGenerator.new()
 var _room_level: float = 0.0          # 0 outdoors .. 1 indoors (fades)
 var _chorus_timer: float = 0.0
@@ -116,7 +113,6 @@ var _gust_timer: float = 0.0
 var _howl_timer: float = 0.0
 
 @onready var _bed: AudioStreamPlayer = $Bed
-@onready var _horn: AudioStreamPlayer = $Horn
 @onready var _chorus: AudioStreamPlayer = $Chorus
 @onready var _wind: AudioStreamPlayer = $Wind
 @onready var _gust: AudioStreamPlayer = $Gust
@@ -157,7 +153,6 @@ func _ready() -> void:
 	_howl_timer = _rng.randf_range(howl_interval.x * 0.5, howl_interval.y)
 	_find_emitters.call_deferred()                             # the street is a sibling: ready after us
 	_find_trees.call_deferred()
-	_horn_loop()
 
 
 func _process(delta: float) -> void:
@@ -194,16 +189,6 @@ func set_indoors(value: bool) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_bed, "volume_db", indoor_volume_db if value else outdoor_volume_db, FADE_SECONDS)
 	_tween.tween_property(_lowpass, "cutoff_hz", indoor_cutoff_hz if value else OUTDOOR_CUTOFF_HZ, FADE_SECONDS)
-
-
-## Plays the next distant horn now (also called by the timer loop).
-func play_horn() -> void:
-	if horns.is_empty():
-		return
-	_horn.stream = horns[_horn_index % horns.size()]
-	_horn_index += 1
-	_horn.pitch_scale = randf_range(0.94, 1.06)
-	_horn.play()
 
 
 ## A gust whooshes down the street now; the next one in gust_interval.
@@ -355,17 +340,10 @@ func _find_trees() -> void:
 			_tree_phases.append(Vector3(foot.x, foot.z, foot.x * 0.173 + foot.z * 0.291))   # tree_phase()
 
 
-func _horn_loop() -> void:
-	while is_inside_tree():
-		await get_tree().create_timer(randf_range(horn_interval.x, horn_interval.y), false).timeout
-		if is_inside_tree():
-			play_horn()
-
-
 func _exit_tree() -> void:
 	# Stop every player so no playback outlives the level (else the audio
 	# server still holds them at quit).
-	for p: Node in [_bed, _horn, _chorus, _wind, _gust, _howl]:
+	for p: Node in [_bed, _chorus, _wind, _gust, _howl]:
 		if p:
 			p.call(&"stop")
 	for emitter in get_tree().get_nodes_in_group(EMITTER_GROUP):

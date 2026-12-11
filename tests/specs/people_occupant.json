@@ -1,0 +1,34 @@
+{
+	"_comment": "The Occupant (tools/blender/build_occupant.py; owner's playtest list, 7 Dec 2026, point 14: 'more detail on ghosts and every character', 10 Dec 2026). Our own figure: a MakeHuman body (CC0, MPFB 2) made gaunt and long-limbed, no eyes, hair or clothes, its face cut away and filled smooth (faceless), subdivided once where it bends. Drawn in the game by assets/shaders/occupant.gdshader (near black, swallowing light, its edge crawling), not by a texture. Blender axes (X across, it faces -Y, Z up), metres; feet on z = 0, MakeHuman's rest pose (arms out and forward). Skinned on Occupant_Rig with Idle, Walk, Run and Pounce. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"blend": "art_source/blender/people/occupant.blend",
+	"glb_dir": "res://assets/models/people/occupant",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Occupant": {
+			"objects": [
+				"Occupant_Rig",
+				"Occupant_Body"
+			],
+			"bounds": [
+				[
+					-0.5967,
+					-0.4168,
+					0.0
+				],
+				[
+					0.5967,
+					0.0854,
+					1.836
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"occupant_skin"
+			],
+			"max_tris": 24000,
+			"tolerance_m": 0.01
+		}
+	}
+}

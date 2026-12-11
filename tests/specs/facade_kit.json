@@ -1,5 +1,5 @@
 {
-	"_comment": "Expected values for every facade kit piece, written from the street greybox (storey 3 m, bay 3 m, facade slot 0.3 m deep; windows 1.2 x 1.2 at 0.9 sill; shop shutters 2.6 x 2.7) and the brief's Indian details (sunshade 0.45 m, balcony 0.9 m deep with 0.12 m slab, door hood 0.6 m, signboard 0.05 m; a kota stone threshold / shop step 0.04 m high across a door or shutter recess, owner 4 Dec 2026: no view into the void under it), NOT generated from the assets. Blender axes (X along the facade, Y behind = into the building, Z up), metres. Sunshades (window, balcony, door hood) and window sills are concrete_chajja, bare weathered cast concrete, not the wall's plaster (owner, 5 Dec 2026: \"the sunshades cannot have the same texture right over the windows\").",
+	"_comment": "Expected values for every facade kit piece, written from the street greybox (storey 3 m, bay 3 m, facade slot 0.3 m deep; windows 1.2 x 1.2 at 0.9 sill; shop shutters 2.6 x 2.7) and the brief's Indian details (sunshade 0.45 m, balcony 0.9 m deep with 0.12 m slab, door hood 0.6 m, signboard 0.05 m; a kota stone threshold / shop step 0.04 m high across a door or shutter recess, owner 4 Dec 2026: no view into the void under it), NOT generated from the assets. Blender axes (X along the facade, Y behind = into the building, Z up), metres. Sunshades (window, balcony, door hood) and window sills are concrete_chajja, bare weathered cast concrete, not the wall's plaster (owner, 5 Dec 2026: \"the sunshades cannot have the same texture right over the windows\"). Window variants (owner's playtest, 10 Dec 2026: \"All the doors and windows are very identical\"), the Window bay's outer box, opening, frame, grill, sill and sunshade with something done to it: Window_Boarded (four boards 12-15 cm wide and 2 cm thick nailed over the window outside its grill, onto the wall either side, one slanting over another and bowing out over it: up to 4.5 cm out of the facade, nail heads 12 mm), Window_Broken (two panes broken, jagged glass left in the frame; behind the glass the room is a dark box, vehicle_black_matte, to the slot's back), Window_AC (a 62 x 40 cm window air conditioner in the lower part of the opening, 30 cm out of the facade at its top front corner, sagging 2.5 degrees outward on two angle brackets, the grill cut round it, painted boards either side, a rust streak down the wall; glazed above a transom at 1.38-1.42), Window_Shuttered (closed wooden louvred shutters, two leaves, slats 45 degrees, behind the grill, peeling paint; one slat gone, one hanging). Same bounds as Window; all of each bay but its glass collides as drawn (COL).",
 	"blend": "art_source/blender/facade/facade_kit.blend",
 	"glb_dir": "res://assets/models/facade",
 	"material_library": "assets/materials/kit",
@@ -1090,6 +1090,811 @@
 				"iron_painted_rusty"
 			],
 			"max_tris": 300
+		},
+		"Facade_Cream_Window_Boarded": {
+			"objects": [
+				"Facade_Cream_Window_Boarded_COL",
+				"Facade_Cream_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Cream_Window_Broken": {
+			"objects": [
+				"Facade_Cream_Window_Broken_COL",
+				"Facade_Cream_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Window_AC": {
+			"objects": [
+				"Facade_Cream_Window_AC_COL",
+				"Facade_Cream_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cream_Window_Shuttered": {
+			"objects": [
+				"Facade_Cream_Window_Shuttered_COL",
+				"Facade_Cream_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cream",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Window_Boarded": {
+			"objects": [
+				"Facade_Pink_Window_Boarded_COL",
+				"Facade_Pink_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Pink_Window_Broken": {
+			"objects": [
+				"Facade_Pink_Window_Broken_COL",
+				"Facade_Pink_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Window_AC": {
+			"objects": [
+				"Facade_Pink_Window_AC_COL",
+				"Facade_Pink_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Pink_Window_Shuttered": {
+			"objects": [
+				"Facade_Pink_Window_Shuttered_COL",
+				"Facade_Pink_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_pink",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Window_Boarded": {
+			"objects": [
+				"Facade_Blue_Window_Boarded_COL",
+				"Facade_Blue_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Blue_Window_Broken": {
+			"objects": [
+				"Facade_Blue_Window_Broken_COL",
+				"Facade_Blue_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Window_AC": {
+			"objects": [
+				"Facade_Blue_Window_AC_COL",
+				"Facade_Blue_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Blue_Window_Shuttered": {
+			"objects": [
+				"Facade_Blue_Window_Shuttered_COL",
+				"Facade_Blue_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_blue",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Window_Boarded": {
+			"objects": [
+				"Facade_Mint_Window_Boarded_COL",
+				"Facade_Mint_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Mint_Window_Broken": {
+			"objects": [
+				"Facade_Mint_Window_Broken_COL",
+				"Facade_Mint_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Window_AC": {
+			"objects": [
+				"Facade_Mint_Window_AC_COL",
+				"Facade_Mint_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Mint_Window_Shuttered": {
+			"objects": [
+				"Facade_Mint_Window_Shuttered_COL",
+				"Facade_Mint_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_mint",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Window_Boarded": {
+			"objects": [
+				"Facade_Ochre_Window_Boarded_COL",
+				"Facade_Ochre_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Ochre_Window_Broken": {
+			"objects": [
+				"Facade_Ochre_Window_Broken_COL",
+				"Facade_Ochre_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Window_AC": {
+			"objects": [
+				"Facade_Ochre_Window_AC_COL",
+				"Facade_Ochre_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Ochre_Window_Shuttered": {
+			"objects": [
+				"Facade_Ochre_Window_Shuttered_COL",
+				"Facade_Ochre_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_ochre",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Window_Boarded": {
+			"objects": [
+				"Facade_Cement_Window_Boarded_COL",
+				"Facade_Cement_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Cement_Window_Broken": {
+			"objects": [
+				"Facade_Cement_Window_Broken_COL",
+				"Facade_Cement_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Window_AC": {
+			"objects": [
+				"Facade_Cement_Window_AC_COL",
+				"Facade_Cement_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Cement_Window_Shuttered": {
+			"objects": [
+				"Facade_Cement_Window_Shuttered_COL",
+				"Facade_Cement_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_cement",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Window_Boarded": {
+			"objects": [
+				"Facade_Brick_Window_Boarded_COL",
+				"Facade_Brick_Window_Boarded_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wooden_ladder",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 3000
+		},
+		"Facade_Brick_Window_Broken": {
+			"objects": [
+				"Facade_Brick_Window_Broken_COL",
+				"Facade_Brick_Window_Broken_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"vehicle_black_matte",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Window_AC": {
+			"objects": [
+				"Facade_Brick_Window_AC_COL",
+				"Facade_Brick_Window_AC_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"wood_paint_peeling",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"lift_paint_cream",
+				"vehicle_black_matte",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
+		},
+		"Facade_Brick_Window_Shuttered": {
+			"objects": [
+				"Facade_Brick_Window_Shuttered_COL",
+				"Facade_Brick_Window_Shuttered_Glass"
+			],
+			"bounds": [
+				[
+					0,
+					-0.45,
+					0
+				],
+				[
+					3,
+					0.3,
+					3
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"plaster_ext_brick",
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"wood_paint_peeling",
+				"glass_night_dark"
+			],
+			"max_tris": 1500
 		}
 	}
 }

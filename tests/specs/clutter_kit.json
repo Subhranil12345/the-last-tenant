@@ -166,7 +166,8 @@
     "wooden_broom_bristles",
     "wooden_broom"
    ],
-   "max_tris": 14300
+   "max_tris": 14300,
+   "winding_allow": {"Broom": 1}
   },
   "Ladder_Wooden": {
    "objects": [

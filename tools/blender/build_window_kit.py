@@ -42,18 +42,35 @@ Pieces:
                    nobody enters. Bounds: X +-0.85 (the rod), Y 0.20 (brackets
                    at the wall) to 0.31 (front of the pleats; 0.32 parted),
                    Z -0.12 to 1.36.
+  Window_Grilled_Broken
+                   Window_Grilled with two of its panes broken (the upper
+                   two: a big hole on the right, a smaller one on the left),
+                   jagged glass left in the frame; same bounds, same _COL and
+                   _Glass_COL (the glass collides as drawn, holes and all).
+  Window_Boards    three boards (11-14 cm, 2 cm thick; weathered wood and one
+                   painted board split along its grain) nailed over
+                   Window_Grilled's outer face onto the wall either side.
+                   Same pivot as Window_Grilled: place it on its transform.
+                   Collides as drawn (_COL). Bounds: the boards' ends (X),
+                   the wall face and the nail heads (Y), the lowest board's
+                   bottom and the top board's top (Z).
+  (Owner's playtest, 10 Dec 2026: "All the doors and windows are very
+  identical"; boards, nails and broken glass: tools/blender/salvage_parts.py.)
 Fabrics (CC0 Poly Haven, tools/textures/fetch_polyhaven.py): maroon jacquard,
 dark floral jacquard, blue linen, cream terlenka.
 Spec: tests/specs/windows_kit.json.
 """
 import math
 import pathlib
+import random
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import bmesh  # noqa: E402
 import bpy  # noqa: E402
+from mathutils import Vector  # noqa: E402
 import kit_lib as kit  # noqa: E402
+import salvage_parts as salvage  # noqa: E402
 
 OUT = kit.ROOT / "assets" / "models" / "windows"
 BLEND = kit.ROOT / "art_source" / "blender" / "windows" / "window_kit.blend"
@@ -73,12 +90,13 @@ CURTAIN_TOP, CURTAIN_BOTTOM = 1.36, -0.12
 CURTAIN_X = 0.75                       # half-width of the cloth
 
 
-def window_grilled():
-    name = "Window_Grilled"
-    coll = kit.collection("Windows")
-    box = kit.BoxMesh()
+FW = 0.05                              # the frame's members
+
+
+def grilled_unit(box: kit.BoxMesh) -> None:
+    """Window_Grilled's frame, grill, sill and sunshade."""
     # Frame: 5 cm members, 6 cm deep, in the middle of the wall.
-    fw, fy0, fy1 = 0.05, 0.08, 0.14
+    fw, fy0, fy1 = FW, 0.08, 0.14
     box.add((X0, fy0, 0), (X0 + fw, fy1, H), WOOD)                       # jambs
     box.add((X1 - fw, fy0, 0), (X1, fy1, H), WOOD)
     box.add((X0 + fw, fy0, H - fw), (X1 - fw, fy1, H), WOOD)             # head
@@ -99,9 +117,58 @@ def window_grilled():
     box.add((X0 - 0.08, -0.06, -0.05), (X1 + 0.08, 0.0, 0.0), CHAJJA)
     box.add((-0.8, -0.45, H + 0.05), (0.8, 0.0, H + 0.13), CHAJJA)
     box.add((-0.8, -0.45, H + 0.01), (0.8, -0.41, H + 0.05), CHAJJA)
+
+
+def window_grilled():
+    name = "Window_Grilled"
+    coll = kit.collection("Windows")
+    box = kit.BoxMesh()
+    grilled_unit(box)
     main = box.build(f"{name}_COL", coll)
-    glass = kit.BoxMesh().add((X0 + fw, 0.108, fw), (X1 - fw, 0.112, H - fw), GLASS).build(f"{name}_Glass_COL", coll)
+    glass = kit.BoxMesh().add((X0 + FW, 0.108, FW), (X1 - FW, 0.112, H - FW), GLASS).build(f"{name}_Glass_COL", coll)
     return name, [main, glass]
+
+
+# Window_Grilled_Broken: the same unit with two of its four panes broken, the
+# jagged glass left in the frame. The panes meet behind the mullion and the
+# glazing bar (1 mm apart there). (pane, hole centre, hole radii, spikes).
+BROKEN_PANES = [((X0 + FW, -0.001, FW, H / 2 - 0.001), None, None, 0.0),
+                ((0.001, X1 - FW, FW, H / 2 - 0.001), None, None, 0.0),
+                ((X0 + FW, -0.001, H / 2 + 0.001, H - FW), (-0.34, 0.86), (0.1, 0.12), 0.45),
+                ((0.001, X1 - FW, H / 2 + 0.001, H - FW), (0.29, 0.87), (0.2, 0.21), 0.55)]
+
+
+def window_grilled_broken():
+    name = "Window_Grilled_Broken"
+    coll = kit.collection("Windows")
+    box = kit.BoxMesh()
+    grilled_unit(box)
+    main = box.build(f"{name}_COL", coll)
+    glass = salvage.Parts()
+    rng = random.Random("Window_Grilled_Broken")
+    for (a, b, c, d), centre, radii, spike in BROKEN_PANES:
+        holes = [salvage.jagged_hole(rng, centre, radii, 24, spike)] if centre else []
+        salvage.pane(glass, [(a, c), (b, c), (b, d), (a, d)], holes, lambda x, z, y: Vector((x, y, z)), 0.108, 0.112, GLASS)
+    return name, [main, glass.build(f"{name}_Glass_COL", coll)]
+
+
+# Window_Boards: boards nailed over Window_Grilled's outer face, onto the wall
+# either side. Same pivot and axes as Window_Grilled (the middle of the
+# opening's sill line on the wall's outer face; the boards stand out toward
+# -Y): place it on the same transform. Between the sill's top (Z 0) and the
+# sunshade's lip (Z 1.21). (start (x, z), end (x, z), width, wooden_ladder
+# strip or None for a painted board, how: salvage_parts.boarded).
+WINDOW_BOARDS = [((-0.74, 1.02), (0.74, 1.07), 0.14, 1, None),
+                 ((-0.72, 0.60), (0.73, 0.53), 0.12, None, "split"),
+                 ((-0.70, 0.14), (0.74, 0.19), 0.11, 3, None)]
+
+
+def window_boards():
+    name = "Window_Boards"
+    coll = kit.collection("Windows")
+    boards = salvage.Parts()
+    salvage.boarded(boards, WINDOW_BOARDS, "window boards", spacing=0.05, segments=8)
+    return name, [boards.build(f"{name}_COL", coll)]
 
 
 def pleated_panel(bm, uv, x0: float, x1: float, amplitude: float, wavelength: float, mat_index: int,
@@ -170,7 +237,7 @@ def curtain(fabric: str, parted: bool):
 
 def main() -> None:
     kit.reset_scene()
-    pieces = [window_grilled()] + [curtain(f, parted) for parted in (False, True) for f in FABRICS]
+    pieces = [window_grilled()] + [curtain(f, parted) for parted in (False, True) for f in FABRICS] +         [window_grilled_broken(), window_boards()]
     x = 0.0
     for name, objects in pieces:
         kit.export_glb(objects, OUT / f"{name}.glb")

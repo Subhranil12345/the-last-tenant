@@ -83,8 +83,14 @@ signal clip_saved(clip: CamcorderClip)
 @export var card_minutes: float = 120.0
 
 @export_group("Night mode")
-@export var ir_range: float = 7.0
-@export var ir_energy: float = 2.5
+## How far the infrared lamp throws (owner, 11 Dec 2026: "it can only be
+## thrown at a max distance of lets say 5m so that the player has to go
+## forward to see what's in the dark"); it falls off steeply toward it and
+## casts shadows (it sits at his hand, off his eye, so they show).
+@export var ir_range: float = 5.0
+@export var ir_energy: float = 3.0
+## How much of it the indoor haze scatters back into the lens.
+@export var ir_fog_energy: float = 0.08
 
 @export_group("Flip screen")
 ## How often its picture updates while it is live (frames a second).
@@ -106,6 +112,9 @@ var card_used: float = 0.0
 var lcd_frames: int = 0
 ## The clips on the card, in order.
 var clips: Array[CamcorderClip] = []
+## The clip the playback key opens on next (once; then the newest again).
+## A story sets it to the clip it still wants him to watch.
+var open_on: CamcorderClip
 ## The clip being recorded (null when not recording).
 var recording_clip: CamcorderClip
 
@@ -121,6 +130,24 @@ var _ir: SpotLight3D
 var _lcd_wait: float = 0.0
 var _lcd_material := ShaderMaterial.new()
 var _rec_material := StandardMaterial3D.new()
+## The hand's rest pose (camcorder.tscn), and what moves it: coming down from
+## his eye or up from his side (0..1 done), the lag behind his looking round,
+## the walk.
+var _hold: Transform3D
+var _entering: float = 1.0
+var _enter_from: Transform3D
+var _was_shown: bool = false
+var _look_lag := Vector2.ZERO
+var _last_look: Basis
+var _step_phase: float = 0.0
+var _came_from_eye: bool = false
+
+## Where the hand starts when it comes down from his eye, and when it comes
+## up from his side (relative to the camera, like the rest pose), and how long
+## it takes to get to rest.
+var _hand_from_eye := Transform3D(Basis.from_euler(Vector3(0.55, -0.35, 0.1)), Vector3(0.07, -0.05, -0.2))
+var _hand_from_side := Transform3D(Basis.from_euler(Vector3(-0.6, 0.3, 0.0)), Vector3(0.26, -0.5, -0.22))
+const HAND_ENTER_TIME := 0.32
 
 @onready var _viewfinder: Viewfinder = $Viewfinder
 ## The card's clips, full screen.
@@ -149,13 +176,22 @@ func _ready() -> void:
 	_ir.light_energy = ir_energy
 	_ir.spot_range = ir_range
 	_ir.spot_angle = 32.0
-	_ir.spot_attenuation = 1.4
-	_ir.light_volumetric_fog_energy = 0.0
+	_ir.spot_attenuation = 2.0
+	_ir.shadow_enabled = true
+	_ir.light_volumetric_fog_energy = ir_fog_energy
 	_ir.visible = false
 	add_child(_ir)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mesh.layers = CameraLayers.bit(CameraLayers.EYE_ONLY)
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# In his hand the camcorder's own strap is hidden: his arm's strap
+	# (Protagonist_Arm_Strap, in the Arm) runs over the back of his hand into
+	# the same brackets (owner, 11 Dec 2026: the hand did not hold it).
+	var own_strap := _model.find_child("Camcorder_Handheld_Strap", true, false) as Node3D
+	if own_strap:
+		own_strap.visible = false
+	_hold = _model.transform
+	_last_look = _camera.global_basis
 	_lcd_camera.cull_mask = CameraLayers.lens_mask(_base_mask)
 	_lcd.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_lcd_material.shader = preload("res://player/camcorder/lcd_screen.gdshader")
@@ -240,6 +276,7 @@ func _process(delta: float) -> void:
 			_lcd.render_target_update_mode = SubViewport.UPDATE_ONCE
 			lcd_frames += 1
 	_show_hand()
+	_move_hand(delta)
 
 
 ## On: raised, or recording.
@@ -274,6 +311,11 @@ func show_viewfinder(on: bool) -> void:
 	_viewfinder.set_active(on, self)
 
 
+## Brief static across the viewfinder, even if he has lowered the camcorder.
+func static_burst(seconds: float = 0.42) -> void:
+	_viewfinder.burst_static(seconds, is_raised or _viewfinder_forced)
+
+
 ## F: night vision. Lowered, it comes up in night mode (and stays up);
 ## raised in night mode, night mode goes off (and if F brought it up, it
 ## comes down); raised without it, night mode comes on.
@@ -297,6 +339,7 @@ func lower() -> void:
 	if not is_raised:
 		return
 	is_raised = false
+	_came_from_eye = true
 	_camera.cull_mask = CameraLayers.eye_mask(_base_mask)
 	_camera.fov = _eye_fov
 	_player.look_scale = 1.0
@@ -384,6 +427,9 @@ func open_playback(which: CamcorderClip = null) -> bool:
 		return false
 	stop_recording()
 	lower()
+	if which == null and open_on in clips:
+		which = open_on
+	open_on = null
 	return playback.open(self, _player, _base_mask, which)
 
 
@@ -446,10 +492,42 @@ static func timecode(seconds: float) -> String:
 
 ## The model in his hand (not while it is at his eye), its screen and its lamp.
 func _show_hand() -> void:
-	_model.visible = available and not is_raised and not _phone_out()
+	var shown := available and not is_raised and not _phone_out()
+	if shown and not _was_shown:
+		# Coming down from his eye, or up from his side (the phone put away,
+		# the camcorder handed over).
+		_entering = 0.0
+		_enter_from = _hand_from_eye if _came_from_eye else _hand_from_side
+	_was_shown = shown
+	_came_from_eye = false
+	_model.visible = shown
 	_lcd_material.set_shader_parameter(&"on", 1.0 if is_lcd_live() else 0.0)
 	_lcd_material.set_shader_parameter(&"night", 1.0 if is_night else 0.0)
 	_rec_lamp.material_override = _rec_material if is_recording else null
+
+
+## The hand that holds it: coming down from his eye (or up from his side),
+## lagging a little behind his looking round, bobbing with his steps, and
+## breathing. Seen only by his eyes (EYE_ONLY), so none of it is recorded.
+func _move_hand(delta: float) -> void:
+	var look := _camera.global_basis.orthonormalized()
+	if not _model.visible:
+		_last_look = look
+		return
+	var turned := (_last_look.inverse() * look).get_euler()
+	_last_look = look
+	_look_lag -= Vector2(turned.x, turned.y) * 0.55
+	_look_lag = _look_lag.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta)).clamp(Vector2(-0.14, -0.14), Vector2(0.14, 0.14))
+	var pace := clampf(Vector2(_player.velocity.x, _player.velocity.z).length() / maxf(_player.walk_speed, 0.1), 0.0, 2.3)
+	_step_phase = fposmod(_step_phase + delta * PI * 1.9 * pace, TAU)      # just under two steps a second walking
+	var bob := Vector3(sin(_step_phase) * 0.007, -absf(cos(_step_phase)) * 0.009, 0.0) * minf(pace, 1.0)
+	var breath := Vector3(0.0, sin(clock * 1.4) * 0.0018, 0.0)
+	_entering = minf(_entering + delta / HAND_ENTER_TIME, 1.0)
+	var k := 1.0 - pow(1.0 - _entering, 3.0)
+	var at := _enter_from.interpolate_with(_hold, k) if _entering < 1.0 else _hold
+	at.origin += bob + breath
+	at.basis = Basis.from_euler(Vector3(_look_lag.x, _look_lag.y, -_look_lag.y * 0.4)) * at.basis
+	_model.transform = at
 
 
 ## His phone is in his hands (reading): the camcorder goes down out of view.

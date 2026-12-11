@@ -135,6 +135,13 @@ def measure(asset_id: str, keep: list[str] | None = None, turn_degrees: float = 
     return lo, hi, tris, names
 
 
+# Pieces whose CC0 source has faces wound opposite ways to their neighbours
+# (tools/blender/validate_assets.py counts the edges between them; found
+# 11 Dec 2026, when that check came in). Allowed at that count until each is
+# looked at by torch and fixed in the build script.
+WINDING_ALLOW = {"Broom": 1}
+
+
 def main() -> int:
     kit = sys.argv[1]
     subsets, turns = build_table("SUBSETS"), build_table("TURNS")
@@ -158,6 +165,8 @@ def main() -> int:
             "materials": materials,
             "max_tris": (tris // 100 + 1) * 100,
         }
+        if piece in WINDING_ALLOW:
+            pieces[piece]["winding_allow"] = {piece: WINDING_ALLOW[piece]}
         print(f"  {piece}: {[round(hi[i] - lo[i], 4) for i in range(3)]} m, {tris} tris")
     spec = {
         "_comment": (f"Expected values for every {kit} kit piece. The meshes are CC0 Poly Haven models "

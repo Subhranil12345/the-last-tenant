@@ -106,7 +106,7 @@ The stages:
 | 307 | Sparse; cot, TV, inverter; her things; curtains | Dark to the eye; lit for the camera | Same; the TV is on | Same (flats have no power) | TV on live |
 | 4th floor | Faded blue; behind the grille | Locked | Locked | Locked | Locked (UNRESOLVED: clip B) |
 | Basement hall | Damp concrete, almirahs, drums | Locked door on the landing | Emergency lamps (built) | Hall lights back | — |
-| Generator room | Larger than the building allows (PROPOSED) | Not built | Dark | Work lamps, genset running | — |
+| Generator room | Larger than the building allows: a long flooded hall, shin-deep water, fog (built 6 Dec 2026) | Locked (the basement ring opens it) | Dark; steps in the water nobody takes | Its tubes (one steady, one stuttering) and the work lamp; genset running | — |
 
 ## 4. What opens when
 

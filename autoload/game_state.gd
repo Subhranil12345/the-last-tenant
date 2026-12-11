@@ -7,6 +7,7 @@ extends Node
 
 signal flag_changed(flag: StringName, value: bool)
 signal objective_changed(text: String)
+signal objective_failed(text: String)
 signal item_added(item_id: StringName)
 
 var objective: String = ""
@@ -45,6 +46,15 @@ func set_objective(text: String) -> void:
 		return
 	objective = text
 	objective_changed.emit(text)
+
+
+## Marks the active objective as failed instead of completing it.
+func fail_objective(text: String) -> void:
+	if objective != text:
+		return
+	objective = ""
+	objective_failed.emit(text)
+	objective_changed.emit("")
 
 
 func add_item(item_id: StringName) -> void:

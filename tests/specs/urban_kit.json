@@ -11,7 +11,8 @@
 			"bounds": [[-0.89448, -2.19013, 0.0], [0.89448, 2.19013, 1.41111]],
 			"collision": "COLONLY",
 			"materials": ["covered_car"],
-			"max_tris": 12600
+			"max_tris": 12600,
+			"winding_allow": {"Car_Covered": 2}
 		},
 		"Utility_Box_Single": {
 			"objects": ["Utility_Box_Single", "Utility_Box_Single_Collision_COLONLY"],

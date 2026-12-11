@@ -149,20 +149,25 @@ def stride(rig: bpy.types.Object, legs: tuple) -> None:
 
 def animate(rig: bpy.types.Object) -> None:
     rig.animation_data_create()
+    # Every action is keyed before any NLA track exists: with tracks below
+    # it, Blender adjusts a key at the scene's current frame to the stack's
+    # blend, and the loops began in another pose than they ended in (found by
+    # validate_assets.py's loop check, 11 Dec 2026).
     idle = bpy.data.actions.new("Idle-loop")             # 6 s
     rig.animation_data.action = idle
     for frame, sway, jerk in ((0, 0.0, 0.0), (60, 1.0, 0.0), (108, 0.3, 0.0), (110, 0.3, 1.0), (128, 0.2, 0.9),
                               (150, -0.5, 0.0), (180, 0.0, 0.0)):
         stand(rig, sway, jerk)
         mh.key_pose(rig, frame)
-    _track(rig.animation_data, idle)
+    rig.animation_data.action = None
     walk = bpy.data.actions.new("Walk-loop")
     rig.animation_data.action = walk
     for frame, *legs in WALK_KEYS:
         stride(rig, tuple(legs))
         mh.key_pose(rig, frame)
-    _track(rig.animation_data, walk)
     rig.animation_data.action = None
+    for act in (idle, walk):
+        _track(rig.animation_data, act)
     mh.clear_pose(rig)
 
 

@@ -32,6 +32,9 @@ extends InvestigationBeat
 
 var tv_done: bool = false
 var _watched: float = 0.0
+var _figure_tape_transform: Transform3D
+var _maya_tape_transform: Transform3D
+var _maya_in_tape: bool = false
 
 
 func _ready() -> void:
@@ -56,6 +59,11 @@ func _enter() -> void:
 	cam.splice(-180.0, 6)
 	apparition.seen_by(Occupant.Seen.TAPE)
 	apparition.appear(mark(&"BedroomFigure").global_position, mark(&"BedroomFigure").global_position + Vector3(0, 0, -1))
+	_figure_tape_transform = apparition.global_transform
+	var clip := cam.recording_clip
+	if clip:
+		clip.on_play = _show_tape_figures
+		clip.on_stop = _hide_tape_figures
 	say(lines_on_entering)
 	await until(func() -> bool:
 		return player.global_position.distance_to(tv.global_position) < tv_near and looking_at(tv.global_position) > 0.6, tv_wait)
@@ -72,6 +80,8 @@ func _tv() -> void:
 	# The woman by the door, behind him: on screens and on tape only.
 	maya.appear(mark(&"TVWoman").global_position, player.global_position)
 	InvestigationBeat.show_to(maya, CameraLayers.bit(CameraLayers.TAPE))
+	_maya_tape_transform = maya.global_transform
+	_maya_in_tape = true
 	var feed := tv.feed_camera()
 	feed.global_position = Vector3(21.7, 11.25, 3.95)
 	feed.look_at(Vector3(24.6, 9.9, 0.7))
@@ -95,10 +105,27 @@ func _on_playback_closed(_clip: CamcorderClip) -> void:
 	if _watched < 2.0 or has(&"footage_reviewed_307"):
 		return
 	flag(&"footage_reviewed_307")
-	maya.vanish()
-	InvestigationBeat.show_to(maya, 1)
-	apparition.vanish()
-	apparition.seen_by(Occupant.Seen.EVERYONE)
+	_hide_tape_figures()
 	await wait(0.6)
 	await say(lines_after_review)
 	objective("Search the other flats")
+
+
+func _show_tape_figures() -> void:
+	apparition.global_transform = _figure_tape_transform
+	apparition.seen_by(Occupant.Seen.TAPE)
+	apparition.visible = true
+	# vanish() stops the model's AnimationPlayer; restore its idle pose on every
+	# replay, not only its visibility and tape layer.
+	apparition.play(&"Idle")
+	if _maya_in_tape:
+		maya.global_transform = _maya_tape_transform
+		InvestigationBeat.show_to(maya, CameraLayers.bit(CameraLayers.TAPE))
+		maya.visible = true
+		maya.play(&"Idle")
+
+
+func _hide_tape_figures() -> void:
+	apparition.vanish()
+	if _maya_in_tape:
+		maya.vanish()

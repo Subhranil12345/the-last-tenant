@@ -17,7 +17,8 @@ extends Node
 
 ## The level's environment.
 @export var world: WorldEnvironment
-## Being inside this volume counts as indoors (its first CollisionShape3D, a box).
+## Being inside this volume counts as indoors (any of its CollisionShape3D boxes:
+## the building, and the flooded generator room that runs on past it).
 @export var indoor_area: Area3D
 @export var outdoor_fog_density: float = 0.022
 @export var indoor_fog_density: float = 0.002
@@ -58,7 +59,8 @@ func is_indoors(point: Vector3) -> bool:
 		if shape and shape.shape is BoxShape3D:
 			var local := shape.global_transform.affine_inverse() * point
 			var half := (shape.shape as BoxShape3D).size / 2.0
-			return absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z
+			if absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z:
+				return true
 	return false
 
 

@@ -47,6 +47,9 @@ signal footstep(sprinting: bool)
 @export var shake_decay: float = 1.6
 
 var is_sprinting: bool = false
+## Wading (props/water/flood_room.gd): walking and running slowed to this.
+var wade_scale: float = 1.0
+var _wade_steps: Array[AudioStream] = []
 
 var _input_locks: Dictionary[StringName, bool] = {}
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -113,7 +116,7 @@ func _physics_process(delta: float) -> void:
 
 	# Sprint only while moving forward, so it can't be used to strafe-dash.
 	is_sprinting = _can_sprint() and input_dir.y < -0.1 and Input.is_action_pressed(&"sprint")
-	var speed := sprint_speed if is_sprinting else walk_speed
+	var speed := (sprint_speed if is_sprinting else walk_speed) * wade_scale
 	var target := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)) * speed
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -252,10 +255,19 @@ func _can_sprint() -> bool:
 	return sprint_unlock_flag.is_empty() or GameState.has_flag(sprint_unlock_flag)
 
 
+## In water (props/water/flood_room.gd): his speed scaled to `scale`, and
+## `steps` splash instead of his footsteps (none: his own). 1.0 and none when
+## he is out.
+func set_wading(scale: float, steps: Array[AudioStream] = []) -> void:
+	wade_scale = scale
+	_wade_steps = steps
+
+
 func _play_footstep(sprinting: bool) -> void:
-	if footstep_sounds.is_empty():
+	var pool := _wade_steps if not _wade_steps.is_empty() else footstep_sounds
+	if pool.is_empty():
 		return
-	_footstep_player.stream = footstep_sounds.pick_random()
+	_footstep_player.stream = pool.pick_random()
 	_footstep_player.pitch_scale = randf_range(0.92, 1.08)
 	_footstep_player.volume_db = 0.0 if sprinting else -4.0
 	_footstep_player.play()

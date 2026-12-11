@@ -19,9 +19,7 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/night_bed_loop.wav" id="11_bed"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_horn_1.wav" id="12_horn1"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/ambience/distant_horn_2.wav" id="13_horn2"]
 
 [ext_resource type="Script" path="res://props/lights/powered_light.gd" id="14_powered"]
 
@@ -140,6 +138,9 @@ emission = Color(1, 0.7, 0.4, 1)
 [sub_resource type="BoxShape3D" id="Shape_Indoors"]
 size = Vector3(29.6, 20, 18.6)
 
+[sub_resource type="BoxShape3D" id="Shape_IndoorsFlooded"]
+size = Vector3(24.4, 4.1, 12.4)
+
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("9_sky")
 shader_parameter/zenith_color = Color(0.005, 0.008, 0.02, 1)
@@ -199,7 +200,24 @@ adjustment_enabled = true
 adjustment_saturation = 0.8
 
 [sub_resource type="FogMaterial" id="FogClear"]
-density = -1.0
+density = -0.05
+albedo = Color(0.78, 0.84, 0.95, 1)
+emission = Color(0.01, 0.014, 0.024, 1)
+
+[sub_resource type="FogMaterial" id="IndoorHaze"]
+density = 0.012
+albedo = Color(0.3, 0.31, 0.33, 1)
+
+[sub_resource type="Resource" id="L_cut_stairs_0"]
+script = ExtResource("8_line")
+text = "[The lights click off]"
+duration = 1.6
+metadata/source = "BIBLE, Scene 2"
+
+[sub_resource type="Resource" id="L_cut_stairs_1"]
+script = ExtResource("8_line")
+text = "Third floor. Great."
+metadata/source = "BIBLE, Scene 2 (the same line as the lift's: the knocks came from high up the stairwell, the flat in the photo is on the 3rd floor, and now he climbs in the dark)"
 
 [sub_resource type="Resource" id="L_intro"]
 script = ExtResource("8_line")
@@ -362,16 +380,11 @@ map_data = ExtResource("90_map")
 script = ExtResource("10_ambience")
 player = NodePath("../Player")
 indoor_area = NodePath("IndoorArea")
-horns = Array[AudioStream]([ExtResource("12_horn1"), ExtResource("13_horn2")])
 gusts = Array[AudioStream]([ExtResource("37_gust1"), ExtResource("38_gust2"), ExtResource("39_gust3")])
 howls = Array[AudioStream]([ExtResource("40_howl1"), ExtResource("41_howl2"), ExtResource("42_howl3")])
 
 [node name="Bed" type="AudioStreamPlayer" parent="NightAmbience"]
 stream = ExtResource("11_bed")
-bus = &"Ambience"
-
-[node name="Horn" type="AudioStreamPlayer" parent="NightAmbience"]
-volume_db = -8.0
 bus = &"Ambience"
 
 [node name="Chorus" type="AudioStreamPlayer" parent="NightAmbience"]
@@ -410,6 +423,11 @@ monitorable = false
 position = Vector3(12.6, 6, -0.9)
 shape = SubResource("Shape_Indoors")
 
+[node name="FloodedRoom" type="CollisionShape3D" parent="NightAmbience/IndoorArea"]
+position = Vector3(33.3, -2.15, -2)
+shape = SubResource("Shape_IndoorsFlooded")
+metadata/_doc = "The flooded generator room (tools/greybox/gen_building.py), which runs on under the ground past the building's east wall: indoors too."
+
 [node name="NightWeather" type="Node" parent="." node_paths=PackedStringArray("world", "indoor_area")]
 script = ExtResource("15_weather")
 world = NodePath("../WorldEnvironment")
@@ -437,15 +455,68 @@ bus = &"Ambience"
 [node name="Drizzle" parent="." instance=ExtResource("44_drizzle")]
 
 [node name="BuildingFogClear" type="FogVolume" parent="."]
-position = Vector3(12.6, 5.6, 1.12)
-size = Vector3(29.6, 19.2, 14.64)
+position = Vector3(12.6, 7.5, 1.12)
+size = Vector3(29.6, 15.4, 14.64)
 material = SubResource("FogClear")
+metadata/_doc = "The night fog taken out of Maya's building, ground floor to roof: its density, colour and glow exactly cancel the Environment's volumetric fog (0.05; change both together). BuildingHaze puts a dark haze back. Below ground: BasementFogClear."
+
+[node name="BuildingHaze" type="FogVolume" parent="."]
+position = Vector3(12.6, 7.5, 1.12)
+size = Vector3(29.6, 15.4, 14.64)
+material = SubResource("IndoorHaze")
+metadata/_doc = "Smoky air indoors (owner, 11 Dec 2026: 'more smoky or foggy air within the rooms'): thin (0.012) and dark (albedo 0.3, no glow of its own), so it shows only where a lamp or the camcorder's lamp throws light, and the dark stays black. The night fog's own haze glowed with the ambient light everywhere and greyed the dark (tried first)."
+
+[node name="BasementFogClear" type="FogVolume" parent="."]
+position = Vector3(9.5, -2.3, 1.12)
+size = Vector3(23.4, 4.2, 14.64)
+material = SubResource("FogClear")
+metadata/_doc = "No night fog in the basement (as BuildingFogClear): the stairs, the lift pit and the hall, up to the hall's east wall. Not over the flooded generator room behind it, whose own fog it would cancel (props/water/flood_room.gd takes the night's fog out while he is in there). BasementHaze puts the dark haze back."
+
+[node name="BasementHaze" type="FogVolume" parent="."]
+position = Vector3(9.5, -2.3, 1.12)
+size = Vector3(23.4, 4.2, 14.64)
+material = SubResource("IndoorHaze")
+metadata/_doc = "The basement's smoky air (as BuildingHaze)."
+
+[node name="BuildingShade" type="ReflectionProbe" parent="."]
+position = Vector3(12.6, 7.5, 1.12)
+size = Vector3(29.6, 15.4, 14.64)
+intensity = 0.0
+blend_distance = 0.3
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.34, 0.45, 0.7, 1)
+ambient_color_energy = 0.06
+metadata/_doc = "Indoors the night's ambient light is a third of the street's (owner, 11 Dec 2026: 'the shadows are utilized to full extent while keep the dark and eery atmosphere'): what no lamp reaches goes dark, and the camcorder's night mode no longer shows the far end of an unlit corridor. Its reflection is off (intensity 0): indoor floors stopped mirroring the night sky. Over the same box as BuildingFogClear; the basement and the flooded room have their own."
+
+[node name="BasementShade" type="ReflectionProbe" parent="."]
+position = Vector3(9.5, -2.3, 1.12)
+size = Vector3(23.4, 4.2, 14.64)
+intensity = 0.0
+blend_distance = 0.3
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.34, 0.45, 0.7, 1)
+ambient_color_energy = 0.06
+metadata/_doc = "The basement's dim ambient (as BuildingShade), over BasementFogClear's box."
+
+[node name="FloodRoomShade" type="ReflectionProbe" parent="."]
+position = Vector3(33.2, -2.1, -2.0)
+size = Vector3(24.0, 3.8, 12.0)
+intensity = 0.0
+blend_distance = 0.3
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.34, 0.45, 0.7, 1)
+ambient_color_energy = 0.06
+metadata/_doc = "The flooded generator room's dim ambient (as BuildingShade): x 21.2..45.2, z -8..4, floor -4.0 to ceiling -0.2."
 
 [node name="MayaGhost" parent="." instance=ExtResource("17_ghost")]
 
-[node name="Scene2" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "lure_from", "path", "landing_light")]
+[node name="Scene2" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "compound_gate", "lure_from", "path", "landing_light")]
 script = ExtResource("51_sighting")
 ghost = NodePath("../TallFigure")
+compound_gate = NodePath("../Building/Doors/Gate_Compound")
 walk_speed = 0.42
 walk_animation_speed = 0.45
 turn_seconds = 2.4
@@ -502,26 +573,28 @@ metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird loo
 [node name="Apparition" parent="." instance=ExtResource("i1_occupant")]
 metadata/_doc = "The Occupant for camera-only moments: the shadow on the 2nd floor, the figure in 307's bedroom doorway (tape), 203's figure (lens), card 307."
 
-[node name="Body" type="Node3D" parent="Player"]
+[node name="Body" type="Node3D" parent="Player" node_paths=PackedStringArray("follow")]
 script = ExtResource("i2_standin")
-metadata/_doc = "[PLACEHOLDER] His body, seen only by 307's TV feed (CameraLayers.BODY; set by part1.gd)."
+holds_camcorder = true
+follow = NodePath("..")
+metadata/_doc = "His body (tools/blender/build_protagonist.py), seen only by 307's TV feed (CameraLayers.BODY; set by part1.gd): walks when he walks, the camcorder in his right hand."
 
 [node name="Double" type="Node3D" parent="."]
 visible = false
 script = ExtResource("i2_standin")
-metadata/_doc = "[PLACEHOLDER] His double: at the foot of the stairs (Scene 6), at the hall's end and behind him (Scene 11)."
+metadata/_doc = "His double (his own model): at the foot of the stairs (Scene 6), at the hall's end and behind him (Scene 11)."
 
 [node name="Walker" type="Node3D" parent="."]
 visible = false
 script = ExtResource("i2_standin")
-metadata/_doc = "[PLACEHOLDER] His double walking in through the gate, in false clip A (Scene 11)."
+metadata/_doc = "His double walking in through the gate, in false clip A (Scene 11): its stride held to the tape's time."
 
 [node name="Seated" type="Node3D" parent="."]
 visible = false
 script = ExtResource("i2_standin")
 pose = 1
 head_down = true
-metadata/_doc = "[PLACEHOLDER] Him sitting on 307's cot: false clip B (Scene 11), the TV and the last shot (Scene 12)."
+metadata/_doc = "Him sitting on 307's cot: false clip B (Scene 11), the TV and the last shot (Scene 12)."
 
 [node name="Arrival" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "phone", "gate")]
 script = ExtResource("i3_arrival")
@@ -543,6 +616,7 @@ apparition = NodePath("../Apparition")
 knocks = ExtResource("i13_knocks")
 tv_murmur = ExtResource("i15_tv")
 lines_after_knocks = Array[ExtResource("8_line")]([SubResource("L_loose_door")])
+lines_after_stairs_power_cut = Array[ExtResource("8_line")]([SubResource("L_cut_stairs_0"), SubResource("L_cut_stairs_1")])
 
 [node name="Flat307" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "apparition", "body")]
 script = ExtResource("i5_flat307")

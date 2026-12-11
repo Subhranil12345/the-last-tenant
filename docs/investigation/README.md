@@ -17,7 +17,8 @@ suggestions". So:
     change in voice production.
   - D21: a figure, barely visible, on the cot in the last frame.
   - D22: the 33 screenshots are `docs/snapshots/2026-12-03/`.
-- Still to come to the owner: the generator room's layout (D6).
+- The generator room's layout (D6): approved 6 Dec 2026 and built (the long
+  flooded hall: see D6 below).
 - Implementation goes phase by phase (section 9). The build plays the Puja
   story until each scene's replacement lands.
 
@@ -83,7 +84,7 @@ can be settled scene by scene.
 | D3 | The 5 Dec stairs figure (the owner asked for Maya): Maya, or the Occupant imitating the last tenant | The Occupant. It lures him up, and Maya always stands in his way. No code change | 01 B10 |
 | D4 | Camera controls: right mouse to raise, left mouse to record, wheel to zoom, N for night, V for playback | Yes, remappable | 04 §2 |
 | D5 | Footage as real low-resolution frames on disk, checked on the owner's PC before anything depends on it | Yes | 04 §6 |
-| D6 | The generator room: build it behind the existing door, bigger inside than the building allows (Rule 5) | Yes. Its layout comes for approval separately | 01 gap 7 |
+| D6 | The generator room: build it behind the existing door, bigger inside than the building allows (Rule 5) | Yes. Layout approved 6 Dec 2026: a long flooded hall, 24 x 12 m, 3.8 m high, five steps down from a landing into water 30 cm deep, running on 18 m past the building's east wall under the ground; two rows of columns, low fog thicker at the far end, the generator on a dry plinth there; steps splash in the water round him, out of sight, with a ring where each lands (built: `gen_building.py`, `props/water/`) | 01 gap 7 |
 
 **Can be settled per scene**
 
@@ -169,7 +170,7 @@ The build stays playable throughout.
 6. **Scenes 8–11:**
    - the archive;
    - the hunt (from `chase.gd`);
-   - the generator room (once its layout is approved);
+   - the generator room (layout approved and built, 6 Dec 2026);
    - Maya's recording;
    - the false clips.
 7. **Scene 12:** the loop and the ending.

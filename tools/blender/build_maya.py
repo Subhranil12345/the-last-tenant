@@ -6,14 +6,21 @@ off-white salwar kameez and pale skin").
     blender --background --factory-startup --python tools/blender/build_maya.py [-- --preview]
 
 A MakeHuman woman of about 25 (MPFB, CC0 assets: see mpfb_kit.py) with the
-game-engine rig (53 bones), MakeHuman's long straight hair (long01) and the
-clothes made here from MakeHuman's own fitting helpers, so they sit on her
-body and bend with it:
-  kameez   the tights helper from the waist up (sleeves to below the elbow, a
-           round neck) and the skirt helper below it, cut just under the knee,
-           a little A-line, slit up both sides to the hip
+game-engine rig (53 bones), MakeHuman's teeth and tongue (they follow her
+mouth's shape keys), her hair grown as cards (hair_cards.py: long, straight,
+parted in the middle, to the middle of her back) and the clothes made here
+from MakeHuman's own fitting helpers, so they sit on her body and bend with
+it (detail pass, owner 11 Dec 2026: "high quality and detailed"):
+  kameez   the tights helper from the hip up (sleeves to below the elbow,
+           a little loose, a round neck), let out to hang straight from the
+           bust to the hip, and its skirt grown on down from there, one
+           surface, to just under the knee, a little A-line, slit up both
+           sides to the hip
   salwar   the tights helper's legs, loose round the calves and gathered at
            the ankles
+  Every edge of both has a rolled hem (mpfb_kit.pipe_edges).
+Her skin has baked detail maps (skin_detail.py: normal, roughness; its
+colour darkened in the creases) and Godot tiles pores over it.
 Her face has one blend shape, "Scream" (MakeHuman's expression units: the
 mouth wide open, the neck tight), and the mouth has a dark inside.
 
@@ -29,11 +36,13 @@ Animations (Godot loops those ending in "-loop" and drops the suffix):
   Talk-loop  alive, in her own last recording (owner, 6 Dec 2026): upright,
              facing her camera, hands together in front of her, shoulders
              up; she nods as she talks and once glances aside at the door.
-             No face track: Godot moves her mouth with her lines
+             No face track: Godot opens her mouth ("Speak", the mouth alone)
+             on her lines
              (levels/part1/investigation/generator_and_double.gd)
 
-Writes assets/models/people/maya/Maya_Ghost.glb, her textures (assets/textures/people/maya_*,
-copied from MakeHuman's library) and art_source/blender/people/maya.blend;
+Writes assets/models/people/maya/Maya_Ghost.glb, her textures (assets/textures/people/maya_*:
+MakeHuman's, copied, and the hair atlas and skin maps made here; also
+skin_pores_normal.png) and art_source/blender/people/maya.blend;
 with --preview, renders to art_source/blender/people/previews/. Materials are
 named for the Godot library (assets/materials/kit/maya_*.tres). Skin, hair and
 eye colour are graded in Godot (pale, the hair black).
@@ -48,6 +57,8 @@ from mathutils import Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import mpfb_kit as mh  # noqa: E402
+import hair_cards as hc  # noqa: E402
+import skin_detail as sd  # noqa: E402
 
 ROOT = mh.ROOT
 GLB = ROOT / "assets" / "models" / "people" / "maya" / "Maya_Ghost.glb"   # one folder per character
@@ -58,21 +69,55 @@ PHENOTYPE = {"gender": 0.0, "age": 0.5, "muscle": 0.35, "weight": 0.4, "height":
              "cupsize": 0.4, "firmness": 0.5, "race": {"caucasian": 0.5, "african": 0.25, "asian": 0.25}}
 TEXTURES = {   # assets/textures/people/<name> <- MakeHuman's library (CC0)
     "maya_skin_albedo.png": ("skins/young_caucasian_female/young_lightskinned_female_diffuse.png", 2048),
-    "maya_hair_albedo.png": ("hair/long01/long01_diffuse.png", 1024),
     "maya_brows_albedo.png": ("eyebrows/eyebrow001/eyebrow001.png", 512),
     "maya_lashes_albedo.png": ("eyelashes/eyelashes01/eyelashes01.png", 512),
     "maya_eyes_albedo.png": ("eyes/materials/grey_eye.png", 512),
+    "maya_teeth_albedo.png": ("teeth/teeth_base/teeth.png", 512),
+    "maya_tongue_albedo.png": ("tongue/tongue01/tongue01_diffuse.png", 512),
     # Alive, in her own recording (owner, 6 Dec 2026): her skin as it was (no
     # painted sockets or grey lips: paint_face only touches maya_skin) and
     # brown eyes. props/people/maya_recorded.gd puts them on.
     "maya_alive_skin_albedo.png": ("skins/young_caucasian_female/young_lightskinned_female_diffuse.png", 2048),
     "maya_alive_eyes_albedo.png": ("eyes/materials/brown_eye.png", 512),
 }
-SCREAM = {"mouth-open": 1.0, "neck-platysma": 0.8, "mouth-depression-retraction": 0.5,
+# Her hair (hair_cards.py, 11 Dec 2026: MakeHuman's long01 read as a helmet):
+# long, straight and loose, parted in the middle, to the middle of her back,
+# some locks forward over her shoulders. Grown with her arms hanging.
+HAIR_COLOUR = (0.05, 0.04, 0.035)      # the scalp under it is painted this (Godot's maya_hair darkens the cards)
+HAIR_SLOTS = 8
+HAIR_LAYERS = [   # see hair_cards.groom
+    dict(count=260, spacing=0.0085, length=(0.4, 0.58), height=0.003, width=0.03, step=0.02, slots=[0, 1, 2],
+         lift=0.1, fall_after=0.1),
+    dict(count=330, spacing=0.0075, length=(0.46, 0.62), height=0.006, width=0.022, step=0.02, slots=[2, 3, 4, 5],
+         lift=0.15, fall_after=0.1),
+    dict(count=230, spacing=0.0095, length=(0.46, 0.62), height=0.009, width=0.016, step=0.02, slots=[4, 5, 6, 7],
+         lift=0.2, fall_after=0.1, wave=(0.01, 0.09)),
+    dict(count=50, spacing=0.02, length=(0.3, 0.6), height=0.013, width=0.006, step=0.02, slots=[7], lift=0.35,
+         fall_after=0.1, wave=(0.02, 0.07), hug=0.08),
+]
+TEETH_FOLLOW = 0.8    # the teeth move this much of their refitted way: in full, the lower ones came out under her chin
+FORWARD_LOCKS = 45   # percent of the roots in front of her ears whose hair goes forward over the shoulder
+
+# Her mouth alone, for speaking in her recording (Godot drives it, a little
+# open on each syllable): Scream also tightens the neck and flares the nose,
+# and pulsed it made her whole face twitch (owner, 6 Dec 2026).
+SPEAK = {"mouth-open": 1.0}
+# The corners' retraction ("mouth-depression-retraction" 0.5) pulled her cheek in
+# and the inside of her mouth showed through it (11 Dec 2026): left out, and
+# the neck's pull (platysma, which drags the corners down too) halved to 0.4.
+SCREAM = {"mouth-open": 1.0, "neck-platysma": 0.4,
           "nose-left-dilatation": 0.5, "nose-right-dilatation": 0.5}
 
 TOP_OUT = 0.006            # the kameez's body stands off the tights helper (m)
-SKIRT_OUT = 0.012          # and its lower half off the skirt helper, outside the top's hem
+# A kameez hangs from the bust and the shoulder blades, it does not follow
+# the waist (owner, 11 Dec 2026: "high quality and detailed"): between the
+# bust line and the hip the cloth is let out to the straight line between
+# the two, this much of the way (1 = dead straight).
+DRAPE = 0.92
+SLEEVE_EASE = (0.004, 0.012)  # the sleeves stand off the arm this much more, at the shoulder and at the cuff (m)
+PIPING = 0.0024              # the rolled hem's radius on every edge of her clothes (m)
+SKIRT_STEP = 0.03         # the skirt's rings, this far apart (m)
+SKIRT_CLEAR = 0.015       # and never nearer the body than this at the hem (TOP_OUT at the hip)
 FLARE = 0.16               # the kameez widens this much (fraction) from hip to hem
 SLEEVE = 0.55              # sleeves end this far down the forearm (0 elbow, 1 wrist)
 HEM_BELOW_KNEE = 0.07      # the kameez's hem, under the knee joint (m)
@@ -117,8 +162,10 @@ def make_clothes(body: bpy.types.Object, rig: bpy.types.Object) -> tuple[bpy.typ
     hem = knee - HEM_BELOW_KNEE
     print(f"  joints: hip {hip:.3f}, knee {knee:.3f}, ankle {ankle:.3f}; skirt top {waist:.3f}, hem {hem:.3f}")
 
-    # Kameez, upper half: the tights from just under the skirt's top up,
-    # without neck, hands or the lower forearm.
+    # Kameez: the tights from the hip up, without neck, hands or the lower
+    # forearm, let out to hang from the bust; its skirt grown down from its
+    # own lower edge to the hem (one surface: no seam, nothing poking
+    # through), flared, folded and slit up the sides.
     top = mh.copy_part(body, "helper-tights", "Maya_Kameez")
     weights = mh.bone_weights(top, bones)
     keep = set()
@@ -135,21 +182,12 @@ def make_clothes(body: bpy.types.Object, rig: bpy.types.Object) -> tuple[bpy.typ
         keep.add(v.index)
     mh.keep_only(top, keep)
     _push_out(top, TOP_OUT)
-
-    # Kameez, lower half: the skirt helper down to the hem, flared, slit.
-    skirt = mh.copy_part(body, "helper-skirt", "Maya_KameezSkirt")
-    mh.keep_only(skirt, {v.index for v in skirt.data.vertices if v.co.z >= hem})
-    _push_out(skirt, SKIRT_OUT)
-    ring = [v.co for v in skirt.data.vertices if v.co.z > waist - 0.03]
-    centre_y = sum(c.y for c in ring) / len(ring)
-    for v in skirt.data.vertices:
-        drop = max(0.0, min(1.0, (hip - v.co.z) / (hip - hem)))
-        around = math.atan2(v.co.x, v.co.y - centre_y)
-        k = 1.0 + FLARE * drop ** 1.3 + 0.025 * drop * math.sin(SKIRT_FOLDS * around)
-        v.co.x *= k
-        v.co.y = centre_y + (v.co.y - centre_y) * k
-    _slit_sides(skirt, centre_y, hip - SLIT_BELOW_HIP)
-    kameez = _join([top, skirt])
+    _ease_sleeves(top, rig, seg)
+    bust = _drape(top, rig, hip)
+    print(f"  drape: bust line {bust:.3f}, hip {hip:.3f}")
+    centre_y = _skirt_down(top, body, hip, hem)
+    _slit_sides(top, centre_y, hip - SLIT_BELOW_HIP)
+    kameez = top
 
     # Salwar: the tights' legs from the hips to the ankles, loose at the
     # calves and gathered at the ankles.
@@ -182,10 +220,228 @@ def make_clothes(body: bpy.types.Object, rig: bpy.types.Object) -> tuple[bpy.typ
     mh.tidy_edges(kameez)
     mh.tidy_edges(salwar, level_below=ankle + 0.04, level_at=ankle + 0.004)
     for obj in (kameez, salwar):
-        mh.box_uvs(obj)
+        print(f"  {obj.name}: {mh.pipe_edges(obj, PIPING)} edges piped")
+        _garment_uvs(obj, rig, centre_y)
     mh.name_material(kameez, "maya_kameez", (0.86, 0.83, 0.76))
     mh.name_material(salwar, "maya_salwar", (0.84, 0.81, 0.74))
     return kameez, salwar
+
+
+def _garment_uvs(obj: bpy.types.Object, rig: bpy.types.Object, cy: float) -> None:
+    """UVs in metres wrapped round her like the cloth is: round the body
+    (front and back panels, the seams at her sides), round each sleeve (the
+    seam underneath) and round each leg of the salwar (the seam inside). V
+    is the height above her feet everywhere (assets/shaders/ghost_cloth's
+    grime rises from the hem by it). Box projection left a patchwork of
+    squares in the cloth's mottling (11 Dec 2026)."""
+    bones = {b.name for b in rig.data.bones}
+    weights = mh.bone_weights(obj, bones)
+    dom = [mh.dominant(w) for w in weights]
+    axes = {}
+    for side in ("l", "r"):
+        for limb, (a, b) in (("arm", ("upperarm", "lowerarm")), ("leg", ("thigh", "calf"))):
+            head = mh.rest_segment(rig, f"{a}_{side}")[0]
+            tail = mh.rest_segment(rig, f"{b}_{side}")[1]
+            axis = (tail - head).normalized()
+            ref = Vector((0, 0, 1)) if limb == "arm" else Vector((1.0 if side == "l" else -1.0, 0, 0))
+            ref = (ref - axis * ref.dot(axis)).normalized()
+            axes[(limb, side)] = (head, axis, ref, axis.cross(ref), 5.0 + (2.0 if limb == "leg" else 0.0) + (1.0 if side == "r" else 0.0))
+    me = obj.data
+    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
+    for poly in me.polygons:
+        names = [dom[i] for i in poly.vertices]
+        part = max(set(names), key=names.count)
+        c = poly.center
+        if part.startswith(("upperarm", "lowerarm")):
+            key = ("arm", part[-1])
+        elif part.startswith(("thigh", "calf", "foot")) and obj.name.endswith("Salwar"):
+            key = ("leg", part[-1])
+        else:
+            key = None
+        for li in poly.loop_indices:
+            p = me.vertices[me.loops[li].vertex_index].co
+            if key is None:                           # the body: front or back panel by the face's middle
+                front = c.y <= cy
+                ang = math.atan2(p.x, -(p.y - cy)) if front else math.atan2(p.x, p.y - cy)
+                uv.data[li].uv = (ang * 0.18 + (0.0 if front else 2.5), p.z)
+            else:
+                head, axis, ref, other, offset = axes[key]
+                d = p - head
+                r = d - axis * d.dot(axis)
+                ang = math.atan2(r.dot(other), r.dot(ref))
+                uv.data[li].uv = (ang * 0.055 + offset, p.z)
+
+
+def _ease_sleeves(top: bpy.types.Object, rig: bpy.types.Object, seg: dict) -> None:
+    """The sleeves a little loose, more toward the cuff."""
+    bones = {b.name for b in rig.data.bones}
+    weights = mh.bone_weights(top, bones)
+    top.data.update()
+    bm = bmesh.new()
+    bm.from_mesh(top.data)
+    bm.normal_update()
+    bm.verts.ensure_lookup_table()
+    for v, w in zip(bm.verts, weights):
+        bone = mh.dominant(w)
+        if bone.startswith("upperarm"):
+            t = max(0.0, min(1.0, mh.along(v.co, mh.rest_segment(rig, bone)))) * 0.5
+        elif bone.startswith("lowerarm"):
+            t = 0.5 + 0.5 * max(0.0, min(1.0, mh.along(v.co, seg[bone]) / SLEEVE))
+        else:
+            continue
+        v.co += v.normal * (SLEEVE_EASE[0] + (SLEEVE_EASE[1] - SLEEVE_EASE[0]) * t)
+    bm.to_mesh(top.data)
+    bm.free()
+
+
+def _drape(top: bpy.types.Object, rig: bpy.types.Object, hip: float, bins: int = 48) -> float:
+    """Lets the kameez out between the bust line and the hip: round the
+    torso, each vertex there goes out to the straight line between the
+    cloth's outline at the bust (the most forward height of the front) and
+    at the hip, at its angle round the body (`DRAPE` of the way). Returns the
+    bust line's height."""
+    bones = {b.name for b in rig.data.bones}
+    weights = mh.bone_weights(top, bones)
+    torso = [v for v, w in zip(top.data.vertices, weights) if mh.dominant(w).startswith(("spine", "pelvis"))]
+    front = [v.co for v in torso if hip + 0.1 < v.co.z < hip + 0.5 and abs(v.co.x) < 0.12]
+    bust = min(front, key=lambda c: c.y).z
+    band = [v.co for v in torso if hip - 0.01 < v.co.z < bust + 0.01]
+    cy = sum(c.y for c in band) / len(band)
+
+    def polar(c):
+        return math.atan2(c.x, c.y - cy), math.hypot(c.x, c.y - cy)
+
+    def outline(z0: float) -> list[float]:
+        r = [0.0] * bins
+        for v in torso:
+            if abs(v.co.z - z0) < 0.025:
+                a, rad = polar(v.co)
+                k = int((a + math.pi) / (2 * math.pi) * bins) % bins
+                r[k] = max(r[k], rad)
+        for _ in range(bins):                   # fill gaps from neighbours
+            for k in range(bins):
+                if r[k] == 0.0:
+                    r[k] = max(r[(k - 1) % bins], r[(k + 1) % bins]) * 0.999
+        return r
+    top_r, hip_r = outline(bust), outline(hip + 0.01)
+    for v, w in zip(top.data.vertices, weights):
+        c = v.co
+        if not (hip <= c.z <= bust) or not mh.dominant(w).startswith(("spine", "pelvis")):
+            continue
+        t = (bust - c.z) / (bust - hip)
+        a, rad = polar(c)
+        f = (a + math.pi) / (2 * math.pi) * bins
+        k0 = int(f) % bins
+        k1 = (k0 + 1) % bins
+        u = f - int(f)
+        line = (top_r[k0] * (1 - u) + top_r[k1] * u) * (1 - t) + (hip_r[k0] * (1 - u) + hip_r[k1] * u) * t
+        want = rad + (line - rad) * DRAPE
+        if want > rad > 1e-6:
+            c.x *= want / rad
+            c.y = cy + (c.y - cy) * want / rad
+    return bust
+
+
+def _skirt_down(top: bpy.types.Object, body: bpy.types.Object, hip: float, hem: float) -> float:
+    """Grows the kameez's skirt from the top's lower edge (round the hips)
+    down to `hem`: rings every SKIRT_STEP, flaring (FLARE) with soft folds
+    (SKIRT_FOLDS), never nearer the body than SKIRT_CLEAR. Weighted from the
+    hips (the edge's own weights) into the thighs, left and right by side,
+    so it swings with her legs without tearing. Returns the skirt's middle
+    (y) for the slits."""
+    from mathutils.bvhtree import BVHTree
+    bm = bmesh.new()
+    bm.from_mesh(top.data)
+    deform = bm.verts.layers.deform.verify()
+    loops = [(c, closed) for c, closed in mh.boundary_loops(bm) if closed]
+    edge = min(loops, key=lambda lc: sum(v.co.z for v in lc[0]) / len(lc[0]) + 10 * abs(sum(v.co.x for v in lc[0]) / len(lc[0])))[0]
+    z0 = min(v.co.z for v in edge)
+    for v in edge:                                    # level the edge it grows from
+        v.co.z = z0
+    cy = sum(v.co.y for v in edge) / len(edge)
+    names = {g.name: g.index for g in top.vertex_groups}
+    for n in ("pelvis", "thigh_l", "thigh_r"):
+        if n not in names:
+            names[n] = top.vertex_groups.new(name=n).index
+    # The body without its arms (in the rest pose they hang out beside the
+    # hips, and the skirt would go round her hands).
+    arm = ("upperarm", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky")
+    bone_w = mh.bone_weights(body, {g.name for g in body.vertex_groups})
+    armed = {i for i, w in enumerate(bone_w) if mh.dominant(w).startswith(arm)}
+    polys = [list(f.vertices) for f in body.data.polygons if not any(i in armed for i in f.vertices)]
+    bvh = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], polys)
+    rings = int(math.ceil((z0 - hem) / SKIRT_STEP))
+    polar = [(math.atan2(v.co.x, v.co.y - cy), math.hypot(v.co.x, v.co.y - cy)) for v in edge]
+    # Each column's radius ring by ring: the flare, but never inside the body
+    # (its outline at that angle and height, from a ray cast inward, plus
+    # SKIRT_CLEAR), and never narrower than higher up (cloth hangs from the
+    # widest place above it); then smoothed round the body.
+    radius = []
+    for a, r0 in polar:
+        d = Vector((math.sin(a), math.cos(a), 0.0))
+        col, need = [], r0
+        for k in range(1, rings + 1):
+            drop = k / rings
+            z = z0 - (z0 - hem) * drop
+            centre = Vector((0.0, cy, z))
+            hit = bvh.ray_cast(centre + d * 0.8, -d, 0.8)[0]
+            if hit is not None:
+                need = max(need, (hit - centre).length + TOP_OUT + (SKIRT_CLEAR - TOP_OUT) * drop)
+            col.append(max(need, r0 * (1.0 + FLARE * drop ** 1.3)))
+        radius.append(col)
+    n = len(edge)
+    for _ in range(4):
+        radius = [[(radius[(i - 1) % n][k] + 2 * radius[i][k] + radius[(i + 1) % n][k]) / 4 for k in range(rings)]
+                  for i in range(n)]
+    prev = list(edge)
+    made = []
+    for k in range(1, rings + 1):
+        drop = k / rings
+        z = z0 - (z0 - hem) * drop
+        ring = []
+        for i, (v, (a, r0)) in enumerate(zip(edge, polar)):
+            r = radius[i][k - 1] * (1.0 + 0.025 * drop * math.sin(SKIRT_FOLDS * a))
+            p = Vector((math.sin(a) * r, cy + math.cos(a) * r, z))
+            q = bm.verts.new(p)
+            hips = dict(v[deform].items())
+            side = max(0.0, min(1.0, (p.x + 0.08) / 0.16))
+            side = side * side * (3 - 2 * side)
+            pelvis = (1.0 - drop) ** 1.5
+            legs = {names["pelvis"]: pelvis, names["thigh_l"]: (1 - pelvis) * side,
+                    names["thigh_r"]: (1 - pelvis) * (1 - side)}
+            blend = min(1.0, drop / 0.3)
+            for g in set(hips) | set(legs):
+                w = hips.get(g, 0.0) * (1 - blend) + legs.get(g, 0.0) * blend
+                if w > 1e-4:
+                    q[deform][g] = w
+            ring.append(q)
+        n = len(ring)
+        for i in range(n):
+            f = bm.faces.new((prev[i], prev[(i + 1) % n], ring[(i + 1) % n], ring[i]))
+            f.smooth = True
+            made.append(f)
+        prev = ring
+    # Face the new faces the way the top's faces next to them face.
+    bm.normal_update()
+    probe = made[0]
+    outward = probe.calc_center_median() - Vector((0.0, cy, probe.calc_center_median().z))
+    if probe.normal.dot(outward) < 0:
+        for f in made:
+            f.normal_flip()
+    bm.to_mesh(top.data)
+    bm.free()
+    top.data.update()
+    print(f"  skirt: {rings} rings of {len(edge)} from z {z0:.3f} to the hem {hem:.3f}")
+    return cy
+
+
+def _ease_keys(obj: bpy.types.Object, factor: float) -> None:
+    """Each shape key of `obj` moves only `factor` of its way from the basis."""
+    blocks = obj.data.shape_keys.key_blocks
+    basis = blocks[0].data
+    for k in blocks[1:]:
+        for d, b in zip(k.data, basis):
+            d.co = b.co + (d.co - b.co) * factor
 
 
 def _push_out(obj: bpy.types.Object, distance: float) -> None:
@@ -199,22 +455,42 @@ def _push_out(obj: bpy.types.Object, distance: float) -> None:
     bm.free()
 
 
-def _slit_sides(obj: bpy.types.Object, centre_y: float, below: float) -> None:
-    """Opens the side seams below `below`: the faces whose middle lies at the
-    sides (where the body's width is) go."""
+def _slit_sides(obj: bpy.types.Object, centre_y: float, below: float, gap: float = 0.003) -> None:
+    """Cuts the side seams open below `below`: on each side, the run of
+    vertical edges nearest the side line (where the body's width is) is
+    split, and the two edges eased `gap` apart, so the skirt opens there as
+    a slit, not a missing strip."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
-    gone = []
-    for f in bm.faces:
-        c = f.calc_center_median()
-        if c.z < below:
-            angle = math.atan2(abs(c.x), abs(c.y - centre_y) + 1e-9)       # 90 degrees = at the side
-            if angle > math.radians(84):
-                gone.append(f)
-    bmesh.ops.delete(bm, geom=gone, context="FACES")
+    cut = []
+    for side in (1.0, -1.0):
+        # the vertical edges below `below`, each side's nearest to 90 degrees
+        cand = [e for e in bm.edges if len(e.link_faces) == 2 and min(v.co.z for v in e.verts) < below - 1e-4
+                and abs(e.verts[0].co.z - e.verts[1].co.z) > 0.6 * e.calc_length()
+                and all(v.co.x * side > 0 for v in e.verts)]
+        if not cand:
+            continue
+
+        def off_side(e):
+            m = (e.verts[0].co + e.verts[1].co) / 2
+            return abs(math.degrees(math.atan2(abs(m.x), m.y - centre_y)) - 90.0)
+        best = min(off_side(e) for e in cand)
+        cut += [e for e in cand if off_side(e) < best + 2.5 and max(v.co.z for v in e.verts) <= below + 1e-4]
+    if cut:
+        on_cut = {tuple(round(c, 6) for c in v.co) for e in cut for v in e.verts if v.co.z < below - 1e-4}
+        bmesh.ops.split_edges(bm, edges=cut)
+        lips = {}                                           # each split vertex and a face on its side
+        for v in bm.verts:
+            if tuple(round(c, 6) for c in v.co) in on_cut and v.link_faces:
+                lips[v] = v.link_faces[0]
+        for v, f in lips.items():
+            to_face = f.calc_center_median() - v.co
+            to_face.z = 0.0
+            if to_face.length > 1e-6:
+                v.co += to_face.normalized() * gap / 2
     bm.to_mesh(obj.data)
     bm.free()
-    print(f"  slits: {len(gone)} faces")
+    print(f"  slits: {len(cut)} edges cut open")
 
 
 def _join(objs: list[bpy.types.Object]) -> bpy.types.Object:
@@ -300,22 +576,38 @@ def _blur(img, r: int):
     return out
 
 
-def mess_hair(hair: bpy.types.Object) -> None:
-    """MakeHuman's long01 is combed straight like a wig: its strands are
-    pushed about a little (a slow noise along each card's normal and down the
-    length), so it hangs loose and tangled."""
-    from mathutils import noise
-    hair.data.update()
-    bm = bmesh.new()
-    bm.from_mesh(hair.data)
-    bm.normal_update()
-    top = max(v.co.z for v in bm.verts)
-    for v in bm.verts:
-        hang = max(0.0, min(1.0, (top - v.co.z) / 0.5))         # more toward the ends
-        n = noise.noise_vector(v.co * 9.0)
-        v.co += v.normal * n.x * 0.012 * hang + Vector((n.y * 0.01, n.z * 0.006, 0.0)) * hang
-    bm.to_mesh(hair.data)
-    bm.free()
+def make_hair(body: bpy.types.Object, rig: bpy.types.Object, clothes: list[bpy.types.Object]) -> bpy.types.Object:
+    """Her hair: cards grown over her scalp, onto her shoulders and down her
+    back (hair_cards.py), with her arms hanging so it falls clear of them."""
+    import build_protagonist as bp
+    hc.paint_atlas(mh.PEOPLE_TEXTURES / "maya_hair_albedo.png", slots=HAIR_SLOTS, seed=4)
+    faces = hc.scalp_faces(body)
+    pts = [c for f in faces for c in f[0]]
+    centre = sum(pts, Vector()) / len(pts)
+    low = min(c.z for c in pts)
+
+    def smooth(a: float, b: float, x: float) -> float:
+        t = max(0.0, min(1.0, (x - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+
+    def comb(p: Vector, n: Vector) -> Vector:
+        """Away from the middle parting at the front, down and back behind it."""
+        front = smooth(centre.y + 0.03, centre.y - 0.05, p.y)
+        s = 1.0 if p.x >= centre.x else -1.0
+        return Vector((s, 0.35, -0.25)) * front + Vector((s * 0.15, 0.35, -1.0)) * (1 - front)
+
+    def forward(p: Vector):
+        ahead = p.y < centre.y - 0.01 and abs(p.x - centre.x) > 0.03
+        return Vector((0, -1, 0)) if ahead and (hash((round(p.x, 4), round(p.z, 4))) % 100) < FORWARD_LOCKS else None
+    mh.clear_pose(rig)
+    bp.hang(rig, "l")
+    bp.hang(rig, "r")
+    colliders = hc.Colliders([body] + clothes)
+    mh.clear_pose(rig)
+    shape = dict(hug=0.2, hug_below=-0.25, hug_above=low + 0.015, shoulders=low - 0.02, bias=forward)
+    layers = [dict(shape, **layer) for layer in HAIR_LAYERS]
+    return hc.groom("Maya_Hair", body, rig, colliders, layers=layers, comb=comb, slots=HAIR_SLOTS, seed=7,
+                    material="maya_hair")
 
 
 # --- Poses -----------------------------------------------------------------------
@@ -392,19 +684,19 @@ def talk(rig: bpy.types.Object, nod: float = 0.0, glance: float = 0.0, breath: f
         mh.turn(rig, f"lowerarm_{side}", X, TALK_FOREARM)
         mh.turn(rig, f"lowerarm_{side}", Y, 30 * sign)
         claw(rig, side, 0.25)
-    mh.turn(rig, "spine_02", X, 3 - 1.5 * breath)
-    mh.turn(rig, "spine_03", X, 2 - 1.5 * breath)
+    mh.turn(rig, "spine_02", X, 3 - 1.0 * breath)
+    mh.turn(rig, "spine_03", X, 2 - 1.0 * breath)
     mh.turn(rig, "neck_01", X, 2)
-    mh.turn(rig, "head", X, -3 + 5 * nod)
+    mh.turn(rig, "head", X, -3 + 4 * nod)
     mh.turn(rig, "head", Y, -3)
     mh.turn(rig, "neck_01", Z, -10 * glance)
     mh.turn(rig, "head", Z, -24 * glance)
 
 
 TALK_ARM, TALK_FOREARM = -6, -10     # arms a little forward; forearms up toward the waist
-TALK_KEYS = ((0, 0.0, 0.0, 0.0), (22, 0.8, 0.0, 0.6), (40, -0.2, 0.0, 0.0), (64, 0.5, 0.0, 0.8), (90, 0.0, 0.0, 0.2),
-             (104, 0.0, 1.0, 0.4), (124, 0.1, 1.0, 0.6), (138, 0.0, 0.0, 0.3), (160, 0.7, 0.0, 0.8),
-             (180, 0.0, 0.0, 0.0))
+# Slow and few (owner, 6 Dec 2026: she "kinda tweaks" at every instant).
+TALK_KEYS = ((0, 0.0, 0.0, 0.0), (45, 0.5, 0.0, 0.6), (85, 0.0, 0.0, 0.1), (105, 0.2, 0.0, 0.5), (122, 0.1, 0.8, 0.4),
+             (142, 0.1, 0.8, 0.5), (160, 0.3, 0.0, 0.3), (180, 0.0, 0.0, 0.0))
 
 
 # Run and walk cycles: (frame, left thigh, left knee, right thigh, right knee,
@@ -448,6 +740,12 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
     keys = body.data.shape_keys
     keys.animation_data_create()
     scream = keys.key_blocks["Scream"]
+    # Every action is keyed before any NLA track exists: with tracks below
+    # it, Blender adjusts a key at the scene's current frame so that the
+    # blend of the stack comes out at the pose, and the first frame of every
+    # action after Idle came out wrong (Talk's: bowed, the arms up; caught
+    # in the tape captures, 11 Dec 2026).
+    tracks = []
 
     # Idle-loop, 4 s.
     idle = bpy.data.actions.new("Idle-loop")
@@ -456,14 +754,14 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
                                 (84, -0.6, 0.9), (95, -0.8, 0.0), (120, 0.0, 0.0)):
         stand(rig, sway, twitch)
         mh.key_pose(rig, frame)
-    _track(rig.animation_data, idle)
+    tracks.append((rig.animation_data, idle))
     rig.animation_data.action = None
     shut = bpy.data.actions.new("Idle-loop_face")
     keys.animation_data.action = shut
     scream.value = 0.0
     scream.keyframe_insert("value", frame=0)
     scream.keyframe_insert("value", frame=120)
-    _track(keys.animation_data, shut, "Idle-loop")
+    tracks.append((keys.animation_data, shut, "Idle-loop"))
     keys.animation_data.action = None
 
     # Pounce, 1 s: into the lunge in 8 frames, then holding it, shaking.
@@ -474,14 +772,14 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
     for frame, jitter in ((8, 0.0), (12, 1.0), (16, -0.6), (20, 0.8), (25, -1.0), (30, 0.5)):
         lunge(rig, jitter)
         mh.key_pose(rig, frame)
-    _track(rig.animation_data, pounce)
+    tracks.append((rig.animation_data, pounce))
     rig.animation_data.action = None
     face = bpy.data.actions.new("Pounce_face")
     keys.animation_data.action = face
     for frame, value in ((0, 0.0), (5, 1.0), (30, 1.0)):
         scream.value = value
         scream.keyframe_insert("value", frame=frame)
-    _track(keys.animation_data, face, "Pounce")
+    tracks.append((keys.animation_data, face, "Pounce"))
     keys.animation_data.action = None
 
     # Run-loop and Walk-loop.
@@ -491,14 +789,14 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
         for frame, *legs in cycle:
             stride(rig, tuple(legs), run)
             mh.key_pose(rig, frame)
-        _track(rig.animation_data, action)
+        tracks.append((rig.animation_data, action))
         rig.animation_data.action = None
         face_action = bpy.data.actions.new(name + "_face")
         keys.animation_data.action = face_action
         scream.value = mouth
         scream.keyframe_insert("value", frame=0)
         scream.keyframe_insert("value", frame=cycle[-1][0])
-        _track(keys.animation_data, face_action, name)
+        tracks.append((keys.animation_data, face_action, name))
         keys.animation_data.action = None
     # Talk-loop, 6 s: her last recording. The rig only (the mouth is Godot's).
     action = bpy.data.actions.new("Talk-loop")
@@ -506,8 +804,10 @@ def animate(rig: bpy.types.Object, body: bpy.types.Object) -> None:
     for frame, nod, glance, breath in TALK_KEYS:
         talk(rig, nod, glance, breath)
         mh.key_pose(rig, frame)
-    _track(rig.animation_data, action)
+    tracks.append((rig.animation_data, action))
     rig.animation_data.action = None
+    for anim, *rest in tracks:
+        _track(anim, *rest)
     mh.clear_pose(rig)
     scream.value = 0.0
 
@@ -561,30 +861,46 @@ def main() -> None:
     mh.start()
     body, rig = mh.human(PHENOTYPE, rig="game_engine", skin="young_caucasian_female/young_caucasian_female.mhmat",
                          eyes="high-poly/high-poly.mhclo", eyebrows="eyebrow001/eyebrow001.mhclo",
-                         eyelashes="eyelashes01/eyelashes01.mhclo", hair="long01/long01.mhclo")
+                         eyelashes="eyelashes01/eyelashes01.mhclo", teeth="teeth_base/teeth_base.mhclo",
+                         tongue="tongue01/tongue01.mhclo")
     mh.bake(body)
     mh.expression(body, "Scream", SCREAM)              # by vertex index: before anything is deleted
+    mh.expression(body, "Speak", SPEAK)
     body.name = "Maya_Body"
     rig.name = "Maya_Rig"
+    for obj in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
+        for key, name in (("teeth_base", "Maya_Teeth"), ("tongue01", "Maya_Tongue")):
+            if key in obj.name:
+                obj.name = obj.data.name = name
+                mh.follow_keys(obj, body, ("Scream", "Speak"))
+                if name == "Maya_Teeth":
+                    _ease_keys(obj, TEETH_FOLLOW)
     kameez, salwar = make_clothes(body, rig)
     mh.mouth_dark(body, rig, "Maya_Mouth", "maya_mouth")
     mh.strip_helpers(body)
+    hair = make_hair(body, rig, [kameez, salwar])
+    hc.preview_material(hair, mh.PEOPLE_TEXTURES / "maya_hair_albedo.png", HAIR_COLOUR)
+    maps = sd.bake(body, mh.PEOPLE_TEXTURES, "maya", size=2048, kind="young")
+    sd.pore_tile(mh.PEOPLE_TEXTURES / "skin_pores_normal.png")
     gone = mh.hide_covered(body, [kameez, salwar])
     print(f"  body: {gone} vertices under the clothes removed, {len(body.data.vertices)} left")
     parts = {"Maya_Body": "maya_skin"}
     for obj in bpy.context.scene.objects:
-        if obj.type != "MESH" or obj in (body, kameez, salwar):
+        if obj.type != "MESH" or obj in (body, kameez, salwar, hair):
             continue
-        for key, mat, name in (("long01", "maya_hair", "Maya_Hair"), ("high-poly", "maya_eyes", "Maya_Eyes"),
-                               ("eyebrow", "maya_brows", "Maya_Brows"), ("eyelashes", "maya_lashes", "Maya_Lashes")):
+        for key, mat, name in (("high-poly", "maya_eyes", "Maya_Eyes"), ("eyebrow", "maya_brows", "Maya_Brows"),
+                               ("eyelashes", "maya_lashes", "Maya_Lashes")):
             if key in obj.name:
                 obj.name = obj.data.name = name
                 parts[name] = mat
     for name, mat in parts.items():
         mh.name_material(bpy.data.objects[name], mat)
         mh.tidy(bpy.data.objects[name])
-    mess_hair(bpy.data.objects["Maya_Hair"])
-    mh.tidy(bpy.data.objects["Maya_Hair"], weld=1e-4)
+    for name, mat, colour in (("Maya_Teeth", "maya_teeth", (0.85, 0.82, 0.74)),
+                              ("Maya_Tongue", "maya_tongue", (0.55, 0.25, 0.25))):
+        obj = bpy.data.objects[name]
+        obj.data.materials.clear()
+        mh.name_material(obj, mat, colour)
     animate(rig, body)
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
     for o in meshes:
@@ -595,6 +911,10 @@ def main() -> None:
     mh.export([rig] + meshes, GLB, animated=True)
     mh.save_textures(TEXTURES)
     paint_face(body, bpy.data.objects["Maya_Eyes"], mh.PEOPLE_TEXTURES / "maya_skin_albedo.png")
+    for skin in ("maya_skin_albedo.png", "maya_alive_skin_albedo.png"):
+        hc.paint_scalp(body, mh.PEOPLE_TEXTURES / skin, HAIR_COLOUR, roots=hc.ROOTS[hair.name])
+        sd.darken_with_cavity(mh.PEOPLE_TEXTURES / skin, maps["cavity"])
+    maps["cavity"].unlink()                           # only for darkening the colour; not shipped
     for name, pose in (("standing", stand), ("lunging", lunge)):
         for anim in (rig.animation_data, body.data.shape_keys.animation_data):
             anim.use_nla = False

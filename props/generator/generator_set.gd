@@ -17,6 +17,9 @@ signal started
 @export var run_sound: AudioStream
 @export var valve_sound: AudioStream
 @export_multiline var no_fuel_caption: String = "[It cranks, coughs, and dies]"
+## How far the ceiling is above its feet (metres): the work lamp's cord runs
+## up to it (the flooded room's plinth stands 3.4 m under its ceiling).
+@export var ceiling_above: float = 2.8
 
 var fuel_open: bool = false
 var running: bool = false
@@ -37,9 +40,22 @@ func _ready() -> void:
 	_bulb_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_bulb_on.albedo_color = Color(1.0, 0.86, 0.55)
 	_bulb_off.albedo_color = Color(0.25, 0.24, 0.22)
+	_hang_lamp()
 	_set_lamp(GameState.has_flag(StoryFlags.GENERATOR_RUNNING))
 	if GameState.has_flag(StoryFlags.GENERATOR_RUNNING):
 		running = true
+
+
+## The cord from the bulb up into the ceiling, 1 cm into it.
+func _hang_lamp() -> void:
+	var lamp := $WorkLamp as Node3D
+	var cord := $WorkLamp/Cord_Detail as MeshInstance3D
+	var bottom := 0.03                                        # the bulb's top (its radius is 6 cm)
+	var length := ceiling_above + 0.01 - lamp.position.y - bottom
+	var mesh := (cord.mesh as CylinderMesh).duplicate() as CylinderMesh
+	mesh.height = maxf(length, 0.05)
+	cord.mesh = mesh
+	cord.position.y = bottom + mesh.height / 2.0
 
 
 func _on_valve(_by: Node3D) -> void:

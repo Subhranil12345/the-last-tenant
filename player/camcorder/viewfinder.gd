@@ -19,6 +19,8 @@ const RED := Color(0.95, 0.12, 0.1)
 const WHITE := Color(0.94, 0.95, 0.93)
 const MARGIN := 48.0
 const FADE := 0.12
+## How long the view takes to open from dark when it comes to his eye.
+const EYEPIECE := 0.24
 
 var _root: Control
 var _screen: ColorRect
@@ -35,6 +37,8 @@ var _recording: bool = false
 var _bars: int = 4
 var _low: bool = false
 var _tween: Tween
+var _static_tween: Tween
+var _static_token: int = 0
 
 
 func _ready() -> void:
@@ -73,14 +77,48 @@ func set_active(on: bool, camcorder: Camcorder) -> void:
 		show_state(camcorder)
 		visible = true
 		_root.modulate.a = 0.0
+		# The eye comes to the eyepiece: the view dips dark and opens again.
+		var material := _screen.material as ShaderMaterial
+		material.set_shader_parameter(&"eyepiece", 0.0)
 		_tween = create_tween()
-		_tween.tween_property(_root, "modulate:a", 1.0, FADE)
+		_tween.tween_property(_root, "modulate:a", 1.0, FADE * 0.5)
+		_tween.parallel().tween_method(func(f: float) -> void: material.set_shader_parameter(&"eyepiece", f),
+				0.0, 1.0, EYEPIECE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		visible = false
 
 
 func is_active() -> bool:
 	return visible
+
+
+## Brief full-frame sensor static for a story cut or corrupted recording.
+func burst_static(seconds: float, keep_visible: bool = false) -> void:
+	var was_visible := visible
+	visible = true
+	_static_token += 1
+	var token := _static_token
+	if _static_tween:
+		_static_tween.kill()
+	var material := _screen.material as ShaderMaterial
+	material.set_shader_parameter(&"static_burst", 1.0)
+	_static_tween = create_tween()
+	_static_tween.tween_method(Callable(self, "_set_static_burst").bind(token, material),
+			1.0, 0.0, maxf(seconds, 0.05))
+	_static_tween.tween_callback(Callable(self, "_finish_static_burst").bind(token, keep_visible, was_visible, material))
+
+
+func _set_static_burst(value: float, token: int, material: ShaderMaterial) -> void:
+	if token == _static_token:
+		material.set_shader_parameter(&"static_burst", value)
+
+
+func _finish_static_burst(token: int, keep_visible: bool, was_visible: bool, material: ShaderMaterial) -> void:
+	if token != _static_token:
+		return
+	material.set_shader_parameter(&"static_burst", 0.0)
+	if not keep_visible and not was_visible:
+		visible = false
 
 
 ## Brings every read-out up to date.

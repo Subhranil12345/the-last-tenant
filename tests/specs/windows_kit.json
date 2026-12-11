@@ -1,5 +1,5 @@
 {
-	"_comment": "Shanti Niwas's street windows (tools/blender/build_window_kit.py; owner, 3 Dec 2026: from the yard the windows were bare holes onto the empty shell of unbuilt flats). Sizes from the greybox opening (1.2 x 1.2 m through a 0.2 m wall) and ordinary Indian fittings: a 5 cm wooden frame 6 cm deep with two glazed shutters, an iron grill with bars every 12 cm just inside the outer face, a concrete sill 6 cm out and a sunshade 45 cm out, 1.6 m wide; curtains on a rod 7 cm inside the wall, 1.5 m of gathered cloth from 2 cm over the rod to 12 cm under the sill, the pleats 2.5 cm deep (3.5 cm on a parted pair; their crests as sampled, 1 cm apart, reach 0.3098 and 0.3195). Blender axes (X along the wall, Y into the building, Z up), metres; pivot: the middle of the opening's sill line on the wall's outer face. The window collides as its mesh (COL; the player stops at the grill); its glass is a separate object that is solid too (COL), like the greybox pane it replaces. Curtains hang inside rooms nobody enters: visual only (_Detail, NONE). The sill and the sunshade are concrete_chajja, bare weathered cast concrete, not the wall's plaster (owner, 5 Dec 2026: \"the sunshades cannot have the same texture right over the windows\").",
+	"_comment": "Shanti Niwas's street windows (tools/blender/build_window_kit.py; owner, 3 Dec 2026: from the yard the windows were bare holes onto the empty shell of unbuilt flats). Sizes from the greybox opening (1.2 x 1.2 m through a 0.2 m wall) and ordinary Indian fittings: a 5 cm wooden frame 6 cm deep with two glazed shutters, an iron grill with bars every 12 cm just inside the outer face, a concrete sill 6 cm out and a sunshade 45 cm out, 1.6 m wide; curtains on a rod 7 cm inside the wall, 1.5 m of gathered cloth from 2 cm over the rod to 12 cm under the sill, the pleats 2.5 cm deep (3.5 cm on a parted pair; their crests as sampled, 1 cm apart, reach 0.3098 and 0.3195). Blender axes (X along the wall, Y into the building, Z up), metres; pivot: the middle of the opening's sill line on the wall's outer face. The window collides as its mesh (COL; the player stops at the grill); its glass is a separate object that is solid too (COL), like the greybox pane it replaces. Curtains hang inside rooms nobody enters: visual only (_Detail, NONE). The sill and the sunshade are concrete_chajja, bare weathered cast concrete, not the wall's plaster (owner, 5 Dec 2026: \"the sunshades cannot have the same texture right over the windows\"). Variants (owner's playtest, 10 Dec 2026: \"All the doors and windows are very identical\"): Window_Grilled_Broken, the same unit with its two upper panes broken (jagged glass left in the frame; the panes meet 1 mm apart behind the mullion and the glazing bar), bounds and collision as Window_Grilled; Window_Boards, three boards 11-14 cm wide and 2 cm thick (weathered wooden_ladder strips and one painted board split along its grain) nailed over Window_Grilled's outer face onto the wall either side, same pivot as Window_Grilled, colliding as drawn (COL); its bounds are the built ones (the nail heads are tilted at random), checked against the parts that set them: the boards' ends (X +-0.74), the wall face and the nail heads 2.35 cm out (Y), the lowest board's bottom edge and the top board's top edge (Z).",
 	"blend": "art_source/blender/windows/window_kit.blend",
 	"glb_dir": "res://assets/models/windows",
 	"material_library": "assets/materials/kit",
@@ -215,6 +215,56 @@
 				"iron_painted_rusty"
 			],
 			"max_tris": 1100
+		},
+		"Window_Grilled_Broken": {
+			"objects": [
+				"Window_Grilled_Broken_COL",
+				"Window_Grilled_Broken_Glass_COL"
+			],
+			"bounds": [
+				[
+					-0.8,
+					-0.45,
+					-0.05
+				],
+				[
+					0.8,
+					0.14,
+					1.33
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"wood_dark_varnished",
+				"iron_painted_rusty",
+				"concrete_chajja",
+				"glass_window_night"
+			],
+			"max_tris": 700
+		},
+		"Window_Boards": {
+			"objects": [
+				"Window_Boards_COL"
+			],
+			"bounds": [
+				[
+					-0.74236,
+					-0.02348,
+					0.08503
+				],
+				[
+					0.74236,
+					0.0,
+					1.13996
+				]
+			],
+			"collision": "COL",
+			"materials": [
+				"wooden_ladder",
+				"iron_painted_rusty",
+				"wood_paint_peeling"
+			],
+			"max_tris": 2500
 		}
 	}
 }

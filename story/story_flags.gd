@@ -12,6 +12,9 @@ const MESSAGE_READ := &"message_read"
 
 # Part I - building state
 const POWER_OUT := &"power_out"
+## The player has stepped into the ground-floor stair junction; its blackout
+## waits until the first knock response has played out.
+const STAIRS_POWER_CUT_PENDING := &"stairs_power_cut_pending"
 
 # Part I - player abilities
 const SPRINT_UNLOCKED := &"sprint_unlocked"
@@ -24,6 +27,12 @@ const LOBBY_CALLED_OUT := &"lobby_called_out"
 const CORRIDOR_SOUND_HEARD := &"corridor_sound_heard"
 ## He has been to the far end of the ground floor's corridor (before the power cut).
 const CORRIDOR_END_REACHED := &"corridor_end_reached"
+## The upstairs knocks and his response have both finished on the ground floor.
+const GROUND_KNOCK_RESPONSE_FINISHED := &"ground_knock_response_finished"
+## He has come up onto the 3rd floor's landing, where the knocks came from
+## (ThirdFloorLanding; before he has reviewed 307's footage). Owner's playtest
+## list, point 3: the knocking objective is done here, not at the stairs.
+const THIRD_FLOOR_REACHED := &"third_floor_reached"
 ## Looking back from there, he has seen a woman's silhouette go up the stairs
 ## (owner, 5 Dec 2026; StairsSighting). Nobody names her.
 const FIGURE_ON_STAIRS := &"figure_on_stairs"

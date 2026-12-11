@@ -16,10 +16,11 @@ Writes assets/audio/ambience/*.wav (16-bit, 44.1 kHz):
                            of the bed, with 14 crickets instead of 9)
   cricket_single_loop.wav  mono 8 s seamless loop: one nearby cricket, for
                            positional emitters (also in bouts)
-  distant_horn_1/2.wav     mono one-shots: a far-off two-tone car horn
   wind_gust_1..3.wav       stereo one-shots, 5-7 s: a gust whooshing down the
                            street, a thin whistle in it, dry leaves stirred,
                            moving across (owner: "whooshing sounds of the wind")
+(The far-off car horns it made went on 11 Dec 2026, owner: "the car horn
+sounds dont make any sense".)
 Every loop is built from events whose periods divide the loop length (and
 noise beds crossfaded end-to-start), so it repeats without a click. The wind
 bed itself is a CC0 recording (tools/audio/fetch_cc0_sounds.py).
@@ -169,31 +170,10 @@ def single_cricket() -> np.ndarray:
     return voice * 0.35
 
 
-def horn(f1: float, f2: float) -> np.ndarray:
-    """A far-off two-tone car horn: two square-ish tones, muffled and echoing."""
-    dur = 2.6
-    n = int(dur * RATE)
-    t = np.arange(n) / RATE
-    tone = np.sign(np.sin(2 * np.pi * f1 * t)) + np.sign(np.sin(2 * np.pi * f2 * t))
-    env = np.zeros(n)
-    for start, length in ((0.0, 0.35), (0.5, 0.6)):           # "beep... beeep"
-        a, b = int(start * RATE), int((start + length) * RATE)
-        env[a:b] = 1.0
-    env = lowpass(env, 30)                                     # soft edges
-    dry = lowpass(tone * env, 900)
-    wet = dry.copy()
-    for delay, gain in ((0.11, 0.45), (0.27, 0.3), (0.46, 0.18)):   # street echoes
-        d = int(delay * RATE)
-        wet[d:] += dry[:-d] * gain
-    return wet / (np.abs(wet).max() + 1e-9) * 0.25
-
-
 def main() -> None:
     write("night_bed_loop.wav", night_bed())
     write("cricket_chorus_loop.wav", cricket_chorus())
     write("cricket_single_loop.wav", single_cricket())
-    write("distant_horn_1.wav", horn(415, 520))
-    write("distant_horn_2.wav", horn(370, 466))
     for i, (seed, seconds, a, b) in enumerate([(5101, 6.0, -0.8, 0.7), (5102, 5.2, 0.6, -0.5),
                                                (5103, 7.0, -0.3, 0.9)], start=1):
         write(f"wind_gust_{i}.wav", wind_gust(seed, seconds, a, b))

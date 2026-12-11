@@ -36,6 +36,7 @@ const LOCK := &"ending"
 
 enum Stage { WAITING, BASEMENT_DOOR, GATE, LOBBY_EXIT, FLAT_307, DONE }
 var stage: Stage = Stage.WAITING
+var _jumping: bool = false
 
 
 func _ready() -> void:
@@ -46,26 +47,26 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if _jumping:
+		return
 	var at := player.global_position
 	match stage:
 		Stage.BASEMENT_DOOR:
 			if at.y < -1.5 and at.x < 2.95:                 # through the basement door, onto the landing
-				_arrive(&"LobbyArrive")
-				_name_in_register()
 				stage = Stage.GATE
+				_prepare_register()
+				_loop_jump(&"LobbyArrive", Vector3(1.5, 10.3, -0.8))
 		Stage.GATE:
 			if at.z > 14.3 and at.y > -0.5:                 # out through the compound gate
-				_arrive(&"CorridorEndArrive")
-				flag(&"back_inside")                        # the tall figure, on the stairs (stairs_sighting.gd)
 				stage = Stage.LOBBY_EXIT
+				_loop_jump(&"CorridorEndArrive", Vector3(1.5, 10.3, -3.0), true)
 		Stage.LOBBY_EXIT:
 			# The lobby's way out (or anywhere outside the building, should he
 			# have got past it).
 			var doorway := at.z > 8.0 and at.z < 9.5 and at.x > 2.8 and at.x < 5.2 and absf(at.y) < 0.5
 			if doorway or (at.z > 9.5 and at.y > -0.5):
-				_arrive(&"ThirdFloorArrive")
-				tv.set_on(true, false)
 				stage = Stage.FLAT_307
+				_loop_jump(&"ThirdFloorArrive", Vector3(21.5, 10.2, 3.8), false, true)
 		Stage.FLAT_307:
 			if at.x > 21.2 and at.z > 0.3 and at.z < 4.2 and at.y > 8.5 and at.y < 10.5:
 				stage = Stage.DONE
@@ -74,7 +75,7 @@ func _physics_process(_delta: float) -> void:
 				# Back down the stairs (owner, 6 Dec 2026: he walked down and out
 				# to the street): at the half-landing he is on the 3rd floor
 				# again. The only way on is 307.
-				_arrive(&"ThirdFloorArrive")
+				_loop_jump(&"ThirdFloorArrive", Vector3(21.5, 10.2, 3.8))
 
 
 ## The building puts him somewhere else, facing the way the mark faces.
@@ -85,13 +86,32 @@ func _arrive(where: StringName) -> void:
 	player.velocity = Vector3.ZERO
 
 
-func _name_in_register() -> void:
+func _prepare_register() -> void:
 	var page := register.item.duplicate() as ItemData
 	page.description = register_page
 	register.item = page
 	register.examined.connect(func(_i: ItemData) -> void: flag(&"his_name_in_register"), CONNECT_ONE_SHOT)
-	await wait(1.6)
-	sound(knocks, Vector3(1.5, 9.0 + 1.3, -0.8), 2.0, false, 14.0)
+
+
+## Every exit cuts to another part of the building. The black frame hides the
+## teleport; the viewfinder comes back in a burst of static with three knocks.
+func _loop_jump(where: StringName, knock_at: Vector3, mark_back_inside: bool = false, turn_tv_on: bool = false) -> void:
+	_jumping = true
+	player.lock_input(LOCK)
+	Events.screen_fade_requested.emit(true, 0.18)
+	await wait(0.22)
+	_arrive(where)
+	if mark_back_inside:
+		flag(&"back_inside")
+	if turn_tv_on:
+		tv.set_on(true, false)
+	camcorder().static_burst(0.82)
+	sound(knocks, knock_at, 1.0, false, 14.0)
+	caption("[A burst of static. Three knocks.]", 2.5)
+	Events.screen_fade_requested.emit(false, 0.24)
+	await wait(0.72)
+	player.unlock_input(LOCK)
+	_jumping = false
 
 
 func _finale() -> void:
@@ -128,6 +148,7 @@ func _finale() -> void:
 	await tween.finished
 	tv.set_on(false, false)
 	door_307.slam_shut(true)
+	GameState.fail_objective("GET OUT")
 	player.lock_input(LOCK)
 	Events.screen_fade_requested.emit(true, 0.2)
 	maya.vanish()

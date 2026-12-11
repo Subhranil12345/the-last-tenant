@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/occupant.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "occupant_skin"
+shader = ExtResource("1_shader")
+metadata/_doc = "The Occupant (tools/blender/build_occupant.py): near black, eats the light that falls on it, its edge crawling (docs/investigation/06 section 4)."

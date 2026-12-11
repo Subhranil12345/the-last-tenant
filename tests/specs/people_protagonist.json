@@ -1,0 +1,75 @@
+{
+	"_comment": "The protagonist (tools/blender/build_protagonist.py; owner's playtest list, 7 Dec 2026, points 8, 13 and 14: Codex's capsule hands and the stand-in boxes replaced, 10 Dec 2026). A MakeHuman man (CC0, MPFB 2), late twenties, slim, his own skin and outfit textures (recoloured from MakeHuman's CC0 assets), eyes, brows, lashes and a mouth. Detail pass, 11 Dec 2026: short black hair grown from his scalp as cards (tools/blender/hair_cards.py; MakeHuman's short02 was a light brown bowl), the skin's normal and roughness maps baked (tools/blender/skin_detail.py), the outfit's faces wound one way, the skin under nothing but the collar's reach kept (the nape had a hole); triangle budget 50k, a third of it hair cards. Blender axes (X across, he faces -Y, Z up), metres; feet on z = 0 (the shoes' soles 1.8 cm under it), MakeHuman's rest pose (arms out and forward), so the bounds are measured there. Skinned on Protagonist_Rig (MakeHuman's game-engine rig) with Idle, Walk, Bowed, Sit, SitBowed, Film and FilmWalk; CamcorderSocket on hand_r, where his right hand holds the camcorder (the grip measured on the Film pose). Protagonist_Arm: his right forearm and hand alone, in the camcorder model's own frame, for the first-person view (player/camcorder/camcorder.tscn). Since 11 Dec 2026 (owner: the fingers went through the camcorder) the grip is solved round the camcorder's shape (solve_grip): the palm flat on its right side under the strap, the long fingers bent round its front corner beside the lens (moved up and left and made smaller for it, build_camcorder.py LENS_AXIS), the index along the top, the thumb round the back; no skin within the camcorder or in the lens's view (a 40 degree cone), and nothing past the hood's lip (y 0.0705). Protagonist_Arm_Strap is the hand strap over the back of his hand into the camcorder's brackets (the camcorder's own _Strap is hidden in his hand). Seen only on tapes, the TV's feed and as his own hand: no collision. Organic, so 1 cm tolerance.",
+	"blend": "art_source/blender/people/protagonist.blend",
+	"glb_dir": "res://assets/models/people/protagonist",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Protagonist": {
+			"objects": [
+				"Protagonist_Rig",
+				"CamcorderSocket",
+				"Protagonist_Body",
+				"Protagonist_Outfit",
+				"Protagonist_Shoes",
+				"Protagonist_Hair",
+				"Protagonist_Eyes",
+				"Protagonist_Brows",
+				"Protagonist_Lashes",
+				"Protagonist_Mouth"
+			],
+			"bounds": [
+				[
+					-0.5867,
+					-0.3897,
+					-0.0178
+				],
+				[
+					0.5867,
+					0.1355,
+					1.8156
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"protagonist_skin",
+				"protagonist_outfit",
+				"protagonist_shoes",
+				"protagonist_hair",
+				"protagonist_eyes",
+				"protagonist_brows",
+				"protagonist_lashes",
+				"protagonist_mouth"
+			],
+			"max_tris": 50000,
+			"tolerance_m": 0.01
+		},
+		"Protagonist_Arm": {
+			"objects": [
+				"Protagonist_Arm",
+				"Protagonist_Arm_Strap"
+			],
+			"bounds": [
+				[
+					-0.026,
+					-0.3721,
+					-0.1107
+				],
+				[
+					0.2163,
+					0.0697,
+					0.0622
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"protagonist_skin",
+				"protagonist_outfit",
+				"camcorder_rubber"
+			],
+			"max_tris": 16000,
+			"tolerance_m": 0.01
+		}
+	}
+}

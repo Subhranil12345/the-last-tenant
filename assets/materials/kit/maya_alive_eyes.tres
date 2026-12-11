@@ -1,19 +1,11 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Shader" path="res://assets/shaders/ghost_skin.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_alive_eyes_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_alive_eyes_albedo.png" id="1_albedo"]
 
 [resource]
 resource_name = "maya_alive_eyes"
-shader = ExtResource("1_shader")
-shader_parameter/albedo_texture = ExtResource("2_albedo")
-shader_parameter/tint = Color(1, 1, 1, 1)
-shader_parameter/desaturate = 0.0
-shader_parameter/whiten = 0.0
-shader_parameter/brightness = 1.0
-shader_parameter/roughness = 0.12
-shader_parameter/rim_color = Color(0, 0, 0, 1)
-shader_parameter/rim_strength = 0.0
-shader_parameter/rim_power = 3.0
-shader_parameter/glow = 0.0
-metadata/_doc = "Maya alive (props/people/maya_recorded.gd, owner 6 Dec 2026): MakeHuman's CC0 brown eye, clear (her ghost's are clouded)."
+transparency = 2
+alpha_scissor_threshold = 0.5
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.15
+metadata/_doc = "Maya alive (props/people/maya_recorded.gd, owner 6 Dec 2026): MakeHuman's CC0 brown eye. Each eye is an eyeball with the iris and a cornea shell over it, mapped to a corner of the texture that is nearly transparent (alpha 18/255): alpha scissor drops the cornea so the iris shows (drawn opaque, the cornea hid it and the eyes read white)."

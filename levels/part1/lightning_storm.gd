@@ -42,6 +42,9 @@ const FLASH_COLOR := Color(0.8, 0.86, 1.0)
 @export var enabled: bool = true
 
 var strikes: int = 0
+## Thunders started so far (counted here: the player's `playing` flag is
+## updated by the audio thread, and lags behind under load).
+var thunders: int = 0
 ## 0..1: the flash right now (the sky's lightning_flash).
 var flash_level: float = 0.0
 
@@ -96,6 +99,7 @@ func advance(delta: float) -> void:
 				thunder_player.volume_db = _thunder_volume
 				thunder_player.pitch_scale = _rng.randf_range(0.9, 1.05)
 				thunder_player.play()
+				thunders += 1
 
 
 ## A strike now: the flickers, then (after its distance's delay) the thunder.

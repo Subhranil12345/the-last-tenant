@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://props/occupant/occupant.gd" id="1_occupant"]
-[ext_resource type="PackedScene" path="res://assets/models/people/maya/Maya_Ghost.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://assets/models/people/occupant/Occupant.glb" id="2_model"]
 
 [node name="Occupant" type="Node3D"]
 script = ExtResource("1_occupant")
-metadata/_doc = "The Occupant (props/occupant/occupant.gd): [PLACEHOLDER] Maya's model drawn near black until its own figure exists. Faces -Z; feet at the origin."
+darken = false
+eye_offset = Vector3(0, 1.675, -0.37)
+metadata/_doc = "The Occupant (props/occupant/occupant.gd): its own faceless figure (tools/blender/build_occupant.py), drawn in assets/shaders/occupant.gdshader. Faces -Z; feet at the origin."
 
 [node name="Figure" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

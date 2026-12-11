@@ -53,42 +53,65 @@
 [ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Window_Lit.glb" id="51_Facade_Pink_Window_Lit"]
 [ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window.glb" id="52_Facade_Brick_Window"]
 [ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Door.glb" id="53_Facade_Brick_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Balcony.glb" id="54_Facade_Brick_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_Lit.glb" id="55_Facade_Brick_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window_Lit.glb" id="56_Facade_Cream_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Door.glb" id="57_Facade_Cream_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window.glb" id="58_Facade_Cream_Window"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Balcony.glb" id="59_Facade_Cream_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window.glb" id="60_Facade_Cement_Window"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Door.glb" id="61_Facade_Cement_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Balcony.glb" id="62_Facade_Cement_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Shop.glb" id="63_Facade_Cement_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Plain.glb" id="64_Facade_Cement_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window_Lit.glb" id="65_Facade_Cement_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Shop.glb" id="66_Facade_Blue_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Plain.glb" id="67_Facade_Blue_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_Lit.glb" id="68_Facade_Blue_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Balcony.glb" id="69_Facade_Blue_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window.glb" id="70_Facade_Blue_Window"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Door.glb" id="71_Facade_Blue_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window.glb" id="72_Facade_Ochre_Window"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Door.glb" id="73_Facade_Ochre_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Shop.glb" id="74_Facade_Mint_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Plain.glb" id="75_Facade_Mint_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Balcony.glb" id="76_Facade_Mint_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window.glb" id="77_Facade_Mint_Window"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Door.glb" id="78_Facade_Mint_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Balcony.glb" id="79_Facade_Pink_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Shop.glb" id="80_Facade_Cream_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Plain.glb" id="81_Facade_Cream_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Shop.glb" id="82_Facade_Ochre_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Plain.glb" id="83_Facade_Ochre_Plain"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Balcony.glb" id="84_Facade_Ochre_Balcony"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_Lit.glb" id="85_Facade_Ochre_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window_Lit.glb" id="86_Facade_Mint_Window_Lit"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Door.glb" id="87_Facade_Pink_Door"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Shop.glb" id="88_Facade_Brick_Shop"]
-[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Plain.glb" id="89_Facade_Brick_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_Broken.glb" id="54_Facade_Brick_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Balcony.glb" id="55_Facade_Brick_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_Lit.glb" id="56_Facade_Brick_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window_Lit.glb" id="57_Facade_Cream_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Door.glb" id="58_Facade_Cream_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window.glb" id="59_Facade_Cream_Window"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Balcony.glb" id="60_Facade_Cream_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window.glb" id="61_Facade_Cement_Window"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Door.glb" id="62_Facade_Cement_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Balcony.glb" id="63_Facade_Cement_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Shop.glb" id="64_Facade_Cement_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Plain.glb" id="65_Facade_Cement_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window_Lit.glb" id="66_Facade_Cement_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window_AC.glb" id="67_Facade_Cement_Window_AC"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window_Broken.glb" id="68_Facade_Cement_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cement_Window_Shuttered.glb" id="69_Facade_Cement_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Shop.glb" id="70_Facade_Blue_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Plain.glb" id="71_Facade_Blue_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_Lit.glb" id="72_Facade_Blue_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Balcony.glb" id="73_Facade_Blue_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window.glb" id="74_Facade_Blue_Window"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Door.glb" id="75_Facade_Blue_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_Broken.glb" id="76_Facade_Blue_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window.glb" id="77_Facade_Ochre_Window"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Door.glb" id="78_Facade_Ochre_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_AC.glb" id="79_Facade_Ochre_Window_AC"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Shop.glb" id="80_Facade_Mint_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Plain.glb" id="81_Facade_Mint_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Balcony.glb" id="82_Facade_Mint_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window_Boarded.glb" id="83_Facade_Mint_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window.glb" id="84_Facade_Mint_Window"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window_Shuttered.glb" id="85_Facade_Mint_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Door.glb" id="86_Facade_Mint_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Balcony.glb" id="87_Facade_Pink_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_AC.glb" id="88_Facade_Brick_Window_AC"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_Shuttered.glb" id="89_Facade_Brick_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Shop.glb" id="90_Facade_Cream_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Plain.glb" id="91_Facade_Cream_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window_Broken.glb" id="92_Facade_Cream_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_Boarded.glb" id="93_Facade_Blue_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Shop.glb" id="94_Facade_Ochre_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Plain.glb" id="95_Facade_Ochre_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Balcony.glb" id="96_Facade_Ochre_Balcony"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_Shuttered.glb" id="97_Facade_Ochre_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_Boarded.glb" id="98_Facade_Ochre_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_Broken.glb" id="99_Facade_Ochre_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Ochre_Window_Lit.glb" id="100_Facade_Ochre_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Mint_Window_Lit.glb" id="101_Facade_Mint_Window_Lit"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Window_Broken.glb" id="102_Facade_Pink_Window_Broken"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Window_Boarded.glb" id="103_Facade_Brick_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_Shuttered.glb" id="104_Facade_Blue_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Blue_Window_AC.glb" id="105_Facade_Blue_Window_AC"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Door.glb" id="106_Facade_Pink_Door"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Window_Boarded.glb" id="107_Facade_Pink_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Shop.glb" id="108_Facade_Brick_Shop"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Brick_Plain.glb" id="109_Facade_Brick_Plain"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Cream_Window_Boarded.glb" id="110_Facade_Cream_Window_Boarded"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Window_Shuttered.glb" id="111_Facade_Pink_Window_Shuttered"]
+[ext_resource type="PackedScene" path="res://assets/models/facade/Facade_Pink_Window_AC.glb" id="112_Facade_Pink_Window_AC"]
 
 [sub_resource type="ShaderMaterial" id="Mist"]
 shader = ExtResource("17_ground_mist")
@@ -719,6 +742,35 @@ material = ExtResource("12_plaster_ext_mint")
 [node name="Slot" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthEast1"]
 position = Vector3(55, 2.995, 11.855)
 size = Vector3(12, 6.01, 0.31)
+operation = 2
+
+[node name="EastNeighbour" type="CSGCombiner3D" parent="Geometry/StreetSolid/Blocks"]
+
+[node name="Mass" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(42.5, 7.8, -8)
+size = Vector3(15, 15.6, 20)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="StairHead" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(37.6, 16.895, -8)
+size = Vector3(3.2, 2.61, 3)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Slot" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(35.145, 7.495, -8)
+size = Vector3(0.31, 15.01, 18)
+operation = 2
+
+[node name="NorthNeighbour" type="CSGCombiner3D" parent="Geometry/StreetSolid/Blocks"]
+
+[node name="Mass" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 6.6, -26.5)
+size = Vector3(32, 13.2, 15)
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Slot" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 5.995, -19.145)
+size = Vector3(30, 12.01, 0.31)
 operation = 2
 
 [node name="Walls" type="CSGCombiner3D" parent="Geometry/StreetSolid"]
@@ -1601,7 +1653,7 @@ material = ExtResource("6_compound_wall")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW0"]
 position = Vector3(-105, 4.8, 7)
 size = Vector3(14, 9.6, 10)
-material = ExtResource("10_plaster_ext_pink")
+material = ExtResource("9_plaster_ext_cream")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW0"]
 position = Vector3(-109.5, 1.5, 12.01)
@@ -1663,7 +1715,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW0"]
 position = Vector3(-105, 3.45, 41.7)
 size = Vector3(14, 6.9, 33)
-material = ExtResource("15_plaster_ext_brick")
+material = ExtResource("14_plaster_ext_cement")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW0"]
 position = Vector3(-109.5, 1.5, 25.19)
@@ -1740,7 +1792,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW0"]
 position = Vector3(-105, 5.1, 68.1)
 size = Vector3(14, 10.2, 7.8)
-material = ExtResource("9_plaster_ext_cream")
+material = ExtResource("11_plaster_ext_blue")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW0"]
 position = Vector3(-109.5, 1.5, 64.19)
@@ -1802,7 +1854,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW1"]
 position = Vector3(-91, 7.8, 7)
 size = Vector3(14, 15.6, 10)
-material = ExtResource("14_plaster_ext_cement")
+material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW1"]
 position = Vector3(-95.5, 1.5, 12.01)
@@ -1904,7 +1956,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW1"]
 position = Vector3(-91, 6.45, 41.7)
 size = Vector3(14, 12.9, 33)
-material = ExtResource("11_plaster_ext_blue")
+material = ExtResource("12_plaster_ext_mint")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW1"]
 position = Vector3(-95.5, 1.35, 25.19)
@@ -2056,7 +2108,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW1"]
 position = Vector3(-91, 8.1, 68.1)
 size = Vector3(14, 16.2, 7.8)
-material = ExtResource("13_plaster_ext_ochre")
+material = ExtResource("10_plaster_ext_pink")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW1"]
 position = Vector3(-95.5, 1.5, 64.19)
@@ -2158,7 +2210,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW2"]
 position = Vector3(-77, 3.3, 7)
 size = Vector3(14, 6.6, 10)
-material = ExtResource("12_plaster_ext_mint")
+material = ExtResource("15_plaster_ext_brick")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW2"]
 position = Vector3(-81.5, 1.5, 12.01)
@@ -2200,7 +2252,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW2"]
 position = Vector3(-77, 9.45, 41.7)
 size = Vector3(14, 18.9, 33)
-material = ExtResource("10_plaster_ext_pink")
+material = ExtResource("9_plaster_ext_cream")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW2"]
 position = Vector3(-81.5, 1.5, 25.19)
@@ -2437,7 +2489,7 @@ material = ExtResource("5_greybox_window_lit")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW2"]
 position = Vector3(-77, 3.6, 68.1)
 size = Vector3(14, 7.2, 7.8)
-material = ExtResource("15_plaster_ext_brick")
+material = ExtResource("14_plaster_ext_cement")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW2"]
 position = Vector3(-81.5, 1.5, 64.19)
@@ -2479,7 +2531,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW3"]
 position = Vector3(-63, 6.3, 7)
 size = Vector3(14, 12.6, 10)
-material = ExtResource("9_plaster_ext_cream")
+material = ExtResource("11_plaster_ext_blue")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW3"]
 position = Vector3(-67.5, 1.5, 12.01)
@@ -2561,7 +2613,7 @@ material = ExtResource("5_greybox_window_lit")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW3"]
 position = Vector3(-63, 4.95, 41.7)
 size = Vector3(14, 9.9, 33)
-material = ExtResource("14_plaster_ext_cement")
+material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW3"]
 position = Vector3(-67.5, 1.35, 25.19)
@@ -2673,7 +2725,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW3"]
 position = Vector3(-63, 6.6, 68.1)
 size = Vector3(14, 13.2, 7.8)
-material = ExtResource("11_plaster_ext_blue")
+material = ExtResource("12_plaster_ext_mint")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW3"]
 position = Vector3(-67.5, 1.5, 64.19)
@@ -2755,7 +2807,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW4"]
 position = Vector3(-49, 9.3, 7)
 size = Vector3(14, 18.6, 10)
-material = ExtResource("13_plaster_ext_ochre")
+material = ExtResource("10_plaster_ext_pink")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthW4"]
 position = Vector3(-53.5, 1.5, 12.01)
@@ -2877,7 +2929,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW4"]
 position = Vector3(-49, 7.95, 41.7)
 size = Vector3(14, 15.9, 33)
-material = ExtResource("12_plaster_ext_mint")
+material = ExtResource("15_plaster_ext_brick")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleW4"]
 position = Vector3(-53.5, 1.5, 25.19)
@@ -3074,7 +3126,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW4"]
 position = Vector3(-49, 9.6, 68.1)
 size = Vector3(14, 19.2, 7.8)
-material = ExtResource("10_plaster_ext_pink")
+material = ExtResource("9_plaster_ext_cream")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthW4"]
 position = Vector3(-53.5, 1.5, 64.19)
@@ -3196,7 +3248,7 @@ material = ExtResource("5_greybox_window_lit")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE0"]
 position = Vector3(69, 7.8, 7)
 size = Vector3(14, 15.6, 10)
-material = ExtResource("15_plaster_ext_brick")
+material = ExtResource("14_plaster_ext_cement")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE0"]
 position = Vector3(64.5, 1.5, 12.01)
@@ -3298,7 +3350,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE0"]
 position = Vector3(69, 6.45, 41.7)
 size = Vector3(14, 12.9, 33)
-material = ExtResource("9_plaster_ext_cream")
+material = ExtResource("11_plaster_ext_blue")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE0"]
 position = Vector3(64.5, 1.5, 25.19)
@@ -3455,7 +3507,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE0"]
 position = Vector3(69, 8.1, 68.1)
 size = Vector3(14, 16.2, 7.8)
-material = ExtResource("14_plaster_ext_cement")
+material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE0"]
 position = Vector3(64.5, 1.5, 64.19)
@@ -3557,7 +3609,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE1"]
 position = Vector3(83, 3.3, 7)
 size = Vector3(14, 6.6, 10)
-material = ExtResource("11_plaster_ext_blue")
+material = ExtResource("12_plaster_ext_mint")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE1"]
 position = Vector3(78.5, 1.5, 12.01)
@@ -3599,7 +3651,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE1"]
 position = Vector3(83, 9.45, 41.7)
 size = Vector3(14, 18.9, 33)
-material = ExtResource("13_plaster_ext_ochre")
+material = ExtResource("10_plaster_ext_pink")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE1"]
 position = Vector3(78.5, 1.35, 25.19)
@@ -3831,7 +3883,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE1"]
 position = Vector3(83, 3.6, 68.1)
 size = Vector3(14, 7.2, 7.8)
-material = ExtResource("12_plaster_ext_mint")
+material = ExtResource("15_plaster_ext_brick")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE1"]
 position = Vector3(78.5, 1.5, 64.19)
@@ -3873,7 +3925,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE2"]
 position = Vector3(97, 6.3, 7)
 size = Vector3(14, 12.6, 10)
-material = ExtResource("10_plaster_ext_pink")
+material = ExtResource("9_plaster_ext_cream")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE2"]
 position = Vector3(92.5, 1.5, 12.01)
@@ -3955,7 +4007,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE2"]
 position = Vector3(97, 4.95, 41.7)
 size = Vector3(14, 9.9, 33)
-material = ExtResource("15_plaster_ext_brick")
+material = ExtResource("14_plaster_ext_cement")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE2"]
 position = Vector3(92.5, 1.5, 25.19)
@@ -4072,7 +4124,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE2"]
 position = Vector3(97, 6.6, 68.1)
 size = Vector3(14, 13.2, 7.8)
-material = ExtResource("9_plaster_ext_cream")
+material = ExtResource("11_plaster_ext_blue")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE2"]
 position = Vector3(92.5, 1.5, 64.19)
@@ -4154,7 +4206,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE3"]
 position = Vector3(111, 9.3, 7)
 size = Vector3(14, 18.6, 10)
-material = ExtResource("14_plaster_ext_cement")
+material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE3"]
 position = Vector3(106.5, 1.5, 12.01)
@@ -4276,7 +4328,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE3"]
 position = Vector3(111, 7.95, 41.7)
 size = Vector3(14, 15.9, 33)
-material = ExtResource("11_plaster_ext_blue")
+material = ExtResource("12_plaster_ext_mint")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE3"]
 position = Vector3(106.5, 1.35, 25.19)
@@ -4468,7 +4520,7 @@ material = ExtResource("5_greybox_window_lit")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE3"]
 position = Vector3(111, 9.6, 68.1)
 size = Vector3(14, 19.2, 7.8)
-material = ExtResource("13_plaster_ext_ochre")
+material = ExtResource("10_plaster_ext_pink")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE3"]
 position = Vector3(106.5, 1.5, 64.19)
@@ -4590,7 +4642,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE4"]
 position = Vector3(125, 4.8, 7)
 size = Vector3(14, 9.6, 10)
-material = ExtResource("12_plaster_ext_mint")
+material = ExtResource("15_plaster_ext_brick")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/NorthE4"]
 position = Vector3(120.5, 1.5, 12.01)
@@ -4652,7 +4704,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE4"]
 position = Vector3(125, 3.45, 41.7)
 size = Vector3(14, 6.9, 33)
-material = ExtResource("10_plaster_ext_pink")
+material = ExtResource("9_plaster_ext_cream")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/MiddleE4"]
 position = Vector3(120.5, 1.5, 25.19)
@@ -4729,7 +4781,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE4"]
 position = Vector3(125, 5.1, 68.1)
 size = Vector3(14, 10.2, 7.8)
-material = ExtResource("15_plaster_ext_brick")
+material = ExtResource("14_plaster_ext_cement")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/SouthE4"]
 position = Vector3(120.5, 1.5, 64.19)
@@ -4791,7 +4843,7 @@ material = ExtResource("4_greybox_glass")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/TJunctionWest"]
 position = Vector3(-124, 6, 40)
 size = Vector3(8, 12, 80)
-material = ExtResource("9_plaster_ext_cream")
+material = ExtResource("11_plaster_ext_blue")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/TJunctionWest"]
 position = Vector3(-119.99, 1.5, 2.5)
@@ -5273,7 +5325,7 @@ material = ExtResource("5_greybox_window_lit")
 [node name="Mass" type="CSGBox3D" parent="Geometry/Distant/Blocks/TJunctionEast"]
 position = Vector3(144, 5.25, 40)
 size = Vector3(8, 10.5, 80)
-material = ExtResource("14_plaster_ext_cement")
+material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Pane" type="CSGBox3D" parent="Geometry/Distant/Blocks/TJunctionEast"]
 position = Vector3(139.99, 1.5, 2.5)
@@ -7081,8 +7133,8 @@ smooth_faces = true
 material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Coping" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthEast0"]
-position = Vector3(41.47, 13.15, 7)
-size = Vector3(13.06, 0.1, 10.12)
+position = Vector3(41.47, 13.15, 7.03)
+size = Vector3(13.06, 0.1, 10.06)
 material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Band" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthEast0"]
@@ -7106,8 +7158,8 @@ size = Vector3(13.06, 0.15, 0.035)
 material = ExtResource("13_plaster_ext_ochre")
 
 [node name="Coping" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthEast1"]
-position = Vector3(55, 6.55, 7)
-size = Vector3(14, 0.1, 10.12)
+position = Vector3(55, 6.55, 7.03)
+size = Vector3(14, 0.1, 10.06)
 material = ExtResource("12_plaster_ext_mint")
 
 [node name="Band" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthEast1"]
@@ -7119,6 +7171,113 @@ material = ExtResource("12_plaster_ext_mint")
 position = Vector3(55, 6, 12.0125)
 size = Vector3(14, 0.15, 0.035)
 material = ExtResource("12_plaster_ext_mint")
+
+[node name="CornerCut" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(35.06, 8.03, -17.94)
+size = Vector3(0.12, 15.16, 0.12)
+operation = 2
+
+[node name="CornerRound" type="CSGCylinder3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(35.12, 8.025, -17.88)
+radius = 0.12
+height = 15.1500
+sides = 24
+smooth_faces = true
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="CornerCut2" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(35.06, 14.405, 1.94)
+size = Vector3(0.12, 2.41, 0.12)
+operation = 2
+
+[node name="CornerRound2" type="CSGCylinder3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(35.12, 14.4, 1.88)
+radius = 0.12
+height = 2.4000
+sides = 24
+smooth_faces = true
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Coping" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(42.5, 15.55, -8.03)
+size = Vector3(15.12, 0.1, 20.06)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Band" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(34.9875, 3, -8.015)
+size = Vector3(0.035, 0.15, 20.03)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Band2" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(34.9875, 6, -8.015)
+size = Vector3(0.035, 0.15, 20.03)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Band3" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(34.9875, 9, -8.015)
+size = Vector3(0.035, 0.15, 20.03)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Band4" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(34.9875, 12, -8.015)
+size = Vector3(0.035, 0.15, 20.03)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="Band5" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/EastNeighbour"]
+position = Vector3(34.9875, 15, -8)
+size = Vector3(0.035, 0.15, 20.06)
+material = ExtResource("10_plaster_ext_pink")
+
+[node name="CornerCut" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(18.06, 6.83, -19.06)
+size = Vector3(0.12, 12.76, 0.12)
+operation = 2
+
+[node name="CornerRound" type="CSGCylinder3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(18.12, 6.825, -19.12)
+radius = 0.12
+height = 12.7500
+sides = 24
+smooth_faces = true
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="CornerCut2" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(49.94, 6.83, -19.06)
+size = Vector3(0.12, 12.76, 0.12)
+operation = 2
+
+[node name="CornerRound2" type="CSGCylinder3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(49.88, 6.825, -19.12)
+radius = 0.12
+height = 12.7500
+sides = 24
+smooth_faces = true
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Coping" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 13.15, -26.5)
+size = Vector3(32.12, 0.1, 15.12)
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Band" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 3, -18.9875)
+size = Vector3(32.06, 0.15, 0.035)
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Band2" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 6, -18.9875)
+size = Vector3(32.06, 0.15, 0.035)
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Band3" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 9, -18.9875)
+size = Vector3(32.06, 0.15, 0.035)
+material = ExtResource("15_plaster_ext_brick")
+
+[node name="Band4" type="CSGBox3D" parent="Geometry/StreetSolid/Blocks/NorthNeighbour"]
+position = Vector3(34, 12, -18.9875)
+size = Vector3(32.06, 0.15, 0.035)
+material = ExtResource("15_plaster_ext_brick")
 
 [node name="Lights" type="Node3D" parent="."]
 
@@ -7695,6 +7854,9 @@ position = Vector3(44.468, 13.2, 7)
 
 [node name="NorthEast1_Tank" parent="Props" instance=ExtResource("22_Water_Tank")]
 position = Vector3(52.448, 6.6, 7)
+
+[node name="NorthNeighbour_Tank" parent="Props" instance=ExtResource("22_Water_Tank")]
+position = Vector3(29.56, 13.2, -26.5)
 
 [node name="LightPoleW36" parent="Props" instance=ExtResource("23_Electric_Pole_Light")]
 position = Vector3(-36, 0, 14.4)
@@ -9536,11 +9698,11 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(-25.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="WestBlock1_n1_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="WestBlock1_n1_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
 position = Vector3(-28.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="WestBlock1_n1_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="WestBlock1_n1_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-25.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -9548,15 +9710,15 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(-28.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="WestBlock1_n2_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="WestBlock1_n2_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
 position = Vector3(-25.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="WestBlock1_n3_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="WestBlock1_n3_0" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-28.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="WestBlock1_n3_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="WestBlock1_n3_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-25.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -9588,7 +9750,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(-24, 3, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock1_e1_2" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="WestBlock1_e1_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
 position = Vector3(-24, 3, 35.1)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -9596,7 +9758,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(-24, 6, 29.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock1_e2_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="WestBlock1_e2_1" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-24, 6, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -9612,7 +9774,7 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(-24, 9, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock1_e3_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="WestBlock1_e3_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-24, 9, 35.1)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -9624,343 +9786,343 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(-24, 12, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock1_e4_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="WestBlock1_e4_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-24, 12, 35.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e0_0" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="WestBlock2_e0_0" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(-24, 0, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e0_1" parent="Facades" instance=ExtResource("57_Facade_Cream_Door")]
+[node name="WestBlock2_e0_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Door")]
 position = Vector3(-24, 0, 43.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e0_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="WestBlock2_e0_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-24, 0, 46.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e1_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="WestBlock2_e1_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-24, 3, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e1_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="WestBlock2_e1_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-24, 3, 43.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e1_2" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="WestBlock2_e1_2" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(-24, 3, 46.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e2_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="WestBlock2_e2_0" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(-24, 6, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e2_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="WestBlock2_e2_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-24, 6, 43.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock2_e2_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="WestBlock2_e2_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-24, 6, 46.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e0_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e0_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 0, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e0_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Door")]
+[node name="WestBlock3_e0_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Door")]
 position = Vector3(-24, 0, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e0_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e0_2" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 0, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e1_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e1_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 3, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e1_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e1_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 3, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e1_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e1_2" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 3, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e2_0" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_e2_0" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-24, 6, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e2_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e2_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 6, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e2_2" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_e2_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-24, 6, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e3_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e3_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 9, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e3_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e3_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 9, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_e3_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_e3_2" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-24, 9, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="WestBlock3_s0_0" parent="Facades" instance=ExtResource("63_Facade_Cement_Shop")]
+[node name="WestBlock3_s0_0" parent="Facades" instance=ExtResource("64_Facade_Cement_Shop")]
 position = Vector3(-40.5, 0, 58.2)
 
-[node name="WestBlock3_s0_1" parent="Facades" instance=ExtResource("64_Facade_Cement_Plain")]
+[node name="WestBlock3_s0_1" parent="Facades" instance=ExtResource("65_Facade_Cement_Plain")]
 position = Vector3(-37.5, 0, 58.2)
 
-[node name="WestBlock3_s0_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Shop")]
+[node name="WestBlock3_s0_2" parent="Facades" instance=ExtResource("64_Facade_Cement_Shop")]
 position = Vector3(-34.5, 0, 58.2)
 
-[node name="WestBlock3_s0_3" parent="Facades" instance=ExtResource("64_Facade_Cement_Plain")]
+[node name="WestBlock3_s0_3" parent="Facades" instance=ExtResource("65_Facade_Cement_Plain")]
 position = Vector3(-31.5, 0, 58.2)
 
-[node name="WestBlock3_s0_4" parent="Facades" instance=ExtResource("63_Facade_Cement_Shop")]
+[node name="WestBlock3_s0_4" parent="Facades" instance=ExtResource("64_Facade_Cement_Shop")]
 position = Vector3(-28.5, 0, 58.2)
 
-[node name="WestBlock3_s1_0" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_s1_0" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-40.5, 3, 58.2)
 
-[node name="WestBlock3_s1_1" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="WestBlock3_s1_1" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-37.5, 3, 58.2)
 
-[node name="WestBlock3_s1_2" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="WestBlock3_s1_2" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-34.5, 3, 58.2)
 
-[node name="WestBlock3_s1_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s1_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 3, 58.2)
 
-[node name="WestBlock3_s1_4" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="WestBlock3_s1_4" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-28.5, 3, 58.2)
 
-[node name="WestBlock3_s2_0" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="WestBlock3_s2_0" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-40.5, 6, 58.2)
 
-[node name="WestBlock3_s2_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s2_1" parent="Facades" instance=ExtResource("67_Facade_Cement_Window_AC")]
 position = Vector3(-37.5, 6, 58.2)
 
-[node name="WestBlock3_s2_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s2_2" parent="Facades" instance=ExtResource("68_Facade_Cement_Window_Broken")]
 position = Vector3(-34.5, 6, 58.2)
 
-[node name="WestBlock3_s2_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s2_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 6, 58.2)
 
-[node name="WestBlock3_s2_4" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_s2_4" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-28.5, 6, 58.2)
 
-[node name="WestBlock3_s3_0" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_s3_0" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-40.5, 9, 58.2)
 
-[node name="WestBlock3_s3_1" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="WestBlock3_s3_1" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-37.5, 9, 58.2)
 
-[node name="WestBlock3_s3_2" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="WestBlock3_s3_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-34.5, 9, 58.2)
 
-[node name="WestBlock3_s3_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s3_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 9, 58.2)
 
-[node name="WestBlock3_s3_4" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="WestBlock3_s3_4" parent="Facades" instance=ExtResource("69_Facade_Cement_Window_Shuttered")]
 position = Vector3(-28.5, 9, 58.2)
 
-[node name="InnerNorth0_n0_0" parent="Facades" instance=ExtResource("66_Facade_Blue_Shop")]
+[node name="InnerNorth0_n0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Shop")]
 position = Vector3(-14.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n0_1" parent="Facades" instance=ExtResource("67_Facade_Blue_Plain")]
+[node name="InnerNorth0_n0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Plain")]
 position = Vector3(-11.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n1_0" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="InnerNorth0_n1_0" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-14.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n1_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerNorth0_n1_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-11.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n2_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n2_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerNorth0_n2_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-11.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n3_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n3_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n3_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerNorth0_n3_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-11.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n4_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n4_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n4_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n4_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-11.5, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n5_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n5_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 15, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_n5_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_n5_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-11.5, 15, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth0_w0_0" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="InnerNorth0_w0_0" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-18, 0, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="InnerNorth0_w0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(-18, 0, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w1_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w1_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 3, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w1_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 3, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w2_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 6, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w2_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w2_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 6, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w3_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w3_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 9, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w3_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w3_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 9, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w4_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w4_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 12, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w4_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w4_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-18, 12, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w5_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerNorth0_w5_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-18, 15, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth0_w5_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerNorth0_w5_1" parent="Facades" instance=ExtResource("76_Facade_Blue_Window_Broken")]
 position = Vector3(-18, 15, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerNorth1_n0_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="InnerNorth1_n0_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(-7, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth1_n0_1" parent="Facades" instance=ExtResource("73_Facade_Ochre_Door")]
+[node name="InnerNorth1_n0_1" parent="Facades" instance=ExtResource("78_Facade_Ochre_Door")]
 position = Vector3(-4, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth1_n1_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="InnerNorth1_n1_0" parent="Facades" instance=ExtResource("79_Facade_Ochre_Window_AC")]
 position = Vector3(-7, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth1_n1_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="InnerNorth1_n1_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(-4, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n0_0" parent="Facades" instance=ExtResource("74_Facade_Mint_Shop")]
+[node name="InnerNorth2_n0_0" parent="Facades" instance=ExtResource("80_Facade_Mint_Shop")]
 position = Vector3(1, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n0_1" parent="Facades" instance=ExtResource("75_Facade_Mint_Plain")]
+[node name="InnerNorth2_n0_1" parent="Facades" instance=ExtResource("81_Facade_Mint_Plain")]
 position = Vector3(4, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n0_2" parent="Facades" instance=ExtResource("74_Facade_Mint_Shop")]
+[node name="InnerNorth2_n0_2" parent="Facades" instance=ExtResource("80_Facade_Mint_Shop")]
 position = Vector3(7, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n1_0" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="InnerNorth2_n1_0" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(1, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n1_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n1_1" parent="Facades" instance=ExtResource("83_Facade_Mint_Window_Boarded")]
 position = Vector3(4, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n1_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n1_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(7, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n2_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n2_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(1, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n2_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="InnerNorth2_n2_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(4, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n2_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n2_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(7, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n3_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n3_0" parent="Facades" instance=ExtResource("85_Facade_Mint_Window_Shuttered")]
 position = Vector3(1, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n3_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="InnerNorth2_n3_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(4, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_n3_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_n3_2" parent="Facades" instance=ExtResource("83_Facade_Mint_Window_Boarded")]
 position = Vector3(7, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="InnerNorth2_e0_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e0_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 0, 29.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e0_1" parent="Facades" instance=ExtResource("78_Facade_Mint_Door")]
+[node name="InnerNorth2_e0_1" parent="Facades" instance=ExtResource("86_Facade_Mint_Door")]
 position = Vector3(8, 0, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e1_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e1_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 3, 29.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e1_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="InnerNorth2_e1_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(8, 3, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e2_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e2_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 6, 29.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e2_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e2_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 6, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e3_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e3_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 9, 29.1)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerNorth2_e3_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="InnerNorth2_e3_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(8, 9, 32.1)
 rotation = Vector3(0, 1.570796, 0)
 
@@ -9976,15 +10138,15 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 0, 40.5)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest0_w1_0" parent="Facades" instance=ExtResource("79_Facade_Pink_Balcony")]
+[node name="InnerWest0_w1_0" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
 position = Vector3(-18, 3, 34.5)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest0_w1_1" parent="Facades" instance=ExtResource("79_Facade_Pink_Balcony")]
+[node name="InnerWest0_w1_1" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
 position = Vector3(-18, 3, 37.5)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest0_w1_2" parent="Facades" instance=ExtResource("79_Facade_Pink_Balcony")]
+[node name="InnerWest0_w1_2" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
 position = Vector3(-18, 3, 40.5)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -10016,7 +10178,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 0, 54.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w1_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="InnerWest1_w1_0" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-18, 3, 45.6)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -10024,7 +10186,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 3, 48.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w1_2" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="InnerWest1_w1_2" parent="Facades" instance=ExtResource("88_Facade_Brick_Window_AC")]
 position = Vector3(-18, 3, 51.6)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -10040,11 +10202,11 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 6, 48.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w2_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="InnerWest1_w2_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-18, 6, 51.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w2_3" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="InnerWest1_w2_3" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-18, 6, 54.6)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -10056,15 +10218,15 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 9, 48.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w3_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="InnerWest1_w3_2" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-18, 9, 51.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w3_3" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="InnerWest1_w3_3" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-18, 9, 54.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_w4_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="InnerWest1_w4_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-18, 12, 45.6)
 rotation = Vector3(0, -1.570796, 0)
 
@@ -10080,7 +10242,7 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(-18, 12, 54.6)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="InnerWest1_s0_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="InnerWest1_s0_0" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-17, 0, 58.2)
 
 [node name="InnerWest1_s0_1" parent="Facades" instance=ExtResource("53_Facade_Brick_Door")]
@@ -10089,13 +10251,13 @@ position = Vector3(-14, 0, 58.2)
 [node name="InnerWest1_s1_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
 position = Vector3(-17, 3, 58.2)
 
-[node name="InnerWest1_s1_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="InnerWest1_s1_1" parent="Facades" instance=ExtResource("89_Facade_Brick_Window_Shuttered")]
 position = Vector3(-14, 3, 58.2)
 
 [node name="InnerWest1_s2_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
 position = Vector3(-17, 6, 58.2)
 
-[node name="InnerWest1_s2_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="InnerWest1_s2_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-14, 6, 58.2)
 
 [node name="InnerWest1_s3_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
@@ -10104,225 +10266,225 @@ position = Vector3(-17, 9, 58.2)
 [node name="InnerWest1_s3_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
 position = Vector3(-14, 9, 58.2)
 
-[node name="InnerWest1_s4_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="InnerWest1_s4_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-17, 12, 58.2)
 
 [node name="InnerWest1_s4_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
 position = Vector3(-14, 12, 58.2)
 
-[node name="InnerSouth_s0_0" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="InnerSouth_s0_0" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(-9.5, 0, 58.2)
 
-[node name="InnerSouth_s0_1" parent="Facades" instance=ExtResource("81_Facade_Cream_Plain")]
+[node name="InnerSouth_s0_1" parent="Facades" instance=ExtResource("91_Facade_Cream_Plain")]
 position = Vector3(-6.5, 0, 58.2)
 
-[node name="InnerSouth_s0_2" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="InnerSouth_s0_2" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(-3.5, 0, 58.2)
 
-[node name="InnerSouth_s1_0" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="InnerSouth_s1_0" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(-9.5, 3, 58.2)
 
-[node name="InnerSouth_s1_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="InnerSouth_s1_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-6.5, 3, 58.2)
 
-[node name="InnerSouth_s1_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="InnerSouth_s1_2" parent="Facades" instance=ExtResource("92_Facade_Cream_Window_Broken")]
 position = Vector3(-3.5, 3, 58.2)
 
-[node name="InnerEast0_e0_0" parent="Facades" instance=ExtResource("63_Facade_Cement_Shop")]
+[node name="InnerEast0_e0_0" parent="Facades" instance=ExtResource("64_Facade_Cement_Shop")]
 position = Vector3(8, 0, 37.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e0_1" parent="Facades" instance=ExtResource("64_Facade_Cement_Plain")]
+[node name="InnerEast0_e0_1" parent="Facades" instance=ExtResource("65_Facade_Cement_Plain")]
 position = Vector3(8, 0, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e1_0" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="InnerEast0_e1_0" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(8, 3, 37.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e1_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="InnerEast0_e1_1" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(8, 3, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e2_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="InnerEast0_e2_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(8, 6, 37.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e2_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="InnerEast0_e2_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(8, 6, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e3_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="InnerEast0_e3_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(8, 9, 37.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast0_e3_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="InnerEast0_e3_1" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(8, 9, 40.5)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e0_0" parent="Facades" instance=ExtResource("93_Facade_Blue_Window_Boarded")]
 position = Vector3(8, 0, 45.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="InnerEast1_e0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(8, 0, 48.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e0_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e0_2" parent="Facades" instance=ExtResource("93_Facade_Blue_Window_Boarded")]
 position = Vector3(8, 0, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e0_3" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="InnerEast1_e0_3" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(8, 0, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e0_4" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="InnerEast1_e0_4" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(8, 0, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e1_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerEast1_e1_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(8, 3, 45.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e1_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(8, 3, 48.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e1_2" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerEast1_e1_2" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(8, 3, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e1_3" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerEast1_e1_3" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(8, 3, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e1_4" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e1_4" parent="Facades" instance=ExtResource("76_Facade_Blue_Window_Broken")]
 position = Vector3(8, 3, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e2_0" parent="Facades" instance=ExtResource("76_Facade_Blue_Window_Broken")]
 position = Vector3(8, 6, 45.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e2_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e2_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(8, 6, 48.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e2_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e2_2" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(8, 6, 51.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e2_3" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="InnerEast1_e2_3" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(8, 6, 54.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_e2_4" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_e2_4" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(8, 6, 57.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="InnerEast1_s0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_s0_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(1, 0, 58.2)
 
-[node name="InnerEast1_s0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="InnerEast1_s0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(4, 0, 58.2)
 
-[node name="InnerEast1_s1_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="InnerEast1_s1_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(1, 3, 58.2)
 
-[node name="InnerEast1_s1_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerEast1_s1_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(4, 3, 58.2)
 
-[node name="InnerEast1_s2_0" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="InnerEast1_s2_0" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(1, 6, 58.2)
 
-[node name="InnerEast1_s2_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="InnerEast1_s2_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(4, 6, 58.2)
 
-[node name="EastBlockNorth0_n0_0" parent="Facades" instance=ExtResource("82_Facade_Ochre_Shop")]
+[node name="EastBlockNorth0_n0_0" parent="Facades" instance=ExtResource("94_Facade_Ochre_Shop")]
 position = Vector3(18.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_n0_1" parent="Facades" instance=ExtResource("83_Facade_Ochre_Plain")]
+[node name="EastBlockNorth0_n0_1" parent="Facades" instance=ExtResource("95_Facade_Ochre_Plain")]
 position = Vector3(21.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_n1_0" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="EastBlockNorth0_n1_0" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(18.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_n1_1" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="EastBlockNorth0_n1_1" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(21.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_n2_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockNorth0_n2_0" parent="Facades" instance=ExtResource("97_Facade_Ochre_Window_Shuttered")]
 position = Vector3(18.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_n2_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockNorth0_n2_1" parent="Facades" instance=ExtResource("79_Facade_Ochre_Window_AC")]
 position = Vector3(21.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth0_w0_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockNorth0_w0_0" parent="Facades" instance=ExtResource("98_Facade_Ochre_Window_Boarded")]
 position = Vector3(14, 0, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth0_w0_1" parent="Facades" instance=ExtResource("73_Facade_Ochre_Door")]
+[node name="EastBlockNorth0_w0_1" parent="Facades" instance=ExtResource("78_Facade_Ochre_Door")]
 position = Vector3(14, 0, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth0_w1_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockNorth0_w1_0" parent="Facades" instance=ExtResource("99_Facade_Ochre_Window_Broken")]
 position = Vector3(14, 3, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth0_w1_1" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="EastBlockNorth0_w1_1" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(14, 3, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth0_w2_0" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="EastBlockNorth0_w2_0" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(14, 6, 26.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth0_w2_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockNorth0_w2_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(14, 6, 29.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockNorth1_n0_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n0_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(27, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n0_1" parent="Facades" instance=ExtResource("78_Facade_Mint_Door")]
+[node name="EastBlockNorth1_n0_1" parent="Facades" instance=ExtResource("86_Facade_Mint_Door")]
 position = Vector3(30, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n1_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n1_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(27, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n1_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="EastBlockNorth1_n1_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(30, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n2_0" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="EastBlockNorth1_n2_0" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(27, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n2_1" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockNorth1_n2_1" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(30, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n3_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n3_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(27, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n3_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n3_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(30, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n4_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n4_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(27, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth1_n4_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockNorth1_n4_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(30, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10334,11 +10496,11 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(38.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth2_n1_0" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+[node name="EastBlockNorth2_n1_0" parent="Facades" instance=ExtResource("102_Facade_Pink_Window_Broken")]
 position = Vector3(35.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth2_n1_1" parent="Facades" instance=ExtResource("79_Facade_Pink_Balcony")]
+[node name="EastBlockNorth2_n1_1" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
 position = Vector3(38.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10354,15 +10516,15 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(49.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n1_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="EastBlockNorth3_n1_0" parent="Facades" instance=ExtResource("103_Facade_Brick_Window_Boarded")]
 position = Vector3(43.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n1_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="EastBlockNorth3_n1_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(46.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n1_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="EastBlockNorth3_n1_2" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(49.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10370,7 +10532,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(43.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n2_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="EastBlockNorth3_n2_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(46.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10394,7 +10556,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(43.5, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n4_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="EastBlockNorth3_n4_1" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(46.5, 12, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10406,259 +10568,259 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(43.5, 15, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n5_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="EastBlockNorth3_n5_1" parent="Facades" instance=ExtResource("88_Facade_Brick_Window_AC")]
 position = Vector3(46.5, 15, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth3_n5_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="EastBlockNorth3_n5_2" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(49.5, 15, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n0_0" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="EastBlockNorth4_n0_0" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(54.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n0_1" parent="Facades" instance=ExtResource("81_Facade_Cream_Plain")]
+[node name="EastBlockNorth4_n0_1" parent="Facades" instance=ExtResource("91_Facade_Cream_Plain")]
 position = Vector3(57.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n0_2" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="EastBlockNorth4_n0_2" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(60.5, 0, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n1_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="EastBlockNorth4_n1_0" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(54.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n1_1" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="EastBlockNorth4_n1_1" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(57.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n1_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n1_2" parent="Facades" instance=ExtResource("92_Facade_Cream_Window_Broken")]
 position = Vector3(60.5, 3, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n2_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n2_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(54.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n2_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n2_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(57.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n2_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n2_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(60.5, 6, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n3_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n3_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(54.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n3_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="EastBlockNorth4_n3_1" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(57.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockNorth4_n3_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="EastBlockNorth4_n3_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(60.5, 9, 25.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="EastBlockLane0_w0_0" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="EastBlockLane0_w0_0" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(14, 0, 34)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane0_w0_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Door")]
+[node name="EastBlockLane0_w0_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Door")]
 position = Vector3(14, 0, 37)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane0_w0_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="EastBlockLane0_w0_2" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(14, 0, 40)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane0_w1_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="EastBlockLane0_w1_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(14, 3, 34)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane0_w1_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="EastBlockLane0_w1_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(14, 3, 37)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane0_w1_2" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="EastBlockLane0_w1_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(14, 3, 40)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w0_0" parent="Facades" instance=ExtResource("104_Facade_Blue_Window_Shuttered")]
 position = Vector3(14, 0, 45.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="EastBlockLane1_w0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(14, 0, 48.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w0_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w0_2" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 0, 51.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w0_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w0_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 0, 54.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w1_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w1_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 3, 45.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w1_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 3, 48.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w1_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w1_2" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 3, 51.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w1_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w1_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 3, 54.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w2_0" parent="Facades" instance=ExtResource("105_Facade_Blue_Window_AC")]
 position = Vector3(14, 6, 45.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w2_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="EastBlockLane1_w2_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(14, 6, 48.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w2_2" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="EastBlockLane1_w2_2" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(14, 6, 51.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w2_3" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="EastBlockLane1_w2_3" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(14, 6, 54.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w3_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w3_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 9, 45.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w3_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w3_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 9, 48.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w3_2" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="EastBlockLane1_w3_2" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(14, 9, 51.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_w3_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_w3_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(14, 9, 54.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="EastBlockLane1_s0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s0_0" parent="Facades" instance=ExtResource("76_Facade_Blue_Window_Broken")]
 position = Vector3(15, 0, 58.2)
 
-[node name="EastBlockLane1_s0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="EastBlockLane1_s0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(18, 0, 58.2)
 
-[node name="EastBlockLane1_s1_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s1_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(15, 3, 58.2)
 
-[node name="EastBlockLane1_s1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s1_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(18, 3, 58.2)
 
-[node name="EastBlockLane1_s2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s2_0" parent="Facades" instance=ExtResource("93_Facade_Blue_Window_Boarded")]
 position = Vector3(15, 6, 58.2)
 
-[node name="EastBlockLane1_s2_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s2_1" parent="Facades" instance=ExtResource("105_Facade_Blue_Window_AC")]
 position = Vector3(18, 6, 58.2)
 
-[node name="EastBlockLane1_s3_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s3_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(15, 9, 58.2)
 
-[node name="EastBlockLane1_s3_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="EastBlockLane1_s3_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(18, 9, 58.2)
 
-[node name="EastBlockSouth0_s0_0" parent="Facades" instance=ExtResource("82_Facade_Ochre_Shop")]
+[node name="EastBlockSouth0_s0_0" parent="Facades" instance=ExtResource("94_Facade_Ochre_Shop")]
 position = Vector3(23.5, 0, 58.2)
 
-[node name="EastBlockSouth0_s0_1" parent="Facades" instance=ExtResource("83_Facade_Ochre_Plain")]
+[node name="EastBlockSouth0_s0_1" parent="Facades" instance=ExtResource("95_Facade_Ochre_Plain")]
 position = Vector3(26.5, 0, 58.2)
 
-[node name="EastBlockSouth0_s0_2" parent="Facades" instance=ExtResource("82_Facade_Ochre_Shop")]
+[node name="EastBlockSouth0_s0_2" parent="Facades" instance=ExtResource("94_Facade_Ochre_Shop")]
 position = Vector3(29.5, 0, 58.2)
 
-[node name="EastBlockSouth0_s1_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s1_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(23.5, 3, 58.2)
 
-[node name="EastBlockSouth0_s1_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s1_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(26.5, 3, 58.2)
 
-[node name="EastBlockSouth0_s1_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s1_2" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(29.5, 3, 58.2)
 
-[node name="EastBlockSouth0_s2_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s2_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(23.5, 6, 58.2)
 
-[node name="EastBlockSouth0_s2_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s2_1" parent="Facades" instance=ExtResource("79_Facade_Ochre_Window_AC")]
 position = Vector3(26.5, 6, 58.2)
 
-[node name="EastBlockSouth0_s2_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="EastBlockSouth0_s2_2" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(29.5, 6, 58.2)
 
-[node name="EastBlockSouth1_s0_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s0_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(35, 0, 58.2)
 
-[node name="EastBlockSouth1_s0_1" parent="Facades" instance=ExtResource("78_Facade_Mint_Door")]
+[node name="EastBlockSouth1_s0_1" parent="Facades" instance=ExtResource("86_Facade_Mint_Door")]
 position = Vector3(38, 0, 58.2)
 
-[node name="EastBlockSouth1_s0_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s0_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(41, 0, 58.2)
 
-[node name="EastBlockSouth1_s0_3" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s0_3" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(44, 0, 58.2)
 
-[node name="EastBlockSouth1_s1_0" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="EastBlockSouth1_s1_0" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(35, 3, 58.2)
 
-[node name="EastBlockSouth1_s1_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s1_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(38, 3, 58.2)
 
-[node name="EastBlockSouth1_s1_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s1_2" parent="Facades" instance=ExtResource("83_Facade_Mint_Window_Boarded")]
 position = Vector3(41, 3, 58.2)
 
-[node name="EastBlockSouth1_s1_3" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockSouth1_s1_3" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(44, 3, 58.2)
 
-[node name="EastBlockSouth1_s2_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s2_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(35, 6, 58.2)
 
-[node name="EastBlockSouth1_s2_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s2_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(38, 6, 58.2)
 
-[node name="EastBlockSouth1_s2_2" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockSouth1_s2_2" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(41, 6, 58.2)
 
-[node name="EastBlockSouth1_s2_3" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="EastBlockSouth1_s2_3" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(44, 6, 58.2)
 
-[node name="EastBlockSouth1_s3_0" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockSouth1_s3_0" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(35, 9, 58.2)
 
-[node name="EastBlockSouth1_s3_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s3_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(38, 9, 58.2)
 
-[node name="EastBlockSouth1_s3_2" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockSouth1_s3_2" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(41, 9, 58.2)
 
-[node name="EastBlockSouth1_s3_3" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="EastBlockSouth1_s3_3" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(44, 9, 58.2)
 
-[node name="EastBlockSouth1_s4_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s4_0" parent="Facades" instance=ExtResource("83_Facade_Mint_Window_Boarded")]
 position = Vector3(35, 12, 58.2)
 
-[node name="EastBlockSouth1_s4_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s4_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(38, 12, 58.2)
 
-[node name="EastBlockSouth1_s4_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s4_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(41, 12, 58.2)
 
-[node name="EastBlockSouth1_s4_3" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="EastBlockSouth1_s4_3" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(44, 12, 58.2)
 
 [node name="EastBlockSouth2_s0_0" parent="Facades" instance=ExtResource("48_Facade_Pink_Shop")]
@@ -10682,7 +10844,7 @@ position = Vector3(52, 3, 58.2)
 [node name="EastBlockSouth2_s1_2" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
 position = Vector3(55, 3, 58.2)
 
-[node name="EastBlockSouth2_s1_3" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+[node name="EastBlockSouth2_s1_3" parent="Facades" instance=ExtResource("102_Facade_Pink_Window_Broken")]
 position = Vector3(58, 3, 58.2)
 
 [node name="BackSouth0_n0_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
@@ -10697,23 +10859,23 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(-31.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth0_n1_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth0_n1_0" parent="Facades" instance=ExtResource("88_Facade_Brick_Window_AC")]
 position = Vector3(-37.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth0_n1_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth0_n1_1" parent="Facades" instance=ExtResource("89_Facade_Brick_Window_Shuttered")]
 position = Vector3(-34.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth0_n1_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth0_n1_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(-31.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth0_n2_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Window_Lit")]
+[node name="BackSouth0_n2_0" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
 position = Vector3(-37.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth0_n2_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth0_n2_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
 position = Vector3(-34.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10721,243 +10883,243 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(-31.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n0_0" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="BackSouth1_n0_0" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(-25.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n0_1" parent="Facades" instance=ExtResource("81_Facade_Cream_Plain")]
+[node name="BackSouth1_n0_1" parent="Facades" instance=ExtResource("91_Facade_Cream_Plain")]
 position = Vector3(-22.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n0_2" parent="Facades" instance=ExtResource("80_Facade_Cream_Shop")]
+[node name="BackSouth1_n0_2" parent="Facades" instance=ExtResource("90_Facade_Cream_Shop")]
 position = Vector3(-19.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n1_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="BackSouth1_n1_0" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(-25.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n1_1" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="BackSouth1_n1_1" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(-22.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n1_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="BackSouth1_n1_2" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(-19.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n2_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n2_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-25.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n2_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n2_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-22.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n2_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n2_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-19.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n3_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n3_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-25.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n3_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n3_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-22.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n3_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n3_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-19.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n4_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n4_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-25.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n4_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth1_n4_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(-22.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth1_n4_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="BackSouth1_n4_2" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(-19.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n0_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="BackSouth2_n0_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-13.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n0_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Door")]
+[node name="BackSouth2_n0_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Door")]
 position = Vector3(-10.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n0_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="BackSouth2_n0_2" parent="Facades" instance=ExtResource("69_Facade_Cement_Window_Shuttered")]
 position = Vector3(-7.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n1_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="BackSouth2_n1_0" parent="Facades" instance=ExtResource("68_Facade_Cement_Window_Broken")]
 position = Vector3(-13.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n1_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="BackSouth2_n1_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-10.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth2_n1_2" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="BackSouth2_n1_2" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-7.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n0_0" parent="Facades" instance=ExtResource("66_Facade_Blue_Shop")]
+[node name="BackSouth3_n0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Shop")]
 position = Vector3(-2.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n0_1" parent="Facades" instance=ExtResource("67_Facade_Blue_Plain")]
+[node name="BackSouth3_n0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Plain")]
 position = Vector3(0.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n0_2" parent="Facades" instance=ExtResource("66_Facade_Blue_Shop")]
+[node name="BackSouth3_n0_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Shop")]
 position = Vector3(3.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n1_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="BackSouth3_n1_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-2.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="BackSouth3_n1_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(0.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n1_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="BackSouth3_n1_2" parent="Facades" instance=ExtResource("105_Facade_Blue_Window_AC")]
 position = Vector3(3.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n2_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="BackSouth3_n2_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-2.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n2_1" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="BackSouth3_n2_1" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(0.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n2_2" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="BackSouth3_n2_2" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(3.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n3_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="BackSouth3_n3_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-2.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n3_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="BackSouth3_n3_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(0.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth3_n3_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="BackSouth3_n3_2" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(3.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n0_0" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n0_0" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(8.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n0_1" parent="Facades" instance=ExtResource("73_Facade_Ochre_Door")]
+[node name="BackSouth4_n0_1" parent="Facades" instance=ExtResource("78_Facade_Ochre_Door")]
 position = Vector3(11.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n0_2" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n0_2" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(14.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n1_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n1_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(8.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n1_1" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n1_1" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(11.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n1_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n1_2" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(14.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n2_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n2_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(8.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n2_1" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n2_1" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(11.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n2_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n2_2" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(14.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n3_0" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n3_0" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(8.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n3_1" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n3_1" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(11.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n3_2" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="BackSouth4_n3_2" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(14.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n4_0" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n4_0" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(8.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n4_1" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="BackSouth4_n4_1" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(11.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n4_2" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="BackSouth4_n4_2" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(14.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n5_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n5_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(8.5, 15, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n5_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n5_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(11.5, 15, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth4_n5_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="BackSouth4_n5_2" parent="Facades" instance=ExtResource("99_Facade_Ochre_Window_Broken")]
 position = Vector3(14.5, 15, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n0_0" parent="Facades" instance=ExtResource("74_Facade_Mint_Shop")]
+[node name="BackSouth5_n0_0" parent="Facades" instance=ExtResource("80_Facade_Mint_Shop")]
 position = Vector3(20.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n0_1" parent="Facades" instance=ExtResource("75_Facade_Mint_Plain")]
+[node name="BackSouth5_n0_1" parent="Facades" instance=ExtResource("81_Facade_Mint_Plain")]
 position = Vector3(23.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n0_2" parent="Facades" instance=ExtResource("74_Facade_Mint_Shop")]
+[node name="BackSouth5_n0_2" parent="Facades" instance=ExtResource("80_Facade_Mint_Shop")]
 position = Vector3(26.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n1_0" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="BackSouth5_n1_0" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(20.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n1_1" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="BackSouth5_n1_1" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(23.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n1_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="BackSouth5_n1_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(26.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n2_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="BackSouth5_n2_0" parent="Facades" instance=ExtResource("83_Facade_Mint_Window_Boarded")]
 position = Vector3(20.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n2_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="BackSouth5_n2_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(23.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth5_n2_2" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="BackSouth5_n2_2" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(26.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10965,7 +11127,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(32.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth6_n0_1" parent="Facades" instance=ExtResource("87_Facade_Pink_Door")]
+[node name="BackSouth6_n0_1" parent="Facades" instance=ExtResource("106_Facade_Pink_Door")]
 position = Vector3(35.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10973,7 +11135,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(38.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth6_n1_0" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+[node name="BackSouth6_n1_0" parent="Facades" instance=ExtResource("107_Facade_Pink_Window_Boarded")]
 position = Vector3(32.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -10981,27 +11143,27 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(35.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth6_n1_2" parent="Facades" instance=ExtResource("79_Facade_Pink_Balcony")]
+[node name="BackSouth6_n1_2" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
 position = Vector3(38.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n0_0" parent="Facades" instance=ExtResource("88_Facade_Brick_Shop")]
+[node name="BackSouth7_n0_0" parent="Facades" instance=ExtResource("108_Facade_Brick_Shop")]
 position = Vector3(44.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n0_1" parent="Facades" instance=ExtResource("89_Facade_Brick_Plain")]
+[node name="BackSouth7_n0_1" parent="Facades" instance=ExtResource("109_Facade_Brick_Plain")]
 position = Vector3(47.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n0_2" parent="Facades" instance=ExtResource("88_Facade_Brick_Shop")]
+[node name="BackSouth7_n0_2" parent="Facades" instance=ExtResource("108_Facade_Brick_Shop")]
 position = Vector3(50.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n1_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth7_n1_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(44.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n1_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth7_n1_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(47.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -11017,27 +11179,27 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(47.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n2_2" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth7_n2_2" parent="Facades" instance=ExtResource("89_Facade_Brick_Window_Shuttered")]
 position = Vector3(50.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n3_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth7_n3_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(44.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n3_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth7_n3_1" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
 position = Vector3(47.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n3_2" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth7_n3_2" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(50.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n4_0" parent="Facades" instance=ExtResource("54_Facade_Brick_Balcony")]
+[node name="BackSouth7_n4_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
 position = Vector3(44.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth7_n4_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+[node name="BackSouth7_n4_1" parent="Facades" instance=ExtResource("88_Facade_Brick_Window_AC")]
 position = Vector3(47.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
@@ -11045,242 +11207,482 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(50.5, 12, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n0_0" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="BackSouth8_n0_0" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(55.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n0_1" parent="Facades" instance=ExtResource("57_Facade_Cream_Door")]
+[node name="BackSouth8_n0_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Door")]
 position = Vector3(58.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n0_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n0_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(61.5, 0, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n1_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n1_0" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(55.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n1_1" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n1_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(58.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n1_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n1_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(61.5, 3, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n2_0" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="BackSouth8_n2_0" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(55.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n2_1" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="BackSouth8_n2_1" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(58.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n2_2" parent="Facades" instance=ExtResource("56_Facade_Cream_Window_Lit")]
+[node name="BackSouth8_n2_2" parent="Facades" instance=ExtResource("57_Facade_Cream_Window_Lit")]
 position = Vector3(61.5, 6, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n3_0" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n3_0" parent="Facades" instance=ExtResource("110_Facade_Cream_Window_Boarded")]
 position = Vector3(55.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n3_1" parent="Facades" instance=ExtResource("59_Facade_Cream_Balcony")]
+[node name="BackSouth8_n3_1" parent="Facades" instance=ExtResource("60_Facade_Cream_Balcony")]
 position = Vector3(58.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BackSouth8_n3_2" parent="Facades" instance=ExtResource("58_Facade_Cream_Window")]
+[node name="BackSouth8_n3_2" parent="Facades" instance=ExtResource("59_Facade_Cream_Window")]
 position = Vector3(61.5, 9, 64.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="NorthWest0_s0_0" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="NorthWest0_s0_0" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-40.5, 0, 12)
 
-[node name="NorthWest0_s0_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Door")]
+[node name="NorthWest0_s0_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Door")]
 position = Vector3(-37.5, 0, 12)
 
-[node name="NorthWest0_s0_2" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s0_2" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-34.5, 0, 12)
 
-[node name="NorthWest0_s0_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s0_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 0, 12)
 
-[node name="NorthWest0_s0_4" parent="Facades" instance=ExtResource("61_Facade_Cement_Door")]
+[node name="NorthWest0_s0_4" parent="Facades" instance=ExtResource("62_Facade_Cement_Door")]
 position = Vector3(-28.5, 0, 12)
 
-[node name="NorthWest0_s1_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s1_0" parent="Facades" instance=ExtResource("68_Facade_Cement_Window_Broken")]
 position = Vector3(-40.5, 3, 12)
 
-[node name="NorthWest0_s1_1" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s1_1" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-37.5, 3, 12)
 
-[node name="NorthWest0_s1_2" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="NorthWest0_s1_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-34.5, 3, 12)
 
-[node name="NorthWest0_s1_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s1_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 3, 12)
 
-[node name="NorthWest0_s1_4" parent="Facades" instance=ExtResource("65_Facade_Cement_Window_Lit")]
+[node name="NorthWest0_s1_4" parent="Facades" instance=ExtResource("66_Facade_Cement_Window_Lit")]
 position = Vector3(-28.5, 3, 12)
 
-[node name="NorthWest0_s2_0" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s2_0" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-40.5, 6, 12)
 
-[node name="NorthWest0_s2_1" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="NorthWest0_s2_1" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-37.5, 6, 12)
 
-[node name="NorthWest0_s2_2" parent="Facades" instance=ExtResource("62_Facade_Cement_Balcony")]
+[node name="NorthWest0_s2_2" parent="Facades" instance=ExtResource("63_Facade_Cement_Balcony")]
 position = Vector3(-34.5, 6, 12)
 
-[node name="NorthWest0_s2_3" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s2_3" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-31.5, 6, 12)
 
-[node name="NorthWest0_s2_4" parent="Facades" instance=ExtResource("60_Facade_Cement_Window")]
+[node name="NorthWest0_s2_4" parent="Facades" instance=ExtResource("61_Facade_Cement_Window")]
 position = Vector3(-28.5, 6, 12)
 
-[node name="NorthWest1_s0_0" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s0_0" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-23.5, 0, 12)
 
-[node name="NorthWest1_s0_1" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="NorthWest1_s0_1" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(-20.5, 0, 12)
 
-[node name="NorthWest1_s0_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s0_2" parent="Facades" instance=ExtResource("93_Facade_Blue_Window_Boarded")]
 position = Vector3(-17.5, 0, 12)
 
-[node name="NorthWest1_s0_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s0_3" parent="Facades" instance=ExtResource("104_Facade_Blue_Window_Shuttered")]
 position = Vector3(-14.5, 0, 12)
 
-[node name="NorthWest1_s0_4" parent="Facades" instance=ExtResource("71_Facade_Blue_Door")]
+[node name="NorthWest1_s0_4" parent="Facades" instance=ExtResource("75_Facade_Blue_Door")]
 position = Vector3(-11.5, 0, 12)
 
-[node name="NorthWest1_s1_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="NorthWest1_s1_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-23.5, 3, 12)
 
-[node name="NorthWest1_s1_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s1_1" parent="Facades" instance=ExtResource("104_Facade_Blue_Window_Shuttered")]
 position = Vector3(-20.5, 3, 12)
 
-[node name="NorthWest1_s1_2" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s1_2" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-17.5, 3, 12)
 
-[node name="NorthWest1_s1_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s1_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 3, 12)
 
-[node name="NorthWest1_s1_4" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s1_4" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-11.5, 3, 12)
 
-[node name="NorthWest1_s2_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="NorthWest1_s2_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-23.5, 6, 12)
 
-[node name="NorthWest1_s2_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s2_1" parent="Facades" instance=ExtResource("76_Facade_Blue_Window_Broken")]
 position = Vector3(-20.5, 6, 12)
 
-[node name="NorthWest1_s2_2" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="NorthWest1_s2_2" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-17.5, 6, 12)
 
-[node name="NorthWest1_s2_3" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="NorthWest1_s2_3" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-14.5, 6, 12)
 
-[node name="NorthWest1_s2_4" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="NorthWest1_s2_4" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-11.5, 6, 12)
 
-[node name="NorthWest1_s3_0" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="NorthWest1_s3_0" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-23.5, 9, 12)
 
-[node name="NorthWest1_s3_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s3_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-20.5, 9, 12)
 
-[node name="NorthWest1_s3_2" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="NorthWest1_s3_2" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-17.5, 9, 12)
 
-[node name="NorthWest1_s3_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s3_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 9, 12)
 
-[node name="NorthWest1_s3_4" parent="Facades" instance=ExtResource("69_Facade_Blue_Balcony")]
+[node name="NorthWest1_s3_4" parent="Facades" instance=ExtResource("73_Facade_Blue_Balcony")]
 position = Vector3(-11.5, 9, 12)
 
-[node name="NorthWest1_s4_0" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="NorthWest1_s4_0" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-23.5, 12, 12)
 
-[node name="NorthWest1_s4_1" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s4_1" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-20.5, 12, 12)
 
-[node name="NorthWest1_s4_2" parent="Facades" instance=ExtResource("68_Facade_Blue_Window_Lit")]
+[node name="NorthWest1_s4_2" parent="Facades" instance=ExtResource("72_Facade_Blue_Window_Lit")]
 position = Vector3(-17.5, 12, 12)
 
-[node name="NorthWest1_s4_3" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s4_3" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-14.5, 12, 12)
 
-[node name="NorthWest1_s4_4" parent="Facades" instance=ExtResource("70_Facade_Blue_Window")]
+[node name="NorthWest1_s4_4" parent="Facades" instance=ExtResource("74_Facade_Blue_Window")]
 position = Vector3(-11.5, 12, 12)
 
-[node name="NorthEast0_s0_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s0_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(35.5, 0, 12)
 
-[node name="NorthEast0_s0_1" parent="Facades" instance=ExtResource("73_Facade_Ochre_Door")]
+[node name="NorthEast0_s0_1" parent="Facades" instance=ExtResource("78_Facade_Ochre_Door")]
 position = Vector3(38.5, 0, 12)
 
-[node name="NorthEast0_s0_2" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s0_2" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(41.5, 0, 12)
 
-[node name="NorthEast0_s0_3" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s0_3" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(44.5, 0, 12)
 
-[node name="NorthEast0_s1_0" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="NorthEast0_s1_0" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(35.5, 3, 12)
 
-[node name="NorthEast0_s1_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s1_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(38.5, 3, 12)
 
-[node name="NorthEast0_s1_2" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="NorthEast0_s1_2" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(41.5, 3, 12)
 
-[node name="NorthEast0_s1_3" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s1_3" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(44.5, 3, 12)
 
-[node name="NorthEast0_s2_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s2_0" parent="Facades" instance=ExtResource("79_Facade_Ochre_Window_AC")]
 position = Vector3(35.5, 6, 12)
 
-[node name="NorthEast0_s2_1" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="NorthEast0_s2_1" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(38.5, 6, 12)
 
-[node name="NorthEast0_s2_2" parent="Facades" instance=ExtResource("85_Facade_Ochre_Window_Lit")]
+[node name="NorthEast0_s2_2" parent="Facades" instance=ExtResource("100_Facade_Ochre_Window_Lit")]
 position = Vector3(41.5, 6, 12)
 
-[node name="NorthEast0_s2_3" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="NorthEast0_s2_3" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(44.5, 6, 12)
 
-[node name="NorthEast0_s3_0" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s3_0" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(35.5, 9, 12)
 
-[node name="NorthEast0_s3_1" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s3_1" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(38.5, 9, 12)
 
-[node name="NorthEast0_s3_2" parent="Facades" instance=ExtResource("84_Facade_Ochre_Balcony")]
+[node name="NorthEast0_s3_2" parent="Facades" instance=ExtResource("96_Facade_Ochre_Balcony")]
 position = Vector3(41.5, 9, 12)
 
-[node name="NorthEast0_s3_3" parent="Facades" instance=ExtResource("72_Facade_Ochre_Window")]
+[node name="NorthEast0_s3_3" parent="Facades" instance=ExtResource("77_Facade_Ochre_Window")]
 position = Vector3(44.5, 9, 12)
 
-[node name="NorthEast1_s0_0" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="NorthEast1_s0_0" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(49, 0, 12)
 
-[node name="NorthEast1_s0_1" parent="Facades" instance=ExtResource("78_Facade_Mint_Door")]
+[node name="NorthEast1_s0_1" parent="Facades" instance=ExtResource("86_Facade_Mint_Door")]
 position = Vector3(52, 0, 12)
 
-[node name="NorthEast1_s0_2" parent="Facades" instance=ExtResource("86_Facade_Mint_Window_Lit")]
+[node name="NorthEast1_s0_2" parent="Facades" instance=ExtResource("101_Facade_Mint_Window_Lit")]
 position = Vector3(55, 0, 12)
 
-[node name="NorthEast1_s0_3" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="NorthEast1_s0_3" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(58, 0, 12)
 
-[node name="NorthEast1_s1_0" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="NorthEast1_s1_0" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(49, 3, 12)
 
-[node name="NorthEast1_s1_1" parent="Facades" instance=ExtResource("76_Facade_Mint_Balcony")]
+[node name="NorthEast1_s1_1" parent="Facades" instance=ExtResource("82_Facade_Mint_Balcony")]
 position = Vector3(52, 3, 12)
 
-[node name="NorthEast1_s1_2" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="NorthEast1_s1_2" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(55, 3, 12)
 
-[node name="NorthEast1_s1_3" parent="Facades" instance=ExtResource("77_Facade_Mint_Window")]
+[node name="NorthEast1_s1_3" parent="Facades" instance=ExtResource("84_Facade_Mint_Window")]
 position = Vector3(58, 3, 12)
+
+[node name="EastNeighbour_w0_0" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 0, -17)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w0_1" parent="Facades" instance=ExtResource("106_Facade_Pink_Door")]
+position = Vector3(35, 0, -14)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w0_2" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 0, -11)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w0_3" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 0, -8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w0_4" parent="Facades" instance=ExtResource("106_Facade_Pink_Door")]
+position = Vector3(35, 0, -5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w0_5" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 0, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_0" parent="Facades" instance=ExtResource("111_Facade_Pink_Window_Shuttered")]
+position = Vector3(35, 3, -17)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_1" parent="Facades" instance=ExtResource("112_Facade_Pink_Window_AC")]
+position = Vector3(35, 3, -14)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_2" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 3, -11)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_3" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 3, -8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_4" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 3, -5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w1_5" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 3, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_0" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 6, -17)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_1" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 6, -14)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_2" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 6, -11)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_3" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 6, -8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_4" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 6, -5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w2_5" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 6, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_0" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 9, -17)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_1" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 9, -14)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_2" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 9, -11)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_3" parent="Facades" instance=ExtResource("112_Facade_Pink_Window_AC")]
+position = Vector3(35, 9, -8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_4" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 9, -5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w3_5" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 9, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_0" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 12, -17)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_1" parent="Facades" instance=ExtResource("51_Facade_Pink_Window_Lit")]
+position = Vector3(35, 12, -14)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_2" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 12, -11)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_3" parent="Facades" instance=ExtResource("87_Facade_Pink_Balcony")]
+position = Vector3(35, 12, -8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_4" parent="Facades" instance=ExtResource("50_Facade_Pink_Window")]
+position = Vector3(35, 12, -5)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="EastNeighbour_w4_5" parent="Facades" instance=ExtResource("111_Facade_Pink_Window_Shuttered")]
+position = Vector3(35, 12, -2)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="NorthNeighbour_s0_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(19, 0, -19)
+
+[node name="NorthNeighbour_s0_1" parent="Facades" instance=ExtResource("53_Facade_Brick_Door")]
+position = Vector3(22, 0, -19)
+
+[node name="NorthNeighbour_s0_2" parent="Facades" instance=ExtResource("89_Facade_Brick_Window_Shuttered")]
+position = Vector3(25, 0, -19)
+
+[node name="NorthNeighbour_s0_3" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(28, 0, -19)
+
+[node name="NorthNeighbour_s0_4" parent="Facades" instance=ExtResource("53_Facade_Brick_Door")]
+position = Vector3(31, 0, -19)
+
+[node name="NorthNeighbour_s0_5" parent="Facades" instance=ExtResource("54_Facade_Brick_Window_Broken")]
+position = Vector3(34, 0, -19)
+
+[node name="NorthNeighbour_s0_6" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(37, 0, -19)
+
+[node name="NorthNeighbour_s0_7" parent="Facades" instance=ExtResource("53_Facade_Brick_Door")]
+position = Vector3(40, 0, -19)
+
+[node name="NorthNeighbour_s0_8" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(43, 0, -19)
+
+[node name="NorthNeighbour_s0_9" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(46, 0, -19)
+
+[node name="NorthNeighbour_s1_0" parent="Facades" instance=ExtResource("103_Facade_Brick_Window_Boarded")]
+position = Vector3(19, 3, -19)
+
+[node name="NorthNeighbour_s1_1" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
+position = Vector3(22, 3, -19)
+
+[node name="NorthNeighbour_s1_2" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(25, 3, -19)
+
+[node name="NorthNeighbour_s1_3" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(28, 3, -19)
+
+[node name="NorthNeighbour_s1_4" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(31, 3, -19)
+
+[node name="NorthNeighbour_s1_5" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
+position = Vector3(34, 3, -19)
+
+[node name="NorthNeighbour_s1_6" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(37, 3, -19)
+
+[node name="NorthNeighbour_s1_7" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(40, 3, -19)
+
+[node name="NorthNeighbour_s1_8" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(43, 3, -19)
+
+[node name="NorthNeighbour_s1_9" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(46, 3, -19)
+
+[node name="NorthNeighbour_s2_0" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(19, 6, -19)
+
+[node name="NorthNeighbour_s2_1" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(22, 6, -19)
+
+[node name="NorthNeighbour_s2_2" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(25, 6, -19)
+
+[node name="NorthNeighbour_s2_3" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(28, 6, -19)
+
+[node name="NorthNeighbour_s2_4" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(31, 6, -19)
+
+[node name="NorthNeighbour_s2_5" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(34, 6, -19)
+
+[node name="NorthNeighbour_s2_6" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(37, 6, -19)
+
+[node name="NorthNeighbour_s2_7" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(40, 6, -19)
+
+[node name="NorthNeighbour_s2_8" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(43, 6, -19)
+
+[node name="NorthNeighbour_s2_9" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(46, 6, -19)
+
+[node name="NorthNeighbour_s3_0" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
+position = Vector3(19, 9, -19)
+
+[node name="NorthNeighbour_s3_1" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(22, 9, -19)
+
+[node name="NorthNeighbour_s3_2" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(25, 9, -19)
+
+[node name="NorthNeighbour_s3_3" parent="Facades" instance=ExtResource("56_Facade_Brick_Window_Lit")]
+position = Vector3(28, 9, -19)
+
+[node name="NorthNeighbour_s3_4" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(31, 9, -19)
+
+[node name="NorthNeighbour_s3_5" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(34, 9, -19)
+
+[node name="NorthNeighbour_s3_6" parent="Facades" instance=ExtResource("52_Facade_Brick_Window")]
+position = Vector3(37, 9, -19)
+
+[node name="NorthNeighbour_s3_7" parent="Facades" instance=ExtResource("55_Facade_Brick_Balcony")]
+position = Vector3(40, 9, -19)
+
+[node name="NorthNeighbour_s3_8" parent="Facades" instance=ExtResource("89_Facade_Brick_Window_Shuttered")]
+position = Vector3(43, 9, -19)
+
+[node name="NorthNeighbour_s3_9" parent="Facades" instance=ExtResource("103_Facade_Brick_Window_Boarded")]
+position = Vector3(46, 9, -19)

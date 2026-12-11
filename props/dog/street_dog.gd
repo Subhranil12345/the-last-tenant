@@ -9,9 +9,12 @@ extends Node3D
 ##   wander   walks (now and then trots) somewhere else in its patch
 ##   play     with its `buddy`: a play bow, then one chases the other at a run,
 ##            round and round, and they swap
-##   bark     a few barks at something: the player when he comes near, its
-##            buddy, or a dog barking elsewhere on the street (they answer
-##            each other), or nothing in particular, as street dogs do at night
+##   bark     only when it matters (owner, 11 Dec 2026): at the player when he
+##            walks up, or answering a dog barking elsewhere on the street (one
+##            dog's alarm sets the others off); never at nothing (until then a
+##            dog barked at random every few seconds, at night)
+##   watch    he comes within GROWL_DISTANCE: it stops, turns to watch him and
+##            growls, low, once (again only after GROWL_COOLDOWN)
 ##   wary     keeps a few metres from the player: if he walks up, it barks
 ##            once or twice and trots off
 ##   howl     sits, lifts its muzzle and howls (owner, 4 Dec 2026: "we can add
@@ -39,6 +42,8 @@ const RUN_SPEED := 5.0
 const TURN_RATE := 5.0                  # rad/s
 const BLEND := 0.25
 const WARY_DISTANCE := 3.5
+const GROWL_DISTANCE := 6.0
+const GROWL_COOLDOWN := 12.0
 const CALM_DISTANCE := 7.0
 ## The body seen from above: the middle line from rump to chest (metres behind
 ## and ahead of the pivot; the model is 1.06 m from tail tip to nose) and the
@@ -53,7 +58,7 @@ const SIDESTEPS: Array[float] = [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]
 ## Seconds a wandering dog waits behind another before it gives up the walk.
 const BLOCKED_PATIENCE := 1.5
 
-enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL }
+enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL, WATCH }
 
 ## Where the dog may go: x and z of the box on the ground (its y is ignored).
 @export var roam_area: AABB = AABB(Vector3(-2, 0, -2), Vector3(4, 1, 4))
@@ -65,12 +70,15 @@ enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL }
 @export var barks: Array[AudioStream] = []
 ## Howls to pick from (one per "Howl" animation).
 @export var howls: Array[AudioStream] = []
+## Growls to pick from (one as he comes near).
+@export var growls: Array[AudioStream] = []
 ## Seed for this dog's choices (each dog its own, so they don't move in step).
 @export var choice_seed: int = 1
 
 var state: State = State.REST
 var barks_done: int = 0
 var howls_done: int = 0
+var growls_done: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _anim: AnimationPlayer
@@ -79,6 +87,7 @@ var _target := Vector3.ZERO
 var _speed := 0.0
 var _timer := 0.0
 var _barks_left := 0
+var _growl_cooldown := 0.0
 var _bark_at := Vector3.ZERO
 var _chasing := false
 var _cooldown := 0.0
@@ -102,10 +111,13 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_growl_cooldown = maxf(_growl_cooldown - delta, 0.0)
 	var player := _player()
-	var near := player != null and _flat(player.global_position - global_position).length() < WARY_DISTANCE
-	if near and state not in [State.WARY, State.FLEE, State.BARK]:
+	var gap := _flat(player.global_position - global_position).length() if player else INF
+	if gap < WARY_DISTANCE and state not in [State.WARY, State.FLEE, State.BARK]:
 		_wary(player)
+	elif gap < GROWL_DISTANCE and state in [State.REST, State.WANDER] and _growl_cooldown <= 0.0:
+		_watch(player)
 	match state:
 		State.REST, State.PLAY_BOW:
 			_timer -= delta
@@ -126,6 +138,11 @@ func _physics_process(delta: float) -> void:
 				_target = _random_point(2.5)
 		State.WARY:
 			_turn_toward(player.global_position if player else _bark_at, delta)
+		State.WATCH:
+			_timer -= delta
+			_turn_toward(player.global_position if player else _bark_at, delta)
+			if _timer <= 0.0:
+				_next()
 		State.BARK:
 			_turn_toward(_bark_at, delta)
 	_follow_ground()
@@ -201,9 +218,9 @@ func _on_other_howled(_dog: StreetDog) -> void:
 
 ## Another dog barked: sometimes answer it, from wherever this one is.
 func _on_other_barked(dog: StreetDog) -> void:
-	if state in [State.REST, State.WANDER] and _cooldown <= 0.0 and _rng.randf() < 0.3:
+	if state in [State.REST, State.WANDER, State.WATCH] and _cooldown <= 0.0 and _rng.randf() < 0.5:
 		await get_tree().create_timer(_rng.randf_range(0.4, 1.4), false).timeout
-		if state in [State.REST, State.WANDER]:
+		if state in [State.REST, State.WANDER, State.WATCH]:
 			bark_at(dog.global_position, _rng.randi_range(1, 3))
 
 
@@ -215,9 +232,6 @@ func _next() -> void:
 			and _flat(buddy.global_position - global_position).length() < 8.0:
 		_play_bow()
 		buddy._play_bow()
-	elif roll < 0.42 and _cooldown <= 0.0:
-		var at := global_position + Vector3(_rng.randf_range(-10, 10), 0.5, _rng.randf_range(-10, 10))
-		bark_at(at, _rng.randi_range(2, 4))
 	elif state == State.REST:
 		_wander()
 	else:
@@ -259,6 +273,20 @@ func _end_chase() -> void:
 		buddy._play_bow()
 		return
 	_rest(_rng.randf_range(3.0, 7.0))
+
+
+## He is coming closer: it stops, watches him and growls, low.
+func _watch(player: Node3D) -> void:
+	state = State.WATCH
+	_timer = _rng.randf_range(2.5, 4.0)
+	_growl_cooldown = GROWL_COOLDOWN
+	_bark_at = player.global_position
+	_anim.play(&"Idle", BLEND)
+	if not growls.is_empty():
+		_voice.stream = growls[_rng.randi() % growls.size()]
+		_voice.pitch_scale = _rng.randf_range(0.94, 1.06)
+		_voice.play()
+	growls_done += 1
 
 
 func _wary(player: Node3D) -> void:

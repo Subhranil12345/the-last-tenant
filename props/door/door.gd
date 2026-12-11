@@ -27,6 +27,24 @@ const PADLOCK_INSET := 0.065
 ## The leaf's size (props kit Door_Panelled; the collider matches it): X
 ## thickness, Y height, Z width.
 const PANEL_SIZE := Vector3(0.05, 2.08, 0.98)
+## The broken leaf's hole, in the panel's frame (y up from its middle, z
+## across, toward the free edge negative): leaf y 0.13..0.78 (1.17..1.82 m
+## above the floor), z -0.33..-0.10. The props kit asserts nothing reaches in.
+const BROKEN_HOLE := AABB(Vector3(-0.025, 0.13, -0.33), Vector3(0.05, 0.65, 0.23))
+const BROKEN_LEAF := preload("res://assets/models/props/Door_Panelled_Broken.glb")
+const BOARDS := preload("res://assets/models/props/Door_Boards.glb")
+const GRILLE := preload("res://assets/models/props/Door_Grille.glb")
+## The grille's middle from the leaf's middle, out through its outside face
+## (it stands in the doorway's outer half, its face 5 mm inside the wall's).
+const GRILLE_OUT := 0.07
+## Its padlock's plate, out from the leaf's face: 2 mm proud of the grille's
+## face (ZFightAudit: never in one plane with it).
+const GRILLE_PADLOCK_OUT := GRILLE_OUT + 0.002
+## The grille, 3 mm up off the floor and 3 mm in from the hinge jamb (its
+## hinge knuckles and its foot would lie in their planes).
+const GRILLE_CLEAR := 0.003
+## Half the walls' thickness: the door's node stands in the middle of its wall.
+const WALL_HALF := 0.1
 ## Seconds a door takes to come ajar when its unlock_flag is set.
 const RELEASE_DURATION := 1.6
 
@@ -44,6 +62,23 @@ const RELEASE_DURATION := 1.6
 @export_range(-180.0, 180.0) var start_angle_degrees: float = 0.0
 ## Walking into the door (while unlocked and closed or ajar) pushes it open.
 @export var push_open_on_contact: bool = false
+## Opens away from whoever opens it, either way (the compound gate: pushed
+## from the yard it swings out over the pavement, from the street into the
+## yard), by open_angle_degrees' size. Otherwise always by its sign.
+@export var swings_both_ways: bool = false
+## Broken through (owner's playtest list, 7 Dec 2026, point 11: "a broken
+## door you can see through"): the props kit's Door_Panelled_Broken in place
+## of the leaf, its collision built round the hole (BROKEN_HOLE), so the room
+## behind can be seen and not climbed through. Its finish applies as usual.
+@export var broken: bool = false
+## Nailed shut: the props kit's Door_Boards across the doorway on its outside
+## face, with their own collider. Locked for good, no padlock; the prompt
+## says so before he has tried it.
+@export var boarded: bool = false
+## A steel grille door (props kit Door_Grille) shut in front of the leaf on
+## its outside face, with its own collider; a padlock hangs on the grille.
+## Fitted when the game runs, like the padlock.
+@export var grille: bool = false
 ## Bolted and padlocked from outside: it never opens (locked, not breachable),
 ## and it shows. The bolt hangs on the face the door does not swing toward
 ## and its prompt says so before the player has tried it. In the game only:
@@ -67,6 +102,7 @@ const RELEASE_DURATION := 1.6
 @export var close_prompt: String = "Close"
 @export var locked_prompt: String = "Locked"
 @export var padlocked_prompt: String = "Padlocked"
+@export var boarded_prompt: String = "Boarded up"
 @export var breach_prompt: String = "Force the door (tap repeatedly)"
 @export var push_prompt: String = "Push open"
 
@@ -106,8 +142,16 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	_push_zone.body_entered.connect(_on_push_zone_body_entered)
 	set_process(false)
+	if broken:
+		_break_leaf()
 	if finish:
 		_apply_finish()
+	if boarded:
+		locked = true
+		breachable = false
+		_fit_boards()
+	if grille:
+		_fit_grille()
 	if padlocked:
 		locked = true
 		breachable = false
@@ -132,15 +176,25 @@ func _process(delta: float) -> void:
 		set_process(false)
 
 
-func open() -> void:
+func open(by: Node3D = null) -> void:
 	if locked or (is_open and not is_ajar):
 		return
 	is_open = true
 	is_ajar = false
-	_swing_to(open_angle_degrees, open_duration)
+	_swing_to(_open_angle(by), open_duration)
 	_play(open_sound)
 	_refresh_prompt()
 	opened.emit()
+
+
+## A positive angle swings the free edge toward the leaf's -X side.
+func _open_angle(by: Node3D) -> float:
+	if not swings_both_ways or by == null:
+		return open_angle_degrees
+	var side := signf((global_transform.affine_inverse() * by.global_position).x)
+	if is_ajar and not is_zero_approx(hinge.rotation.y):
+		return signf(hinge.rotation.y) * absf(open_angle_degrees)    # already ajar: on the way it stands
+	return (side if side != 0.0 else -1.0) * absf(open_angle_degrees)
 
 
 func close() -> void:
@@ -176,7 +230,7 @@ func _on_interacted(_by: Node3D) -> void:
 		if is_open and not is_ajar:
 			close()
 		else:
-			open()  # Closed, or ajar: push it all the way.
+			open(_by)  # Closed, or ajar: push it all the way.
 		return
 
 	if not _has_tried_locked:
@@ -195,7 +249,7 @@ func _on_interacted(_by: Node3D) -> void:
 
 func _on_push_zone_body_entered(body: Node3D) -> void:
 	if push_open_on_contact and not locked and (is_ajar or not is_open) and body is Player:
-		open()
+		open(body)
 
 
 ## The story has set unlock_flag: the door is no longer locked, and it comes to
@@ -263,6 +317,11 @@ func _swing_to(degrees: float, duration: float,
 	_kill_tween()
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.tween_property(hinge, "rotation:y", deg_to_rad(degrees), duration).set_trans(trans).set_ease(ease_type)
+	# A loose chain on the leaf (the compound gate's) swings with it.
+	var chain := panel.get_node_or_null(^"LooseChain") as LooseChain
+	if chain:
+		var turn := deg_to_rad(degrees) - hinge.rotation.y
+		chain.swing(clampf(turn / maxf(duration, 0.05), -6.0, 6.0) * 0.8)
 
 
 func _kill_tween() -> void:
@@ -278,15 +337,89 @@ func _apply_finish() -> void:
 
 
 ## Hangs the bolt and padlock on the panel's outside face (a child of the
-## panel named "Padlock", so it rattles with the door).
+## panel named "Padlock", so it rattles with the door); on a grille door, on
+## the grille's.
 func _fit_padlock() -> void:
-	var outside := 1 if open_angle_degrees > 0.0 else -1
+	var outside := _outside()
 	var size := PANEL_SIZE
 	var bolt := PADLOCK_BOLTS[outside].instantiate() as Node3D
 	bolt.name = &"Padlock"
-	bolt.position = Vector3(outside * size.x / 2.0, PADLOCK_HEIGHT - panel.position.y, PADLOCK_INSET - size.z / 2.0)
+	var face := outside * (size.x / 2.0 + (GRILLE_PADLOCK_OUT if grille else 0.0))
+	bolt.position = Vector3(face, PADLOCK_HEIGHT - panel.position.y, PADLOCK_INSET - size.z / 2.0)
 	bolt.rotation.y = outside * PI / 2.0
 	panel.add_child(bolt)
+
+
+## +1 or -1: the side of the leaf (its local X) it does not swing toward.
+func _outside() -> int:
+	return 1 if open_angle_degrees > 0.0 else -1
+
+
+## The broken leaf in place of the whole one, and four boxes round its hole
+## in place of the one collider (their union is the leaf's box).
+func _break_leaf() -> void:
+	var whole := $Hinge/Panel/Mesh as Node3D
+	var leaf := BROKEN_LEAF.instantiate() as Node3D
+	leaf.transform = whole.transform
+	whole.name = &"WholeLeaf"
+	whole.queue_free()
+	leaf.name = &"Mesh"
+	panel.add_child(leaf)
+	panel.move_child(leaf, whole.get_index())
+	var hole := BROKEN_HOLE
+	var half := PANEL_SIZE / 2.0
+	var shape := $Hinge/Panel/CollisionShape3D as CollisionShape3D
+	shape.queue_free()
+	for part: AABB in [
+			AABB(Vector3(-half.x, -half.y, -half.z), Vector3(PANEL_SIZE.x, hole.position.y + half.y, PANEL_SIZE.z)),
+			AABB(Vector3(-half.x, hole.end.y, -half.z), Vector3(PANEL_SIZE.x, half.y - hole.end.y, PANEL_SIZE.z)),
+			AABB(Vector3(-half.x, hole.position.y, hole.end.z), Vector3(PANEL_SIZE.x, hole.size.y, half.z - hole.end.z)),
+			AABB(Vector3(-half.x, hole.position.y, -half.z), Vector3(PANEL_SIZE.x, hole.size.y, hole.position.z + half.z))]:
+		var box := BoxShape3D.new()
+		box.size = part.size
+		var piece := CollisionShape3D.new()
+		piece.name = &"Around"
+		piece.shape = box
+		piece.position = part.get_center()
+		panel.add_child(piece, true)
+
+
+## Boards nailed across the doorway's outside face (the wall's face), on the
+## door's own node: they do not swing with the leaf. Door_Boards stands toward
+## its +Z from its pivot (the doorway's middle at the floor).
+func _fit_boards() -> void:
+	var boards := BOARDS.instantiate() as Node3D
+	boards.name = &"Boards"
+	add_child(boards)
+	var outside := _outside()
+	boards.position = Vector3(outside * WALL_HALF, 0.0, panel.position.z)
+	boards.rotation.y = outside * PI / 2.0
+
+
+## The grille shut in front of the leaf on its outside face, its hinge on the
+## leaf's: a body of its own (its leaf's box; the fittings are visual only).
+func _fit_grille() -> void:
+	var outside := _outside()
+	var body := StaticBody3D.new()
+	body.name = &"Grille"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	add_child(body)
+	body.position = Vector3(outside * GRILLE_OUT, panel.position.y + GRILLE_CLEAR, panel.position.z - GRILLE_CLEAR)
+	var model := GRILLE.instantiate() as Node3D
+	model.name = &"Model"
+	body.add_child(model)
+	if outside > 0:
+		# Its fittings face its -X: turned half round, its hinge mirrored back
+		# onto the leaf's hinge side.
+		model.scale = Vector3(-1, 1, 1)
+	for mesh: MeshInstance3D in model.find_children("*Fittings*", "MeshInstance3D", true, false):
+		mesh.add_to_group(&"visual_only")
+	var box := BoxShape3D.new()
+	box.size = PANEL_SIZE
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	body.add_child(shape)
 
 
 func _refresh_prompt() -> void:
@@ -295,6 +428,8 @@ func _refresh_prompt() -> void:
 			interactable.prompt = push_prompt
 		else:
 			interactable.prompt = close_prompt if is_open else open_prompt
+	elif boarded:
+		interactable.prompt = boarded_prompt  # It can be seen.
 	elif padlocked:
 		interactable.prompt = padlocked_prompt  # It can be seen.
 	elif not _has_tried_locked:

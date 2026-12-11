@@ -4,12 +4,16 @@
 [ext_resource type="Script" path="res://player/camcorder/viewfinder.gd" id="2_viewfinder"]
 [ext_resource type="PackedScene" path="res://assets/models/camcorder/Camcorder_Handheld.glb" id="3_model"]
 [ext_resource type="Script" path="res://player/camcorder/playback.gd" id="4_playback"]
+[ext_resource type="PackedScene" path="res://assets/models/people/protagonist/Protagonist_Arm.glb" id="5_arm"]
 
 [node name="Camcorder" type="Node3D"]
 script = ExtResource("1_camcorder")
 
 [node name="Model" parent="." instance=ExtResource("3_model")]
 transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0.2, -0.17, -0.34)
+
+[node name="Arm" parent="Model" instance=ExtResource("5_arm")]
+metadata/_doc = "His right forearm and hand round the camcorder (tools/blender/build_protagonist.py), built in the camcorder's own frame: no offset. Seen only by his eyes (camcorder.gd puts every mesh under Model on EYE_ONLY)."
 
 [node name="LcdViewport" type="SubViewport" parent="."]
 size = Vector2i(320, 200)

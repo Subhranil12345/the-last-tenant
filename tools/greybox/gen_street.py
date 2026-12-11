@@ -380,6 +380,38 @@ def bay_kind(name, face, storey, bay, shop):
     return "Window_Lit" if lit(name, face, storey, bay) else "Window"
 
 
+# Window variants [PROPOSED] (owner's playtest, 10 Dec 2026: "All the doors and
+# windows are very identical"): about one window bay in six is boarded up, has
+# broken glass, an air conditioner in it or closed louvred shutters (the facade
+# kit's Window_Boarded / _Broken / _AC / _Shuttered, same 3 x 3 m bay). Only
+# unlit windows (every lit window stays lit and where it was); never an AC on
+# the ground floor (it stands 30 cm out over the pavement); never the same
+# variant in two bays side by side (round a corner or into the next block too)
+# or one above the other. Seeded by the bay's name, like lit().
+WINDOW_VARIANTS = ("Window_Boarded", "Window_Broken", "Window_AC", "Window_Shuttered")
+VARIANT_SHARE = 28                    # percent of the unlit window bays tried (63 of the 379 window bays)
+KEEP_WINDOWS = {"WestBlock1_n0_0"}    # tests/street_test.gd walks into this one's grill
+variant_bays = []                     # (storey, (x, z) of the bay's middle, kind)
+
+
+def window_variant(node, storey, centre):
+    """The variant for the unlit window bay `node`, or None (it stays a Window)."""
+    key = zlib.crc32(repr((node, "variant")).encode())
+    if node in KEEP_WINDOWS or key % 100 >= VARIANT_SHARE:
+        return None
+    taken = set()
+    for st, (cx, cz), kind in variant_bays:
+        apart = math.hypot(cx - centre[0], cz - centre[1])
+        if (st == storey and apart < BAY_W + 1.2) or (abs(st - storey) == 1 and apart < 0.1):
+            taken.add(kind)
+    choices = [k for k in WINDOW_VARIANTS if k not in taken and (storey > 0 or k != "Window_AC")]
+    if not choices:
+        return None
+    kind = choices[(key // 100) % len(choices)]
+    variant_bays.append((storey, centre, kind))
+    return kind
+
+
 def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     """A building block on a street frontage, faced with the facade kit."""
     MAP_BLOCKS.append((x0, x1, z0, z1))
@@ -413,8 +445,12 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
             box(m, "Slot", *slot, -0.01, storeys * STOREY, start, end, subtract=True)
         for st in range(storeys):
             for b in range(bays):
-                piece = f"Facade_{colour}_{bay_kind(name, face, st, b, face == shop_face)}"
+                kind = bay_kind(name, face, st, b, face == shop_face)
                 lo, hi = start + BAY_W * b, start + BAY_W * (b + 1)
+                if kind == "Window":
+                    centre = ((lo + hi) / 2, plane) if horizontal else (plane, (lo + hi) / 2)
+                    kind = window_variant(f"{name}_{face}{st}_{b}", st, centre) or kind
+                piece = f"Facade_{colour}_{kind}"
                 # Pivot = the bay's left end (seen from the street) on the facade plane.
                 pivot = {"s": (lo, plane), "n": (hi, plane), "e": (plane, hi), "w": (plane, lo)}[face]
                 x, z = pivot
@@ -567,6 +603,12 @@ facade_kit_mass("NorthWest0", XW, -24.0, 2.0, 12.0, ht(3, 0.6), ["s"])
 facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, ht(5), ["s"])
 facade_kit_mass("NorthEast0", 35.0, 48.0, 2.0, 12.0, ht(4, 1.2), ["s"])
 facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, ht(2, 0.6), ["s"])
+# Behind Maya's compound, east and north of her building (owner's playtest
+# list, 7 Dec 2026, point 6: the corridors' end windows looked out on the
+# void): the neighbours' block across her side yard, and the one behind it.
+# Only ever seen from those windows (gen_building.py, SIDE_YARD).
+facade_kit_mass("EastNeighbour", 35.0, 50.0, -18.0, 2.0, ht(5, 0.6), ["w"])
+facade_kit_mass("NorthNeighbour", 18.0, 50.0, -34.0, -19.0, ht(4, 1.2), ["s"])           # a 1 m gap between the two
 
 # --- Compound walls of the neighbours (continue the line of Maya's wall) ------------
 w = combiner("Walls", SOLID)

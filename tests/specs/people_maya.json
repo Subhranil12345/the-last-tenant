@@ -1,5 +1,5 @@
 {
-	"_comment": "Maya's ghost (tools/blender/build_maya.py; owner, 3 Dec 2026: MakeHuman, long loose black hair, a plain off-white salwar kameez, pale skin). MakeHuman CC0 body, eyes, brows, lashes and hair (long01); the kameez and salwar made from MakeHuman's own fitting helpers; a dark ellipsoid inside the mouth. Blender axes (X across, she faces -Y, Z up), metres; feet on z = 0, rest (A) pose. Skinned on Maya_Rig (MakeHuman's game-engine rig, 53 bones) with Idle and Pounce. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"_comment": "Maya (tools/blender/build_maya.py; owner, 3 Dec 2026: MakeHuman, long loose black hair, a plain off-white salwar kameez, pale skin), the ghost and alive on her tape (same GLB, maya_alive_* materials). MakeHuman CC0 body, eyes, brows, lashes, teeth and tongue; hair cards grown from her scalp (tools/blender/hair_cards.py, 11 Dec 2026); the kameez one surface from shoulder to hem, side slits, piped edges; skin normal and roughness baked (tools/blender/skin_detail.py). Blender axes (X across, she faces -Y, Z up), metres; feet on z = 0, rest (A) pose. Skinned on Maya_Rig (MakeHuman's game-engine rig) with Idle, Pounce, Run, Walk and Talk. A ghost: no collision. Organic, so 1 cm tolerance. Triangle budget 90k (detail pass, 11 Dec 2026): she is seen at arm's length (the scream, her tape), about half of it is hair cards, and Godot's mesh LODs cut it at a distance.",
 	"blend": "art_source/blender/people/maya.blend",
 	"glb_dir": "res://assets/models/people/maya",
 	"material_library": "assets/materials/kit",
@@ -16,7 +16,9 @@
 				"Maya_Hair",
 				"Maya_Kameez",
 				"Maya_Salwar",
-				"Maya_Mouth"
+				"Maya_Mouth",
+				"Maya_Teeth",
+				"Maya_Tongue"
 			],
 			"bounds": [
 				[
@@ -25,9 +27,9 @@
 					0.0
 				],
 				[
-					0.4873,
-					0.1108,
-					1.605
+					0.4872,
+					0.1821,
+					1.606
 				]
 			],
 			"collision": "NONE",
@@ -39,9 +41,11 @@
 				"maya_hair",
 				"maya_kameez",
 				"maya_salwar",
-				"maya_mouth"
+				"maya_mouth",
+				"maya_teeth",
+				"maya_tongue"
 			],
-			"max_tris": 36000,
+			"max_tris": 90000,
 			"tolerance_m": 0.01
 		}
 	}

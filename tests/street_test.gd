@@ -254,7 +254,9 @@ func _test_street_dogs() -> void:
 		if absf(d.global_position.y - ground) > 0.06:
 			off_ground.append("%s %.2f m off" % [d.name, d.global_position.y - ground])
 	check(off_ground.is_empty(), "their feet are on the road", ", ".join(off_ground))
-	check(barks >= 2, "they bark (and answer each other): %d barks in 40 s" % barks)
+	# Owner, 11 Dec 2026: barks "played in selective situations" ("only when it
+	# matters"): with nobody near they keep quiet; no barking at nothing.
+	check(barks == 0, "with nobody near, the dogs keep quiet: no barking at nothing (%d barks in 40 s)" % barks)
 	# Howling (owner, 4 Dec 2026: "dog howling sounds too with the dogs but not too frequent").
 	var howl := anim.get_animation(&"Howl") if anim.has_animation(&"Howl") else null
 	check(howl != null and howl.loop_mode == Animation.LOOP_NONE and absf(howl.length - 4.0) < 0.1,
@@ -277,8 +279,33 @@ func _test_street_dogs() -> void:
 			and howler.howls.has(voice.stream), "%s howls: the Howl animation and a howl" % howler.name)
 		await seconds(4.6)
 		check(howler.state != StreetDog.State.HOWL, "then it goes back to its night (%s)" % StreetDog.State.keys()[howler.state])
-	# Walk up to the back-road dog: it barks at you or backs off.
+	# Come within 6 m of the back-road dog: it stops, watches and growls.
 	var lone := dogs.filter(func(d: StreetDog) -> bool: return d.buddy == null)[0] as StreetDog
+	var watch_from := Vector3.INF
+	for k in 16:
+		var dir := Vector3(cos(k * TAU / 16.0), 0.0, sin(k * TAU / 16.0))
+		var spot := lone.global_position + dir * 5.0
+		var eye := lone.global_position + Vector3.UP * 0.8
+		if _ray_hit(eye, spot + Vector3.UP * 0.8).is_empty() and not _ray_hit(spot + Vector3.UP * 1.0, spot + Vector3.DOWN * 1.0).is_empty():
+			watch_from = _ray(spot + Vector3.UP * 1.0, spot + Vector3.DOWN * 1.0) + Vector3.UP * 0.05
+			break
+	var growls_before := lone.growls_done
+	if watch_from.is_finite():
+		lone.call(&"_rest", 30.0)
+		teleport(_player, watch_from, 0.0)
+		var growl_voice := lone.get_node("Voice") as AudioStreamPlayer3D
+		var heard := false
+		for i in 30:
+			await frames(2)
+			if lone.growls_done > growls_before:
+				heard = growl_voice.playing and lone.growls.has(growl_voice.stream)
+				break
+		check(lone.growls_done > growls_before and heard and lone.state == StreetDog.State.WATCH,
+			"come within 6 m of a dog and it stops, watches you and growls, low (%d growls, %s)"
+			% [lone.growls_done - growls_before, StreetDog.State.keys()[lone.state]])
+	else:
+		check(false, "a clear spot 5 m from the back-road dog to walk up from")
+	# Walk up to it: it barks at you or backs off.
 	var lone_barks := lone.barks_done
 	var near := lone.global_position + Vector3(1.4, 0.2, 0.0)
 	teleport(_player, near, 0.0)
@@ -618,9 +645,8 @@ func _test_sky_and_ambience() -> void:
 	var crickets := _level.get_node("Street/Crickets").get_children().filter(
 		func(c: Node) -> bool: return c is AudioStreamPlayer3D and (c as AudioStreamPlayer3D).playing)
 	check(crickets.size() >= 8, "%d crickets you can locate are chirping around the street" % crickets.size())
-	ambience.play_horn()
-	await frames(2)
-	check((ambience.get_node("Horn") as AudioStreamPlayer).playing, "a distant car horn sounds now and then")
+	check(not ambience.has_node("Horn") and not ambience.has_method(&"play_horn"),
+		"no car horns in the night (owner, 11 Dec 2026: they made no sense)")
 	var lowpass := AudioServer.get_bus_effect(AudioServer.get_bus_index(&"Ambience"), 0) as AudioEffectLowPassFilter
 	var weather := _level.get_node("NightWeather") as NightWeather
 	teleport(_player, Vector3(4.0, 0.02, 5.0), 0.0)                  # Maya's lobby
@@ -797,12 +823,13 @@ func _test_storm() -> void:
 	thunder.stop()
 	for i in int(total / step):
 		var before := storm.strikes
+		var heard := storm.thunders
 		storm.advance(step)
 		if storm.strikes != before:
 			since = 0.0
 		elif since >= 0.0:
 			since += step
-		if since >= 0.0 and thunder.playing:
+		if since >= 0.0 and storm.thunders != heard:     # counted by the storm: `playing` lags under load
 			waits.append(since)
 			since = -1.0
 			thunder.stop()
@@ -857,11 +884,56 @@ func _test_night_weather(env: Environment) -> void:
 	check(not lamps.is_empty() and lamps.all(func(l: OmniLight3D) -> bool:
 			return l.light_color.r > l.light_color.b and l.light_energy <= 2.0 and l.light_volumetric_fog_energy < 1.0),
 		"the %d sodium street lamps stay warm, but as pools and halos in the fog, not the colour of the whole street" % lamps.size())
-	var clear := _level.get_node("BuildingFogClear") as FogVolume
-	var box := AABB(clear.global_position - clear.size / 2.0, clear.size)
-	var building := AABB(Vector3(-2.0, -3.4, -5.533), Vector3(29.2, 18.4, 13.933))   # fetch_polyhaven BUILDING_ENVELOPE
-	check(clear.material is FogMaterial and (clear.material as FogMaterial).density < 0.0 and box.encloses(building),
-		"no fog inside Maya's building: a fog-clearing volume covers it, walls to roof")
+	# Two fog-clearing volumes: the building from the ground floor up, and the
+	# basement (stairs, lift pit, hall) as far as the hall's east wall. Behind
+	# it the flooded generator room keeps its own fog (props/water/flood_room.gd):
+	# a clearing volume over it would cancel that.
+	var clears: Array[AABB] = []
+	var clearing := true
+	for name: String in ["BuildingFogClear", "BasementFogClear"]:
+		var clear := _level.get_node(name) as FogVolume
+		clearing = clearing and clear.material is FogMaterial and (clear.material as FogMaterial).density < 0.0
+		clears.append(AABB(clear.global_position - clear.size / 2.0, clear.size))
+	# fetch_polyhaven BUILDING_ENVELOPE from the ground slab up; the basement's rooms.
+	var above := AABB(Vector3(-2.0, -0.2, -5.533), Vector3(29.2, 15.2, 13.933))
+	var basement := AABB(Vector3(-2.0, -3.4, -6.2), Vector3(23.2, 3.2, 8.4))
+	var flooded := AABB(Vector3(21.2, -4.0, -8.0), Vector3(24.0, 3.8, 12.0))      # gen_building GEN_X0 .. GEN_Z1
+	check(clearing and clears[0].grow(0.001).encloses(above) and clears[1].grow(0.001).encloses(basement)
+		and not clears.any(func(c: AABB) -> bool: return c.intersects(flooded.grow(-0.01))),
+		"no night fog inside Maya's building: fog-clearing volumes cover it, basement to roof, all but the flooded generator room (its own fog)")
+	# Owner, 11 Dec 2026: "more smoky or foggy air within the rooms ... keep the
+	# dark and eery atmosphere". The clearing volumes cancel the night fog
+	# exactly (density, colour and glow), and a thin, dark haze with no glow
+	# of its own goes back over the same boxes: it shows only where a lamp
+	# throws light. (The night fog left in at a lower density greyed the dark:
+	# it glows with the ambient light.)
+	var exact := true
+	var hazy := true
+	for pair: Array in [["BuildingFogClear", "BuildingHaze"], ["BasementFogClear", "BasementHaze"]]:
+		var clear := _level.get_node(String(pair[0])) as FogVolume
+		var haze := _level.get_node_or_null(String(pair[1])) as FogVolume
+		var cm := clear.material as FogMaterial
+		exact = exact and is_equal_approx(cm.density, -env.volumetric_fog_density)
+		exact = exact and cm.albedo.is_equal_approx(env.volumetric_fog_albedo) and cm.emission.is_equal_approx(env.volumetric_fog_emission)
+		var hm := haze.material as FogMaterial if haze else null
+		hazy = hazy and hm != null and hm.density > 0.0 and hm.density <= 0.02 and hm.albedo.get_luminance() < 0.4
+		hazy = hazy and hm.emission.get_luminance() < 0.001 and haze.global_position.is_equal_approx(clear.global_position)
+		hazy = hazy and haze.size.is_equal_approx(clear.size)
+	check(exact, "the clearing volumes cancel the night fog exactly: its density, colour and glow")
+	check(hazy, "a thin, dark haze fills the building and the basement, no glow of its own: lit only where a lamp throws")
+	# The same day: "the lighting placements should be optimised such that the
+	# shadows are utilized to full extent". Indoors the ambient light is a
+	# third of the street's, so what no lamp reaches goes dark.
+	var shaded := true
+	for pair: Array in [["BuildingShade", "BuildingFogClear"], ["BasementShade", "BasementFogClear"]]:
+		var probe := _level.get_node_or_null(String(pair[0])) as ReflectionProbe
+		var clear := _level.get_node(String(pair[1])) as FogVolume
+		shaded = shaded and probe != null and probe.ambient_mode == ReflectionProbe.AMBIENT_COLOR and probe.interior
+		shaded = shaded and probe.ambient_color_energy <= env.ambient_light_energy * 0.4 and is_zero_approx(probe.intensity)
+		shaded = shaded and probe.global_position.is_equal_approx(clear.global_position) and probe.size.is_equal_approx(clear.size)
+	var flood_shade := _level.get_node_or_null("FloodRoomShade") as ReflectionProbe
+	shaded = shaded and flood_shade != null and AABB(flood_shade.global_position - flood_shade.size / 2.0, flood_shade.size).grow(0.01).encloses(flooded)
+	check(shaded, "indoors (building, basement, flooded room) the ambient light is dimmed to a third of the street's, no sky reflected in the floors")
 
 
 func _test_props() -> void:

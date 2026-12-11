@@ -85,35 +85,98 @@ func _on_cassette(_item: ItemData) -> void:
 ## 203's footprints: to the bedroom doorway for everyone, then on, for the
 ## lens only, to where the figure stands.
 func _lay_prints() -> void:
-	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.05, 0.05, 0.05, 0.85)
-	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wet.roughness = 0.08
+	# Owner's playtest list, point 5 ("footsteps at 203 need polish"): a bare
+	# sole (heel, the outer edge, the ball, five toes) mirrored for the right
+	# foot, darker and glossier where it is wet, fresher (darker) toward the
+	# bedroom, each print a little different, and never two in one plane.
+	var wet: Array[ImageTexture] = [_footprint_texture(false), _footprint_texture(true)]
 	var a := mark(&"PrintsFrom").global_position
 	var b := mark(&"PrintsDoor").global_position
 	var c := mark(&"PrintsEnd").global_position
-	_walk_prints(a, b, wet, 1, null)
-	_walk_prints(b, c, wet, CameraLayers.bit(CameraLayers.LENS), _prints_lens)
+	var total := Vector2(b.x - a.x, b.z - a.z).length() + Vector2(c.x - b.x, c.z - b.z).length()
+	var next_step := _walk_prints(a, b, wet, 1, null, 0, total)
+	_walk_prints(b, c, wet, CameraLayers.bit(CameraLayers.LENS), _prints_lens, next_step, total)
 
 
-func _walk_prints(from: Vector3, to: Vector3, material: Material, layers: int, keep) -> void:
+## A wet bare footprint (the left foot; `right` mirrors it), toes up the image.
+func _footprint_texture(right: bool) -> ImageTexture:
+	const TEX_WIDTH := 96
+	const TEX_HEIGHT := 192
+	var image := Image.create(TEX_WIDTH, TEX_HEIGHT, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	# Left foot, seen from above: the big toe on the inside (+u), the arch
+	# lifting off the floor on the inside, the outer edge touching.
+	var toe_xs: Array[float] = [0.30, 0.10, -0.06, -0.20, -0.33]
+	var toe_ys: Array[float] = [0.12, 0.10, 0.12, 0.15, 0.20]
+	var toe_rx: Array[float] = [0.17, 0.10, 0.09, 0.085, 0.075]
+	var toe_ry: Array[float] = [0.075, 0.055, 0.05, 0.045, 0.04]
+	for y in TEX_HEIGHT:
+		var v := float(y) / float(TEX_HEIGHT - 1)
+		for x in TEX_WIDTH:
+			var u := float(x) / float(TEX_WIDTH - 1) * 2.0 - 1.0
+			if right:
+				u = -u
+			var coverage := 0.0
+			coverage = maxf(coverage, _ellipse_coverage(u, v, 0.02, 0.33, 0.52, 0.12))    # the ball
+			coverage = maxf(coverage, _ellipse_coverage(u, v, -0.24, 0.55, 0.22, 0.21))   # the outer edge
+			coverage = maxf(coverage, _ellipse_coverage(u, v, -0.05, 0.80, 0.34, 0.14))   # the heel
+			for i in toe_xs.size():
+				coverage = maxf(coverage, _ellipse_coverage(u, v, toe_xs[i], toe_ys[i], toe_rx[i], toe_ry[i]))
+			if coverage <= 0.01:
+				continue
+			# Water pools at the rim of a print and thins in its middle; grit
+			# breaks the edge up.
+			var grain := 0.82 + 0.18 * sin(x * 2.7 + y * 1.3) * sin(x * 0.9 - y * 2.1)
+			var rim := 0.75 + 0.25 * (1.0 - coverage)
+			image.set_pixel(x, y, Color(1, 1, 1, clampf(coverage * rim * grain, 0.0, 1.0)))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+
+func _ellipse_coverage(u: float, v: float, cx: float, cy: float, rx: float, ry: float) -> float:
+	var distance := Vector2((u - cx) / rx, (v - cy) / ry).length()
+	return 1.0 - smoothstep(0.80, 1.05, distance)
+
+
+func _print_material(texture: ImageTexture, fresh: float) -> StandardMaterial3D:
+	var wet := StandardMaterial3D.new()
+	wet.albedo_texture = texture
+	# Damp concrete goes darker, and a fresh print still has a film of water.
+	wet.albedo_color = Color(0.05, 0.06, 0.06, lerpf(0.38, 0.78, fresh))
+	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wet.roughness = lerpf(0.45, 0.08, fresh)
+	wet.metallic_specular = lerpf(0.5, 0.85, fresh)
+	wet.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return wet
+
+
+func _walk_prints(from: Vector3, to: Vector3, textures: Array[ImageTexture], layers: int, keep, first_step: int,
+		total: float) -> int:
 	var flat := Vector3(to.x - from.x, 0, to.z - from.z)
 	var steps_n := int(flat.length() / 0.36)
 	var side := flat.normalized().cross(Vector3.UP)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 203
 	for i in steps_n:
-		var at := from + flat * (float(i) / maxf(steps_n, 1)) + side * (0.09 if i % 2 == 0 else -0.09)
+		var step_index := first_step + i
+		var left := step_index % 2 == 0
+		var at := from + flat * (float(i) / maxf(steps_n, 1)) + side * (0.09 if left else -0.09)
+		var fresh := clampf(float(step_index) * 0.36 / maxf(total, 0.01), 0.0, 1.0)
 		var mesh := MeshInstance3D.new()
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(0.1, 0.25)
+		plane.size = Vector2(0.115, 0.27) * rng.randf_range(0.96, 1.04)
 		mesh.mesh = plane
-		mesh.material_override = material
+		mesh.material_override = _print_material(textures[0 if left else 1], fresh)
 		mesh.layers = layers
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mesh)
-		mesh.global_position = Vector3(at.x, from.y + 0.004, at.z)
-		mesh.rotation.y = atan2(-flat.x, -flat.z)
+		# Every print 1.5 mm above the last (ZFightAudit: never two in one
+		# plane where they overlap; prints four apart are 1.4 m apart): 3 to 7.5 mm up.
+		mesh.global_position = Vector3(at.x, from.y + 0.003 + 0.0015 * (step_index % 4), at.z)
+		mesh.rotation.y = atan2(-flat.x, -flat.z) + deg_to_rad((6.0 if left else -6.0) + rng.randf_range(-3.0, 3.0))
 		if keep != null:
 			(keep as Array).append(mesh)
+	return first_step + steps_n
 
 
 ## The figure in 203's bedroom: the first time he raises the camera in there.

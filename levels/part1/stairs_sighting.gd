@@ -28,6 +28,8 @@ extends Node
 
 @export var ghost: MayaGhost
 @export var player: Player
+## The compound gate behind him, which slams after he steps inside.
+@export var compound_gate: Door
 ## Where the lure's sounds come from: the door at the corridor's far end.
 @export var lure_from: Node3D
 ## Story/Sighting/Path*: where she walks, in order (out of the lobby, the foot
@@ -74,6 +76,7 @@ const SILHOUETTE := Color(0.012, 0.012, 0.015)
 
 var is_walking: bool = false
 var _armed: bool = false
+var _gate_slammed: bool = false
 var _audio: AudioStreamPlayer3D
 var _her_steps: AudioStreamPlayer3D
 var _overrides: Array = []            # [mesh, surface, previous override]
@@ -98,6 +101,7 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if not value:
 		return
 	if flag == StoryFlags.LOBBY_CALLED_OUT:
+		_slam_gate_after_entry()
 		_lure()
 	elif flag == arm_flag and not GameState.has_flag(StoryFlags.FIGURE_ON_STAIRS):
 		_armed = true
@@ -107,6 +111,21 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 		set_process(false)
 		if is_walking:
 			_gone()
+
+
+func _slam_gate_after_entry() -> void:
+	if _gate_slammed or compound_gate == null:
+		return
+	_gate_slammed = true
+	await get_tree().process_frame
+	if Voice.is_playing:
+		await Voice.sequence_finished
+	await get_tree().create_timer(0.3, false).timeout
+	# This catches his eye and shuts the steel gate, but leaves it unlocked for
+	# the Scene 12 loop back through the yard.
+	compound_gate.slam_shut(false, true)
+	if Settings.subtitles_enabled:
+		Events.subtitle_shown.emit("", "[The gate slams shut behind you. A chain swings.]", 2.8)
 
 
 ## Bare footsteps and a door shutting at the far end of the corridor.

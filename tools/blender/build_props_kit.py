@@ -27,6 +27,14 @@ emergency_light.tscn); Gate_Chain, the chain and padlock that lock the compound
 gate once it has slammed; Gate_Steel and Gate_Steel_Fittings, the compound's
 steel pedestrian gate (props/door/steel_gate.tscn).
 
+Doors and the gate, varied (owner's playtest, 10 Dec 2026; see the section of
+that name): Door_Panelled_Broken (a hole smashed through it), Door_Boards
+(boards nailed over a sealed doorway), Door_Grille (an iron safety grille the
+size of the leaf, with its fittings), Door_Toran (a dried marigold toran over
+a doorway), Door_Nameplate (a blank brass plate) and Gate_Chain_Loose (the
+gate's chain without its padlock, hanging free to swing). Boards, nails and
+splinters come from tools/blender/salvage_parts.py.
+
 Phone_Smartphone: the protagonist's phone, held in first person (reading
 messages, flashlight). Generic and unbranded: 75 x 160 x 8 mm slab with
 rounded corners, a screen on the front, a camera bump with lens and LED
@@ -44,6 +52,7 @@ import bmesh  # noqa: E402
 import bpy  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 import kit_lib as kit  # noqa: E402
+import salvage_parts as salvage  # noqa: E402
 import vehicle_parts as parts  # noqa: E402
 
 OUT = kit.ROOT / "assets" / "models" / "props"
@@ -145,6 +154,7 @@ class Builder:
     def __init__(self) -> None:
         self.bm = bmesh.new()
         self.mats: list[str] = []
+        self.frames: list = []     # UV frames of boards (salvage_parts.frame), applied after box projection
 
     def _tag(self, new_faces, mat: str) -> None:
         if mat not in self.mats:
@@ -277,6 +287,7 @@ class Builder:
             mesh.materials.append(kit.material(m))
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])   # hand-built rings face out
         kit._box_project_uvs(self.bm)
+        salvage.apply_frames(self.bm, self.frames)                        # boards: grain along each board
         self.bm.to_mesh(mesh)
         self.bm.free()
         obj = bpy.data.objects.new(name, mesh)
@@ -811,16 +822,13 @@ DOOR_PANEL_ROWS = (1, 3, 5)
 DOOR_PANEL_COLS = (1, 3)
 
 
-def door_panelled():
-    """Six-panel door leaf. Bounds: frame faces X +-0.025, edges Y +-0.49,
-    top and bottom Z +-1.04."""
-    name = "Door_Panelled"
-    coll = kit.collection("Props/Doors")
-    b = Builder()
-    wood = "wood_dark_varnished"
+def door_leaf(b: Builder, wood: str, skip_frame=(), skip_panels=()) -> None:
+    """The six-panel leaf's frame and panels into `b`, less the frame cells
+    and panels named as (row, column) in skip_frame / skip_panels (the
+    broken door replaces them)."""
     for r in range(len(DOOR_ROWS) - 1):
         for c in range(len(DOOR_COLS) - 1):
-            if r in DOOR_PANEL_ROWS and c in DOOR_PANEL_COLS:
+            if (r in DOOR_PANEL_ROWS and c in DOOR_PANEL_COLS) or (r, c) in skip_frame:
                 continue
             b.box((-DOOR_T, DOOR_COLS[c], DOOR_ROWS[r]), (DOOR_T, DOOR_COLS[c + 1], DOOR_ROWS[r + 1]), wood)
     bmesh.ops.remove_doubles(b.bm, verts=b.bm.verts[:], dist=1e-5)
@@ -829,6 +837,8 @@ def door_panelled():
     # frame, bevelled up to a 31 mm field 55 mm in from the opening.
     for r in DOOR_PANEL_ROWS:
         for c in DOOR_PANEL_COLS:
+            if (r, c) in skip_panels:
+                continue
             y0, y1, z0, z1 = DOOR_COLS[c], DOOR_COLS[c + 1], DOOR_ROWS[r], DOOR_ROWS[r + 1]
 
             def rect(inset, x):
@@ -838,8 +848,27 @@ def door_panelled():
             rings = [rect(0.055, -0.0155), rect(0.03, -0.009), rect(-0.008, -0.009),
                      rect(-0.008, 0.009), rect(0.03, 0.009), rect(0.055, 0.0155)]
             parts.loft(b, rings, wood, smooth=False)
-    obj = b.build(name, coll)
-    # Grain along the door: U runs up the leaf on its faces and edges.
+
+
+def faces_out(obj: bpy.types.Object, half: float) -> None:
+    """Every face lying on the leaf's two faces (x = +-half) points away from
+    its middle. The normals' recalculation over the welded frame and the
+    fielded panels turned the muntin's square above the peephole (between the
+    middle and top panels) inward on both faces, and Godot culled it: a hole
+    through every door (owner, 11 Dec 2026: "a glitched hole over the
+    peephole")."""
+    flipped = 0
+    for poly in obj.data.polygons:
+        c = poly.center
+        if abs(abs(c.x) - half) < 1e-4 and abs(poly.normal.x) > 0.99 and c.x * poly.normal.x < 0:
+            poly.flip()
+            flipped += 1
+    obj.data.update()
+    print(f"  {obj.name}: {flipped} face(s) turned out")
+
+
+def door_grain(obj: bpy.types.Object) -> None:
+    """Grain along the door: U runs up the leaf on its faces and edges."""
     uv = obj.data.uv_layers.active.data
     for poly in obj.data.polygons:
         if abs(poly.normal.z) > 0.5:
@@ -847,6 +876,18 @@ def door_panelled():
         for li in poly.loop_indices:
             co = obj.data.vertices[obj.data.loops[li].vertex_index].co
             uv[li].uv = (co.z, co.y if abs(poly.normal.x) >= abs(poly.normal.y) else co.x)
+
+
+def door_panelled():
+    """Six-panel door leaf. Bounds: frame faces X +-0.025, edges Y +-0.49,
+    top and bottom Z +-1.04."""
+    name = "Door_Panelled"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    door_leaf(b, "wood_dark_varnished")
+    obj = b.build(name, coll)
+    faces_out(obj, DOOR_T)
+    door_grain(obj)
     return name, [obj]
 
 
@@ -962,7 +1003,568 @@ def gate_steel_fittings():
     return name, [b.build(f"{name}_Detail", coll)]     # _Detail: imported into group visual_only
 
 
-BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_chain, gate_steel, gate_steel_fittings]
+# --- Doors and the gate, varied (owner's playtest, 10 Dec 2026) --------------------
+# "All the doors and windows are very identical ... wooden pieces nailed to
+# the door and window ... a broken door through which the interior on the
+# other side can be seen", and a chain without its padlock that swings when
+# the compound gate slams shut. Boards, nails, splinters and broken glass are
+# shaped in tools/blender/salvage_parts.py.
+import random  # noqa: E402
+
+from mathutils import geometry  # noqa: E402
+
+# Door_Panelled_Broken: Door_Panelled with its upper panel on the free-edge
+# side (DOOR_ROWS row 3, DOOR_COLS column 3), the rail over it (row 4) and the
+# lower part of the small top panel (row 5) smashed through. A panel board
+# breaks along its grain: what is left of it is strips (BROKEN_EDGES), each
+# torn to a point where it broke, a few curled toward +X (it was hit from -X);
+# the rail is two stubs with splintered ends. Nothing reaches into
+# BROKEN_HOLE, the clear opening (y0, y1, z0, z1 in the leaf's axes), so the
+# door's collider can be boxes round it.
+BROKEN_HOLE = (0.10, 0.33, 0.13, 0.78)
+BROKEN_CELLS = {3: (0.045, 0.38, 0.02, 0.62), 5: (0.045, 0.38, 0.72, 0.92)}   # the two panels' openings
+BROKEN_EDGES = [0.037, 0.070, 0.094, 0.135, 0.171, 0.214, 0.250, 0.291, 0.333, 0.360, 0.388]
+# Per strip, the pieces left of it: (z0, z1, tip at the bottom, tip at the top,
+# curl toward +X). A tip is (length, where across the strip its point is);
+# None = a square end buried in the frame (the boards run 8 mm into it).
+BROKEN_MIDDLE = [
+    [(0.012, 0.31, None, (0.05, 0.75), 0.0), (0.405, 0.628, (0.04, 0.6), None, 0.003)],
+    [(0.012, 0.22, None, (0.06, 0.7), 0.004), (0.53, 0.628, (0.07, 0.3), None, 0.0)],
+    [(0.012, 0.118, None, (0.04, 0.2), 0.0)],
+    [(0.012, 0.122, None, (0.05, 0.6), 0.006)],
+    [(0.012, 0.09, None, (0.035, 0.4), 0.0)],
+    [(0.012, 0.124, None, (0.06, 0.75), 0.009)],
+    [(0.012, 0.105, None, (0.045, 0.3), 0.0)],
+    [(0.012, 0.12, None, (0.05, 0.85), 0.005)],
+    [(0.012, 0.25, None, (0.06, 0.4), 0.0), (0.50, 0.628, (0.07, 0.6), None, -0.005)],
+    [(0.012, 0.335, None, (0.035, 0.3), 0.0), (0.37, 0.628, (0.03, 0.55), None, 0.0)],
+]
+BROKEN_TOP = [
+    [(0.712, 0.928, None, None, 0.0)],
+    [(0.712, 0.928, None, None, 0.0)],
+    [(0.80, 0.928, (0.03, 0.5), None, 0.0)],
+    [(0.83, 0.928, (0.04, 0.3), None, 0.005)],
+    [(0.79, 0.928, (0.045, 0.6), None, -0.006)],
+    [(0.86, 0.928, (0.03, 0.5), None, 0.0)],
+    [(0.805, 0.928, (0.05, 0.4), None, 0.004)],
+    [(0.84, 0.928, (0.035, 0.7), None, 0.0)],
+    [(0.712, 0.928, None, None, 0.0)],
+    [(0.712, 0.928, None, None, 0.0)],
+]
+# The rail's stubs: (z, y) along each broken end, bottom to top; each stub is
+# buried 5 mm in the muntin / stile it is left on, and its end still covers
+# the panel strips that sit in it.
+BROKEN_RAIL_LEFT = [(0.62, 0.0975), (0.627, 0.097), (0.637, 0.072), (0.655, 0.0955), (0.668, 0.083), (0.684, 0.090),
+                    (0.703, 0.062), (0.711, 0.096), (0.72, 0.0975)]
+BROKEN_RAIL_RIGHT = [(0.62, 0.3325), (0.627, 0.333), (0.640, 0.360), (0.652, 0.341), (0.672, 0.364), (0.69, 0.345),
+                     (0.70, 0.352), (0.711, 0.333), (0.72, 0.3325)]
+# Splinters torn out of the stubs' ends: (x, z, y of the base, length, tilt in z, curl in x).
+BROKEN_RAIL_SPLINTERS = {
+    1: [(-0.014, 0.700, 0.058, 0.036, 0.05, 0.0), (0.008, 0.698, 0.060, 0.030, -0.08, 0.004),
+        (0.017, 0.704, 0.059, 0.024, 0.12, 0.0), (-0.004, 0.639, 0.069, 0.026, -0.06, 0.003),
+        (0.013, 0.637, 0.070, 0.022, 0.1, 0.0), (-0.012, 0.668, 0.079, 0.016, 0.0, 0.0)],
+    -1: [(0.012, 0.672, 0.368, 0.028, 0.05, 0.004), (-0.013, 0.670, 0.367, 0.024, -0.1, 0.0),
+         (-0.004, 0.641, 0.364, 0.027, 0.08, 0.002), (0.015, 0.643, 0.363, 0.022, -0.1, 0.0),
+         (0.0, 0.70, 0.356, 0.018, 0.0, 0.0)],
+}
+
+
+def panel_half_thickness(cell, y: float, z: float) -> float:
+    """Half the thickness of a raised-and-fielded panel at (y, z): 9 mm at its
+    edges, bevelled up 30..55 mm in from the opening to the 15.5 mm field."""
+    y0, y1, z0, z1 = cell
+    d = min(y - y0, y1 - y, z - z0, z1 - z)
+    if d <= 0.03:
+        return 0.009
+    if d >= 0.055:
+        return 0.0155
+    return 0.009 + (d - 0.03) / 0.025 * 0.0065
+
+
+def panel_strip(b: Builder, cell, ya: float, yb: float, piece, wood: str) -> None:
+    """A strip of a smashed panel's board, y ya..yb, as BROKEN_MIDDLE names it."""
+    z0, z1, tip0, tip1, curl = piece
+    body0 = z0 + (tip0[0] if tip0 else 0.0)
+    body1 = z1 - (tip1[0] if tip1 else 0.0)
+    marks = [cell[2] + 0.03, cell[2] + 0.055, cell[3] - 0.055, cell[3] - 0.03]
+    zs = sorted({body0, body1, *[z for z in marks if body0 < z < body1]})
+
+    def ring(z, a, c, scale, dx):
+        ta, tc = panel_half_thickness(cell, a, z) * scale, panel_half_thickness(cell, c, z) * scale
+        return [Vector((dx - ta, a, z)), Vector((dx - tc, c, z)), Vector((dx + tc, c, z)), Vector((dx + ta, a, z))]
+
+    rings = [ring(z, ya, yb, 1.0, 0.0) for z in zs]
+    for end, tip in ((0, tip0), (1, tip1)):
+        if not tip:
+            continue
+        length, where = tip
+        yt = ya + (yb - ya) * where
+        base, sign = (body0, -1.0) if end == 0 else (body1, 1.0)
+        torn = []
+        for f, keep, thin in ((0.4, 0.55, 0.8), (0.75, 0.25, 0.55), (1.0, 0.0, 0.25)):
+            half = max(0.0008, (yb - ya) * keep / 2.0)
+            a = min(max(ya, yt - half), yb - 2.0 * half)
+            torn.append(ring(base + sign * length * f, a, a + 2.0 * half, thin, curl * f * f))
+        rings = (list(reversed(torn)) + rings) if end == 0 else (rings + torn)
+    salvage.loft(b, rings, wood)
+
+
+def jagged_prism(b: Builder, loop, half_x, mat: str) -> None:
+    """A slab through X (+-half_x[i] at loop point i) whose outline is the
+    (y, z) loop: a broken rail's stub."""
+    tris = geometry.tessellate_polygon([[(y, z, 0.0) for y, z in loop]])
+    front = [b.bm.verts.new((-hx, y, z)) for (y, z), hx in zip(loop, half_x)]
+    back = [b.bm.verts.new((hx, y, z)) for (y, z), hx in zip(loop, half_x)]
+    faces = []
+    for i, j, k in tris:
+        faces += [b.bm.faces.new((front[i], front[j], front[k])), b.bm.faces.new((back[k], back[j], back[i]))]
+    n = len(loop)
+    faces += [b.bm.faces.new((front[k], front[(k + 1) % n], back[(k + 1) % n], back[k])) for k in range(n)]
+    b._tag(faces, mat)
+
+
+def broken_rail(b: Builder, side: int, wood: str) -> None:
+    """A stub of the broken rail: side +1 on the muntin (its end toward +Y),
+    -1 on the stile (its end toward -Y)."""
+    z0, z1 = DOOR_ROWS[4], DOOR_ROWS[5]
+    root = DOOR_COLS[3] - 0.005 if side > 0 else DOOR_COLS[4] + 0.005
+    end = BROKEN_RAIL_LEFT if side > 0 else BROKEN_RAIL_RIGHT
+    loop = [(root, z0)] + [(y, z) for z, y in end] + [(root, z1)]
+    ys = [y for _, y in end]
+    half = [DOOR_T]
+    for i, y in enumerate(ys):                      # the points the end tore out to are thinner
+        sharp = 0 < i < len(ys) - 1 and (y - ys[i - 1]) * side > 0 and (y - ys[i + 1]) * side > 0
+        half.append(0.016 if sharp else DOOR_T)
+    jagged_prism(b, loop, half + [DOOR_T], wood)
+    for x, z, y, length, tilt, curl in BROKEN_RAIL_SPLINTERS[side]:
+        salvage.splinter(b, (x, y, z), (0.0, side, tilt), (1.0, 0.0, 0.0), length, 0.007, 0.005, wood,
+                         bend=Vector((curl, 0.0, 0.0)))
+
+
+def check_clear(obj: bpy.types.Object, hole) -> None:
+    """Asserts that no face of `obj` reaches into the hole's clear rectangle
+    (y0, y1, z0, z1), sampling every triangle."""
+    y0, y1, z0, z1 = hole
+    mesh = obj.data
+    mesh.calc_loop_triangles()
+    for tri in mesh.loop_triangles:
+        a, b, c = (mesh.vertices[i].co for i in tri.vertices)
+        for i in range(11):
+            for j in range(11 - i):
+                p = a + (b - a) * (i / 10.0) + (c - a) * (j / 10.0)
+                assert not (y0 < p.y < y1 and z0 < p.z < z1), f"{obj.name}: geometry in the hole at {tuple(p)}"
+
+
+def door_panelled_broken():
+    """Door_Panelled smashed through (see BROKEN_HOLE above). Same axes, pivot
+    and bounds as Door_Panelled (X +-0.025, Y +-0.49, Z +-1.04), so
+    props/door/door.tscn's hinge and Door_Fittings fit it (the lock and the
+    peephole are below and beside the hole). No collision here: the door's
+    scene builds the leaf's collider as boxes round BROKEN_HOLE
+    (y 0.10..0.33, z 0.13..0.78: 1.17..1.82 m over the floor)."""
+    name = "Door_Panelled_Broken"
+    coll = kit.collection("Props/Doors")
+    wood = "wood_dark_varnished"
+    b = Builder()
+    door_leaf(b, wood, skip_frame={(4, 3)}, skip_panels={(3, 3), (5, 3)})
+    for row, strips in ((3, BROKEN_MIDDLE), (5, BROKEN_TOP)):
+        for k, pieces in enumerate(strips):
+            ya = BROKEN_EDGES[k] + (0.0003 if k > 0 else 0.0)
+            yb = BROKEN_EDGES[k + 1] - (0.0003 if k < len(strips) - 1 else 0.0)
+            for piece in pieces:
+                panel_strip(b, BROKEN_CELLS[row], ya, yb, piece, wood)
+    broken_rail(b, 1, wood)
+    broken_rail(b, -1, wood)
+    obj = b.build(name, coll)
+    faces_out(obj, DOOR_T)
+    door_grain(obj)
+    check_clear(obj, BROKEN_HOLE)
+    lo, hi = bounds_of([obj])
+    assert all(abs(v) <= lim + 1e-6 for v, lim in zip((*lo, *hi), (DOOR_T, DOOR_W2, DOOR_H2) * 2)), (lo, hi)
+    return name, [obj]
+
+
+# Door_Boards: a flat sealed up, boards nailed across its doorway onto the wall
+# either side. Pivot: the middle of the doorway at floor level, on the wall's
+# corridor face; X along the wall, Z up, the boards stand out toward -Y
+# (Godot +Z). The doorway is gen_building.py's DOOR_W x DOOR_H, 1.0 x 2.1 m.
+# Boards: (start x, z), (end x, z) of the centre line of the board's back,
+# its width, its wooden_ladder strip (None: painted). The steep diagonal is
+# nailed on first; the others cross it and bow out over it (BOARD_T + 1.5 mm)
+# between their nailed ends.
+DOORWAY_W2, DOORWAY_H = 0.5, 2.1
+BOARD_T = 0.02
+DOOR_BOARD_DIAGONAL = ((-0.62, 0.30), (0.60, 1.92), 0.15, 1)
+DOOR_BOARD_TOP = ((-0.76, 1.70), (0.80, 1.76), 0.12, 2)
+DOOR_BOARD_MIDDLE = ((-0.72, 1.16), (0.78, 1.10), 0.135, None)       # painted, split at its left end
+DOOR_BOARD_LOW = ((-0.78, 0.67), (0.47, 0.57), 0.10, 3)              # snapped off at its right end
+DOOR_BOARD_GONE_NAILS = [((0.63, 0.585), (0.0, 0.0, -1.0)), ((0.645, 0.535), (0.4, 0.0, -0.9))]
+
+
+def door_boards():
+    """Boards nailed across a sealed doorway (see DOOR_BOARD_* above): a steep
+    diagonal under three crossing boards, 10-15 cm wide, 2 cm thick, weathered
+    raw wood (wooden_ladder) and one painted board (wood_paint_peeling) split
+    along its grain at one end; the lowest board snapped off at its right
+    end, the nails that held the lost piece still standing out of the wall,
+    bent. Round nail heads, rusty, at every nailed end and where a board is
+    nailed through into the diagonal. Collides as its bounding box
+    (`boxed()`): it stands out up to 4.5 cm, so the player stops at the
+    boards, not at the door behind them. Bounds: the lowest board's left end
+    and the top board's right end (X), the boards bowed over the diagonal
+    with their nail heads (Y), the diagonal's two ends (Z)."""
+    name = "Door_Boards"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    out = Vector((0.0, -1.0, 0.0))
+    rng = random.Random(31)
+
+    def plank(spec, bow=None):
+        (x0, z0), (x1, z1), width, _ = spec
+        return salvage.Board((x0, 0.0, z0), (x1, 0.0, z1), out, width, BOARD_T, bow)
+
+    def nails(bd, ats, rows=(-0.27, 0.27)):
+        for a in ats:
+            for c in rows:
+                tilt = Vector((rng.uniform(-0.12, 0.12), 0.0, rng.uniform(-0.12, 0.12)))
+                salvage.nail(b, bd.front(a + rng.uniform(-0.01, 0.01), c * bd.width + rng.uniform(-0.006, 0.006)),
+                             bd.w, tilt=tilt)
+
+    diag = plank(DOOR_BOARD_DIAGONAL)
+    salvage.board(b, diag, salvage.LADDER, salvage.strip_mapping(DOOR_BOARD_DIAGONAL[3], diag.length, diag.width))
+    nails(diag, (0.05, diag.length - 0.05), (-0.23, 0.23))
+    lift = BOARD_T + 0.0015
+    for spec in (DOOR_BOARD_TOP, DOOR_BOARD_MIDDLE, DOOR_BOARD_LOW):
+        bow, a0, a1 = salvage.bow_over(plank(spec), diag, lift)
+        bd = plank(spec, bow)
+        stations = [0.04 * k for k in range(1, int(bd.length / 0.04) + 1)] + [a0, a1]
+        if spec is DOOR_BOARD_MIDDLE:
+            mapping = ("tile", (0.13, 0.41))
+            crack = 0.30
+            salvage.split_end(b, bd, salvage.PEELING, mapping, crack, 0.007)
+            rest = salvage.Board(bd.at(crack, 0.0, -bd.bow(crack)), bd.at(bd.length, 0.0, -bd.bow(bd.length)), out,
+                                 bd.width, BOARD_T, lambda a: bd.bow(a + crack))
+            salvage.board(b, rest, salvage.PEELING, mapping, stations=[s - crack for s in stations], uv_board=bd)
+            nails(bd, (0.045,), (-0.3, 0.3))
+            nails(bd, (bd.length - 0.045,))
+        elif spec is DOOR_BOARD_LOW:
+            mapping = salvage.strip_mapping(spec[3], bd.length, bd.width)
+            tip = 0.09
+            salvage.board(b, bd, salvage.LADDER, mapping, stations=stations, tip=(tip, -1), seed=5)
+            for c, length, tilt, width in ((0.036, 0.075, 0.1, 0.009), (0.024, 0.05, 0.22, 0.008), (0.044, 0.035, 0.32, 0.006),
+                                           (0.012, 0.06, 0.05, 0.007)):
+                salvage.splinter(b, bd.at(bd.length - tip - 0.008, c, BOARD_T * 0.5), bd.u + bd.v * tilt, bd.v, length,
+                                 width, 0.009, salvage.LADDER, mapping, frame_of=bd)
+            nails(bd, (0.045,))
+        else:
+            salvage.board(b, bd, salvage.LADDER, salvage.strip_mapping(spec[3], bd.length, bd.width), stations=stations)
+            nails(bd, (0.045, bd.length - 0.045))
+        nails(bd, ((a0 + a1) / 2.0,), (rng.uniform(-0.1, 0.1),))       # nailed through into the diagonal
+    for (x, z), bend in DOOR_BOARD_GONE_NAILS:
+        salvage.bent_nail(b, (x, 0.0, z), out, bend)
+    return name, boxed(name, [b.build(name, coll)], coll)
+
+
+# Door_Grille: the iron safety grille door fitted in front of a flat's wooden
+# door. Same axes, pivot and bounds as Door_Panelled (X +-0.025, Y +-0.49,
+# Z +-1.04): a frame of 50 x 35 mm hollow section with a lock rail at the
+# handle's height; above it a diamond lattice of 20 x 6 mm flat bar set on
+# edge, a ring welded round every crossing; below it flat bars with a band of
+# S-scrolls between them, and a kick plate at the foot. Green paint
+# (metal_paint_worn) gone to rust at the bottom (iron_painted_rusty).
+GRILLE_STILE = 0.035
+GRILLE_RAILS = [(-1.04, -0.99), (-0.08, -0.04), (1.005, 1.04)]       # bottom, lock and top rails
+GRILLE_KICK = (-0.70, -0.68)                                           # the flat bar on top of the kick plate
+GRILLE_BAR = (0.003, 0.010)                                            # half a flat bar: across its face, deep
+GRILLE_SCROLL_Z = -0.39
+
+
+def s_scroll(yc: float, zc: float, r_out: float = 0.0375, dy: float = 0.015, dz: float = 0.05) -> list[Vector]:
+    """An S of flat bar centred on (yc, zc): two 1.25-turn spirals whose
+    outer arcs touch the bars either side, joined through the middle."""
+    ca = Vector((yc + dy, zc + dz))
+    th_out, turns, r_in = 3.0 * math.pi, 1.25, 0.006
+    th_in = th_out - turns * 2.0 * math.pi
+    half = []
+    for i in range(17):
+        f = i / 16.0
+        th = th_in + (th_out - th_in) * f
+        r = r_in + (r_out - r_in) * min(1.0, f / 0.6)
+        half.append(ca + Vector((math.cos(th), math.sin(th))) * r)
+    p, c = half[-1], Vector((yc, zc))
+    ctrl = Vector((p.x, zc + 0.012))
+    for i in range(1, 5):
+        t = i / 4.0
+        half.append(p * (1 - t) ** 2 + ctrl * 2 * t * (1 - t) + c * t * t)
+    other = [c * 2.0 - q for q in reversed(half[:-1])]
+    return [Vector((0.0, q.x, q.y)) for q in half + other]
+
+
+def door_grille():
+    """The grille's leaf (see GRILLE_* above). The door's scene gives it its
+    collider (the leaf box, as the wooden door's and the steel gate's); its
+    hardware is Door_Grille_Fittings_Detail, in the same file and axes."""
+    name = "Door_Grille"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    paint, rust = "metal_paint_worn", "iron_painted_rusty"
+    x, w = DOOR_T, DOOR_W2
+    inner = w - GRILLE_STILE
+    cuts = sorted({z for r in GRILLE_RAILS for z in r})
+    for y0, y1 in ((-w, -inner), (inner, w)):                                       # stiles, cut at the rails
+        for z0, z1 in zip(cuts, cuts[1:]):
+            b.box((-x, y0, z0), (x, y1, z1), rust if z1 <= GRILLE_RAILS[0][1] + 1e-6 else paint)
+    for i, (z0, z1) in enumerate(GRILLE_RAILS):
+        b.box((-x, -inner, z0), (x, inner, z1), rust if i == 0 else paint)
+    bmesh.ops.remove_doubles(b.bm, verts=b.bm.verts[:], dist=1e-5)                  # one welded frame
+    kit._remove_internal_faces(b.bm)
+    axis_x, half_w = Vector((1.0, 0.0, 0.0)), GRILLE_BAR[0]
+    # Diamond lattice: 4 diamonds across, 3 high, the bars 6 mm into the frame.
+    z_lo, z_hi = GRILLE_RAILS[1][1], GRILLE_RAILS[2][0]
+    dw, dh = 2.0 * inner / 4.0, (z_hi - z_lo) / 3.0
+    s = dh / dw
+    feet = [-inner + dw / 2.0 + j * dw for j in range(-6, 10)]
+    for sign, depth in ((1.0, GRILLE_BAR[1]), (-1.0, GRILLE_BAR[1] - 0.0005)):      # two families, 0.5 mm apart in depth
+        for yf in feet:
+            ya, yb = (yf, yf + (z_hi - z_lo) / s) if sign > 0 else (yf - (z_hi - z_lo) / s, yf)
+            ya, yb = max(ya, -inner), min(yb, inner)
+            if yb - ya < 1e-4:
+                continue
+            p0 = Vector((0.0, ya, z_lo + sign * s * (ya - yf)))
+            p1 = Vector((0.0, yb, z_lo + sign * s * (yb - yf)))
+            d = (p1 - p0).normalized()
+            p0, p1 = p0 - d * 0.006, p1 + d * 0.006
+            salvage.obox(b, (p0 + p1) / 2.0, d, axis_x.cross(d), axis_x, ((p1 - p0).length / 2.0, half_w, depth), paint)
+    for ya in feet:                                                                  # a ring round every crossing
+        for yb in feet:
+            if yb <= ya:
+                continue
+            y, z = (ya + yb) / 2.0, z_lo + s * (yb - ya) / 2.0
+            if -inner + 0.04 < y < inner - 0.04 and z_lo + 0.04 < z < z_hi - 0.04:
+                b.torus((0.0, y, z), 0.026, 0.0035, "x", paint, 12, 4)
+    # Below the lock rail: the kick plate, flat bars, and S-scrolls between them.
+    gap = 2.0 * inner / 8.0
+    b.box((-0.001, -inner - 0.004, GRILLE_RAILS[0][1] - 0.004), (0.001, inner + 0.004, GRILLE_KICK[0] + 0.002), rust)
+    for z in (-0.90, -0.79):                                                         # the plate's pressed ribs
+        b.box((-0.005, -inner + 0.02, z - 0.012), (0.005, inner - 0.02, z + 0.012), rust)
+    b.box((-GRILLE_BAR[1], -inner - 0.004, GRILLE_KICK[0]), (GRILLE_BAR[1], inner + 0.004, GRILLE_KICK[1]), paint)
+    for k in range(1, 8):
+        y = -inner + k * gap
+        b.box((-GRILLE_BAR[1], y - half_w, GRILLE_KICK[1] - 0.004), (GRILLE_BAR[1], y + half_w, GRILLE_RAILS[1][0] + 0.004),
+              paint)
+    for k in range(8):
+        salvage.ribbon(b, s_scroll(-inner + (k + 0.5) * gap, GRILLE_SCROLL_Z), axis_x, half_w, GRILLE_BAR[1] - 0.001, paint)
+    leaf = b.build(name, coll)
+    lo, hi = bounds_of([leaf])
+    assert (lo - Vector((-DOOR_T, -DOOR_W2, -DOOR_H2))).length < 1e-6, lo
+    assert (hi - Vector((DOOR_T, DOOR_W2, DOOR_H2))).length < 1e-6, hi
+    return name, [leaf, door_grille_fittings(f"{name}_Fittings_Detail", coll)]
+
+
+def door_grille_fittings(name: str, coll) -> bpy.types.Object:
+    """The grille's hardware, visual only: three pin hinges on the hinge axis
+    (1 cm past the -Y edge, as the gate's), and on its -X face a sliding bolt
+    on the lock rail (back plate, two straps, the rod drawn back, its handle
+    hanging over a staple for a padlock) and a D pull handle above it."""
+    b = Builder()
+    rust, steel = "iron_painted_rusty", "steel_stainless"
+    for z in (-0.75, 0.0, 0.75):
+        b.cyl((0.0, GATE_HINGE_Y, z), 0.013, 0.09, "z", rust, 16)
+        b.box((-0.005, GATE_HINGE_Y, z - 0.03), (0.005, -DOOR_W2 + 0.004, z + 0.03), rust)
+    face, kz = -DOOR_T, (GRILLE_RAILS[1][0] + GRILLE_RAILS[1][1]) / 2.0
+    b.box((face - 0.002, 0.30, kz - 0.017), (face + 0.001, 0.47, kz + 0.017), rust)       # back plate
+    for y0 in (0.31, 0.44):                                                           # straps
+        b.box((face - 0.015, y0, kz - 0.016), (face - 0.001, y0 + 0.02, kz + 0.016), rust)
+    rod_x = face - 0.0075
+    b.cyl((rod_x, 0.395, kz), 0.0065, 0.17, "y", steel, 12)                          # the rod, 0.31..0.48
+    b.box((rod_x - 0.0025, 0.365, kz - 0.07), (rod_x + 0.0025, 0.395, kz - 0.004), steel)   # its handle, hanging
+    b.torus((face - 0.009, 0.38, kz - 0.052), 0.009, 0.0028, "y", rust, 12, 6)      # staple through the handle's slot
+    b.tube([(face + 0.001, 0.43, 0.06), (face - 0.045, 0.43, 0.075), (face - 0.05, 0.43, 0.13),
+            (face - 0.045, 0.43, 0.185), (face + 0.001, 0.43, 0.2)], 0.008, steel, 10)      # pull handle
+    return b.build(name, coll)
+
+
+# Door_Toran: a toran of DRIED marigolds and mango leaves left over a door
+# since some festival: flowers threaded on a cord tied to two nails either
+# side of the doorway, 5 cm over its top, sagging 5 cm; dry leaves hang from
+# the cord between them, and three short strands of flowers. Pivot: the
+# middle of the top of the doorway, on the wall face (Y 0); X along the wall,
+# Z up, it hangs out toward -Y. Colours from the library: the flowers faded
+# mustard (kerb_paint_yellow, world-triplanar) or tan-orange and brown
+# (patches of the street dog's coat texture, dog_street_coat, whose fur reads
+# as dry petals); the leaves dark brown (tree_bark) or dark olive
+# (tree_leaves); the cord brown.
+TORAN_NAIL = (0.52, 0.05)
+TORAN_SAG, TORAN_Y = 0.05, -0.03
+TORAN_FLOWERS = [("kerb_paint_yellow", None), ("dog_street_coat", (0.25, 0.20)), ("kerb_paint_yellow", None),
+                 ("dog_street_coat", (0.65, 0.35)), ("dog_street_coat", (0.70, 0.30))]
+TORAN_LEAVES = ("tree_bark", "tree_bark", "tree_leaves")
+TORAN_STRANDS = (-0.34, 0.0, 0.34)
+
+
+def toran_cord(x: float) -> Vector:
+    return Vector((x, TORAN_Y, TORAN_NAIL[1] - TORAN_SAG * (1.0 - (x / TORAN_NAIL[0]) ** 2)))
+
+
+def marigold(b: Builder, centre, radius: float, rng: random.Random) -> None:
+    """A dried marigold head: a ball of shrunken, ruffled petals."""
+    c = Vector(centre)
+    verts = bmesh.ops.create_icosphere(b.bm, subdivisions=2, radius=1.0)["verts"]
+    phase, tilt = rng.uniform(0.0, 6.28), rng.uniform(0.0, 6.28)
+    for k, v in enumerate(verts):
+        d = v.co.normalized()
+        ruffle = 0.16 * math.sin(11.0 * math.atan2(d.y, d.x) + phase) * math.sin(9.0 * math.acos(max(-1.0, min(1.0, d.z))) + tilt)
+        r = radius * (1.0 + ruffle + rng.uniform(-0.16, 0.16))
+        v.co = c + Vector((d.x * r, d.y * r * 0.85, d.z * r * 0.9))
+    faces = list({f for v in verts for f in v.link_faces})
+    for f in faces:
+        f.smooth = True
+    mat, patch = rng.choice(TORAN_FLOWERS)
+    b._tag(faces, mat)
+    if patch:
+        salvage.frame(b, faces, c, Vector((1, 0, 0)), Vector((0, 0, 1)), Vector((0, -1, 0)), ("patch", patch, 1.0))
+
+
+def mango_leaf(b: Builder, top: Vector, length: float, width: float, rng: random.Random) -> None:
+    """A dry mango leaf hanging by its stalk: lance-shaped, folded along its
+    midrib, curling out from the wall and twisting as it dried; 0.6 mm thick
+    (a closed shell, so it shows from both sides whatever its material)."""
+    down = Vector((rng.uniform(-0.18, 0.18), 0.0, -1.0)).normalized()
+    across = Vector((1.0, 0.0, 0.0))
+    across = (across - down * across.dot(down)).normalized()
+    normal = down.cross(across)
+    if normal.y > 0:                                  # out of the wall (-Y)
+        normal = -normal
+    curl, twist, fold = rng.uniform(0.012, 0.03), rng.uniform(-0.6, 0.6), rng.uniform(0.25, 0.45)
+    rows = []
+    for i in range(9):
+        t = 0.03 + 0.97 * i / 8.0
+        mid = top + down * (length * t) + normal * (curl * t * t)
+        if i == 8:
+            rows.append([mid])
+            break
+        half = width / 2.0 * math.sin(math.pi * t ** 0.8)
+        tw = twist * t
+        side = across * math.cos(tw) + normal * math.sin(tw)
+        lift = normal * math.cos(tw) - across * math.sin(tw)
+        rows.append([mid - side * half + lift * half * fold, mid, mid + side * half + lift * half * fold])
+    bm = b.bm
+    sheets = [[[bm.verts.new(p + normal * dt) for p in row] for row in rows] for dt in (0.0, 0.0006)]
+    faces = []
+    for sheet, flip in zip(sheets, (False, True)):
+        for r0, r1 in zip(sheet, sheet[1:]):
+            quads = ([(r0[0], r0[1], r1[0]), (r0[1], r0[2], r1[0])] if len(r1) == 1 else
+                     [(r0[0], r0[1], r1[1], r1[0]), (r0[1], r0[2], r1[2], r1[1])])
+            faces += [bm.faces.new(tuple(reversed(q)) if flip else q) for q in quads]
+    front, back = sheets
+    rim = ([(0, 0), (0, 1), (0, 2)] + [(i, 2) for i in range(1, len(rows) - 1)] + [(len(rows) - 1, 0)]
+           + [(i, 0) for i in range(len(rows) - 2, 0, -1)])
+    for (i, j), (k, m) in zip(rim, rim[1:] + rim[:1]):
+        faces.append(bm.faces.new((front[i][j], front[k][m], back[k][m], back[i][j])))
+    mat = rng.choice(TORAN_LEAVES)
+    b._tag(faces, mat)
+    salvage.tube(b, [top + Vector((0.0, 0.004, 0.012)), top + down * 0.004], 0.0012, mat, 4)   # stalk
+
+
+def door_toran():
+    """A dried toran over a doorway (see TORAN_* above). Visual only
+    (`_Detail`). Bounds: the nails and the end flowers (X), the flowers'
+    fronts and the wall (Y), the nails (Z top), the hanging strands (Z bottom)."""
+    name = "Door_Toran"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+    rng = random.Random(1912)
+    nx, nz = TORAN_NAIL
+    for side in (-1.0, 1.0):
+        salvage.tube(b, [(side * nx, 0.0, nz), (side * nx, -0.045, nz)], 0.0018, salvage.NAIL, 6)
+        salvage.nail(b, (side * nx, -0.045, nz), (0.0, -1.0, 0.0), radius=0.004, height=0.002, sink=0.0005)
+    salvage.tube(b, [toran_cord(-nx + 2 * nx * i / 30.0) for i in range(31)], 0.0015, "tree_bark", 6)
+    count = 23
+    for i in range(count):                                           # flowers threaded along the cord
+        x = -nx + 0.03 + (2 * nx - 0.06) * i / (count - 1)
+        marigold(b, toran_cord(x) + Vector((0.0, rng.uniform(-0.002, 0.002), rng.uniform(-0.004, 0.0))),
+                 rng.uniform(0.018, 0.022), rng)
+    for i in range(14):                                              # leaves hanging between them
+        x = -0.455 + 0.91 * i / 13.0 + rng.uniform(-0.008, 0.008)
+        mango_leaf(b, toran_cord(x) + Vector((0.0, -0.012, -0.012)), rng.uniform(0.11, 0.15), rng.uniform(0.032, 0.04), rng)
+    for x in TORAN_STRANDS:                                          # three strands of flowers
+        top = toran_cord(x)
+        bottom = top + Vector((0.0, -0.004, -0.27))
+        salvage.tube(b, [top, bottom], 0.0009, "tree_bark", 4)
+        for k in range(5):
+            marigold(b, top.lerp(bottom, (k + 1) / 5.4), rng.uniform(0.015, 0.018), rng)
+    return name, [b.build(f"{name}_Detail", coll)]
+
+
+def door_nameplate():
+    """A blank nameplate for a flat door (no lettering): a brass plate 20 x
+    7 cm on a varnished wooden backing 24 x 10 x 1.2 cm, both chamfered, two
+    domed screws. Pivot: the centre of its back; it stands out toward -Y.
+    Visual only (`_Detail`). Bounds: the backing (X, Z, Y 0), the screw heads (Y)."""
+    name = "Door_Nameplate"
+    coll = kit.collection("Props/Doors")
+    b = Builder()
+
+    def slab(w2, h2, y0, y1, c, mat):
+        def ring(y, i):
+            return [Vector((-w2 + i, y, -h2 + i)), Vector((w2 - i, y, -h2 + i)), Vector((w2 - i, y, h2 - i)),
+                    Vector((-w2 + i, y, h2 - i))]
+        salvage.loft(b, [ring(y0, 0.0), ring(y1 + c, 0.0), ring(y1, c)], mat)
+
+    slab(0.12, 0.05, 0.0, -0.012, 0.003, "wood_dark_varnished")
+    slab(0.10, 0.035, -0.0115, -0.0135, 0.0008, "brass_worn")
+    for x in (-0.088, 0.088):
+        parts.lathe(b, Vector((x, -0.0133, 0.0)), Vector((0.0, -1.0, 0.0)),
+                    [(0.0034, 0.0), (0.0034, 0.0007), (0.0022, 0.0015), (0.0008, 0.0019)], "brass_worn", 12,
+                    caps=(True, True))
+    return name, [b.build(f"{name}_Detail", coll)]
+
+
+# Gate_Chain_Loose: the compound gate's chain with no padlock on it, left
+# hanging (owner: "a jumpscare to close the main gate ... the chain swings").
+# A noose of chain round the gate bar two bars from the bolt (GATE_BARS[6],
+# Y 0.25), lying on the middle rail; the chain drops over the rail's yard-side
+# top edge and hangs 45 cm, its last links curling toward the free edge.
+# Pivot: that edge, LOOSE_PIVOT in Gate_Steel's axes. The hanging part
+# (`_Detail`) swings about it; the noose (`_Noose_Detail`, same pivot) lies
+# on the rail: swing the hanging part's node alone, or the whole piece by a
+# few degrees (the noose then dips into the rail by about its angle x 5 cm).
+LOOSE_PIVOT = Vector((-GATE_FRAME_X, GATE_BARS[6], GATE_MID[1]))     # (-0.025, 0.25, -0.04)
+LOOSE_NOOSE_R = 0.026
+LOOSE_DROP = 0.37
+
+
+def gate_chain_loose():
+    """See LOOSE_* above. Visual only (`_Detail`): it hangs clear of the
+    gate's bolt and bars. Bounds: the noose (X back, Z top), the hanging links
+    (X front, Y at the curl, Z bottom)."""
+    name = "Gate_Chain_Loose"
+    coll = kit.collection("Props/DoorHardware")
+    steel = "steel_stainless"
+    up = CHAIN_LINK_R + CHAIN_WIRE + 0.0005             # a standing link's half height, and air
+
+    def rel(p):
+        return Vector(p) - LOOSE_PIVOT
+
+    centre = Vector((0.0, GATE_BARS[6], GATE_MID[1] + up))
+    noose = Builder()
+    chain_along(noose, [rel(centre + Vector((-math.cos(a), math.sin(a), 0.0)) * LOOSE_NOOSE_R)
+                        for a in (2.0 * math.pi * i / 28.0 for i in range(29))], steel)
+    tail = Builder()
+    edge = LOOSE_PIVOT
+    path = [centre + Vector((-LOOSE_NOOSE_R, 0.0, 0.0))]
+    path += [edge + Vector((-up * math.sin(f), 0.0, up * math.cos(f))) for f in (math.radians(d) for d in (20, 45, 70, 90))]
+    straight_end = edge + Vector((-up, 0.0, -LOOSE_DROP))
+    path.append(straight_end)
+    radius = 0.11
+    path += [straight_end + Vector((0.0, radius * (1.0 - math.cos(t)), -radius * math.sin(t)))
+             for t in (0.75 * i / 6.0 for i in range(1, 7))]
+    chain_along(tail, [rel(p) for p in path], steel, flip=1)
+    return name, [tail.build(f"{name}_Detail", coll), noose.build(f"{name}_Noose_Detail", coll)]
+
+
+BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_chain, gate_steel, gate_steel_fittings,
+                  door_panelled_broken, door_boards, door_grille, door_toran, door_nameplate, gate_chain_loose]
 
 
 def main() -> None:

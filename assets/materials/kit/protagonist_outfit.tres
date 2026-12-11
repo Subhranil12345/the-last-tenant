@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_outfit_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_outfit_normal.png" id="2_normal"]
+
+[resource]
+resource_name = "protagonist_outfit"
+cull_mode = 2
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.62
+metallic_specular = 0.45
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+metadata/_doc = "His dark navy rain jacket, charcoal shirt and dark jeans: MakeHuman's casual suit 05 (CC0) recoloured by tools/blender/build_protagonist.py. A little sheen (a rain shell), double-sided (open cuffs and hem)."

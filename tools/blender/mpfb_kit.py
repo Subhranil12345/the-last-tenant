@@ -24,6 +24,7 @@ import addon_utils
 import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -49,7 +50,7 @@ def start() -> None:
 
 
 def human(phenotype: dict, *, rig: str, skin: str, eyes: str, eyebrows: str, eyelashes: str,
-          hair: str = "", clothes: tuple[str, ...] = (),
+          hair: str = "", clothes: tuple[str, ...] = (), teeth: str = "", tongue: str = "",
           targets: dict[str, float] | None = None) -> tuple[bpy.types.Object, bpy.types.Object]:
     """The body (MakeHuman macro sliders `phenotype`, and detail `targets` by
     name: "measure-upperarm-length-incr": 1.0), its rig and the named assets
@@ -60,6 +61,7 @@ def human(phenotype: dict, *, rig: str, skin: str, eyes: str, eyebrows: str, eye
     info = HumanService._create_default_human_info_dict()
     info["phenotype"].update(phenotype)
     info.update({"rig": rig, "eyes": eyes, "eyebrows": eyebrows, "eyelashes": eyelashes, "hair": hair,
+                 "teeth": teeth, "tongue": tongue,
                  "clothes": list(clothes), "skin_mhmat": skin, "skin_material_type": "GAMEENGINE",
                  "alternative_materials": {}})
     if targets:
@@ -97,6 +99,36 @@ def expression(body: bpy.types.Object, name: str, units: dict[str, float], race:
     for unit in units:
         body.shape_key_remove(keys[f"unit_{unit}"])
     keys[name].value = 0.0
+
+
+def follow_keys(part: bpy.types.Object, body: bpy.types.Object, keys: tuple[str, ...]) -> None:
+    """Gives a fitted part (teeth, tongue) the body's shape keys `keys`: for
+    each, the body is set to that shape alone and MPFB refits the part to it
+    (the way it was fitted to the body in the first place), and the part's
+    vertices there become its own shape key of the same name. Call after
+    expression() and before anything is deleted from the body."""
+    from bl_ext.user_default.mpfb.services.clothesservice import ClothesService
+    blocks = body.data.shape_keys.key_blocks
+    saved = {k.name: k.value for k in blocks}
+    rest = [v.co.copy() for v in part.data.vertices]
+    shapes = {}
+    for name in keys:
+        for k in blocks:
+            k.value = 1.0 if k.name == name else 0.0
+        ClothesService.fit_clothes_to_human(part, body, set_parent=False)
+        shapes[name] = [v.co.copy() for v in part.data.vertices]
+    for k in blocks:
+        k.value = saved[k.name]
+    for v, co in zip(part.data.vertices, rest):
+        v.co = co
+    part.shape_key_add(name="Basis", from_mix=False)
+    for name, cos in shapes.items():
+        key = part.shape_key_add(name=name, from_mix=False)
+        for i, co in enumerate(cos):
+            key.data[i].co = co
+        key.value = 0.0
+    moved = max((a - b).length for cos in shapes.values() for a, b in zip(cos, rest))
+    print(f"  {part.name}: refitted to {', '.join(keys)} (moves up to {moved * 1000:.1f} mm)")
 
 
 def in_group(obj: bpy.types.Object, group: str, threshold: float = 0.5) -> set[int]:
@@ -190,9 +222,13 @@ def along(point: Vector, segment: tuple[Vector, Vector]) -> float:
 def hide_covered(body: bpy.types.Object, cloths: list[bpy.types.Object], reach: float = 0.035,
                  margin: float = 0.05) -> int:
     """Deletes the body's vertices under the clothes, so no skin pokes through
-    when the rig bends: those within `reach` of a cloth vertex and further than
-    `margin` from any open edge of the cloth (hems, cuffs, the neckline, slits).
-    Returns how many went."""
+    when the rig bends: those within `reach` of a cloth vertex, further than
+    `margin` from any open edge of the cloth (hems, cuffs, the neckline,
+    slits), and with cloth over them: a ray out along the skin's normal meets
+    the cloth within `reach`, or the cloth is just under the skin (it pokes
+    through). Without that last test the nape above his folded collar went
+    (near the collar, far from its open edge) and showed a hole when his head
+    came forward (11 Dec 2026). Returns how many went."""
     cloth_points, edge_points = [], []
     for cloth in cloths:
         m = cloth.matrix_world
@@ -209,11 +245,23 @@ def hide_covered(body: bpy.types.Object, cloths: list[bpy.types.Object], reach: 
     for i, p in enumerate(edge_points):
         edges.insert(p, i)
     edges.balance()
+    verts, polys = [], []
+    for cloth in cloths:
+        cm = cloth.matrix_world
+        base = len(verts)
+        verts += [cm @ v.co for v in cloth.data.vertices]
+        polys += [[base + i for i in poly.vertices] for poly in cloth.data.polygons]
+    over = BVHTree.FromPolygons(verts, polys)
     m = body.matrix_world
+    nm = m.to_3x3().inverted().transposed()
     keep = set()
     for v in body.data.vertices:
         p = m @ v.co
         covered = near.find(p)[2] < reach and (not edge_points or edges.find(p)[2] > margin)
+        if covered:
+            n = (nm @ v.normal).normalized()
+            covered = (over.ray_cast(p, n, reach)[0] is not None
+                       or over.ray_cast(p, -n, 0.01)[0] is not None)
         if not covered:
             keep.add(v.index)
     gone = len(body.data.vertices) - len(keep)
@@ -263,6 +311,92 @@ def tidy_edges(obj: bpy.types.Object, iterations: int = 6, level_below: float | 
             v.co = co
     bm.to_mesh(obj.data)
     bm.free()
+
+
+def boundary_loops(bm: bmesh.types.BMesh) -> list[tuple[list, bool]]:
+    """The mesh's open edges chained into loops: (vertices in order, closed).
+    Open chains (a slit's end) are walked from an end."""
+    nbrs: dict = {}
+    for e in bm.edges:
+        if e.is_boundary:
+            a, b = e.verts
+            nbrs.setdefault(a, []).append(b)
+            nbrs.setdefault(b, []).append(a)
+    seen, loops = set(), []
+    for start in [v for v in nbrs if len(nbrs[v]) == 1] + list(nbrs):
+        if start in seen:
+            continue
+        chain, prev, cur = [start], None, start
+        seen.add(start)
+        while True:
+            nxt = [n for n in nbrs[cur] if n is not prev and n not in seen]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            chain.append(cur)
+            seen.add(cur)
+        loops.append((chain, len(chain) > 2 and chain[0] in nbrs[chain[-1]]))
+    return loops
+
+
+def pipe_edges(obj: bpy.types.Object, radius: float = 0.0025, sides: int = 6, min_verts: int = 4,
+               skip=None) -> int:
+    """A rolled hem on every open edge of a garment (neckline, cuffs, hems,
+    slits): a thin tube along each, the cloth's edge running through it a
+    little inside its middle, so the edge has thickness and a finished look
+    instead of a paper sheet's. Each ring takes the weights of the edge
+    vertex it is round. Call after the edges are tidied and before
+    box_uvs(). `skip(points)` may leave a loop bare (an edge hidden under
+    another piece). Returns how many loops were piped."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.normal_update()
+    deform = bm.verts.layers.deform.verify()
+    loops = boundary_loops(bm)
+    piped = 0
+    for chain, closed in loops:
+        if len(chain) < min_verts or (skip and skip([v.co.copy() for v in chain])):
+            continue
+        rings = []
+        made = []
+        n = len(chain)
+        for i, v in enumerate(chain):
+            a = chain[(i - 1) % n] if closed or i > 0 else v
+            b = chain[(i + 1) % n] if closed or i < n - 1 else v
+            t = (b.co - a.co)
+            if t.length < 1e-9:
+                t = Vector((1, 0, 0))
+            t.normalize()
+            nrm = v.normal - t * v.normal.dot(t)
+            nrm = nrm.normalized() if nrm.length > 1e-6 else Vector((0, 0, 1))
+            out = t.cross(nrm).normalized()
+            # out points off the cloth when it points away from the edge's face
+            face = next((f for f in v.link_faces), None)
+            if face is not None and (face.calc_center_median() - v.co).dot(out) > 0:
+                out = -out
+            centre = v.co - out * radius * 0.6
+            ring = []
+            for k in range(sides):
+                ang = 2 * math.pi * k / sides
+                q = bm.verts.new(centre + (nrm * math.cos(ang) + out * math.sin(ang)) * radius)
+                q[deform].clear()
+                for g, w in v[deform].items():
+                    q[deform][g] = w
+                ring.append(q)
+            rings.append(ring)
+        count = n if closed else n - 1
+        for i in range(count):
+            r0, r1 = rings[i], rings[(i + 1) % n]
+            for k in range(sides):
+                f = bm.faces.new((r0[k], r0[(k + 1) % sides], r1[(k + 1) % sides], r1[k]))
+                f.smooth = True
+                made.append(f)
+        bmesh.ops.recalc_face_normals(bm, faces=made)
+        piped += 1
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return piped
 
 
 def box_uvs(obj: bpy.types.Object) -> None:

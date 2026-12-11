@@ -37,6 +37,8 @@ Hand-held, so it never collides (spec "collision": "NONE"). Objects:
                              closer than 1 mm is one plane)
   Camcorder_Handheld_RecLamp the red REC lamp (Godot lights it while
                              recording)
+  Camcorder_Handheld_Strap   the hand strap (hidden in his hand: his arm
+                             brings its own, over the back of his hand)
 Materials: the kit's camcorder_* (assets/materials/kit), phone_screen,
 lamp_tail_red. Smooth shading with a hard edge wherever faces meet at more
 than 32 degrees: the bevels round the edges, the flats stay flat. Sizes are
@@ -69,7 +71,14 @@ FLAT_X, FLAT_Z = W / 2 - EDGE, HIGH - EDGE     # where its faces stop being flat
 # The raised grip on top: half width, y0, y1, z0, z1 (top at 40 mm).
 GRIP = (0.020, BACK + 0.004, 0.014, HIGH - 0.004, HIGH + 0.010)
 GRIP_EDGE = 0.006
-LENS_Z = 0.0                                   # the lens's axis (x = 0)
+LENS_Z = 0.0                                   # the flip screen's middle height
+# The lens's axis (x, z) and the barrel's scale (its radii as drawn below).
+# Up and to the left, like a real camcorder's, small enough to leave the
+# front's lower right free: his fingers curl round the body's front corner
+# there (owner, 11 Dec 2026: the hand went through the camcorder; centred and
+# 44 mm across, the barrel left 9 mm of front for 18 mm fingers).
+LENS_AXIS = (-0.006, 0.006)
+LENS_SCALE = 0.8
 COLLAR = 0.021                                 # the barrel's radius where it leaves the body
 LCD = (0.070, 0.048, 0.0075)                   # the flip screen: length out from the body, height, thickness
 LCD_Y = 0.016                                  # its face to him (-Y side) when swung out
@@ -91,13 +100,14 @@ def bevelled_box(b: Builder, lo, hi, radius: float, mat: str, segments: int = 4)
     b._tag([f for f in b.bm.faces if f not in before], mat)
 
 
-def lathe_y(b: Builder, profile, mat: str, segments: int = 48, at=(0.0, LENS_Z)) -> None:
+def lathe_y(b: Builder, profile, mat: str, segments: int = 48, at=LENS_AXIS, scale: float = LENS_SCALE) -> None:
     """A surface of revolution about the line x = at[0], z = at[1] along Y,
-    from `profile`: (radius, y) points; a radius of 0 closes it on the axis.
-    (Builder.build turns the faces outward.)"""
+    from `profile`: (radius, y) points, the radii times `scale`; a radius of
+    0 closes it on the axis. (Builder.build turns the faces outward.)"""
     bm = b.bm
     rows = []
     for r, y in profile:
+        r *= scale
         if r <= 0.0:
             rows.append([bm.verts.new((at[0], y, at[1]))])
         else:
@@ -205,14 +215,17 @@ def flip_screen(b: Builder) -> tuple:
     return (sx0, sx1, sz0, sz1, LCD_Y - 0.0012)
 
 
-def strap(b: Builder) -> None:
+def strap(b: Builder, pad: Builder) -> None:
     """The padded hand strap along the right side at mid-height, standing off
-    the body (his hand goes between), into a bracket at each end."""
+    the body, into a bracket at each end. The strap itself is its own object
+    (`_Strap`, in `pad`): in his hand it is hidden and his arm's own strap
+    (tools/blender/build_protagonist.py), drawn over the back of his hand
+    into the same brackets, takes its place; on Maya's shelf it shows."""
     z = STRAP_Z
     pts = [(W / 2 - 0.003, FRONT - 0.010, z), (STRAP_X - 0.002, FRONT - 0.020, z),
            (STRAP_X + 0.0015, FRONT - 0.036, z - 0.001), (STRAP_X + 0.0015, BACK + 0.030, z - 0.001),
            (STRAP_X - 0.002, BACK + 0.016, z), (W / 2 - 0.003, BACK + 0.008, z)]
-    b.tube(pts, 0.0085, RUBBER, 12, up=(1, 0, 0), section=(0.42, 1.4))
+    pad.tube(pts, 0.0085, RUBBER, 12, up=(1, 0, 0), section=(0.42, 1.4))
     for y in (FRONT - 0.010, BACK + 0.008):
         reach = STRAP_HALF[1] + 0.0016
         bevelled_box(b, (W / 2 - 0.004, y - 0.005, z - reach), (W / 2 + 0.0035, y + 0.005, z + reach), 0.0015, METAL, 2)
@@ -271,14 +284,17 @@ def main() -> None:
     top(b)
     back(b)
     rect = flip_screen(b)
-    strap(b)
+    pad = Builder()
+    strap(b, pad)
     shell = b.build(NAME, coll)
     smooth(shell)
+    band = pad.build(f"{NAME}_Strap", coll)
+    smooth(band)
     lamp = Builder()
     lamp.cyl((REC_AT[0], FRONT + 0.0004, REC_AT[1]), 0.0018, 0.0024, "y", RED, segments=16)
     rec = lamp.build(f"{NAME}_RecLamp", coll)
     smooth(rec)
-    objects = [shell, screen(coll, rect), rec]
+    objects = [shell, screen(coll, rect), rec, band]
     kit.export_glb(objects, OUT / f"{NAME}.glb")
     report(objects)
     BLEND.parent.mkdir(parents=True, exist_ok=True)

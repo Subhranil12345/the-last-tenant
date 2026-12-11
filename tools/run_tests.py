@@ -44,8 +44,12 @@ CATEGORIES = [
     ("GODOT IMPORT", [("project import", [GODOT, "--headless", "--path", str(ROOT), "--editor", "--quit"], 600)]),
     ("GLB IMPORT TESTS", [("glb import", godot_scene("glb_import_test"), 300)]),
     ("COLLISION TESTS", [("kit corridor", godot_scene("kit_architecture_test"), 300),
-                         ("building", godot_scene("building_test"), 600),
-                         ("street (Scene 0)", godot_scene("street_test"), 600)]),
+                         # Both run ZFightAudit over building and street (2.6M triangles,
+                         # ~9 minutes alone since 10 Dec 2026: the flats' dressing, the
+                         # people, the door and window variants); the street then walks
+                         # its whole loop in real time.
+                         ("building", godot_scene("building_test"), 1200),
+                         ("street (Scene 0)", godot_scene("street_test"), 1200)]),
     ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
                              ("phone + arrival (Scene 0)", godot_scene("prologue_test"), 600),
                              ("voices: every spoken line recorded",

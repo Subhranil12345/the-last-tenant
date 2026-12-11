@@ -7,9 +7,16 @@ shader_type canvas_item;
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
 uniform float night : hint_range(0.0, 1.0) = 0.0;
 uniform float night_gain = 7.0;
+// Night mode cuts what is darker than this before its gain: the far end of a
+// corridor that only the dim ambient lights stays black, and only what the
+// lamp throws on (5 m) shows (owner, 11 Dec 2026).
+uniform float night_floor = 0.03;
 uniform float grain = 0.025;
 uniform float vignette = 0.5;
 uniform float seed = 0.0;
+uniform float static_burst : hint_range(0.0, 1.0) = 0.0;
+// 0 dark, 1 open: the eye coming to the eyepiece (viewfinder.gd).
+uniform float eyepiece : hint_range(0.0, 1.0) = 1.0;
 
 // Hash without sine (Dave Hoskins): even at large pixel coordinates it gives
 // grain, not the diagonal bands a sine hash leaves on some GPUs.
@@ -25,11 +32,17 @@ void fragment() {
 	float n = hash(floor(FRAGCOORD.xy / 1.5) + vec2(seed * 37.0, seed * 17.0)) - 0.5;
 	float dark = 1.0 - smoothstep(0.0, 0.2, luma);
 	vec3 day = c + n * grain * (0.5 + 1.8 * dark);
-	float g = luma * night_gain;
+	float g = max(luma - night_floor, 0.0) * night_gain;
 	g = g / (1.0 + g);
 	vec3 nv = vec3(0.70, 1.0, 0.72) * g + n * grain * 3.5;
 	c = mix(day, nv, night);
+	float snow = hash(floor(FRAGCOORD.xy * 0.5) + vec2(seed * 53.0, seed * 19.0));
+	float tear = step(0.975, hash(vec2(floor(FRAGCOORD.y / 3.0), floor(seed * 41.0))));
+	snow = clamp(snow * 0.86 + tear * 0.42, 0.0, 1.0);
+	c = mix(c, vec3(snow), static_burst * 0.96);
 	vec2 v = SCREEN_UV - 0.5;
 	c *= 1.0 - vignette * dot(v, v) * 1.5;
+	// Opening from the middle out, as the eye settles at the eyepiece.
+	c *= smoothstep(0.0, 1.0, eyepiece * 2.4 - length(v) * 1.4) * eyepiece;
 	COLOR = vec4(max(c, vec3(0.0)), 1.0);
 }

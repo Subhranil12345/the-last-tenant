@@ -1,8 +1,8 @@
 extends TestSuite
 ## Scene 0 of The Investigation, the arrival (levels/part1/investigation/
-## arrival.gd; docs/investigation/02 v2), and the phone it uses: he walks in
-## with the camcorder at his eye, recording; when Shanti Niwas comes into view
-## he introduces it, lowers the camera, and the anonymous tip comes up on his
+## arrival.gd; docs/investigation/02 v2), and the phone it uses: a cold open
+## records the street and building, introduces the channel, cuts to the gate,
+## then the anonymous tip comes up on his
 ## phone (typed in as it arrives, the knocks playing on its audio, a shared
 ## location that opens a map); put away: "Let's see if there's anything here
 ## besides a good thumbnail."
@@ -10,7 +10,6 @@ extends TestSuite
 ##   Godot_console.exe --headless --path . res://tests/prologue_test.tscn
 
 const LEVEL := preload("res://levels/part1/part1.tscn")
-const ROAD_Y := -0.15
 const TIP_TEXT := "Nobody lives there anymore. Then who keeps knocking?\n\n[Photo: Shanti Niwas at night. Every window dark but one, on the third floor.]\n\n[Audio, 0:09: three slow knocks. Then something like breathing.]"
 const LINES: Array[String] = [
 	"All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.",
@@ -37,15 +36,17 @@ func _ready() -> void:
 		_arrivals.append([index, _phone.displayed_text().split("\n\n", false).size()]))
 	await frames(4)
 
-	section("He walks in filming")
+	section("Channel cold open")
 	await _wait_until(func() -> bool: return _player.camcorder.is_recording, 5.0)
 	var cam := _player.camcorder
 	check(cam.available and cam.is_raised and cam.is_recording, "the camcorder is in his hands, at his eye, recording")
+	await _wait_until(func() -> bool: return _arrival.cold_open_done, 20.0)
 	check(GameState.objective == "Investigate Shanti Niwas", "objective: investigate Shanti Niwas")
-	check(not GameState.has_flag(&"submission_shown") and _lines.is_empty(), "nothing is said on the back road")
+	check(not GameState.has_flag(&"submission_shown") and _lines == [LINES[0]]
+		and _player.global_position.distance_to(_level.get_node("Building/Doors/Gate_Compound").global_position) < 3.0,
+		"he introduces the building in the cold open, then gets control at its gate")
 
-	section("Shanti Niwas comes into view")
-	teleport(_player, Vector3(11.0, ROAD_Y + 0.05, 27.0), 0.6)
+	section("The anonymous tip")
 	await _wait_until(func() -> bool: return _phone.is_open, 30.0)
 	check(_lines.size() >= 1 and _lines[0] == LINES[0], "he introduces it to the camera")
 	check(not cam.is_raised and cam.is_recording, "he lowers the camera, still recording")

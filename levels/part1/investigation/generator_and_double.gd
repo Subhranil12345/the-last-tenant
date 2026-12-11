@@ -47,7 +47,7 @@ var _maya_knock_at: float = 0.0
 var clip_a: CamcorderClip
 var clip_b: CamcorderClip
 var _maya_watched: float = 0.0
-var _false_watched: float = 0.0
+var _false_clip_progress: Dictionary = {}
 var _double_stage: int = 0          # 0 none, 1 waiting in the hall, 2 seen, 3 behind him, 4 done
 var _clip_light: OmniLight3D
 var _walked: float = 0.0
@@ -124,8 +124,10 @@ func _stage_maya(t: float) -> void:
 	maya_recorded.hold(&"Talk", t)
 	var open := 0.0
 	for span in _maya_speech:
-		if t >= span.x and t <= span.y:
-			open = 0.08 + 0.12 * absf(sin(t * 9.0)) + 0.06 * absf(sin(t * 23.0 + 1.0))
+		# Eased in and out of each line, a syllable about twice a second.
+		var on := smoothstep(span.x - 0.08, span.x + 0.08, t) * (1.0 - smoothstep(span.y - 0.08, span.y + 0.08, t))
+		var syllable := 0.5 + 0.5 * sin(t * 13.0) * (0.75 + 0.25 * sin(t * 4.3))
+		open = maxf(open, on * (0.12 + 0.3 * syllable))
 	maya_recorded.set_mouth(open)
 	var last: Vector2 = _maya_speech.back()
 	var turned := smoothstep(_maya_knock_at + 0.3, _maya_knock_at + 0.7, t) 			* (1.0 - smoothstep(last.x - 0.5, last.x - 0.15, t))
@@ -172,13 +174,19 @@ func _on_shown(clip: CamcorderClip, t: float) -> void:
 		_maya_watched += dt
 		_stage_maya(t)
 	elif clip == clip_a or clip == clip_b:
-		_false_watched += dt
+		if camcorder().playback.playing:
+			var played := maxf(t - clip.first_time(), 0.0)
+			_false_clip_progress[clip] = maxf(float(_false_clip_progress.get(clip, 0.0)), played)
 		if clip == clip_a:
 			var w := clampf((t - clip.first_time()) / maxf(clip.last_time() - clip.first_time(), 0.01), 0.0, 1.0)
 			var from := mark(&"ClipAFrom").global_position
 			var to := mark(&"ClipATo").global_position
 			walker.global_position = from.lerp(to, w)
 			walker.rotation.y = atan2(-(to - from).x, -(to - from).z)
+			# His stride held to the tape's time, at the pace he crosses the frame
+			# (the model's walk covers about 1.25 m a cycle of 1.2 s).
+			var pace := from.distance_to(to) / maxf(clip.last_time() - clip.first_time(), 0.01)
+			walker.hold_walk(t - clip.first_time(), pace / 1.04)
 
 
 func _on_playback_closed(clip: CamcorderClip) -> void:
@@ -188,16 +196,28 @@ func _on_playback_closed(clip: CamcorderClip) -> void:
 		_last_at = player.global_position
 		_walked = 0.0
 		set_physics_process(true)
-	elif (clip == clip_a or clip == clip_b) and _false_watched > 3.0 and not has(&"false_footage_seen"):
+	elif (clip == clip_a or clip == clip_b) and not has(&"false_footage_seen"):
+		var saw_a := float(_false_clip_progress.get(clip_a, 0.0)) >= 3.0
+		var saw_b := float(_false_clip_progress.get(clip_b, 0.0)) >= 3.0
+		if not saw_a or not saw_b:
+			# Owner's playtest list, point 16: one clip watched and the
+			# playback shut, he was stuck. The other one comes up first
+			# next time, and he is told so.
+			if saw_a or saw_b:
+				camcorder().open_on = clip_b if saw_a else clip_a
+				hint("One more clip on the card. {playback}: watch it.", 5.0)
+			return
 		flag(&"false_footage_seen")
+		objective("")
+		_double_stage = 3
 		await wait(2.0)
 		var stair := Vector3(1.5, -1.0, -2.5)
 		if his_line_audio:
 			sound(his_line_audio, stair, -2.0, false, 9.0)
 		caption(his_line_caption, 4.0)
 		await wait(3.0)
-		_double_stage = 3
-		hint("Raise the camcorder ({camera_raise}).", 4.0)
+		if _double_stage == 3 and not camcorder().is_raised:
+			hint("Raise the camcorder ({camera_raise}).", 4.0)
 
 
 # --- Scene 11 -----------------------------------------------------------------------
@@ -272,6 +292,7 @@ func _add_false_clips() -> void:
 	camcorder().add_clip(clip_b)
 	caption("[Two more clips on the card. He didn't record them.]", 3.5)
 	objective("Look at the clips")
+	camcorder().open_on = clip_a
 	hint("{playback}: the clips. Up and down to change clip.", 6.0)
 
 

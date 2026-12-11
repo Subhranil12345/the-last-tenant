@@ -50,7 +50,8 @@
       "materials": [
         "painted_wooden_nightstand"
       ],
-      "max_tris": 500
+      "max_tris": 500,
+      "winding_allow": {"Nightstand_Painted": 8}
     },
     "Cabinet_Painted": {
       "objects": [

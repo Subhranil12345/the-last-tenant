@@ -42,6 +42,8 @@ PROGRESS.md
 art_source/polyhaven/
 # - Blender preview renders: the build scripts' --preview option
 art_source/blender/**/previews/
+# - Grip iteration renders (protagonist.blend, solve_grip)
+art_source/blender/**/previews_iter/
 # - Review screenshots: the capture scenes, tests/*_captures.tscn
 #   (earlier baselines remain in git history)
 docs/snapshots/

@@ -10,6 +10,9 @@ const STANDING_PHOTO := preload("res://props/decor/standing_photo.tscn")
 const PHOTO_ITEM := preload("res://story/items/photo_flat_103.tres")
 const LIFT_GATE := preload("res://props/lift/lift_gate.tscn")
 const FLOOR_DIAL := preload("res://props/lift/floor_dial.tscn")
+const FLOOD_ROOM := preload("res://props/water/flood_room.tscn")
+const WADE_STEPS: Array[AudioStream] = [preload("res://assets/audio/sfx/wade_step_1.wav"),
+	preload("res://assets/audio/sfx/wade_step_2.wav"), preload("res://assets/audio/sfx/wade_step_3.wav")]
 
 var _level: Node3D
 var _player: Player
@@ -27,11 +30,35 @@ func _ready() -> void:
 	await _door_flag_tests()
 	await _lift_tests()
 	await _flag_reveal_tests()
+	await _flood_tests()
 	_zfight_audit_tests()
 	await _voice_tests()
 	await _camcorder_tests()
 	await _objective_list_tests()
+	_fullscreen_tests()
 	finish()
+
+
+## Owner, 11 Dec 2026: "make this full screen mode". On by default, saved,
+## F11 / Alt+Enter switch it (headless, the window itself is left alone).
+func _fullscreen_tests() -> void:
+	section("Full screen")
+	var keys: Array[int] = []
+	for event in InputMap.action_get_events(&"toggle_fullscreen"):
+		if event is InputEventKey:
+			keys.append((event as InputEventKey).physical_keycode)
+	check(keys.has(KEY_F11) and keys.has(KEY_ENTER), "F11 and Alt+Enter switch full screen (%s)" % [keys])
+	var was := Settings.fullscreen
+	var fresh := (load("res://autoload/settings.gd") as GDScript).new() as Node
+	check(fresh.get(&"fullscreen") == true, "the game starts full screen unless the player chose a window")
+	fresh.free()
+	Settings.toggle_fullscreen()
+	var cfg := ConfigFile.new()
+	cfg.load(Settings.SAVE_PATH)
+	check(Settings.fullscreen == not was and cfg.get_value("display", "fullscreen") == Settings.fullscreen,
+		"switching it is saved with the other settings")
+	Settings.toggle_fullscreen()
+	check(Settings.fullscreen == was, "and switched back")
 
 
 # --- Fixture -----------------------------------------------------------------
@@ -588,6 +615,32 @@ func _door_tests() -> void:
 	check(not CollisionAudit.run(bad).is_empty(), "audit catches collision left behind by an opened door")
 	check(_solid_at(bad, 0.0), "doorway probe catches the same bug (closed-position collision still solid)")
 
+	# The compound gate (swings_both_ways): pushed from either side, it swings
+	# away from him (owner's playtest list, point 10: it bangs shut behind him,
+	# and run out through it, its leaf must not trap him in the yard).
+	var both := DOOR.instantiate() as Door
+	both.swings_both_ways = true
+	both.open_angle_degrees = 100.0
+	both.position = Vector3(3.0, 0.0, -6.0)
+	_level.add_child(both)
+	await frames(3)
+	var swung: Array[float] = []
+	for side: float in [-1.0, 1.0]:
+		var who := Node3D.new()
+		_level.add_child(who)
+		who.global_position = both.global_transform * Vector3(side * 0.8, 1.0, -0.5)
+		both.open(who)
+		await seconds(1.2)
+		swung.append(rad_to_deg(both.hinge.rotation.y))
+		# Where its free edge went, in the door's frame: away from him.
+		var edge := both.global_transform.affine_inverse() * (both.hinge.global_transform * Vector3(0, 0, -0.98))
+		check(signf(edge.x) == -side and both.is_open, "a both-ways door pushed from its %s side swings away (%.0f deg)"
+			% ["-X" if side < 0 else "+X", swung.back()])
+		both.close()
+		await seconds(1.2)
+		who.queue_free()
+	check(is_equal_approx(absf(swung[0]), 100.0) and is_equal_approx(swung[0], -swung[1]), "the same angle each way (%s)" % [swung])
+
 
 # --- Padlocked doors ---------------------------------------------------------
 
@@ -1115,7 +1168,79 @@ func _voice_tests() -> void:
 
 # --- Camcorder (docs/investigation/04_camera_spec.md, owner 5 Dec 2026) ----------
 
+## Owner, 11 Dec 2026 (a screenshot of the first-person hand): "we cannot make
+## these mistakes in detailing": the fingers went through the camcorder. No
+## vertex of his arm (Protagonist_Arm, in the camcorder model's frame) lies
+## inside the camcorder's body, its lens barrel, or in front of its lens; the
+## camcorder's own strap is hidden in his hand and his arm's strap shows.
+func _camcorder_grip_tests() -> void:
+	section("Camcorder: the hand holds it, not through it")
+	await _fresh_level()
+	var cam_model := _player.camcorder.get_node("Model") as Node3D
+	var arm := cam_model.get_node("Arm") as Node3D
+	# Godot axes (from Blender's x, y, z: x, z, -y). The body and the raised
+	# grip on top, with their rounded edges (centre, half size, radius); the
+	# lens barrel round its axis (up and to the left of the middle) along -Z;
+	# and what the lens sees, a 40 degree cone from the glass: a finger in it
+	# would be in his footage.
+	var solids: Array[Array] = [
+		[Vector3(-0.002, 0.00005, 0.0116), Vector3(0.033, 0.03015, 0.0536), 0.007],
+		[Vector3(-0.001, 0.0371, 0.017), Vector3(0.023, 0.0071, 0.033), 0.006],
+	]
+	var lens_axis := Vector2(-0.006, 0.006)
+	var view_tan := tan(deg_to_rad(40.0))
+	var inside_camcorder := func(q: Vector3, slack: float) -> bool:
+		for solid in solids:
+			var d: Vector3 = (q - solid[0]).abs() - (solid[1] - Vector3.ONE * solid[2])
+			if d.max(Vector3.ZERO).length() + minf(maxf(d.x, maxf(d.y, d.z)), 0.0) - solid[2] < -slack:
+				return true
+		var radial := Vector2(q.x, q.y).distance_to(lens_axis)
+		if radial < 0.0185 - slack and q.z < -0.040 and q.z > -0.0705:
+			return true
+		var ahead := -q.z - 0.0656
+		return ahead > slack and radial < 0.011 + ahead * view_tan - slack
+	# The strap's ends go into its two metal brackets on the body's right
+	# side (Blender y -0.047..-0.037 and 0.027..0.037, so Godot z the other way).
+	var brackets: Array[Vector2] = [Vector2(0.037, 0.047), Vector2(-0.037, -0.027)]
+	var inside := 0
+	var vertices := 0
+	var strap_astray := 0
+	var strap_vertices := 0
+	var front := 0.0
+	var pushed_in := 0           # the same arm 8 mm further in: the check must see it
+	var to_model := cam_model.global_transform.affine_inverse()
+	for mesh: MeshInstance3D in arm.find_children("*", "MeshInstance3D", true, false):
+		var is_strap := String(mesh.name).ends_with("Strap")
+		var to_cam := to_model * mesh.global_transform
+		for surface in mesh.mesh.get_surface_count():
+			for point: Vector3 in mesh.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				var q: Vector3 = to_cam * point
+				var hit: bool = inside_camcorder.call(q, 0.0003)
+				if not is_strap and inside_camcorder.call(q + Vector3(-0.008, 0.0, 0.0), 0.0003):
+					pushed_in += 1
+				var off: Vector3 = (q - solids[0][0]).abs() - solids[0][1]
+				var in_body := off.x < 0.0 and off.y < 0.0 and off.z < 0.0
+				if is_strap:
+					strap_vertices += 1
+					var at_bracket := in_body and q.x > 0.020 and brackets.any(
+						func(r: Vector2) -> bool: return q.z > r.x - 0.0015 and q.z < r.y + 0.0015)
+					strap_astray += 1 if hit and not at_bracket else 0
+				else:
+					vertices += 1
+					inside += 1 if hit else 0
+					front = minf(front, q.z)
+	check(vertices > 5000 and inside == 0, "no vertex of his hand or arm is inside the camcorder or in its lens's view (%d of %d)" % [inside, vertices])
+	check(pushed_in > 100, "the check sees a hand pushed 8 mm into the camcorder (%d vertices inside)" % pushed_in)
+	check(front > -0.0705, "no finger reaches past the front of the lens (front-most %.4f m, the hood's lip 0.0705 m)" % -front)
+	check(strap_vertices > 100 and strap_astray == 0,
+		"his strap enters the camcorder only at its two brackets (%d of %d astray)" % [strap_astray, strap_vertices])
+	var own := cam_model.find_child("Camcorder_Handheld_Strap", true, false) as Node3D
+	check(own != null and not own.visible and arm.find_child("Protagonist_Arm_Strap", true, false) != null,
+		"in his hand the camcorder's own strap is hidden; his arm's strap runs over the back of his hand")
+
+
 func _camcorder_tests() -> void:
+	await _camcorder_grip_tests()
 	section("Camcorder: who sees what (CameraLayers)")
 	var eye_bit := CameraLayers.bit(CameraLayers.EYE_ONLY)
 	var lens_bit := CameraLayers.bit(CameraLayers.LENS)
@@ -1241,6 +1366,13 @@ func _camcorder_tests() -> void:
 	await _settle()
 	_action(&"night_mode", false)
 	check(cam.is_night and ir.visible, "N turns night mode and the infrared lamp on")
+	check(ir.spot_range <= 5.0 and ir.shadow_enabled and ir.spot_attenuation >= 2.0,
+		"the infrared lamp throws 5 m, falling off steeply, and casts shadows (owner, 11 Dec 2026: go forward to see what's in the dark)",
+		"range %.1f attenuation %.1f shadows %s" % [ir.spot_range, ir.spot_attenuation, ir.shadow_enabled])
+	var vf_code := (load("res://player/camcorder/viewfinder.gdshader") as Shader).code
+	var floor_at := vf_code.find("uniform float night_floor = ")
+	check(floor_at >= 0 and vf_code.substr(floor_at + 28, 6).to_float() > 0.0 and vf_code.contains("max(luma - night_floor, 0.0) * night_gain"),
+		"night mode cuts the dim before its gain: past the lamp's throw stays black")
 	_action(&"camera_raise", false)
 	await _settle()
 	check(not ir.visible and is_equal_approx(_player.look_scale, 1.0) and is_equal_approx(view.fov, eye_fov)
@@ -1435,6 +1567,76 @@ func _action(action: StringName, pressed: bool) -> void:
 func _settle() -> void:
 	for i in 3:
 		await get_tree().process_frame
+
+
+# --- Standing water (the flooded generator room, owner 6 Dec 2026) --------------------
+
+## props/water/flood_room.gd on its own: laid over the sandbox's lobby floor
+## (a surface 30 cm up, 20 m square round him; no walls needed).
+func _flood_tests() -> void:
+	section("Standing water: wading, splashes, steps nobody takes")
+	await _fresh_level()
+	var env := _level.get_world_3d().environment
+	var night_fog := env.volumetric_fog_density
+	var room := FLOOD_ROOM.instantiate() as FloodRoom
+	room.size = Vector2(20.0, 20.0)
+	room.depth = 0.3
+	room.wade_steps = WADE_STEPS
+	room.ambience = preload("res://assets/audio/sfx/flooded_room_loop.wav")
+	room.phantom_every = Vector2(1000.0, 1000.0)         # none until his own steps are counted
+	room.dry = [Rect2(-9.0, -6.0, 3.0, 3.0)]
+	room.posts = PackedVector2Array([-2.5, -8.0])
+	_level.add_child(room)
+	room.global_position = Vector3(-2.5, 0.3, -3.0)
+	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)      # 9 m of clear lobby ahead (-Z)
+	await frames(4)
+	check(room.in_room and room.wading and is_equal_approx(_player.wade_scale, room.wade_speed),
+		"in the water he is wading (%.0f%% of his pace)" % (room.wade_speed * 100.0))
+	check(night_fog > 0.0 and is_zero_approx(env.volumetric_fog_density) and room.get_node("Ambience").get(&"playing") == true,
+		"the night's fog is taken out while he is in the room (only its own shows), and its drips and lapping play")
+
+	# Wading: slower, and every step splashes and rings the water.
+	var splashes: Array[AudioStream] = []
+	var listen := func(_sprinting: bool) -> void:
+		splashes.append((_player.get(&"_footstep_player") as AudioStreamPlayer3D).stream)
+	_player.footstep.connect(listen)
+	var wading := await _speed_over(1.5, [&"move_forward"])
+	_player.footstep.disconnect(listen)
+	check(absf(wading - _player.walk_speed * room.wade_speed) < 0.2,
+		"wading he walks at %.2f m/s (%.2f m/s out of the water)" % [wading, _player.walk_speed])
+	check(not splashes.is_empty() and splashes.all(func(a: AudioStream) -> bool: return WADE_STEPS.has(a)) and room.live_ripples() > 0,
+		"his steps splash (%d steps, every one a wading sound) and ring the water (%d rings)" % [splashes.size(), room.live_ripples()])
+
+	# The steps nobody takes: in the water round him, never where he is looking.
+	var heard: Array[Vector3] = []
+	var nearest := [INF]
+	room.phantom_every = Vector2(0.4, 0.6)
+	room.set(&"_phantom_wait", 0.0)
+	var phantom := func(at: Vector3) -> void:
+		heard.append(at)
+		var look := -_player.camera.global_basis.z
+		var to := Vector2(at.x - _player.global_position.x, at.z - _player.global_position.z)
+		nearest[0] = minf(nearest[0], rad_to_deg(absf(Vector2(look.x, look.z).angle_to(to))))
+	room.phantom_step.connect(phantom)
+	for turn in 4:                                     # he turns now and then
+		_player.rotation.y = turn * PI / 2.0
+		await seconds(1.5)
+	room.phantom_step.disconnect(phantom)
+	var water := Rect2(-12.5 + 0.6, -13.0 + 0.6, 20.0 - 1.2, 20.0 - 1.2)
+	var in_open_water := func(at: Vector3) -> bool:
+		return water.has_point(Vector2(at.x, at.z)) and not room.is_dry(at.x, at.z) and is_equal_approx(at.y, room.global_position.y)
+	check(heard.size() >= 4 and nearest[0] >= room.phantom_off_view - 0.1 and heard.all(in_open_water),
+		"steps splash in the water round him (%d), never where he is looking (nearest %.0f deg off it), never on the dry or in a post"
+		% [heard.size(), nearest[0]])
+
+	# Out of the water: his own pace and footsteps, the night's fog back.
+	room.global_position += Vector3(100.0, 0.0, 0.0)
+	await frames(4)
+	check(not room.in_room and not room.wading and is_equal_approx(_player.wade_scale, 1.0)
+		and is_equal_approx(env.volumetric_fog_density, night_fog) and room.get_node("Ambience").get(&"playing") == false,
+		"out of it: his own pace and footsteps, the night's fog back, the room's sound stopped")
+	room.queue_free()
+	await frames(2)
 
 
 # --- The objective checklist (owner, 5 Dec 2026) ---------------------------------------

@@ -7,6 +7,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/gate_creak_open.wav" id="5_creak"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/gate_close.wav" id="6_close"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/gate_locked_rattle.wav" id="7_rattle"]
+[ext_resource type="Script" path="res://props/door/loose_chain.gd" id="8_chain"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Gate_Chain_Loose.glb" id="9_chain_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_panel"]
 size = Vector3(0.05, 2.08, 0.98)
@@ -37,6 +39,13 @@ sync_to_physics = false
 shape = SubResource("BoxShape_panel")
 
 [node name="Fittings" parent="Hinge/Panel" instance=ExtResource("4_fittings")]
+
+[node name="LooseChain" type="Node3D" parent="Hinge/Panel"]
+position = Vector3(-0.025, -0.04, -0.25)
+script = ExtResource("8_chain")
+metadata/_doc = "Owner's playtest list, point 10: a loose chain on the gate's middle rail (props kit Gate_Chain_Loose, pivot on the rail's yard-side top edge); it swings when the gate is slammed or moved. Nothing locks the gate with it."
+
+[node name="Model" parent="Hinge/Panel/LooseChain" instance=ExtResource("9_chain_model")]
 
 [node name="Interactable" type="Area3D" parent="Hinge/Panel"]
 script = ExtResource("2_interactable")
