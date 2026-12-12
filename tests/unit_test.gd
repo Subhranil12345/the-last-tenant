@@ -36,7 +36,69 @@ func _ready() -> void:
 	await _camcorder_tests()
 	await _objective_list_tests()
 	_fullscreen_tests()
+	_text_table_tests()
 	finish()
+
+
+## The Japanese conversion's words (milestone M0): one table, both languages,
+## and a face that can draw every character of what it is given.
+func _text_table_tests() -> void:
+	section("Text table (Japanese and English)")
+	var table := TextTable.strings()
+	var problems := TextTable.problems()
+	check(table.size() > 0 and problems.is_empty(), "the table loads and every entry is complete (%d strings)" % table.size(),
+		"; ".join(problems))
+	var bad := {"sign.x": {"kind": "sign", "ja": "空室", "where": "-", "status": "draft"},
+		"doc.y": {"kind": "poster", "ja": "a", "en": "a", "where": "-", "status": "final"},
+		"line.z": {"kind": "line", "ja": "a", "en": "a", "where": "-", "status": "draft"}}
+	var caught := TextTable.problems(bad)
+	check(caught.size() == 4, "a missing English, an unknown kind, an unknown status and a line with no speaker are caught",
+		"; ".join(caught))
+	# The glossary of the approved proposal, by kind.
+	var expected := {"sign": 13, "document": 8, "graffiti": 7, "line": 8}
+	var counted := {}
+	for key in TextTable.keys():
+		var k := TextTable.kind(key)
+		counted[k] = int(counted.get(k, 0)) + 1
+	check(counted == expected, "every string of the glossary is in it", "counted %s, expected %s" % [counted, expected])
+	check(TextTable.ja("sign.vacant") == "空室" and TextTable.en("sign.vacant") == "Vacant",
+		"a key gives its Japanese and its English")
+	var spoken := 0
+	for key in TextTable.keys():
+		if TextTable.kind(key) == "line" and str(TextTable.entry(key).get("speaker")) == "He":
+			spoken += 1
+	check(spoken <= 18, "he has at most 18 lines (%d)" % spoken)
+	# Decision D3: Japanese numbering, so the story's room is 407.
+	var old_number: Array[String] = []
+	for key in TextTable.keys():
+		if (TextTable.ja(key) + TextTable.en(key)).contains("307"):
+			old_number.append(key)
+	check(old_number.is_empty() and TextTable.ja("doc.tip").contains("407号室"),
+		"room numbers are Japanese: the tip names 407, nothing names 307", ", ".join(old_number))
+	# The faces.
+	var sign_face := load(TextTable.SIGN_FONT) as FontFile
+	var hand_face := load(TextTable.HAND_FONT) as FontFile
+	check(sign_face != null and hand_face != null, "both faces load (Noto Sans JP, Yomogi)")
+	if sign_face == null or hand_face == null:
+		return
+	check(TextTable.missing_chars(sign_face, "abcก空") == "ก", "a character a face lacks is found (self-check)")
+	var gaps: Array[String] = []
+	for key in TextTable.keys():
+		var e := TextTable.entry(key)
+		var text := str(e.get("ja", "")) + str(e.get("reading", "")) + str(e.get("en", ""))
+		var face := TextTable.font(key)
+		var missing := TextTable.missing_chars(face, text)
+		if not missing.is_empty():
+			gaps.append("%s (%s): %s" % [key, TextTable.font_path(key).get_file(), missing])
+		# Subtitles show every line's Japanese in the sign face too.
+		if TextTable.kind(key) == "line":
+			missing = TextTable.missing_chars(sign_face, text)
+			if not missing.is_empty():
+				gaps.append("%s (subtitle): %s" % [key, missing])
+	check(gaps.is_empty(), "each face draws every character of every string it is given", "; ".join(gaps))
+	check(TextTable.font_path("doc.door_note") == TextTable.HAND_FONT
+		and TextTable.font_path("sign.vacant") == TextTable.SIGN_FONT,
+		"hand-written papers take the hand face, printed signs the sign face")
 
 
 ## Owner, 11 Dec 2026: "make this full screen mode". On by default, saved,

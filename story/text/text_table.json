@@ -1,0 +1,44 @@
+{
+	"_about": "Every word the game shows or speaks in the world, Japanese with its English layer (the owner's Japanese brief, approved 13 Dec 2026). Read through story/text/text_table.gd. Every Japanese string is a DRAFT until a native speaker proofreads it (status 'draft'). Room numbers follow the Japanese convention (decision D3): the ground floor is 1F, so the story's room is 407. kind: sign (printed, the sign face), document and graffiti (by hand, the hand face), line (spoken; Japanese voice, English subtitle), ui.",
+	"strings": {
+		"sign.building": {"kind": "sign", "ja": "松原ハイツ", "reading": "まつばらハイツ", "en": "Matsubara Heights", "where": "Building sign, mailbox bank, the tip", "status": "draft"},
+		"sign.caretaker_room": {"kind": "sign", "ja": "管理人室", "reading": "かんりにんしつ", "en": "Caretaker's room", "where": "Lobby door and window", "status": "draft"},
+		"sign.emergency_exit": {"kind": "sign", "ja": "非常口", "reading": "ひじょうぐち", "en": "Emergency exit", "where": "Stair doors, green pictogram; changes only at the stairwell anomaly", "status": "draft"},
+		"sign.no_entry": {"kind": "sign", "ja": "立入禁止", "reading": "たちいりきんし", "en": "No entry", "where": "Top-floor grille", "status": "draft"},
+		"sign.vacant": {"kind": "sign", "ja": "空室", "reading": "くうしつ", "en": "Vacant", "where": "Door plates, taped mailboxes", "status": "draft"},
+		"sign.water_leak": {"kind": "sign", "ja": "水漏れ注意", "reading": "みずもれちゅうい", "en": "Caution: water leak", "where": "The riser by flat 303", "status": "draft"},
+		"sign.generator_room": {"kind": "sign", "ja": "発電機室", "reading": "はつでんきしつ", "en": "Generator room", "where": "Basement door", "status": "draft"},
+		"sign.basement": {"kind": "sign", "ja": "地下", "reading": "ちか", "en": "Basement", "where": "Stair landing (with B1)", "status": "draft"},
+		"sign.bicycle_parking": {"kind": "sign", "ja": "自転車置場", "reading": "じてんしゃおきば", "en": "Bicycle parking", "where": "Yard", "status": "draft"},
+		"sign.notice": {"kind": "sign", "ja": "お知らせ", "reading": "おしらせ", "en": "Notice", "where": "Noticeboard header", "status": "draft"},
+		"sign.rubbish_rules": {"kind": "sign", "ja": "ゴミ出しのルール", "reading": "ごみだしのルール", "en": "Rubbish rules", "where": "Noticeboard", "status": "draft"},
+		"sign.tenants_wanted": {"kind": "sign", "ja": "入居者募集", "reading": "にゅうきょしゃぼしゅう", "en": "Tenants wanted", "where": "Letting notice at the gate", "status": "draft"},
+		"sign.lift_inspection": {"kind": "sign", "ja": "エレベーター点検中", "reading": "エレベーターてんけんちゅう", "en": "Lift under inspection", "where": "Lift doors, after the lobby sighting", "status": "draft"},
+
+		"doc.tip": {"kind": "document", "ja": "松原ハイツ407号室。夜になると、ノックが三回。", "en": "Matsubara Heights, room 407. At night, three knocks.", "author": "The anonymous sender [TBD]", "where": "His phone, with the photo of the lit window", "status": "draft"},
+		"doc.caretaker_log_title": {"kind": "document", "ja": "管理人日誌", "reading": "かんりにんにっし", "en": "Caretaker's log", "author": "The caretaker [name TBD]", "where": "Lobby desk", "status": "draft"},
+		"doc.caretaker_log": {"kind": "document", "ja": "台風の夜。407号室の黒田さんが荷物を持って玄関へ。それきり見ていない。", "en": "Typhoon night. Ms Kuroda of 407 went to the entrance with her bags. Haven't seen her since.", "author": "The caretaker [name TBD]", "where": "Caretaker's log, lobby desk", "status": "draft"},
+		"doc.register_title": {"kind": "document", "ja": "入居者名簿", "reading": "にゅうきょしゃめいぼ", "en": "Tenant register", "author": "The caretaker [name TBD]", "where": "Caretaker's room; his own name at the end", "status": "draft"},
+		"doc.maya_name": {"kind": "document", "ja": "黒田 麻耶", "reading": "くろだ まや", "en": "Kuroda Maya", "author": "The caretaker [name TBD]", "where": "The register's 407 row, with her photo (D9)", "status": "draft"},
+		"doc.moving_list": {"kind": "document", "ja": "引越しリスト：段ボール、ガスの停止、鍵の返却", "en": "Moving list: boxes, stop the gas, return the key", "author": "The 405 tenant", "where": "405 desk", "status": "draft"},
+		"doc.door_note": {"kind": "document", "ja": "夜は戸を開けないで", "en": "Don't open the door at night", "author": "The 405 tenant, a shaky hand", "where": "Inside the 405 front door", "status": "draft"},
+		"doc.key_tag": {"kind": "document", "ja": "407 黒田", "en": "407 Kuroda", "author": "The caretaker [name TBD]", "where": "The spare key's tag, 405 desk", "status": "draft"},
+
+		"graffiti.go_home": {"kind": "graffiti", "ja": "帰れ", "reading": "かえれ", "en": "Go home", "author": "The Occupant", "where": "Stairwell cluster, early, dried blood", "status": "draft"},
+		"graffiti.watching": {"kind": "graffiti", "ja": "見ている", "reading": "みている", "en": "Watching", "author": "The Occupant, repeated", "where": "4F corridor cluster", "status": "draft"},
+		"graffiti.im_here": {"kind": "graffiti", "ja": "ここにいる", "reading": "ここにいる", "en": "I'm here", "author": "The Occupant", "where": "Under peeling wallpaper in 407, at a grazing angle", "status": "draft"},
+		"graffiti.dont_open": {"kind": "graffiti", "ja": "開けないで", "reading": "あけないで", "en": "Don't open it", "author": "Maya", "where": "The 407 closet (押入れ)", "status": "draft"},
+		"graffiti.still_here": {"kind": "graffiti", "ja": "まだいる", "reading": "まだいる", "en": "Still here", "author": "The Occupant, now in his handwriting", "where": "Basement cluster", "status": "draft"},
+		"graffiti.run": {"kind": "graffiti", "ja": "逃げて", "reading": "にげて", "en": "Run", "author": "Maya, small and hesitant", "where": "407, then the basement route", "status": "draft"},
+		"graffiti.help": {"kind": "graffiti", "ja": "助けて", "reading": "たすけて", "en": "Help me", "author": "Unknown, old", "where": "Once, under paint in 303", "status": "draft"},
+
+		"line.he.intro": {"kind": "line", "speaker": "He", "ja": "どうも、[チャンネル名]です。今夜は視聴者さんから届いたタレコミを確かめに来ました。", "en": "Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in.", "where": "Street, to his camera (plays whether or not he records)", "status": "draft"},
+		"line.he.who": {"kind": "line", "speaker": "He", "ja": "……誰？", "en": "...Who's there?", "where": "Gate", "status": "draft"},
+		"line.he.anyone_here": {"kind": "line", "speaker": "He", "ja": "すみません……誰かいますか？", "en": "Excuse me... is anyone here?", "where": "Lobby; the Occupant later plays these words back in his voice", "status": "draft"},
+		"line.he.what_was_that": {"kind": "line", "speaker": "He", "ja": "……今の、何だよ。", "en": "...What was that?", "where": "After the lift", "status": "draft"},
+		"line.he.empty": {"kind": "line", "speaker": "He", "ja": "空っぽだ。", "en": "It's empty.", "where": "203 closet", "status": "draft"},
+		"line.he.gone": {"kind": "line", "speaker": "He", "ja": "……行った？", "en": "...Is it gone?", "where": "The hiding place on the 405 chase", "status": "draft"},
+		"line.maya.run": {"kind": "line", "speaker": "Maya", "ja": "逃げて。", "en": "Run.", "where": "407", "status": "draft"},
+		"line.maya.cant_stay": {"kind": "line", "speaker": "Maya", "ja": "ここにいちゃだめ。", "en": "You can't stay here.", "where": "407", "status": "draft"}
+	}
+}
