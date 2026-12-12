@@ -1,19 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/ghost_cloth.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_cream/curtain_cream_albedo.jpg" id="2_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_cream/curtain_cream_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_normal.jpg" id="3_normal"]
 
 [resource]
 resource_name = "maya_alive_kameez"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_albedo")
 shader_parameter/normal_texture = ExtResource("3_normal")
-shader_parameter/uv_scale = 3.7635
+shader_parameter/uv_scale = 3.694
 shader_parameter/cloth = Color(0.74, 0.72, 0.67, 1)
 shader_parameter/grime = Color(0.3, 0.27, 0.22, 1)
 shader_parameter/stain = Color(0.42, 0.34, 0.25, 1)
 shader_parameter/grime_amount = 0.05
 shader_parameter/hem_height = 0.6
-shader_parameter/stain_amount = 0.0
-metadata/_doc = "Maya alive (props/people/maya_recorded.gd, owner 6 Dec 2026): her off-white kameez as it was, clean (the ghost's is grimed and stained)."
+shader_parameter/stain_amount = 0
+metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026), alive: her off-white kameez as it was, clean."

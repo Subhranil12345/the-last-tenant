@@ -1,13 +1,14 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_lashes_albedo.png" id="1_albedo"]
+[ext_resource type="Shader" path="res://assets/shaders/people_hair.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_lashes.png" id="2_albedo"]
 
 [resource]
 resource_name = "maya_lashes"
-transparency = 2
-alpha_scissor_threshold = 0.3
-alpha_antialiasing_mode = 1
-cull_mode = 2
-albedo_color = Color(0.05, 0.05, 0.05, 1)
-albedo_texture = ExtResource("1_albedo")
-roughness = 0.8
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/roughness = 0.6
+shader_parameter/alpha_cut = 0.25
+shader_parameter/anisotropy_amount = 0
+metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026): her eyelashes."

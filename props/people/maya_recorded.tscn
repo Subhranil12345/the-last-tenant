@@ -6,10 +6,12 @@
 [ext_resource type="Material" path="res://assets/materials/kit/maya_alive_eyes.tres" id="4_eyes"]
 [ext_resource type="Material" path="res://assets/materials/kit/maya_alive_kameez.tres" id="5_kameez"]
 [ext_resource type="Material" path="res://assets/materials/kit/maya_alive_salwar.tres" id="6_salwar"]
+[ext_resource type="Material" path="res://assets/materials/kit/maya_alive_body.tres" id="7_body"]
 
 [node name="MayaRecorded" type="Node3D"]
 script = ExtResource("1_script")
 skin = ExtResource("3_skin")
+body = ExtResource("7_body")
 eyes = ExtResource("4_eyes")
 kameez = ExtResource("5_kameez")
 salwar = ExtResource("6_salwar")

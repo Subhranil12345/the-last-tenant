@@ -1,12 +1,12 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back, sss_mode_skin;
-// Maya's ghost (owner, 3 Dec 2026: "pale skin"): MakeHuman's skin texture
+// Maya's ghost (owner, 3 Dec 2026: "pale skin"): her skin texture
 // drained of its colour and cooled, with a faint cold rim that keeps her
 // outline in the dark without her glowing. Her eyes use it too, whitened
 // (milky, dead eyes). [Her look beyond the approved pale skin, black hair and
 // off-white salwar kameez is PROPOSED.]
 // Detail pass (owner, 11 Dec 2026: "high quality and detailed"): the skin's
-// own baked normal and roughness maps (tools/blender/skin_detail.py), pores
+// own normal and roughness maps (MetaHuman's, tools/textures/make_people_maps.py), pores
 // tiled over them, and light scattered under the skin. Every one of them is
 // neutral by default, so a material that sets none (her eyes) looks as before.
 // Also the living skins: Maya alive (maya_alive_skin) and the investigator

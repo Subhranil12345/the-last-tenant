@@ -184,9 +184,9 @@ func _on_shown(clip: CamcorderClip, t: float) -> void:
 			walker.global_position = from.lerp(to, w)
 			walker.rotation.y = atan2(-(to - from).x, -(to - from).z)
 			# His stride held to the tape's time, at the pace he crosses the frame
-			# (the model's walk covers about 1.25 m a cycle of 1.2 s).
+			# (the model's walk covers StandInMan.WALK_SPEED metres a second).
 			var pace := from.distance_to(to) / maxf(clip.last_time() - clip.first_time(), 0.01)
-			walker.hold_walk(t - clip.first_time(), pace / 1.04)
+			walker.hold_walk(t - clip.first_time(), pace / StandInMan.WALK_SPEED)
 
 
 func _on_playback_closed(clip: CamcorderClip) -> void:

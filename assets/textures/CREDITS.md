@@ -41,6 +41,11 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `curtain_floral` | [floral_jacquard](https://polyhaven.com/a/floral_jacquard) |
 | `curtain_blue` | [rough_linen](https://polyhaven.com/a/rough_linen) |
 | `curtain_cream` | [terlenka](https://polyhaven.com/a/terlenka) |
+| `cloth_nylon` | [bi_stretch](https://polyhaven.com/a/bi_stretch) |
+| `cloth_denim` | [denim_fabric_06](https://polyhaven.com/a/denim_fabric_06) |
+| `cloth_canvas` | [book_pattern](https://polyhaven.com/a/book_pattern) |
+| `cloth_leather` | [leather_white](https://polyhaven.com/a/leather_white) |
+| `cloth_linen` | [rough_linen](https://polyhaven.com/a/rough_linen) |
 
 Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
 
@@ -48,26 +53,36 @@ Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plas
 
 ## People (`assets/textures/people/`)
 
-CC0 from MakeHuman's system assets (makehuman_system_assets_cc0.zip, the
-MakeHuman community; fetched by `tools/blender/fetch_mpfb.py`, copied by
-`tools/blender/build_maya.py` and `build_guard.py`). MakeHuman's code (MPFB) is
-GPL and is not part of the game; its assets are CC0.
+**MetaHuman (Epic Games).** The investigator, Maya Sen, the Occupant and the
+tall figure were rebuilt as MetaHumans on 12 Dec 2026 (owner: "build the
+characters from scratch ... as realistic as possible"). They are made in
+MetaHuman Creator (Unreal Engine 5.8) by `tools/unreal/build_characters.py`;
+their skin, eye, teeth, lash, hair and brow maps (`protagonist_*`, `maya_*`)
+are MetaHuman Creator's (its texture synthesis and Epic's cloud), composited
+for the game by `tools/textures/make_people_maps.py`, and their meshes, rigs
+and the locomotion clips come from the same export. Licence: the MetaHuman
+licence: MetaHumans may be used in other engines, Godot included, free for
+projects under USD 1M annual gross revenue (above that, an Unreal Engine seat
+licence); they ship inside the game, not as assets on their own. [To confirm
+against https://www.metahuman.com/en-US/license, which needs an Epic
+sign-in.]
+
+Their clothes use the Poly Haven sets above (`cloth_nylon`, `cloth_denim`,
+`cloth_leather`, `cloth_linen`; CC0).
+
+The guard (retired) is CC0 from MakeHuman's system assets
+(makehuman_system_assets_cc0.zip; fetched by `tools/blender/fetch_mpfb.py`,
+copied by `build_guard.py`). MakeHuman's code (MPFB) is GPL and is not part of
+the game; its assets are CC0.
 
 | Texture | MakeHuman asset |
 |---|---|
-| `maya_skin_albedo.png` | skins/young_caucasian_female (graded pale in `maya_skin`, shader `assets/shaders/ghost_skin.gdshader`) |
-| `maya_hair_albedo.png` | hair/long01 (tinted black in `maya_hair`) |
-| `maya_brows_albedo.png`, `maya_lashes_albedo.png` | eyebrows/eyebrow001, eyelashes/eyelashes01 |
-| `maya_eyes_albedo.png` | eyes/materials/grey_eye (whitened in `maya_eyes`) |
 | `guard_skin_albedo.png` | skins/middleage_caucasian_male (tinted brown in `guard_skin`) |
 | `guard_hair_albedo.png`, `guard_brows_albedo.png`, `guard_lashes_albedo.png` | hair/short02, eyebrows/eyebrow009, eyelashes/eyelashes02 |
 | `guard_eyes_albedo.png` | eyes/materials/brown_eye |
 | `guard_uniform_albedo.png` | clothes/male_casualsuit01, recoloured (shirt khaki, trousers navy) by `build_guard.py` |
 | `guard_uniform_normal.png` | clothes/male_casualsuit01 |
 | `guard_shoes_albedo.png` | clothes/shoes03 |
-
-Maya's salwar kameez (`maya_kameez`, `maya_salwar`) uses the Poly Haven
-`terlenka` set above (as `curtain_cream`).
 
 ## Animals (`assets/textures/animals/`)
 

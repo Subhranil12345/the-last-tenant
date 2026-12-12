@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ghost_skin.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_body_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_body_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_body_rough.png" id="4_rough"]
+
+[resource]
+resource_name = "protagonist_body"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/desaturate = 0
+shader_parameter/whiten = 0.0
+shader_parameter/brightness = 1
+shader_parameter/roughness = 0.588
+shader_parameter/rim_color = Color(0.55, 0.65, 0.8, 1)
+shader_parameter/rim_strength = 0
+shader_parameter/rim_power = 3.0
+shader_parameter/glow = 0.0
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/normal_strength = 1.0
+shader_parameter/roughness_texture = ExtResource("4_rough")
+shader_parameter/use_roughness_texture = true
+shader_parameter/pore_strength = 0.0
+shader_parameter/sss_strength = 0.3
+metadata/_doc = "The investigator (tools/blender/build_protagonist.py, MetaHuman rebuild, 12 Dec 2026): his body's skin (hands, neck): MetaHuman's 4K body detail in his skin tone. Also his first-person hand (Protagonist_Arm.glb)."

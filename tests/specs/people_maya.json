@@ -1,5 +1,5 @@
 {
-	"_comment": "Maya (tools/blender/build_maya.py; owner, 3 Dec 2026: MakeHuman, long loose black hair, a plain off-white salwar kameez, pale skin), the ghost and alive on her tape (same GLB, maya_alive_* materials). MakeHuman CC0 body, eyes, brows, lashes, teeth and tongue; hair cards grown from her scalp (tools/blender/hair_cards.py, 11 Dec 2026); the kameez one surface from shoulder to hem, side slits, piped edges; skin normal and roughness baked (tools/blender/skin_detail.py). Blender axes (X across, she faces -Y, Z up), metres; feet on z = 0, rest (A) pose. Skinned on Maya_Rig (MakeHuman's game-engine rig) with Idle, Pounce, Run, Walk and Talk. A ghost: no collision. Organic, so 1 cm tolerance. Triangle budget 90k (detail pass, 11 Dec 2026): she is seen at arm's length (the scream, her tape), about half of it is hair cards, and Godot's mesh LODs cut it at a distance.",
+	"_comment": "Maya Sen, rebuilt from scratch as a MetaHuman (owner, 12 Dec 2026; tools/unreal/build_characters.py, tools/blender/build_maya.py): the preset Sunita with a little of Etta; long, loose, straight black hair (groom cards); her ghost (pale skin, milky eyes: the game's maya_* materials) and herself alive in her last recording (maya_alive_*, props/people/maya_recorded.gd) are the one model. A plain off-white salwar kameez made on her body (tools/blender/mh_clothes.py): the kameez straight-cut to below the knee, slit at the sides, three-quarter sleeves; the salwar loose, gathered at the ankles; bare feet. Shape keys Speak and Scream on her face and teeth. Animations Idle, Walk, Run (MetaHuman's motion capture, her head hung), Talk (upright, for her tape) and Pounce. Bounds in MetaHuman's rest pose. A ghost: no collision. Organic, so 1 cm tolerance.",
 	"blend": "art_source/blender/people/maya.blend",
 	"glb_dir": "res://assets/models/people/maya",
 	"material_library": "assets/materials/kit",
@@ -10,43 +10,44 @@
 			"objects": [
 				"Maya_Rig",
 				"Maya_Body",
-				"Maya_Eyes",
-				"Maya_Lashes",
 				"Maya_Brows",
+				"Maya_Eyes",
 				"Maya_Hair",
+				"Maya_Head",
 				"Maya_Kameez",
+				"Maya_Lashes",
 				"Maya_Salwar",
-				"Maya_Mouth",
-				"Maya_Teeth",
-				"Maya_Tongue"
+				"Maya_Teeth"
 			],
 			"bounds": [
 				[
-					-0.4872,
-					-0.2923,
-					0.0
+					-0.4728,
+					-0.2479,
+					-0.0004
 				],
 				[
-					0.4872,
-					0.1821,
-					1.606
+					0.4728,
+					0.1946,
+					1.6245
 				]
 			],
 			"collision": "NONE",
 			"materials": [
-				"maya_skin",
-				"maya_eyes",
-				"maya_lashes",
+				"maya_body",
 				"maya_brows",
+				"maya_eyes",
 				"maya_hair",
+				"maya_skin",
 				"maya_kameez",
+				"maya_lashes",
 				"maya_salwar",
-				"maya_mouth",
-				"maya_teeth",
-				"maya_tongue"
+				"maya_teeth"
 			],
-			"max_tris": 90000,
-			"tolerance_m": 0.01
+			"max_tris": 134000,
+			"tolerance_m": 0.01,
+			"max_edge_m": {
+				"Maya_Body": 0.03
+			}
 		}
 	}
 }

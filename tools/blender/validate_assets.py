@@ -59,6 +59,14 @@ def flipped_edges(bm) -> int:
     return count
 
 
+def longest_edge(obj) -> float:
+    """The longest edge (metres). A face stretched across the body (his
+    jacket's cuff, 13 Dec 2026: 27 cm, a fin in his first-person arm) shows
+    up here; the spec's "max_edge_m" names the meshes it limits."""
+    co = [v.co for v in obj.data.vertices]
+    return max(((co[e.vertices[0]] - co[e.vertices[1]]).length for e in obj.data.edges), default=0.0)
+
+
 def geometry_problems(obj, winding_allow: int = 0) -> list[str]:
     problems = []
     mesh = obj.data
@@ -162,6 +170,12 @@ def validate_piece(name: str, spec: dict, cfg: dict, report: dict) -> list[str]:
         if (o.scale - Vector((1, 1, 1))).length > 1e-6 or Vector(o.rotation_euler).length > 1e-6:
             fails.append(f"{o.name}: transforms not applied (scale {tuple(o.scale)}, rot {tuple(o.rotation_euler)})")
         fails += [f"{o.name}: {p}" for p in geometry_problems(o, spec.get("winding_allow", {}).get(o.name, 0))]
+        limit = spec.get("max_edge_m", {}).get(o.name)
+        if limit is not None:
+            longest = longest_edge(o)
+            if longest > limit:
+                fails.append(f"{o.name}: an edge {longest * 1000:.0f} mm long (at most {limit * 1000:.0f} mm): "
+                             "a face is stretched (a fin)")
         if o.hide_get() or o.hide_viewport:
             fails.append(f"{o.name} is hidden")
 

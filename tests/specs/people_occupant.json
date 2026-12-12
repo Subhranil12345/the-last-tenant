@@ -1,5 +1,5 @@
 {
-	"_comment": "The Occupant (tools/blender/build_occupant.py; owner's playtest list, 7 Dec 2026, point 14: 'more detail on ghosts and every character', 10 Dec 2026). Our own figure: a MakeHuman body (CC0, MPFB 2) made gaunt and long-limbed, no eyes, hair or clothes, its face cut away and filled smooth (faceless), subdivided once where it bends. Drawn in the game by assets/shaders/occupant.gdshader (near black, swallowing light, its edge crawling), not by a texture. Blender axes (X across, it faces -Y, Z up), metres; feet on z = 0, MakeHuman's rest pose (arms out and forward). Skinned on Occupant_Rig with Idle, Walk, Run and Pounce. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"_comment": "The Occupant, rebuilt from scratch on a MetaHuman (owner, 12 Dec 2026; tools/blender/build_occupant.py): a starved, too-tall body (the preset Walter at the body constraints' extremes), no clothes, no hair, no face (the mouth's inside cut away, the face smoothed flat). Drawn in the game by assets/shaders/occupant.gdshader (near black, its edge crawling), not by a texture (flat black: owner, 11 Dec 2026). Skinned on Occupant_Rig with Idle, Walk, Run (MetaHuman's motion capture, held stiff) and Pounce. Bounds in MetaHuman's rest pose. A ghost: no collision. Organic, so 1 cm tolerance.",
 	"blend": "art_source/blender/people/occupant.blend",
 	"glb_dir": "res://assets/models/people/occupant",
 	"material_library": "assets/materials/kit",
@@ -13,22 +13,25 @@
 			],
 			"bounds": [
 				[
-					-0.5967,
-					-0.4168,
-					0.0
+					-0.5661,
+					-0.3107,
+					-0.0004
 				],
 				[
-					0.5967,
-					0.0854,
-					1.836
+					0.5661,
+					0.099,
+					1.8495
 				]
 			],
 			"collision": "NONE",
 			"materials": [
 				"occupant_skin"
 			],
-			"max_tris": 24000,
-			"tolerance_m": 0.01
+			"max_tris": 29000,
+			"tolerance_m": 0.01,
+			"max_edge_m": {
+				"Occupant_Body": 0.06
+			}
 		}
 	}
 }

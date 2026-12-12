@@ -6,7 +6,7 @@
 [node name="Occupant" type="Node3D"]
 script = ExtResource("1_occupant")
 darken = false
-eye_offset = Vector3(0, 1.675, -0.37)
+eye_offset = Vector3(0, 1.7, -0.32)
 metadata/_doc = "The Occupant (props/occupant/occupant.gd): its own faceless figure (tools/blender/build_occupant.py), drawn in assets/shaders/occupant.gdshader. Faces -Z; feet at the origin."
 
 [node name="Figure" parent="." instance=ExtResource("2_model")]

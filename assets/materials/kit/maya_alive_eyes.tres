@@ -1,11 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_alive_eyes_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_eyes.jpg" id="1_albedo"]
 
 [resource]
 resource_name = "maya_alive_eyes"
-transparency = 2
-alpha_scissor_threshold = 0.5
 albedo_texture = ExtResource("1_albedo")
-roughness = 0.15
-metadata/_doc = "Maya alive (props/people/maya_recorded.gd, owner 6 Dec 2026): MakeHuman's CC0 brown eye. Each eye is an eyeball with the iris and a cornea shell over it, mapped to a corner of the texture that is nearly transparent (alpha 18/255): alpha scissor drops the cornea so the iris shows (drawn opaque, the cornea hid it and the eyes read white)."
+roughness = 0.12
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.03
+metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026), alive: her brown eyes."

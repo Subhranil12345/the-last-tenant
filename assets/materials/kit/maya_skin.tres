@@ -1,10 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/shaders/ghost_skin.gdshader" id="1_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_skin_albedo.png" id="2_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_skin_normal.png" id="3_normal"]
-[ext_resource type="Texture2D" path="res://assets/textures/people/maya_skin_roughness.png" id="4_rough"]
-[ext_resource type="Texture2D" path="res://assets/textures/people/skin_pores_normal.png" id="5_pores"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_face_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_face_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/maya_face_rough.png" id="4_rough"]
 
 [resource]
 resource_name = "maya_skin"
@@ -14,7 +13,7 @@ shader_parameter/tint = Color(0.66, 0.7, 0.76, 1)
 shader_parameter/desaturate = 0.65
 shader_parameter/whiten = 0.0
 shader_parameter/brightness = 0.72
-shader_parameter/roughness = 0.6
+shader_parameter/roughness = 0.588
 shader_parameter/rim_color = Color(0.55, 0.65, 0.8, 1)
 shader_parameter/rim_strength = 0.15
 shader_parameter/rim_power = 3.0
@@ -23,7 +22,6 @@ shader_parameter/normal_texture = ExtResource("3_normal")
 shader_parameter/normal_strength = 1.0
 shader_parameter/roughness_texture = ExtResource("4_rough")
 shader_parameter/use_roughness_texture = true
-shader_parameter/pore_texture = ExtResource("5_pores")
-shader_parameter/pore_scale = 28.0
-shader_parameter/pore_strength = 0.45
+shader_parameter/pore_strength = 0.0
 shader_parameter/sss_strength = 0.15
+metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026), her ghost: her face's 4K skin drained and cooled (bible 3.1: pale skin), a faint cold rim; no glow."

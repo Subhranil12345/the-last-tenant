@@ -1,7 +1,7 @@
 class_name StandInMan
 extends Node3D
-## The protagonist's body: tools/blender/build_protagonist.py's MakeHuman man
-## (CC0; a dark navy rain jacket, jeans), replacing the capsule stand-in
+## The protagonist's body: tools/blender/build_protagonist.py's MetaHuman man
+## (a dark navy rain jacket, jeans, trainers, a shoulder bag), replacing the capsule stand-in
 ## (owner, 10 Dec 2026: the man in the false clips "looks shit"). Used for his
 ## own body (seen only by 307's TV feed: CameraLayers.BODY), for his double in
 ## the corridor and in the false clips, and for him sitting on 307's cot.
@@ -20,6 +20,10 @@ const CAMCORDER := preload("res://assets/models/camcorder/Camcorder_Handheld.glb
 const ARM := preload("res://assets/models/people/protagonist/Protagonist_Arm.glb")
 ## The model's sitting poses put his seat this high.
 const MODEL_SEAT := 0.45
+## How fast his Walk clip walks at speed 1 (MetaHuman's motion capture, in
+## place: the planted foot slides back at this pace; measured by
+## tools/blender/mh_measure.py, 12 Dec 2026).
+const WALK_SPEED := 1.90
 const BLEND := 0.25
 
 @export var pose: Pose = Pose.STANDING:
@@ -106,7 +110,8 @@ func raise_head(seconds: float) -> void:
 
 
 ## Walking, held at `t` seconds into the cycle (a tape that is paused holds
-## him mid-stride). `speed` scales the cycle (1: 1.2 s a stride pair).
+## him mid-stride). `speed` scales the cycle (1: the clip's own pace,
+## WALK_SPEED metres a second).
 func hold_walk(t: float, speed: float = 1.0) -> void:
 	if _anim == null:
 		return

@@ -80,6 +80,13 @@ TEXTURES = {
     "curtain_floral": ("floral_jacquard", (0.95, 0.92, 0.88), False),
     "curtain_blue": ("rough_linen", (0.85, 0.88, 0.9), False),
     "curtain_cream": ("terlenka", (0.9, 0.86, 0.78), False),
+    # The people's clothes (owner, 12 Dec 2026, the MetaHuman rebuild: "as
+    # realistic as possible"): fabrics on the garments' metre UVs, tinted by
+    # the people's materials (tools/godot/write_people_materials.py).
+    "cloth_nylon": ("bi_stretch", (1.0, 1.0, 1.0), False),          # his rain jacket
+    "cloth_denim": ("denim_fabric_06", (1.0, 1.0, 1.0), False),     # his jeans
+    "cloth_leather": ("leather_white", (1.0, 1.0, 1.0), False),     # his trainers
+    "cloth_linen": ("rough_linen", (1.0, 1.0, 1.0), False),         # Maya's kameez and salwar, his bag
 }
 
 # Painted vehicle panels: a flat paint colour over the worn-steel set's ORM

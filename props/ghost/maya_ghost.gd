@@ -4,7 +4,7 @@ extends Node3D
 ## the stairs at the junction between the first and second floor"). Hidden
 ## until a beat calls her.
 ##
-## The figure is tools/blender/build_maya.py's (MakeHuman; her look approved by
+## The figure is tools/blender/build_maya.py's (MetaHuman since 12 Dec 2026; her look approved by
 ## the owner the same day: long loose black hair, a plain off-white salwar
 ## kameez, pale skin). Its AnimationPlayer has "Idle" and "Pounce" (into a
 ## lunge at you in 0.27 s, screaming, then holding it, shaking), and "Run" and

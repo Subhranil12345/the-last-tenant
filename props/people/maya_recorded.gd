@@ -4,13 +4,15 @@ extends MayaGhost
 ## we should have a similar looking human record that she must have done it
 ## before she died"). The same figure as her ghost (tools/blender/build_maya.py),
 ## so the player can match her to the woman on the stairs, but alive: her own
-## skin and brown eyes (MakeHuman's CC0 textures, without the ghost's sunken
-## sockets and grey lips), a clean kameez and salwar, none of the ghost's
+## skin and brown eyes (her MetaHuman textures as they are, without the
+## ghost's pallor and grey lips), a clean kameez and salwar, none of the ghost's
 ## pallor or rim light. Its "Talk" animation is her speaking to her camera;
 ## the beat staging the clip (generator_and_double.gd) holds her to the tape's
 ## time, moves her mouth with her lines and turns her to the door.
 
 @export var skin: Material
+## Her body's skin (hands, feet): MetaHuman's body is its own mesh and texture.
+@export var body: Material
 @export var eyes: Material
 @export var kameez: Material
 @export var salwar: Material
@@ -20,7 +22,7 @@ var _mouths: Array[Array] = []      # [mesh, blend shape index]
 
 func _ready() -> void:
 	super._ready()
-	var alive := {&"maya_skin": skin, &"maya_eyes": eyes, &"maya_kameez": kameez, &"maya_salwar": salwar}
+	var alive := {&"maya_skin": skin, &"maya_body": body, &"maya_eyes": eyes, &"maya_kameez": kameez, &"maya_salwar": salwar}
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
 			var own := mesh.get_active_material(i)

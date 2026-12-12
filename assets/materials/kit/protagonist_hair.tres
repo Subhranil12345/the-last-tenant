@@ -1,13 +1,14 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_hair_albedo.png" id="1_albedo"]
+[ext_resource type="Shader" path="res://assets/shaders/people_hair.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_hair.png" id="2_albedo"]
 
 [resource]
 resource_name = "protagonist_hair"
-transparency = 2
-alpha_scissor_threshold = 0.4
-alpha_antialiasing_mode = 1
-cull_mode = 2
-albedo_color = Color(0.05, 0.045, 0.045, 1)
-albedo_texture = ExtResource("1_albedo")
-roughness = 0.6
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/roughness = 0.42
+shader_parameter/alpha_cut = 0.33
+shader_parameter/anisotropy_amount = 0.65
+metadata/_doc = "The investigator (tools/blender/build_protagonist.py, MetaHuman rebuild, 12 Dec 2026): his hair, short and messy (MetaHuman groom Hair_S_Messy, cards LOD1)."

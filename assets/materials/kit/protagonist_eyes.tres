@@ -1,9 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_eyes_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/people/protagonist_eyes.jpg" id="1_albedo"]
 
 [resource]
 resource_name = "protagonist_eyes"
-albedo_color = Color(0.82, 0.82, 0.82, 1)
 albedo_texture = ExtResource("1_albedo")
-roughness = 0.15
+roughness = 0.12
+clearcoat_enabled = true
+clearcoat = 1.0
+clearcoat_roughness = 0.03
+metadata/_doc = "The investigator (tools/blender/build_protagonist.py, MetaHuman rebuild, 12 Dec 2026): his eyes, dark brown."

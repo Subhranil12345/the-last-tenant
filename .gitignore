@@ -49,6 +49,10 @@ art_source/blender/**/previews_iter/
 docs/snapshots/
 # - Third-party downloads waiting for a licence check before they are used
 art_source/incoming/
+# - MetaHuman exports from Unreal: python tools/unreal/ue.py tools/unreal/build_characters.py
+#   (needs UE 5.8 + MetaHuman Creator Core Data + an Epic sign-in; the game's
+#   GLBs and textures built from them are in assets/models/people/)
+art_source/metahuman/
 
 # - CC0 sound recordings: python tools/audio/fetch_cc0_sounds.py
 art_source/audio_raw/commons/

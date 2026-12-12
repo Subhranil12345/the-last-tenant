@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "protagonist_zip"
+albedo_color = Color(0.02, 0.02, 0.022, 1)
+roughness = 0.35
+metallic = 0.4
+metadata/_doc = "The investigator (tools/blender/build_protagonist.py, MetaHuman rebuild, 12 Dec 2026): the jacket's zip."
