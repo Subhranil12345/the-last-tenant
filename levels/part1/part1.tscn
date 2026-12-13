@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-
 [ext_resource type="Script" path="res://levels/part1/part1.gd" id="1_director"]
 
 [ext_resource type="PackedScene" path="res://levels/street/street_greybox.tscn" id="2_street"]
@@ -19,17 +18,11 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/night_bed_loop.wav" id="11_bed"]
 
-
-
-[ext_resource type="Script" path="res://props/lights/powered_light.gd" id="14_powered"]
-
 [ext_resource type="Resource" path="res://levels/street/colony_map.tres" id="90_map"]
 
 [ext_resource type="Script" path="res://levels/part1/night_weather.gd" id="15_weather"]
 
 [ext_resource type="PackedScene" path="res://props/ghost/maya_ghost.tscn" id="17_ghost"]
-
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/ghost_scream.wav" id="22_scream"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_bare_1.wav" id="27_step1"]
 
@@ -73,33 +66,11 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_heavy_loop.wav" id="50_rain_heavy"]
 
-[ext_resource type="Script" path="res://levels/part1/stairs_sighting.gd" id="51_sighting"]
-
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_close.wav" id="52_door_close"]
-
 [ext_resource type="PackedScene" path="res://props/occupant/occupant.tscn" id="i1_occupant"]
 [ext_resource type="PackedScene" path="res://props/occupant/tall_figure.tscn" id="i1_tall_figure"]
-[ext_resource type="PackedScene" path="res://props/people/maya_recorded.tscn" id="i1_maya_recorded"]
-
 [ext_resource type="Script" path="res://props/people/stand_in_man.gd" id="i2_standin"]
 
 [ext_resource type="Script" path="res://levels/part1/investigation/arrival.gd" id="i3_arrival"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/lobby_and_stairs.gd" id="i4_lobby"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/flat_307.gd" id="i5_flat307"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/other_flats.gd" id="i6_flats"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/maya_on_stairs.gd" id="i7_maya"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/last_resident.gd" id="i8_resident"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/basement.gd" id="i9_basement"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/generator_and_double.gd" id="i10_generator"]
-
-[ext_resource type="Script" path="res://levels/part1/investigation/ending.gd" id="i11_ending"]
 
 [ext_resource type="Resource" path="res://story/messages/submission.tres" id="i12_submission"]
 
@@ -109,24 +80,27 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/tv_through_wall.wav" id="i15_tv"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/humming_old_woman.wav" id="i16_hum"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/way_in.gd" id="m1_way_in"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/tube_buzz_loop.wav" id="i17_buzz"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/flats_chain.gd" id="m2_flats"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_creak_open.wav" id="i18_door_open"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/room_407.gd" id="m3_room"]
 
-[sub_resource type="Resource" id="Line_s2_lure"]
-script = ExtResource("8_line")
-text = "[Footsteps. A door shuts at the end of the corridor]"
-duration = 2.6
-metadata/source = "Caption (owner, 5 Dec 2026: something draws him down the ground floor's corridor)"
+[ext_resource type="Script" path="res://levels/part1/matsubara/descent.gd" id="m4_descent"]
 
-[sub_resource type="Resource" id="Line_s6_escape_0"]
-script = ExtResource("8_line")
-text = "Is it... gone?"
-duration = 1.8
-delay_before = 0.2
-metadata/draft = "Not in the script (owner, 3 Dec 2026 sequence): for the dialogue review"
+[ext_resource type="Script" path="res://levels/part1/matsubara/way_out.gd" id="m5_way_out"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_burst_open.wav" id="m6_crash"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_motor.wav" id="m7_lift"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/camcorder_chirp.wav" id="m8_chime"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/almirah_shut.wav" id="m9_slam"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_close.wav" id="m10_slide"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="m11_heavy"]
 
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
 albedo_color = Color(0.09, 0.07, 0.055, 1)
@@ -208,142 +182,73 @@ emission = Color(0.01, 0.014, 0.024, 1)
 density = 0.012
 albedo = Color(0.3, 0.31, 0.33, 1)
 
-[sub_resource type="Resource" id="L_cut_stairs_0"]
-script = ExtResource("8_line")
-text = "[The lights click off]"
-duration = 1.6
-metadata/source = "BIBLE, Scene 2"
-
-[sub_resource type="Resource" id="L_cut_stairs_1"]
-script = ExtResource("8_line")
-text = "Third floor. Great."
-metadata/source = "BIBLE, Scene 2 (the same line as the lift's: the knocks came from high up the stairwell, the flat in the photo is on the 3rd floor, and now he climbs in the dark)"
-
-[sub_resource type="Resource" id="L_intro"]
-script = ExtResource("8_line")
-text = "All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor."
-metadata/source = "BIBLE, Scene 0"
-
-[sub_resource type="Resource" id="L_thumbnail"]
-script = ExtResource("8_line")
-text = "Let's see if there's anything here besides a good thumbnail."
-delay_before = 0.6
-metadata/source = "BIBLE, Scene 0"
-
-[sub_resource type="Resource" id="L_hello"]
-script = ExtResource("8_line")
-text = "Hello?"
-metadata/source = "APPROVED, voiced: the Occupant plays it back (Scene 6)"
-
-[sub_resource type="Resource" id="L_loose_door"]
-script = ExtResource("8_line")
-text = "Probably a loose door."
-delay_before = 0.3
-metadata/source = "v2 (Draft 1.0), Scene 1"
-
-[sub_resource type="Resource" id="L_photo"]
-script = ExtResource("8_line")
-text = "This is the flat from the photo."
-delay_before = 0.8
-metadata/source = "BIBLE, Scene 3"
-
-[sub_resource type="Resource" id="L_not_normal"]
-script = ExtResource("8_line")
-text = "That was not normal."
-metadata/source = "v2 (Draft 1.0), Scene 3"
-
-[sub_resource type="Resource" id="L_didnt_see"]
-script = ExtResource("8_line")
-text = "I didn't see anyone standing there."
-metadata/source = "BIBLE, Scene 4"
-
-[sub_resource type="Resource" id="L_same_knocks"]
-script = ExtResource("8_line")
-text = "That's the same three knocks."
-metadata/source = "BIBLE, Scene 5 (303)"
-
-[sub_resource type="Resource" id="L_filming"]
-script = ExtResource("8_line")
-text = "Someone else was filming this place."
-delay_before = 0.3
-metadata/source = "BIBLE, Scene 5 (305)"
-
-[sub_resource type="Resource" id="L_pipe"]
-script = ExtResource("8_line")
-text = "This pipe's dry. Then where's all the water coming from?"
-delay_before = 0.3
-metadata/source = "BIBLE, Scene 5 (203)"
-
-[sub_resource type="Resource" id="L_full"]
-script = ExtResource("8_line")
-text = "Looks like this place used to be pretty full."
-delay_before = 0.3
-metadata/source = "BIBLE, Scene 5 (103)"
-
-[sub_resource type="Resource" id="L_maya_sen"]
-script = ExtResource("8_line")
-text = "Maya Sen."
-delay_before = 0.3
-metadata/source = "v2 (Draft 1.0), Scene 7"
-
-[sub_resource type="Resource" id="L_m1"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "There's something in the empty rooms."
-delay_before = 2.0
-metadata/source = "BIBLE, Scene 10"
-
-[sub_resource type="Resource" id="L_m2"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "I thought it was someone moving around. But there was nobody there."
-delay_before = 0.6
-metadata/source = "BIBLE"
-
-[sub_resource type="Resource" id="L_m3"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "The camera keeps showing me things I can't see."
-delay_before = 0.6
-metadata/source = "BIBLE"
-
-[sub_resource type="Resource" id="L_m4"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "I saw it in the camera before I saw it in front of me."
-delay_before = 0.6
-metadata/source = "v2 (Draft 1.0)"
-
-[sub_resource type="Resource" id="L_m5"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "The more I record... the closer it gets."
-delay_before = 1.6
-metadata/source = "BIBLE"
-
-[sub_resource type="Resource" id="L_m6"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "I'm leaving tonight."
-delay_before = 1.0
-metadata/source = "PROPOSED, approved (01 B2)"
-
-[sub_resource type="Resource" id="L_m7"]
-script = ExtResource("8_line")
-speaker = "Maya (recording)"
-text = "Don't let it—"
-duration = 1.2
-delay_before = 2.2
-metadata/source = "v2 (Draft 1.0)"
-
-[sub_resource type="Resource" id="L_help"]
-script = ExtResource("8_line")
-text = "Help me."
-delay_before = 0.4
-metadata/source = "v2 (Draft 1.0), Scene 12: his last line"
-
 [sub_resource type="QuadMesh" id="Window307"]
 size = Vector2(1.2, 1.2)
+
+[sub_resource type="Resource" id="L_jp_intro"]
+script = ExtResource("8_line")
+text = "Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in."
+duration = 4.2
+delay_before = 0.3
+metadata/text_key = "line.he.intro"
+metadata/japanese = "どうも、[チャンネル名]です。今夜は視聴者さんから届いたタレコミを確かめに来ました。"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_who"]
+script = ExtResource("8_line")
+text = "...Who's there?"
+duration = 1.4
+delay_before = 0.4
+metadata/text_key = "line.he.who"
+metadata/japanese = "……誰？"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_what"]
+script = ExtResource("8_line")
+text = "...What was that?"
+duration = 1.6
+delay_before = 0.6
+metadata/text_key = "line.he.what_was_that"
+metadata/japanese = "……今の、何だよ。"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_empty"]
+script = ExtResource("8_line")
+text = "It's empty."
+duration = 1.2
+delay_before = 0.3
+metadata/text_key = "line.he.empty"
+metadata/japanese = "空っぽだ。"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_gone"]
+script = ExtResource("8_line")
+text = "...Is it gone?"
+duration = 1.4
+delay_before = 0.4
+metadata/text_key = "line.he.gone"
+metadata/japanese = "……行った？"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_maya_run"]
+script = ExtResource("8_line")
+speaker = "Maya"
+text = "Run."
+duration = 1
+delay_before = 0.2
+metadata/text_key = "line.maya.run"
+metadata/japanese = "逃げて。"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
+[sub_resource type="Resource" id="L_jp_maya_stay"]
+script = ExtResource("8_line")
+speaker = "Maya"
+text = "You can't stay here."
+duration = 1.6
+delay_before = 0.5
+metadata/text_key = "line.maya.cant_stay"
+metadata/japanese = "ここにいちゃだめ。"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
 
 [node name="Part1" type="Node3D"]
 script = ExtResource("1_director")
@@ -513,25 +418,6 @@ metadata/_doc = "The flooded generator room's dim ambient (as BuildingShade): x 
 
 [node name="MayaGhost" parent="." instance=ExtResource("17_ghost")]
 
-[node name="Scene2" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "compound_gate", "lure_from", "path", "landing_light")]
-script = ExtResource("51_sighting")
-ghost = NodePath("../TallFigure")
-compound_gate = NodePath("../Building/Doors/Gate_Compound")
-walk_speed = 0.42
-walk_animation_speed = 0.18
-turn_seconds = 2.4
-arm_flag = &"back_inside"
-cancel_flag = &""
-player = NodePath("../Player")
-lure_from = NodePath("../Building/Doors/Door_G-8")
-path = [NodePath("../Building/Story/Sighting/Path0"), NodePath("../Building/Story/Sighting/Path1"), NodePath("../Building/Story/Sighting/Path2")]
-landing_light = NodePath("../Building/Lights/Landing0")
-lure_steps = Array[AudioStream]([ExtResource("29_step3"), ExtResource("27_step1")])
-lure_door_sound = ExtResource("52_door_close")
-lure_caption = Array[ExtResource("8_line")]([SubResource("Line_s2_lure")])
-steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-metadata/_doc = "Owner, 5 Dec 2026: on the way in, bare footsteps and a door shutting at the far end of the ground floor's corridor answer his 'Hello?'; from that end, looking back, he sees a dark figure cross the landing and go up the stairs: the Occupant imitating the last tenant (The Investigation, D3; levels/part1/stairs_sighting.gd)."
-
 [node name="Chase" type="Node" parent="." node_paths=PackedStringArray("ghost", "player", "ways", "start_marker", "exit_marker", "almirahs", "drums")]
 script = ExtResource("31_chase")
 ghost = NodePath("../Occupant")
@@ -545,7 +431,7 @@ footstep_sounds = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_s
 metadata/_doc = "The Investigation, Scene 9: the Occupant hunts him in the basement hall; he hides in an almirah or the garbage drum; it searches two (levels/part1/chase.gd, driven by levels/part1/investigation/basement.gd)."
 
 [node name="Flat307LensGlow" type="Node3D" parent="."]
-metadata/_doc = "The Investigation (01 B5): 307's window, lit only for the camcorder (render layer 18, lens): dark to his eyes, lit through the lens and on the tape."
+metadata/_doc = "S0: 307's street window, lit for his eyes from the street, a figure's shape behind its curtain (WayIn); dark once he comes in at the gate."
 
 [node name="West" type="MeshInstance3D" parent="Flat307LensGlow"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 10.5, 8.18)
@@ -564,9 +450,6 @@ material_override = SubResource("CurtainGlow")
 [node name="Occupant" parent="." instance=ExtResource("i1_occupant")]
 metadata/_doc = "The Occupant (props/occupant/occupant.gd): the 5 Dec silhouette on the stairs and the Scene 9 hunt."
 
-[node name="MayaRecorded" parent="." instance=ExtResource("i1_maya_recorded")]
-metadata/_doc = "Maya alive, in her own last recording (Scene 10; owner, 6 Dec 2026: not her ghost): props/people/maya_recorded.tscn, staged by Generator (generator_and_double.gd), seen on the tape only."
-
 [node name="TallFigure" parent="." instance=ExtResource("i1_tall_figure")]
 metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird looking separate ghost ... that would make things more mysterious'; 6 Dec: a CC0 tall slender figure): props/occupant/tall_figure.tscn, 2.34 m, faceless, near black. Back inside after the gate, it walks slowly up the stairs ahead of him (Scene2, levels/part1/stairs_sighting.gd)."
 
@@ -579,24 +462,7 @@ holds_camcorder = true
 follow = NodePath("..")
 metadata/_doc = "His body (tools/blender/build_protagonist.py), seen only by 307's TV feed (CameraLayers.BODY; set by part1.gd): walks when he walks, the camcorder in his right hand."
 
-[node name="Double" type="Node3D" parent="."]
-visible = false
-script = ExtResource("i2_standin")
-metadata/_doc = "His double (his own model): at the foot of the stairs (Scene 6), at the hall's end and behind him (Scene 11)."
-
-[node name="Walker" type="Node3D" parent="."]
-visible = false
-script = ExtResource("i2_standin")
-metadata/_doc = "His double walking in through the gate, in false clip A (Scene 11): its stride held to the tape's time."
-
-[node name="Seated" type="Node3D" parent="."]
-visible = false
-script = ExtResource("i2_standin")
-pose = 1
-head_down = true
-metadata/_doc = "Him sitting on 307's cot: false clip B (Scene 11), the TV and the last shot (Scene 12)."
-
-[node name="Arrival" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "phone", "gate")]
+[node name="Arrival" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "phone", "gate", "lit_window")]
 script = ExtResource("i3_arrival")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
@@ -604,111 +470,81 @@ phone = NodePath("../Phone")
 submission = ExtResource("i12_submission")
 knocks = ExtResource("i13_knocks")
 gate = NodePath("../Building/Doors/Gate_Compound")
-lines_in_view = Array[ExtResource("8_line")]([SubResource("L_intro")])
-lines_after_tip = Array[ExtResource("8_line")]([SubResource("L_thumbnail")])
+lines_in_view = Array[ExtResource("8_line")]([SubResource("L_jp_intro")])
+lit_window = NodePath("../Building/Investigation/Marks/WindowFigure")
 
-[node name="LobbyAndStairs" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "sighting", "apparition")]
-script = ExtResource("i4_lobby")
+[node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "caretaker_log", "lift_dial", "lobby_lamps")]
+script = ExtResource("m1_way_in")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
-sighting = NodePath("../Scene2")
-apparition = NodePath("../Apparition")
-knocks = ExtResource("i13_knocks")
-tv_murmur = ExtResource("i15_tv")
-lines_after_knocks = Array[ExtResource("8_line")]([SubResource("L_loose_door")])
-lines_after_stairs_power_cut = Array[ExtResource("8_line")]([SubResource("L_cut_stairs_0"), SubResource("L_cut_stairs_1")])
+window_glow = NodePath("../Flat307LensGlow")
+figure = NodePath("../Occupant")
+caretaker_log = NodePath("../Building/Investigation/CaretakerLog")
+lift_dial = NodePath("../Building/Lift/Dials/Dial_Ground")
+lobby_lamps = [NodePath("../Building/Lights/LobbyLight"), NodePath("../Building/Lights/Landing0")]
+crash = ExtResource("m6_crash")
+run_steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
+lift_motor = ExtResource("m7_lift")
+chime = ExtResource("m8_chime")
+lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
+lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
+metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="Flat307" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "apparition", "body")]
-script = ExtResource("i5_flat307")
+[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203")]
+script = ExtResource("m2_flats")
+player = NodePath("../Player")
+marks = NodePath("../Building/Investigation/Marks")
+figure = NodePath("../Occupant")
+maya = NodePath("../MayaGhost")
+cassette = NodePath("../Building/Flats/Flat303/CassettePlayer")
+door_203 = NodePath("../Building/Doors/Door_203")
+knocks = ExtResource("i13_knocks")
+knock = ExtResource("i14_knock")
+slam = ExtResource("m9_slam")
+slide = ExtResource("m10_slide")
+tv_murmur = ExtResource("i15_tv")
+steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
+lines_empty = Array[ExtResource("8_line")]([SubResource("L_jp_empty")])
+lines_gone = Array[ExtResource("8_line")]([SubResource("L_jp_gone")])
+metadata/_doc = "S3-S7: the flats on the chain to 407 (levels/part1/matsubara/flats_chain.gd)."
+
+[node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition")]
+script = ExtResource("m3_room")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 tv = NodePath("../Building/Props/TV")
 maya = NodePath("../MayaGhost")
-apparition = NodePath("../Apparition")
-body = NodePath("../Player/Body")
-knocks = ExtResource("i13_knocks")
-lines_on_entering = Array[ExtResource("8_line")]([SubResource("L_photo")])
-lines_after_tv = Array[ExtResource("8_line")]([SubResource("L_not_normal")])
-lines_after_review = Array[ExtResource("8_line")]([SubResource("L_didnt_see")])
-
-[node name="OtherFlats" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "cassette", "apparition", "notebook_305", "job_sheet_203", "photo_103")]
-script = ExtResource("i6_flats")
-player = NodePath("../Player")
-marks = NodePath("../Building/Investigation/Marks")
-cassette = NodePath("../Building/Flats/Flat303/CassettePlayer")
+occupant = NodePath("../Occupant")
 apparition = NodePath("../Apparition")
 knocks = ExtResource("i13_knocks")
-tube_buzz = ExtResource("i17_buzz")
-steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-humming = ExtResource("i16_hum")
-lines_after_tape = Array[ExtResource("8_line")]([SubResource("L_same_knocks")])
-notebook_305 = NodePath("../Building/Flats/Flat305/Notebook")
-lines_305 = Array[ExtResource("8_line")]([SubResource("L_filming")])
-job_sheet_203 = NodePath("../Building/Flats/Flat203/JobSheet")
-lines_203 = Array[ExtResource("8_line")]([SubResource("L_pipe")])
-photo_103 = NodePath("../Building/Flats/Flat103/Photo")
-lines_103 = Array[ExtResource("8_line")]([SubResource("L_full")])
+lunge_sound = ExtResource("m11_heavy")
+lines_maya = Array[ExtResource("8_line")]([SubResource("L_jp_maya_run"), SubResource("L_jp_maya_stay")])
+metadata/_doc = "S8: 407 (the building's 307): the TV, the figure at the window, Maya's warning, the miss, the power cut (levels/part1/matsubara/room_407.gd)."
 
-[node name="MayaOnStairs" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "maya", "double")]
-script = ExtResource("i7_maya")
-player = NodePath("../Player")
-marks = NodePath("../Building/Investigation/Marks")
-maya = NodePath("../MayaGhost")
-double = NodePath("../Double")
-steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-door_open = ExtResource("i18_door_open")
-his_hello = SubResource("L_hello")
-
-[node name="LastResident" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "residents_register", "basement_door")]
-script = ExtResource("i8_resident")
-player = NodePath("../Player")
-marks = NodePath("../Building/Investigation/Marks")
-residents_register = NodePath("../Building/Investigation/DeskRecords/ResidentsRegister")
-basement_door = NodePath("../Building/Doors/Door_Basement")
-lines_on_register = Array[ExtResource("8_line")]([SubResource("L_maya_sen")])
-
-[node name="Basement" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "apparition", "chase", "maya_box", "almirahs", "drums", "lights", "emergency")]
-script = ExtResource("i9_basement")
+[node name="Descent" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "chase", "almirahs", "drums", "lights", "emergency")]
+script = ExtResource("m4_descent")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 occupant = NodePath("../Occupant")
 maya = NodePath("../MayaGhost")
-apparition = NodePath("../Apparition")
 chase = NodePath("../Chase")
-maya_box = NodePath("../Building/Investigation/MayaBox")
 almirahs = NodePath("../Building/Almirahs")
 drums = NodePath("../Building/Drums")
 lights = NodePath("../Building/Lights")
 emergency = NodePath("../Building/Emergency")
-lines_survived = Array[ExtResource("8_line")]([SubResource("Line_s6_escape_0")])
+metadata/_doc = "S9-S10: the stairs that run on, the basement hunt, the generator (levels/part1/matsubara/descent.gd)."
 
-[node name="Generator" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "generator", "maya_camcorder", "maya_recorded", "double", "walker", "seated")]
-script = ExtResource("i10_generator")
+[node name="WayOut" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "tall_figure", "end_card", "doors")]
+script = ExtResource("m5_way_out")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
-generator = NodePath("../Building/Investigation/Generator")
-maya_camcorder = NodePath("../Building/Investigation/MayaCamcorder")
-maya_recorded = NodePath("../MayaRecorded")
-double = NodePath("../Double")
-walker = NodePath("../Walker")
-seated = NodePath("../Seated")
-steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-knock = ExtResource("i14_knock")
-lines_maya = Array[ExtResource("8_line")]([SubResource("L_m1"), SubResource("L_m2"), SubResource("L_m3"), SubResource("L_m4"), SubResource("L_m5"), SubResource("L_m6"), SubResource("L_m7")])
-
-[node name="Ending" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "tv", "door_307", "maya", "seated", "end_card")]
-script = ExtResource("i11_ending")
-player = NodePath("../Player")
-marks = NodePath("../Building/Investigation/Marks")
-register = NodePath("../Building/Investigation/VisitorsRegister")
-tv = NodePath("../Building/Props/TV")
-door_307 = NodePath("../Building/Doors/Door_307")
-maya = NodePath("../MayaGhost")
-seated = NodePath("../Seated")
+register = NodePath("../Building/Investigation/TenantRegister")
+tall_figure = NodePath("../TallFigure")
 end_card = NodePath("../EndCard")
 knocks = ExtResource("i13_knocks")
 knock = ExtResource("i14_knock")
-lines_help = Array[ExtResource("8_line")]([SubResource("L_help")])
+doors = NodePath("../Building/Doors")
+metadata/_doc = "S11: out through the entrance, the 3rd floor's corridor again, 407, the register, three knocks and a fourth (levels/part1/matsubara/way_out.gd)."
 
 [node name="EndCard" type="CanvasLayer" parent="."]
 layer = 20
@@ -731,6 +567,6 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 40
 text = "THE LAST TENANT
 
-PART I — THE INVESTIGATION"
+PART I — MATSUBARA HEIGHTS"
 horizontal_alignment = 1
 vertical_alignment = 1

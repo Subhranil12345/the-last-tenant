@@ -112,7 +112,7 @@ func _on_objective_changed(text: String) -> void:
 
 func _on_inspect_started(item: ItemData) -> void:
 	_inspect_name.text = item.display_name
-	_inspect_description.text = item.description
+	_inspect_description.text = item.full_description()
 	_inspect_hint.text = "Move mouse to rotate    %s  Put away" % InputHints.format("{interact}")
 	_fade(_inspect_info, true)
 	_inspecting = true

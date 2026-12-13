@@ -15,6 +15,11 @@ const MOTOR_SOUND := preload("res://assets/audio/sfx/lift_motor.wav")
 @export var lines_after_power_cut: Array[DialogueLine] = []
 ## Supports {action} placeholders.
 @export_multiline var tutorial_after_power_cut: String = ""
+## Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lift
+## is out of service (S2: エレベーター点検中). The button only clicks; the
+## power stays on until 407.
+@export var out_of_service: bool = false
+@export var out_of_service_prompt: String = "Out of service"
 
 var presses: int = 0
 var _motion: Tween
@@ -25,6 +30,8 @@ var _motor: AudioStreamPlayer3D
 
 func _ready() -> void:
 	_interactable.interacted.connect(_on_interacted)
+	if out_of_service:
+		_interactable.prompt = out_of_service_prompt
 	_motor = AudioStreamPlayer3D.new()
 	_motor.name = "LiftMotor"
 	_motor.bus = &"SFX"
@@ -37,6 +44,9 @@ func _ready() -> void:
 
 
 func _on_interacted(_by: Node3D) -> void:
+	if out_of_service:
+		Events.tutorial_prompt_shown.emit(out_of_service_prompt, 2.0)
+		return
 	if GameState.has_flag(power_out_flag) or presses > 0:
 		return
 	presses = 1

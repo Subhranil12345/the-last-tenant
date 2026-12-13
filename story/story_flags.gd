@@ -101,3 +101,51 @@ const MAYA_FINAL_RECORDING_HEARD := &"maya_final_recording_heard"
 const ESCAPE_STARTED := &"escape_started"
 ## The end of Part I (Scene 12).
 const TRAPPED_IN_307 := &"trapped_in_307"
+
+# --- Matsubara Heights (the Japanese conversion, approved 13 Dec 2026) ---
+# One physical chain, every scare in front of him (its screenplay S0-S11).
+# Node names keep the building's own numbers: 307 is the room that reads 407.
+## S0: from the street, a figure behind 307's lit curtain; the light goes out.
+const WINDOW_FIGURE_SEEN := &"window_figure_seen"
+## S1: inside the compound gate (trigger GateYard): a crash in the bicycles,
+## something low and dark runs to the lobby.
+const GATE_ENTERED := &"gate_entered"
+const YARD_RUNNER_SEEN := &"yard_runner_seen"
+## S2: the caretaker's log on the desk (the first clue: Kuroda, 407).
+const CARETAKER_LOG_READ := &"caretaker_log_read"
+## S2: at the lift (trigger LiftLanding, after the log): a figure waits at its
+## gate, the lobby lamps drop out, it is gone, the dial climbs.
+const LIFT_FIGURE_SEEN := &"lift_figure_seen"
+## S3: in 103 (trigger Enter103): the closet slams, it is empty, the fusuma
+## slides shut behind him; then water drips from the ceiling (203 opens).
+const ENTERED_103 := &"entered_103"
+const CLOSET_103_SLAMMED := &"closet_103_slammed"
+const WATER_FROM_ABOVE := &"water_from_above"
+## S4: 203's riser (trigger Riser203): the water climbs it; the shape in the
+## bedroom charges and the door shuts on it; knocks climb the riser (303 opens).
+const AT_RISER_203 := &"at_riser_203"
+const CHARGE_203_ESCAPED := &"charge_203_escaped"
+const RISER_KNOCKS_HEARD := &"riser_knocks_heard"
+## S5: on the half-landing up to the 3rd floor (trigger MayaLanding): Maya at
+## the top of the flight, her hand raised; gone.
+const MAYA_LANDING := &"maya_landing"
+const MAYA_LANDING_SEEN := &"maya_landing_seen"
+## S6: in 303 (trigger Enter303): the deck plays, knocks travel, a figure in
+## the doorway; wet footprints to 305 (305 opens).
+const ENTERED_303 := &"entered_303"
+const FOOTPRINTS_FOLLOWED := &"footprints_followed"
+## S7: in 305 (trigger Enter305): 307's spare key on the desk (307 opens);
+## the Occupant comes along the corridor, he hides, it goes.
+const ENTERED_305 := &"entered_305"
+const HAS_KEY_307 := &"has_key_307"
+const CHASE_305_SURVIVED := &"chase_305_survived"
+## S8: the TV comes on by itself; a figure at the window; Maya: "Run."; the
+## Occupant in the genkan lunges and misses; on the stairs the power dies.
+const TV_307_SEEN := &"tv_307_seen"
+const MAYA_WARNING_HEARD := &"maya_warning_heard"
+const ESCAPED_307 := &"escaped_307"
+## S9: the stairs run on further down than the building allows.
+const STAIRS_LOOPED := &"stairs_looped"
+## S11: out through the entrance: the 3rd floor's corridor again.
+const LOOPED_TO_THIRD := &"looped_to_third"
+const HIS_NAME_IN_REGISTER := &"his_name_in_register"

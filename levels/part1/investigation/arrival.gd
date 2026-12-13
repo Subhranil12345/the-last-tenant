@@ -1,12 +1,12 @@
 class_name Arrival
 extends InvestigationBeat
-## Scene 0, the arrival (docs/investigation/02 v2). He walks through the
-## colony in the rain with the camcorder at his eye, already recording. When
-## Shanti Niwas comes into view he introduces it; he lowers the camera and his
-## phone shows the anonymous tip (the message, the photo, the knocks); then
-## "Let's see if there's anything here besides a good thumbnail." The compound
-## gate stands open. Through the camera 307's window is lit; to his eyes it
-## is dark (part1.tscn: Flat307LensGlow).
+## S0, the arrival (Matsubara Heights: the Japanese conversion, approved
+## 13 Dec 2026). He comes along the lane in the rain with his camcorder (an
+## optional recorder now: nothing needs it, decision D4). The cold open: he
+## looks along the road, then up at the building, at the one lit window
+## (WayIn: a figure behind its curtain), and gives his channel intro; the cut
+## lands at the compound gate. His phone shows the anonymous tip (the
+## message, the photo, the knocks).
 
 @export var phone: Phone
 @export var submission: PhoneMessage
@@ -16,6 +16,9 @@ extends InvestigationBeat
 ## The building is "in view" this close to its gate.
 @export var gate: Node3D
 @export var view_distance: float = 30.0
+## 307's street window (the mark where its figure stands): the cold open
+## looks up at it.
+@export var lit_window: Node3D
 @export_group("Lines")
 @export var lines_in_view: Array[DialogueLine] = []
 @export var lines_after_tip: Array[DialogueLine] = []
@@ -43,15 +46,11 @@ func start() -> void:
 		await _cold_open(cam)
 	else:
 		await wait(0.4)
-		cam.raise()
-		cam.start_recording()
-	objective("Investigate Shanti Niwas")
-	if not cam.is_raised:
-		hint("{camera_raise}: hold to look through the camcorder, let go to lower it.   {record}: record (while raised).", 7.0)
+	objective("Investigate Matsubara Heights")
+	hint("{flashlight}: torch.   {camera_raise}: hold to film, {record} to record (if you want to).", 7.0)
 	await until(func() -> bool: return player.global_position.distance_to(gate.global_position) < view_distance)
 	if not cold_open_intro:
 		await say(lines_in_view)
-		cam.lower()
 	phone.item_arrived.connect(_on_tip_item)
 	phone.receive(submission)
 	await wait(1.2)
@@ -62,17 +61,17 @@ func start() -> void:
 	await say(lines_after_tip)
 
 
-func _cold_open(cam: Camcorder) -> void:
+func _cold_open(_cam: Camcorder) -> void:
 	player.lock_input(INTRO_LOCK)
 	await wait(0.4)
-	cam.raise()
-	cam.start_recording()
-	# A held first-person take: a sweep along the rain-dark road, then the
-	# apartment facade, while he gives the channel introduction.
+	# A sweep along the rain-dark road, then up the building to the one lit
+	# window, while he gives his channel's introduction.
 	var street_target := player.global_position + Vector3(-18.0, 1.5, 5.0)
 	await player.look_toward(street_target, 1.0)
 	await wait(0.35)
-	await player.look_toward(gate.global_position + Vector3.UP * 2.2, 1.35)
+	await player.look_toward(gate.global_position + Vector3.UP * 2.2, 1.1)
+	if lit_window:
+		await player.look_toward(lit_window.global_position + Vector3.UP * 1.2, 1.2)
 	await say(lines_in_view)
 	var title := _show_cold_open_title()
 	Events.screen_fade_requested.emit(true, 0.24)
@@ -88,7 +87,6 @@ func _cold_open(cam: Camcorder) -> void:
 		fade.tween_property(title_root, "modulate:a", 0.0, 0.35)
 		await fade.finished
 		title.queue_free()
-	cam.lower()
 	player.unlock_input(INTRO_LOCK)
 	cold_open_done = true
 
@@ -122,7 +120,8 @@ func _show_cold_open_title() -> CanvasLayer:
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "SHANTI NIWAS  •  THE INVESTIGATION"
+	subtitle.text = "%s  •  %s" % [TextTable.ja(&"sign.building"), TextTable.en(&"sign.building").to_upper()]
+	subtitle.add_theme_font_override(&"font", load(TextTable.SIGN_FONT) as Font)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.add_theme_font_size_override(&"font_size", 18)
 	subtitle.add_theme_color_override(&"font_color", Color(0.66, 0.69, 0.68))

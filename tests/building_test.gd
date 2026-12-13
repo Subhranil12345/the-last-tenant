@@ -20,6 +20,11 @@ func _ready() -> void:
 	Engine.time_scale = 3.0
 	_level = LEVEL.instantiate()
 	(_level.get_node("Arrival") as Arrival).autostart = false  # Scene 0: its own test (prologue_test)
+	# The story's beats inside the building are the playthrough's to test: here
+	# walking the flats would set them off (203's charge slams its door behind
+	# him). WayIn stays: it lights 307's window, which is checked here.
+	for beat: String in ["FlatsChain", "Room407", "Descent", "WayOut"]:
+		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")
 	await frames(5)
@@ -137,12 +142,12 @@ func _test_sounds() -> void:
 ## the compound gate's chain; on lights_red only the battery emergency lamps
 ## turn red, never the mains lamps (owner, 4 Dec 2026).
 func _test_scene6_beat() -> void:
-	# The Investigation (Scene 7): the building's keys open the basement and the generator room.
+	# Matsubara Heights (S9): the power cut opens the basement and the generator room.
 	for name: String in ["Door_GeneratorRoom", "Door_Basement"]:
 		var door := _level.get_node("Building/Doors/" + name) as Door
-		check(door.locked and not door.breachable and door.unlock_flag == StoryFlags.BASEMENT_KEYS_TAKEN
+		check(door.locked and not door.breachable and door.unlock_flag == StoryFlags.POWER_OUT
 			and door.push_open_on_contact and not GameState.has_flag(door.unlock_flag),
-			"%s is locked until he has the building's keys (basement_keys_taken), then pushes open" % name)
+			"%s is locked until the power cut (power_out), then pushes open" % name)
 	check(_level.get_node_or_null("Building/Doors/Door_GeneratorRoom/Hinge/Panel/StickyNote") == null,
 		"no note on the generator-room door (retired with the Puja story)")
 
@@ -423,15 +428,25 @@ func _test_307_window() -> void:
 				wrong.append("%s: into the %s" % [curtain_name, piece.name])
 	check(wrong.is_empty(), "307's bedroom windows have real curtains drawn: both sides show, the light comes through, nothing runs into them",
 		"; ".join(wrong))
-	# The Investigation (01 B5): to his eyes 307's window is dark; through the
-	# camcorder it is lit (render layer 18, lens), behind its curtains.
-	var glow := _level.get_node("Flat307LensGlow").get_children()
-	var lens_only := glow.size() == 2
-	for node: Node in glow:
+	# Matsubara Heights S0: from the street 307's window is lit for his eyes,
+	# a figure's shape behind its curtain (WayIn), until he comes in at the gate.
+	var glow := _level.get_node("Flat307LensGlow")
+	var panes := 0
+	var shape: MeshInstance3D = null
+	var to_eye := true
+	for node: Node in glow.get_children():
 		var mesh := node as MeshInstance3D
-		lens_only = lens_only and mesh != null and mesh.layers == CameraLayers.bit(CameraLayers.LENS) 				and mesh.global_position.y > 10.0 and mesh.global_position.y < 11.0 				and mesh.global_position.x > 21.0 and mesh.global_position.x < 27.0
-	check(lens_only and _level.find_children("Flat307", "Light3D", true, false).is_empty(),
-		"307's window glows only for the camera (both bedroom windows, lens layer); no lamp lights it for his eyes")
+		if mesh == null:
+			continue
+		to_eye = to_eye and mesh.layers == 1
+		if mesh.name == "Silhouette":
+			shape = mesh
+		elif mesh.global_position.y > 10.0 and mesh.global_position.y < 11.0 and mesh.global_position.x > 21.0 \
+				and mesh.global_position.x < 27.0:
+			panes += 1
+	check(panes == 2 and shape != null and to_eye and shape.global_position.z > 8.18
+		and _level.find_children("Flat307", "Light3D", true, false).is_empty(),
+		"307's window glows for his eyes (both bedroom windows, layer 1), a figure's shape in front of the glow; no lamp lights it")
 
 
 ## Scene 5 (owner, 4 Dec 2026, Phase 2; levels/part1/scene5_sequence.gd): the
@@ -527,38 +542,12 @@ func _test_drums() -> void:
 ## ends out of sight again (the half-landing); between him and her the lamp is
 ## dead and the landing's lamp burns, so she is a dark shape against light.
 func _test_sighting_setting() -> void:
+	# Matsubara Heights S2 (the 5 Dec lure and silhouette are retired with The
+	# Investigation): his call into the lobby.
 	var hello := _level.get_node("Building/Triggers/LobbyHello") as StoryTrigger
-	check(hello.set_flags.has(StoryFlags.LOBBY_CALLED_OUT), "his 'Hello?' in the lobby sets lobby_called_out")
-	var sighting := _level.get_node("Scene2") as StairsSighting
-	var door := sighting.lure_from as Door
-	check(door != null and door.name == "Door_G-8" and door.padlocked,
-		"the door that shuts at the corridor's end is G-8, which turns out to be padlocked from outside")
-	var trigger := _level.get_node("Building/Triggers/CorridorEnd") as StoryTrigger
-	var shape := (trigger.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	var lo := trigger.global_position - shape.size / 2.0
-	var hi := trigger.global_position + shape.size / 2.0
-	check(trigger.set_flags.has(StoryFlags.CORRIDOR_END_REACHED) and trigger.blocking_flags.has(StoryFlags.POWER_OUT)
-		and lo.x >= 22.0 and hi.x >= 26.9 and lo.z <= -1.59 and hi.z >= -0.01 and absf(lo.y) < 0.01,
-		"the corridor's end (x %.1f..%.1f, wall to wall) is a trigger, until the power cut" % [lo.x, hi.x])
-	var eye := Vector3(25.5, 1.62, -0.8)
-	var path := sighting.path
-	var sees := func(p: Vector3) -> bool:
-		var q := PhysicsRayQueryParameters3D.create(eye, p + Vector3.UP * 1.2, 1, [_player.get_rid()])
-		return _space.intersect_ray(q).is_empty()
-	check(path.size() == 3 and not sees.call(path[0].global_position) and sees.call(path[1].global_position)
-		and not sees.call(path[2].global_position),
-		"from the corridor's end she can't be seen where she starts (the lobby) or ends (the half-landing), and can at the foot of the stairs")
-	var floors_ok := true
-	for marker in path:
-		floors_ok = floors_ok and absf(_hit(marker.global_position + Vector3.UP * 0.5, Vector3.DOWN).y - marker.global_position.y) < 0.05
-	check(floors_ok, "her way is on the floor and up the flight (each point within 5 cm of what is under it)")
-	var landing := _level.get_node_or_null("Building/Lights/Landing0") as PoweredLight
-	check(sighting.landing_light == landing and landing != null and not landing.flicker
-		and _level.get_node_or_null("Building/Lights/Corridor0_6") == null,
-		"the landing behind her is lit by a steady lamp, the corridor's lamp nearest it is dead: she shows as a shape against the light")
-	check(sighting.lure_caption.size() == 1 and sighting.lure_caption[0].text.begins_with("[")
-		and sighting.lure_door_sound != null and sighting.lure_steps.size() >= 2,
-		"the lure is two footsteps and a door, captioned (%s)" % (sighting.lure_caption[0].text if sighting.lure_caption.size() else "none"))
+	check(hello.set_flags.has(StoryFlags.LOBBY_CALLED_OUT) and hello.lines.size() == 1
+		and hello.lines[0].text == "Excuse me... is anyone here?",
+		"his 'Excuse me... is anyone here?' in the lobby sets lobby_called_out")
 
 
 func _test_scene5_setting() -> void:
@@ -691,8 +680,9 @@ func _test_door_layout() -> void:
 		furthest = maxf(furthest, d.global_position.x)
 	check(is_equal_approx(door_307.global_position.x, furthest) and door_307.global_position.z > -0.5,
 		"307 is the last door on the street side (x %.1f)" % door_307.global_position.x)
-	check(not door_307.locked and not door_307.breachable and door_307.is_ajar and door_307.push_open_on_contact,
-		"307 stands ajar, the only door on its floor open (The Investigation, Scene 2)")
+	check(door_307.locked and not door_307.breachable and not door_307.padlocked and door_307.push_open_on_contact
+		and door_307.unlock_flag == StoryFlags.HAS_KEY_307,
+		"307 is locked until he has its spare key from 305 (Matsubara Heights S7), no padlock")
 	# Leaves (owner, 3 Dec 2026): the panelled door everywhere, its visual the
 	# collider's size; varnished on the ground and 1st floors, peeling paint
 	# above. The compound gate (owner, 4 Dec 2026): the steel gate, unpainted
@@ -1257,38 +1247,29 @@ func _round(v: Vector3) -> String:
 
 
 func _test_story_chain() -> void:
-	# "Find apartment 307" is set on arrival in the street (street/prologue tests).
+	# "Investigate Matsubara Heights" is set on arrival in the street (street/prologue tests).
 	await seconds(1.2)
 	var button := _level.get_node("Building/Props/LiftCallButton") as LiftCallButton
 	var lobby_light := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
 	check(lobby_light.is_powered, "lobby light is on before the power cut")
-	# Owner's playtest list, point 18 (the lift was never used) and point 4
-	# ("Third floor. Great." had no context): called, its motor hums and the
-	# car starts down toward him; the power dies with it on the way.
+	# Matsubara Heights S2: the lift is out of service. Called, nothing moves
+	# and the power stays on (it dies after 407, S8).
 	var car := button.lift_car
 	var car_y := car.position.y
 	var motor := button.get_node("LiftMotor") as AudioStreamPlayer3D
 	button.get_node("Interactable").interact(_player)
-	await seconds(button.power_cut_delay * 0.6)
-	var moving := motor.playing and car.position.y < car_y - 0.05 and not GameState.has_flag(StoryFlags.POWER_OUT)
-	await seconds(button.power_cut_delay * 0.4 + 0.3)
-	var stopped_at := car.position.y
-	await seconds(0.5)
-	var said := button.lines_after_power_cut.map(func(l: DialogueLine) -> String: return l.text)
-	check(moving and GameState.has_flag(StoryFlags.POWER_OUT) and not lobby_light.is_powered and not motor.playing
-		and is_equal_approx(car.position.y, stopped_at) and car.position.y < car_y - 0.5
-		and said == ["[The lights click off]", "Third floor. Great."],
-		"calling the lift: the motor hums and the car comes down %.2f m, then the power dies with it; %s" % [car_y - car.position.y, said])
+	await seconds(button.power_cut_delay + 0.5)
+	check(button.out_of_service and not motor.playing and is_equal_approx(car.position.y, car_y)
+		and not GameState.has_flag(StoryFlags.POWER_OUT) and lobby_light.is_powered,
+		"calling the lift: out of service; nothing moves and the power stays on")
 
-	# The Investigation: 307 stands ajar; 303 and 305 wait for his 307 footage
-	# (footage_reviewed_307, Scene 4). Until then, tried, they only rattle.
-	var door := _level.get_node("Building/Doors/Door_307") as Door
-	check(not door.locked and door.is_ajar, "307 stands ajar, to be pushed open")
-	var later := _doors_opening_after_307()
-	var flats_named := " and ".join(later.keys())
+	# The physical chain (the Japanese conversion's S3-S8): each door on the
+	# way to 307 is shut until the beat that sends him to it; tried, it only
+	# rattles. Its flag set, it unlocks and stands ajar.
+	var chain := _chain_doors()
 	var early: PackedStringArray = []
-	for number: String in later:
-		var waiting: Door = later[number]
+	for number: String in chain:
+		var waiting: Door = chain[number]
 		for tap in 12:
 			waiting.interactable.interact(_player)
 			await frames(2)
@@ -1297,20 +1278,35 @@ func _test_story_chain() -> void:
 				or waiting.interactable.prompt != waiting.locked_prompt:
 			early.append("%s (%s, %.1f degrees, '%s')" % [number, "locked" if waiting.locked else "unlocked",
 				absf(rad_to_deg(waiting.hinge.rotation.y)), waiting.interactable.prompt])
-	check(early.is_empty() and later.size() == 2,
-		"before he has watched his 307 footage, %s are shut: tried a dozen times they only rattle and say 'Locked'" % flats_named,
+	check(early.is_empty() and chain.size() == CHAIN_DOORS.size(),
+		"before their beats, %s are shut: tried a dozen times they only rattle and say 'Locked'" % ", ".join(chain.keys()),
 		"; ".join(early))
-	GameState.set_flag(StoryFlags.FOOTAGE_REVIEWED_307)
+	for number: String in CHAIN_DOORS:
+		GameState.set_flag(CHAIN_DOORS[number])
 	await seconds(Door.RELEASE_DURATION + 0.2)
 	var stuck: PackedStringArray = []
-	for number: String in later:
-		var freed: Door = later[number]
+	for number: String in chain:
+		var freed: Door = chain[number]
 		var ajar_by := absf(rad_to_deg(freed.hinge.rotation.y))
 		if freed.locked or not freed.is_ajar or not freed.push_open_on_contact or ajar_by < 8.0 or ajar_by > 20.0 \
 				or freed.interactable.prompt != freed.push_prompt:
 			stuck.append("%s (%s, %.1f degrees, '%s')" % [number, "locked" if freed.locked else "unlocked", ajar_by, freed.interactable.prompt])
-	check(stuck.is_empty() and later.size() == 2,
-		"once he has, %s are unlocked and stand ajar, to be pushed open" % flats_named, "; ".join(stuck))
+	check(stuck.is_empty(), "with their flags, %s are unlocked and stand ajar, to be pushed open" % ", ".join(chain.keys()),
+		"; ".join(stuck))
+	# The power dies after 307 (S8): the basement opens (and the walks below
+	# run in the dark, as they always have).
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	await seconds(Door.RELEASE_DURATION + 0.2)
+	var basement := _level.get_node("Building/Doors/Door_Basement") as Door
+	check(not basement.locked and not lobby_light.is_powered, "the power cut opens the basement door")
+
+
+## The doors on the chain (CHAIN_DOORS), by flat number.
+func _chain_doors() -> Dictionary:
+	var out := {}
+	for number: String in CHAIN_DOORS:
+		out[number] = _level.get_node("Building/Doors/Door_%s" % number) as Door
+	return out
 
 
 ## Walks up every flight from the basement to the 3rd floor, and the flooded
@@ -1460,9 +1456,9 @@ func _test_basement_is_closed() -> void:
 ##                directions, metres
 ##   walk         a walk through every room and out again, starting in the
 ##                corridor outside its door
-##   door         how its door is found: "ajar" from the start, or "after 307":
-##                shut and locked, without a padlock, until the story is done
-##                with 307 (Door.unlock_flag), and ajar from then on
+##   door         how its door is found: "ajar" from the start, or "chain":
+##                shut and locked, without a padlock, until the beat that
+##                leads to it (CHAIN_DOORS, Door.unlock_flag), ajar from then on
 ## and what it is dressed with (under Building/Flats/Flat<number>):
 ##   furniture    Furniture/<node> -> kit model, for everything that stands
 ##   hung         Walls/<node> -> kit model, for kit pieces on a wall
@@ -1491,6 +1487,10 @@ const COOKING_PLATFORM: Array[String] = ["PlatformSlab", "PlatformPier", "Platfo
 ## A plywood screen (gen_building.py plywood_screen(); owner, 11 Dec 2026:
 ## partitions in the flats): its panel, cap and post, in the flat's Built body.
 const SCREEN: Array[String] = ["Screen", "ScreenCap", "ScreenPost"]
+## The physical chain of the Japanese conversion (approved 13 Dec 2026): the
+## flag that opens each door on the way to 307 (gen_building.py CHAIN_DOORS).
+const CHAIN_DOORS := {"203": &"water_from_above", "303": &"riser_knocks_heard", "305": &"footprints_followed",
+	"307": &"has_key_307"}
 const OPTIONAL_FLATS := {
 	"103": {
 		"floor": 3.0, "x": Vector2(9.2, 15.0), "wall": "flat103_wall", "ground": "flat103_floor", "door": "ajar",
@@ -1550,7 +1550,7 @@ const OPTIONAL_FLATS := {
 		"screen": {"room": "front room", "hides": "RockingChair", "from": Vector3(13.5, 4.6, 0.8)},
 	},
 	"203": {
-		"floor": 6.0, "x": Vector2(9.2, 15.0), "wall": "flat203_wall", "ground": "flat203_floor", "door": "ajar",
+		"floor": 6.0, "x": Vector2(9.2, 15.0), "wall": "flat203_wall", "ground": "flat203_floor", "door": "chain",
 		"rooms": {"front room": Rect2(11.8, 0.2, 3.2, 8.0), "kitchen": Rect2(9.2, 0.2, 2.4, 3.8),
 			"bedroom": Rect2(9.2, 4.2, 2.4, 4.0)},
 		"gaps": [
@@ -1611,7 +1611,7 @@ const OPTIONAL_FLATS := {
 	# Over 203, without the long partition: the kitchen recess, the space inside
 	# the door, and one hall across the whole bay on the street side.
 	"303": {
-		"floor": 9.0, "x": Vector2(9.2, 15.0), "wall": "flat303_wall", "ground": "flat303_floor", "door": "after 307",
+		"floor": 9.0, "x": Vector2(9.2, 15.0), "wall": "flat303_wall", "ground": "flat303_floor", "door": "chain",
 		"rooms": {"hall": Rect2(9.2, 4.2, 5.8, 4.0), "kitchen": Rect2(9.2, 0.2, 2.4, 3.8),
 			"entrance": Rect2(11.6, 0.2, 3.4, 4.0)},
 		"gaps": [
@@ -1661,7 +1661,7 @@ const OPTIONAL_FLATS := {
 	# Beside 307 and laid out like it: a front room and, behind a partition with
 	# one doorway, a bedroom on the street side.
 	"305": {
-		"floor": 9.0, "x": Vector2(15.2, 20.8), "wall": "flat305_wall", "ground": "flat305_floor", "door": "after 307",
+		"floor": 9.0, "x": Vector2(15.2, 20.8), "wall": "flat305_wall", "ground": "flat305_floor", "door": "chain",
 		"rooms": {"front room": Rect2(15.2, 0.2, 5.6, 4.0), "bedroom": Rect2(15.2, 4.4, 5.6, 3.8)},
 		"gaps": [
 			["front room is 5.6 m wide", Vector3(18.0, 10.4, 2.0), Vector3.LEFT, Vector3.RIGHT, 5.6],
@@ -1739,8 +1739,8 @@ func _test_optional_flats() -> void:
 		else:
 			check(door.locked and not door.breachable and not door.padlocked and not door.has_node("Hinge/Panel/Padlock")
 				and not door.is_open and not door.is_ajar and ajar_by < 0.1
-				and door.unlock_flag == StoryFlags.FOOTAGE_REVIEWED_307 and not GameState.has_flag(door.unlock_flag),
-				"%s: its door is shut and locked, without a padlock, until the story is done with 307 (it waits for the flag '%s')" % [number, door.unlock_flag],
+				and door.unlock_flag == CHAIN_DOORS[number] and not GameState.has_flag(door.unlock_flag),
+				"%s: its door is shut and locked, without a padlock, until the beat that leads to it (it waits for the flag '%s')" % [number, door.unlock_flag],
 				"locked %s, breachable %s, padlocked %s, open %s, %.1f degrees, flag '%s'" % [door.locked, door.breachable, door.padlocked, door.is_open, ajar_by, door.unlock_flag])
 
 		# Clear distances: room sizes, doorways, clear height.
@@ -1886,20 +1886,10 @@ func _test_optional_flats() -> void:
 	for number: String in OPTIONAL_FLATS:
 		if (OPTIONAL_FLATS[number] as Dictionary).door == "ajar":
 			from_the_start.append(number)
-	check(open_doors.is_empty() and flat_doors == 39 and door_307.is_ajar,
-		"of the %d flat doors only those of %s (from the start), 307 (ajar) and %s (once he has watched his 307 footage) can be walked through"
-			% [flat_doors, ", ".join(from_the_start), ", ".join(_doors_opening_after_307().keys())],
+	check(open_doors.is_empty() and flat_doors == 39 and door_307.locked and door_307.unlock_flag == CHAIN_DOORS["307"],
+		"of the %d flat doors only those of %s (from the start) and %s (each after the beat that leads to it) can be walked through"
+			% [flat_doors, ", ".join(from_the_start), ", ".join(_chain_doors().keys())],
 		"unlocked, or waiting for a flag: %s" % ", ".join(open_doors))
-
-
-## The doors of the optional flats that open only once the story is done with
-## 307, by flat number.
-func _doors_opening_after_307() -> Dictionary:
-	var out := {}
-	for number: String in OPTIONAL_FLATS:
-		if (OPTIONAL_FLATS[number] as Dictionary).door == "after 307":
-			out[number] = _level.get_node("Building/Doors/Door_%s" % number) as Door
-	return out
 
 
 ## Walks each optional flat with real input (through its ajar door, into every
@@ -3025,16 +3015,19 @@ func _test_owner_list_10_dec() -> void:
 		and not _level.has_node("Building/UpperStairJunkCollider"),
 		"the climb above the 3rd floor: %d pieces of junk on the steps, each with its own collision, one named proxy" % debris.get_child_count())
 
-	var flats := _level.get_node("OtherFlats")
-	var prints: Array[MeshInstance3D] = []
-	for child in flats.get_children():
-		if child is MeshInstance3D and (child as MeshInstance3D).mesh is PlaneMesh:
-			prints.append(child)
+	# Point 5's footprints, now Matsubara Heights S6's trail (WetFootprints:
+	# from 303's door along the corridor into 305, laid for his eyes).
+	var trail := WetFootprints.new()
+	_level.add_child(trail)
+	var marks := _level.get_node("Building/Investigation/Marks")
+	var trail_path: Array[Vector3] = []
+	for m: String in ["Prints303", "PrintsCorridor303", "PrintsCorridor305", "Prints305"]:
+		trail_path.append((marks.get_node(m) as Node3D).global_position)
+	trail.lay(trail_path)
+	var prints := trail.prints
 	var alternate := prints.size() > 8
 	var fresher := true
-	var lens_after_door := true
-	var door := _level.get_node("Building/Investigation/Marks/PrintsDoor") as Node3D
-	var before := Vector2(door.global_position.x, door.global_position.z)
+	var to_eye := true
 	for i in range(1, prints.size()):
 		var a := prints[i - 1].material_override as StandardMaterial3D
 		var b := prints[i].material_override as StandardMaterial3D
@@ -3042,13 +3035,10 @@ func _test_owner_list_10_dec() -> void:
 		fresher = fresher and b.albedo_color.a >= a.albedo_color.a - 0.001
 		alternate = alternate and not is_equal_approx(prints[i - 1].global_position.y, prints[i].global_position.y)
 	for print in prints:
-		var at := Vector2(print.global_position.x, print.global_position.z)
-		var lens := print.layers == CameraLayers.bit(CameraLayers.LENS)
-		lens_after_door = lens_after_door and (lens or print.layers == 1)
-	var first_lens := prints.filter(func(m: MeshInstance3D) -> bool: return m.layers != 1)
-	check(alternate and fresher and lens_after_door and not first_lens.is_empty()
-		and (first_lens[0] as MeshInstance3D).global_position.distance_to(door.global_position) < 0.5,
-		"203: %d wet prints, left and right in turn, never two in one plane, fresher toward the bedroom; the lens alone sees them past its doorway" % prints.size())
+		to_eye = to_eye and print.layers == 1
+	check(alternate and fresher and to_eye and prints.back().global_position.x > 19.0,
+		"S6: %d wet prints from 303's door to 305's, left and right in turn, never two in one plane, fresher toward 305, all for his eyes" % prints.size())
+	trail.queue_free()
 
 	# 11: doors and windows not all alike.
 	var doors := _level.get_node("Building/Doors")
@@ -3104,7 +3094,8 @@ func _test_owner_list_10_dec() -> void:
 
 	var protagonist := "res://assets/models/people/protagonist/Protagonist.glb"
 	var problems: PackedStringArray = []
-	for path: String in ["Player/Body", "Double", "Seated"]:
+	# (His double and him on the cot left with The Investigation's beats.)
+	for path: String in ["Player/Body"]:
 		var man := _level.get_node(path) as StandInMan
 		var model := man.get_node("Model")
 		if model.scene_file_path != protagonist:
@@ -3124,5 +3115,5 @@ func _test_owner_list_10_dec() -> void:
 	var shader := ((drawn[0] as MeshInstance3D).get_active_material(0) as ShaderMaterial) if not drawn.is_empty() else null
 	if not String(occupant_model.scene_file_path).ends_with("people/occupant/Occupant.glb") or occupant.darken 			or shader == null or not shader.shader.resource_path.ends_with("occupant.gdshader"):
 		problems.append("the Occupant is %s (darken %s, material %s)" % [occupant_model.scene_file_path, occupant.darken, shader])
-	check(problems.is_empty(), "his body, his double and him on the cot are his own model with the camcorder in his hand; the Occupant is its own faceless model in its own shader",
+	check(problems.is_empty(), "his body (seen on 407's TV) is his own model with the camcorder in his hand; the Occupant is its own faceless model in its own shader",
 		"; ".join(problems))

@@ -99,6 +99,22 @@ static func show_to(node: Node, layers: int) -> void:
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Takes a figure away the way the brief wants it gone (owner, 13 Dec 2026:
+## "the ghost just stands there after the scare ... we always need to keep the
+## hint of mystery"): at once if he is not looking at it; if he is, at the
+## next falter of his light, within `seconds`. Never left standing in plain
+## view once its scare is over.
+func gone(figure: MayaGhost, seconds: float = 1.2) -> void:
+	if figure == null or not figure.visible:
+		return
+	var head := figure.global_position + Vector3.UP * 1.3
+	await until(func() -> bool: return not figure.visible or looking_at(head) < 0.55, seconds)
+	if figure.visible and looking_at(head) >= 0.55:
+		Events.flashlight_flicker_requested.emit(0.45)
+		await wait(0.15)
+	figure.vanish()
+
+
 ## How much he is looking toward `point` (1 straight at it, -1 away).
 func looking_at(point: Vector3) -> float:
 	var eye := player.camera.global_transform

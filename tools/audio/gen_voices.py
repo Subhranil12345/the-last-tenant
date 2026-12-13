@@ -12,6 +12,8 @@ commercial use).
     python tools/audio/gen_voices.py                 voices every line that is new or changed
     python tools/audio/gen_voices.py --check         offline test for tools/run_tests.py: every
                                                      spoken line plays its current recording
+    python tools/audio/gen_voices.py --index-only    rewrites voice_index.tres from the recordings
+                                                     there are (no key, nothing voiced)
 
 Needs `pip install elevenlabs` (not for --check). The key: ELEVENLABS_API_KEY
 from the environment, or from the project's .env (git-ignored; written by
@@ -353,6 +355,22 @@ def generate(script: dict, dry_run: bool) -> None:
     write_index(script, lines, manifest)
 
 
+TEXT_TABLE = ROOT / "story" / "text" / "text_table.json"
+
+
+def awaiting_japanese(lines: dict, have: dict) -> set:
+    """Lines of the Japanese conversion (approved 13 Dec 2026) still without a
+    recording: their text is the English subtitle of a text-table line
+    (story/text/text_table.json, kind "line"), whose Japanese voice comes with
+    milestone M6 (decision D8: placeholder voices first, native actors before
+    release). Reported by name, never passed as voiced."""
+    if not TEXT_TABLE.exists():
+        return set()
+    table = json.loads(TEXT_TABLE.read_text(encoding="utf-8"))["strings"]
+    english = {e["en"] for e in table.values() if e.get("kind") == "line"}
+    return {(s, t) for (s, t) in lines if t in english and (s, t) not in have}
+
+
 def check(script: dict) -> int:
     """Offline (no key, no network): what tools/run_tests.py runs."""
     fails = 0
@@ -372,8 +390,13 @@ def check(script: dict) -> int:
         print("  SKIP  every spoken line has its recording (no part is cast yet in tools/audio/voice_script.json)")
         return 0
     have = current(script, lines, manifest)
-    missing = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if (s, t) not in have]
-    report(not missing, f"every spoken line ({len(lines)}) has a recording of its current text and direction", missing)
+    pending = awaiting_japanese(lines, have)
+    if pending:
+        print(f"  SKIP  {len(pending)} line(s) of the Japanese conversion wait for their Japanese voice (M6, decision D8): "
+              + "; ".join(f"[{s or 'him'}] {t}" for (s, t) in sorted(pending)))
+    missing = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if (s, t) not in have and (s, t) not in pending]
+    report(not missing, f"every other spoken line ({len(lines) - len(pending)}) has a recording of its current text and direction",
+           missing)
     index = read_index()
     expected = {f"{s}|{t}": f for (s, t), f in have.items()}
     wrong = [f"{k}: index plays {index.get(k)}, should be {f}" for k, f in sorted(expected.items()) if index.get(k) != f]
@@ -387,7 +410,7 @@ def check(script: dict) -> int:
     report(not vague, "every recording says how it was made (voice, model, plan, date)", vague)
     free = [f for f, m in zip(index.values(), used) if m.get("plan") in FREE_TIERS]
     report(not free, "every recording was made on a paid plan (commercial use)", free)
-    undirected = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if t not in script["lines"]]
+    undirected = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if t not in script["lines"] and (s, t) not in pending]
     report(not undirected, "every spoken line has a delivery direction in voice_script.json", undirected)
     print(f"{'PASS' if fails == 0 else 'FAIL'} - {fails} failure(s)")
     return fails
@@ -401,10 +424,15 @@ def main() -> None:
     ap.add_argument("--part", default="")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--index-only", action="store_true",
+                    help="rewrite voice_index.tres from the recordings there are (no key, nothing voiced)")
     args = ap.parse_args()
     script = json.loads(SCRIPT.read_text(encoding="utf-8"))
     if args.check:
         sys.exit(check(script))
+    if args.index_only:
+        write_index(script, collect_lines(), load_manifest())
+        return
     if args.status:
         status(script)
     elif args.list_voices:

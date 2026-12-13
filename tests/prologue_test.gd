@@ -1,19 +1,20 @@
 extends TestSuite
-## Scene 0 of The Investigation, the arrival (levels/part1/investigation/
-## arrival.gd; docs/investigation/02 v2), and the phone it uses: a cold open
-## records the street and building, introduces the channel, cuts to the gate,
-## then the anonymous tip comes up on his
-## phone (typed in as it arrives, the knocks playing on its audio, a shared
-## location that opens a map); put away: "Let's see if there's anything here
-## besides a good thumbnail."
+## S0 of Matsubara Heights, the arrival (levels/part1/investigation/
+## arrival.gd; the Japanese conversion, approved 13 Dec 2026), and the phone
+## it uses: a cold open looks along the street and up at the one lit window
+## (a figure's shape behind its curtain, for his eyes: nothing needs the
+## camcorder), gives his channel intro, cuts to the gate; then the anonymous
+## tip comes up on his phone (typed in as it arrives, in Japanese with its
+## English, the knocks playing on its audio, a shared location that opens a
+## map).
 ##
 ##   Godot_console.exe --headless --path . res://tests/prologue_test.tscn
 
 const LEVEL := preload("res://levels/part1/part1.tscn")
-const TIP_TEXT := "Nobody lives there anymore. Then who keeps knocking?\n\n[Photo: Shanti Niwas at night. Every window dark but one, on the third floor.]\n\n[Audio, 0:09: three slow knocks. Then something like breathing.]"
+const TIP_TEXT := "松原ハイツ407号室。夜になると、ノックが三回。\n(Matsubara Heights, room 407. At night, three knocks.)\n\n[Photo: the building at night. Every window dark but one, on the fourth floor.]\n\n[Audio, 0:09: three slow knocks. Then something like breathing.]"
+const LOCATION := "松原ハイツ  Matsubara Heights"
 const LINES: Array[String] = [
-	"All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.",
-	"Let's see if there's anything here besides a good thumbnail.",
+	"Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in.",
 ]
 
 var _level: Node3D
@@ -37,19 +38,35 @@ func _ready() -> void:
 	await frames(4)
 
 	section("Channel cold open")
-	await _wait_until(func() -> bool: return _player.camcorder.is_recording, 5.0)
 	var cam := _player.camcorder
-	check(cam.available and cam.is_raised and cam.is_recording, "the camcorder is in his hands, at his eye, recording")
-	await _wait_until(func() -> bool: return _arrival.cold_open_done, 20.0)
-	check(GameState.objective == "Investigate Shanti Niwas", "objective: investigate Shanti Niwas")
+	var way_in := _level.get_node("WayIn") as WayIn
+	var glow := _level.get_node("Flat307LensGlow") as Node3D
+	await _wait_until(func() -> bool: return cam.available, 5.0)
+	check(cam.available and not cam.is_raised and not cam.is_recording,
+		"he has his camcorder, but nothing films for him (decision D4: it is optional)")
+	var panes := glow.find_children("*", "MeshInstance3D", false, false)
+	var to_eye := panes.size() >= 3
+	for pane: MeshInstance3D in panes:
+		to_eye = to_eye and pane.layers == 1
+	check(glow.visible and way_in.window_lit and to_eye,
+		"the one lit window, and a figure's shape behind its curtain, are there for his eyes (%d panes)" % panes.size())
+	var looked := false
+	var window := (_level.get_node("Building/Investigation/Marks/WindowFigure") as Node3D).global_position
+	var deadline := Time.get_ticks_msec() + int(30000 / Engine.time_scale)
+	while not _arrival.cold_open_done and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		var eye := _player.camera.global_transform
+		looked = looked or (-eye.basis.z).dot((window + Vector3.UP * 1.2 - eye.origin).normalized()) > 0.97
+	check(looked, "the cold open looks up at it")
+	check(GameState.objective == "Investigate Matsubara Heights", "objective: investigate Matsubara Heights")
 	check(not GameState.has_flag(&"submission_shown") and _lines == [LINES[0]]
 		and _player.global_position.distance_to(_level.get_node("Building/Doors/Gate_Compound").global_position) < 3.0,
-		"he introduces the building in the cold open, then gets control at its gate")
+		"he gives his channel intro in the cold open, then gets control at the gate")
 
 	section("The anonymous tip")
 	await _wait_until(func() -> bool: return _phone.is_open, 30.0)
-	check(_lines.size() >= 1 and _lines[0] == LINES[0], "he introduces it to the camera")
-	check(not cam.is_raised and cam.is_recording, "he lowers the camera, still recording")
+	check(_lines.size() >= 1 and _lines[0] == LINES[0], "he has given his intro")
+	check(not cam.is_raised and not cam.is_recording, "nothing is filming")
 	check(_phone.is_open and _phone.messages.size() == 1 and _phone.messages[0].sender == "Anonymous viewer",
 		"the tip comes up on his phone: from an anonymous viewer")
 	check(GameState.has_flag(&"submission_shown") and _player.is_input_locked(), "reading pauses him")
@@ -65,12 +82,12 @@ func _ready() -> void:
 	check(order_ok, "one at a time, in order (%s)" % [_arrivals])
 	check(_phone.displayed_text() == TIP_TEXT, "the screen shows the approved tip text, exactly",
 		"shown: %s" % _phone.displayed_text().c_escape())
-	check(_phone.displayed_location() == "Shanti Niwas Apartments", "with the building's location")
+	check(_phone.displayed_location() == LOCATION, "with the building's location")
 	check(_arrival.knocks_played, "the knock recording played when its bubble came")
 
 	section("The location opens a map")
 	await _press(&"interact")
-	check(_phone.is_map_open and _phone.map_title() == "Shanti Niwas Apartments", "the interact key opens the map")
+	check(_phone.is_map_open and _phone.map_title() == LOCATION, "the interact key opens the map")
 	var route := _phone.map_route()
 	check(route.size() >= 2 and route[route.size() - 1].distance_to(Vector2(4.0, 9.0)) < 0.5,
 		"the route ends at the building (%d points)" % route.size())
@@ -80,8 +97,8 @@ func _ready() -> void:
 	section("Put away")
 	await _press(&"phone")
 	check(not _phone.is_open and not _player.is_input_locked(), "the phone key puts it away and gives control back")
-	await _wait_until(func() -> bool: return _lines.size() >= 2 and not Voice.is_playing, 20.0)
-	check(_lines == LINES, "then: \"Let's see if there's anything here besides a good thumbnail.\"",
+	await seconds(3.0)
+	check(_lines == LINES, "no line after it: his lines stay sparse",
 		"expected %s\n        actual   %s" % [LINES, _lines])
 	await _press(&"phone")
 	check(_phone.is_open and _phone.displayed_text() == TIP_TEXT and not _phone.displays_typing(),

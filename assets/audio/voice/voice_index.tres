@@ -1,74 +1,30 @@
-[gd_resource type="Resource" script_class="VoiceIndex" load_steps=35 format=3]
+[gd_resource type="Resource" script_class="VoiceIndex" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://story/voice_index.gd" id="1_index"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_64295c2ea3ca_65f90684.mp3" id="2_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_c98592b89cd2_a39da95c.mp3" id="3_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_f0728c515de7_37bbaa28.mp3" id="4_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3188b097177f_67445cbc.mp3" id="5_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_4028cb3b7c7c_00e90784.mp3" id="6_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_a685121de1ef_8fd1c72a.mp3" id="7_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_77f8b0067d25_d746ca46.mp3" id="8_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_a14938b988e4_faaf6a3f.mp3" id="9_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_ccb940c87611_99360399.mp3" id="10_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_33bb8965df62_9bf29456.mp3" id="11_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_03ce80aafd33_33b3e790.mp3" id="12_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_99ed5b48a718_8937be6b.mp3" id="13_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_34d124f3d916_0328094e.mp3" id="14_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_d7bd714b11e9_9ab9c47e.mp3" id="15_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_f6b9dff009d3_0d288c92.mp3" id="16_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_ea69974f4d2e_bc4a294d.mp3" id="17_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_f10abcc3b83a_880fd000.mp3" id="18_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_bfb80d2a1374_ede18793.mp3" id="19_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_cbce8aecb27d_a59eb6a8.mp3" id="20_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_913376b7377a_257f3626.mp3" id="21_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_57be40a86daa_1be29b0e.mp3" id="22_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_30b18b814f60_2889000a.mp3" id="23_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_97628c8cb498_4bc32fa5.mp3" id="24_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3c7b63e91ed2_ef9639d4.mp3" id="25_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_1a88ce43048b_3b4d9f0f.mp3" id="26_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_f2a847ef3376_13c23c9c.mp3" id="27_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_6cd08b520dd0_649f7e3d.mp3" id="28_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_b8257286f02e_5bbf0dc8.mp3" id="29_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_dae9ffe7e11c_3cb355c5.mp3" id="30_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_7c1ffe68eef8_7da238e8.mp3" id="31_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_60ee6fb9eebe_3f9870c4.mp3" id="32_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/maya_recording_15368e6d22aa_c1628ef0.mp3" id="33_line"]
-[ext_resource type="AudioStream" path="res://assets/audio/voice/puja_distant_8e543fd2d136_a2df247e.mp3" id="34_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_c98592b89cd2_a39da95c.mp3" id="2_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_f0728c515de7_37bbaa28.mp3" id="3_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3188b097177f_67445cbc.mp3" id="4_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_77f8b0067d25_d746ca46.mp3" id="5_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_d7bd714b11e9_9ab9c47e.mp3" id="6_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_ea69974f4d2e_bc4a294d.mp3" id="7_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_bfb80d2a1374_ede18793.mp3" id="8_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_57be40a86daa_1be29b0e.mp3" id="9_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_3c7b63e91ed2_ef9639d4.mp3" id="10_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_1a88ce43048b_3b4d9f0f.mp3" id="11_line"]
+[ext_resource type="AudioStream" path="res://assets/audio/voice/puja_distant_8e543fd2d136_a2df247e.mp3" id="12_line"]
 
 [resource]
 script = ExtResource("1_index")
 lines = {
-"|All right. Shanti Niwas. I've had a few people send this place in. Apparently it's been empty for years, but someone keeps seeing a light on the third floor.": ExtResource("2_line"),
-"|Colony gate's shut for the night.": ExtResource("3_line"),
-"|Come on, Maya. Please be home.": ExtResource("4_line"),
-"|Dug up again. Of course.": ExtResource("5_line"),
-"|Hello?": ExtResource("6_line"),
-"|Help me.": ExtResource("7_line"),
-"|I came through here. It was open.": ExtResource("8_line"),
-"|I didn't see anyone standing there.": ExtResource("9_line"),
-"|Is it... gone?": ExtResource("10_line"),
-"|Let's see if there's anything here besides a good thumbnail.": ExtResource("11_line"),
-"|Looks like this place used to be pretty full.": ExtResource("12_line"),
-"|Maya Sen.": ExtResource("13_line"),
-"|No watchman. That's convenient.": ExtResource("14_line"),
-"|PUJA! OPEN THE DOOR! IT'S ME!": ExtResource("15_line"),
-"|Probably a loose door.": ExtResource("16_line"),
-"|Pu... Puja?": ExtResource("17_line"),
-"|Someone else was filming this place.": ExtResource("18_line"),
-"|Still no power...": ExtResource("19_line"),
-"|That was not normal.": ExtResource("20_line"),
-"|That's the same three knocks.": ExtResource("21_line"),
-"|Third floor. Great.": ExtResource("22_line"),
-"|This is the flat from the photo.": ExtResource("23_line"),
-"|This pipe's dry. Then where's all the water coming from?": ExtResource("24_line"),
-"|Where the hell is the key?": ExtResource("25_line"),
-"|Why is this here?": ExtResource("26_line"),
-"Maya (recording)|Don't let it—": ExtResource("27_line"),
-"Maya (recording)|I saw it in the camera before I saw it in front of me.": ExtResource("28_line"),
-"Maya (recording)|I thought it was someone moving around. But there was nobody there.": ExtResource("29_line"),
-"Maya (recording)|I'm leaving tonight.": ExtResource("30_line"),
-"Maya (recording)|The camera keeps showing me things I can't see.": ExtResource("31_line"),
-"Maya (recording)|The more I record... the closer it gets.": ExtResource("32_line"),
-"Maya (recording)|There's something in the empty rooms.": ExtResource("33_line"),
-"Puja (distant)|HELP!": ExtResource("34_line")
+"|Colony gate's shut for the night.": ExtResource("2_line"),
+"|Come on, Maya. Please be home.": ExtResource("3_line"),
+"|Dug up again. Of course.": ExtResource("4_line"),
+"|I came through here. It was open.": ExtResource("5_line"),
+"|PUJA! OPEN THE DOOR! IT'S ME!": ExtResource("6_line"),
+"|Pu... Puja?": ExtResource("7_line"),
+"|Still no power...": ExtResource("8_line"),
+"|Third floor. Great.": ExtResource("9_line"),
+"|Where the hell is the key?": ExtResource("10_line"),
+"|Why is this here?": ExtResource("11_line"),
+"Puja (distant)|HELP!": ExtResource("12_line")
 }

@@ -183,18 +183,14 @@
 [ext_resource type="PackedScene" path="res://props/drum/garbage_drum.tscn" id="181_garbage_drum"]
 [ext_resource type="PackedScene" path="res://assets/models/drum/Drum_Steel_Fallen.glb" id="182_Drum_Steel_Fallen"]
 [ext_resource type="PackedScene" path="res://assets/models/drum/Drum_Steel_Lid.glb" id="183_Drum_Steel_Lid"]
-[ext_resource type="Resource" path="res://story/items/visitors_register.tres" id="184_visitors_register"]
-[ext_resource type="PackedScene" path="res://props/decor/drawer_cabinet.tscn" id="185_drawer_cabinet"]
-[ext_resource type="PackedScene" path="res://props/keys/key_ring_pickup.tscn" id="186_key_ring_pickup"]
-[ext_resource type="Resource" path="res://story/items/basement_keys.tres" id="187_basement_keys"]
-[ext_resource type="Resource" path="res://story/items/residents_register.tres" id="188_residents_register"]
-[ext_resource type="Resource" path="res://story/items/guard_log.tres" id="189_guard_log"]
-[ext_resource type="Resource" path="res://story/items/complaint_sheet.tres" id="190_complaint_sheet"]
-[ext_resource type="Resource" path="res://story/items/missing_notice.tres" id="191_missing_notice"]
-[ext_resource type="Resource" path="res://story/items/maintenance_file.tres" id="192_maintenance_file"]
-[ext_resource type="Resource" path="res://story/items/maya_box.tres" id="193_maya_box"]
-[ext_resource type="PackedScene" path="res://props/decor/charging_camcorder.tscn" id="194_charging_camcorder"]
-[ext_resource type="PackedScene" path="res://props/generator/generator_set.tscn" id="195_generator_set"]
+[ext_resource type="Resource" path="res://story/items/caretaker_log.tres" id="184_caretaker_log"]
+[ext_resource type="Resource" path="res://story/items/tenant_register.tres" id="185_tenant_register"]
+[ext_resource type="PackedScene" path="res://props/decor/drawer_cabinet.tscn" id="186_drawer_cabinet"]
+[ext_resource type="PackedScene" path="res://props/generator/generator_set.tscn" id="187_generator_set"]
+[ext_resource type="PackedScene" path="res://props/keys/key_ring_pickup.tscn" id="188_key_ring_pickup"]
+[ext_resource type="Resource" path="res://story/items/key_307.tres" id="189_key_307"]
+[ext_resource type="Resource" path="res://story/items/moving_list_305.tres" id="190_moving_list_305"]
+[ext_resource type="Script" path="res://props/door/auto_lock_door.gd" id="191_auto_lock_door"]
 
 [sub_resource type="BoxShape3D" id="Shape_UpperStairBlock"]
 size = Vector3(1.4, 2.6, 0.1)
@@ -401,9 +397,6 @@ size = Vector3(6, 2.4, 2.5)
 [sub_resource type="BoxShape3D" id="Shape_Trigger_CorridorEnd"]
 size = Vector3(4.5, 2.4, 1.6)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_PowerCutStairs"]
-size = Vector3(1.4, 2, 1)
-
 [sub_resource type="BoxShape3D" id="Shape_Trigger_DoorSounds307"]
 size = Vector3(5, 2.4, 1.6)
 
@@ -423,29 +416,29 @@ size = Vector3(4.4, 2.4, 4.4)
 height = 0.0790
 radius = 0.3140
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_LobbyDesk"]
-size = Vector3(2.6, 2.4, 2)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_GateYard"]
+size = Vector3(3, 2.4, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_StairsFoot"]
-size = Vector3(2.5, 2.4, 1.1)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_LiftLanding"]
+size = Vector3(1, 2.4, 1.6)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_FirstFloorTV"]
-size = Vector3(3, 2.4, 1.6)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Enter103"]
+size = Vector3(1.2, 2.4, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_StairsKnocks"]
-size = Vector3(1.4, 2, 1.4)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Enter303"]
+size = Vector3(1.2, 2.4, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_SecondFloorShadow"]
-size = Vector3(3, 2.4, 1.6)
-
-[sub_resource type="BoxShape3D" id="Shape_Trigger_ThirdFloorLanding"]
-size = Vector3(3, 2.4, 1.6)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Enter305"]
+size = Vector3(1.2, 2.4, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_Trigger_Enter307"]
 size = Vector3(1.2, 2.4, 1)
 
-[sub_resource type="BoxShape3D" id="Shape_Trigger_MayaStairs"]
-size = Vector3(3, 2.4, 1.6)
+[sub_resource type="BoxShape3D" id="Shape_Trigger_Riser203"]
+size = Vector3(2.2, 2.4, 2.2)
+
+[sub_resource type="BoxShape3D" id="Shape_Trigger_MayaLanding"]
+size = Vector3(2.8, 2, 1.4)
 
 [sub_resource type="BoxShape3D" id="Shape_Trigger_BasementHall"]
 size = Vector3(14, 2.4, 8)
@@ -456,8 +449,8 @@ size = Vector3(23.8, 2.4, 11.8)
 [sub_resource type="Resource" id="Line_lobby_0"]
 script = ExtResource("39_dialogue_line")
 speaker = ""
-text = "Hello?"
-duration = 0
+text = "Excuse me... is anyone here?"
+duration = 2
 delay_before = 0
 
 [sub_resource type="Resource" id="Line_lift3_0"]
@@ -529,13 +522,6 @@ speaker = ""
 text = "Why is this here?"
 duration = 0
 delay_before = 0.3
-
-[sub_resource type="Resource" id="Line_watchman_0"]
-script = ExtResource("39_dialogue_line")
-speaker = ""
-text = "No watchman. That's convenient."
-duration = 0
-delay_before = 0
 
 [node name="Building" type="Node3D"]
 
@@ -4996,7 +4982,7 @@ rotation = Vector3(0, 0.000000, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
 locked = true
-unlock_flag = &"basement_keys_taken"
+unlock_flag = &"power_out"
 push_open_on_contact = true
 
 [node name="Door_Basement" parent="Doors" instance=ExtResource("32_door")]
@@ -5005,7 +4991,7 @@ rotation = Vector3(0, 0.000000, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
 locked = true
-unlock_flag = &"basement_keys_taken"
+unlock_flag = &"power_out"
 push_open_on_contact = true
 
 [node name="Door_G-3" parent="Doors" instance=ExtResource("32_door")]
@@ -5069,8 +5055,8 @@ padlocked = true
 position = Vector3(13, 3, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
-start_angle_degrees = -12
 push_open_on_contact = true
+start_angle_degrees = -12
 
 [node name="Door_105" parent="Doors" instance=ExtResource("32_door")]
 position = Vector3(19, 3, 0.1)
@@ -5129,8 +5115,10 @@ position = Vector3(13, 6, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
-start_angle_degrees = -12
 push_open_on_contact = true
+start_angle_degrees = -12
+locked = true
+unlock_flag = &"water_from_above"
 broken = true
 
 [node name="Door_205" parent="Doors" instance=ExtResource("32_door")]
@@ -5194,26 +5182,30 @@ position = Vector3(13, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
-start_angle_degrees = -12
 push_open_on_contact = true
-unlock_flag = &"footage_reviewed_307"
+start_angle_degrees = -12
+locked = true
+unlock_flag = &"riser_knocks_heard"
 
 [node name="Door_305" parent="Doors" instance=ExtResource("32_door")]
 position = Vector3(19, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
-start_angle_degrees = -12
 push_open_on_contact = true
-unlock_flag = &"footage_reviewed_307"
+start_angle_degrees = -12
+locked = true
+unlock_flag = &"footprints_followed"
 
 [node name="Door_307" parent="Doors" instance=ExtResource("32_door")]
 position = Vector3(25, 9, 0.1)
 rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("107_wood_paint_peeling")
-start_angle_degrees = -12
+locked = true
+unlock_flag = &"has_key_307"
 push_open_on_contact = true
+start_angle_degrees = -12
 
 [node name="Door_302" parent="Doors" instance=ExtResource("32_door")]
 position = Vector3(7, 9, -1.7)
@@ -5600,7 +5592,7 @@ position = Vector3(25.5, 12.9, 8.4)
 position = Vector3(0.01, -1.25, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "B"
+text = "B1"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5622,7 +5614,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(0.01, 1.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "G"
+text = "1F"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5633,7 +5625,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 2.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "G-3"
+text = "103"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5644,7 +5636,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 2.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "G-5"
+text = "105"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5655,7 +5647,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 2.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "G-7"
+text = "107"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5666,7 +5658,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 2.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "G-2"
+text = "102"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5677,7 +5669,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 2.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "G-4"
+text = "104"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5688,7 +5680,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 2.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "G-6"
+text = "106"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5699,7 +5691,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 2.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "G-8"
+text = "108"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5710,7 +5702,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(0.01, 4.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "1"
+text = "2F"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5721,7 +5713,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 5.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "101"
+text = "201"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5732,7 +5724,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 5.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "103"
+text = "203"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5743,7 +5735,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 5.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "105"
+text = "205"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5754,7 +5746,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 5.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "107"
+text = "207"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5765,7 +5757,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 5.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "102"
+text = "202"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5776,7 +5768,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 5.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "104"
+text = "204"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5787,7 +5779,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 5.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "106"
+text = "206"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5798,7 +5790,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 5.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "108"
+text = "208"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5809,7 +5801,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(0.01, 7.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "2"
+text = "3F"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5820,7 +5812,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 8.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "201"
+text = "301"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5831,7 +5823,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 8.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "203"
+text = "303"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5842,7 +5834,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 8.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "205"
+text = "305"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5853,7 +5845,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 8.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "207"
+text = "307"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5864,7 +5856,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 8.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "202"
+text = "302"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5875,7 +5867,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 8.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "204"
+text = "304"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5886,7 +5878,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 8.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "206"
+text = "306"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5897,7 +5889,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 8.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "208"
+text = "308"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5908,7 +5900,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(0.01, 10.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "3"
+text = "4F"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5919,7 +5911,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 11.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "301"
+text = "401"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5930,7 +5922,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 11.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "303"
+text = "403"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5941,7 +5933,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 11.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "305"
+text = "405"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5952,7 +5944,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 11.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "307"
+text = "407"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5963,7 +5955,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 11.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "302"
+text = "402"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5974,7 +5966,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 11.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "304"
+text = "404"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5985,7 +5977,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 11.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "306"
+text = "406"
 font_size = 64
 shaded = true
 double_sided = false
@@ -5996,7 +5988,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 11.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "308"
+text = "408"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6007,7 +5999,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(0.01, 13.75, -0.12)
 rotation = Vector3(0, 1.570796, 0)
 pixel_size = 0.004
-text = "4"
+text = "5F"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6018,7 +6010,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 14.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "401"
+text = "501"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6029,7 +6021,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 14.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "403"
+text = "503"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6040,7 +6032,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 14.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "405"
+text = "505"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6051,7 +6043,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 14.35, -0.01)
 rotation = Vector3(0, 3.141593, 0)
 pixel_size = 0.004
-text = "407"
+text = "507"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6062,7 +6054,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(7.5, 14.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "402"
+text = "502"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6073,7 +6065,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(13.5, 14.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "404"
+text = "504"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6084,7 +6076,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(19.5, 14.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "406"
+text = "506"
 font_size = 64
 shaded = true
 double_sided = false
@@ -6095,7 +6087,7 @@ modulate = Color(0.78, 0.74, 0.62, 1)
 position = Vector3(25.5, 14.35, -1.59)
 rotation = Vector3(0, 0.000000, 0)
 pixel_size = 0.004
-text = "408"
+text = "508"
 font_size = 64
 shaded = true
 double_sided = false
@@ -7481,8 +7473,7 @@ rotation = Vector3(0, 1.570796, 0)
 lift_car = NodePath("../../Lift/Shaft/Car")
 car_drop = 1.4
 power_cut_delay = 2.4
-lines_after_power_cut = Array[ExtResource("39_dialogue_line")]([SubResource("Line_cut_0"), SubResource("Line_cut_2")])
-tutorial_after_power_cut = "Press {flashlight} for the camcorder's night vision"
+out_of_service = true
 
 [node name="TV" parent="Props" instance=ExtResource("33_haunted_tv")]
 position = Vector3(21.25, 9.53309, 1.65)
@@ -7516,15 +7507,6 @@ set_flags = Array[StringName]([&"corridor_end_reached"])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/CorridorEnd"]
 shape = SubResource("Shape_Trigger_CorridorEnd")
-
-[node name="PowerCutStairs" type="Area3D" parent="Triggers"]
-position = Vector3(0.7, 1, -2.2)
-script = ExtResource("36_story_trigger")
-set_flags = Array[StringName]([&"stairs_power_cut_pending"])
-blocking_flags = Array[StringName]([&"power_out"])
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/PowerCutStairs"]
-shape = SubResource("Shape_Trigger_PowerCutStairs")
 
 [node name="DoorSounds307" type="Area3D" parent="Triggers"]
 position = Vector3(24, 10.2, -0.8)
@@ -7935,113 +7917,81 @@ rotation = Vector3(0, 0.000000, 0)
 
 [node name="Investigation" type="Node3D" parent="."]
 
-[node name="VisitorsRegister" parent="Investigation" instance=ExtResource("134_notebook")]
+[node name="CaretakerLog" parent="Investigation" instance=ExtResource("134_notebook")]
 position = Vector3(6.05, 0.7995, 7)
 rotation = Vector3(0, 0.200000, 0)
-item = ExtResource("184_visitors_register")
+item = ExtResource("184_caretaker_log")
 
-[node name="DrawerCabinet" parent="Investigation" instance=ExtResource("185_drawer_cabinet")]
+[node name="TenantRegister" parent="Investigation" instance=ExtResource("134_notebook")]
+position = Vector3(6.55, 0.7995, 7.07)
+rotation = Vector3(0, -0.250000, 0)
+item = ExtResource("185_tenant_register")
+
+[node name="DrawerCabinet" parent="Investigation" instance=ExtResource("186_drawer_cabinet")]
 position = Vector3(7.35, 0, 7.93)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="BasementKeys" parent="Investigation/DrawerCabinet/Drawer/Contents" instance=ExtResource("186_key_ring_pickup")]
-position = Vector3(0, 0.03, 0)
-item = ExtResource("187_basement_keys")
-flag_on_pickup = &"basement_keys_taken"
-
-[node name="DeskRecords" type="Node3D" parent="Investigation"]
-script = ExtResource("70_flag_reveal")
-reveal_flag = &"maya_apparition_seen"
-
-[node name="ResidentsRegister" parent="Investigation/DeskRecords" instance=ExtResource("134_notebook")]
-position = Vector3(7.35, 0.72, 7.98)
-rotation = Vector3(0, 3.291593, 0)
-item = ExtResource("188_residents_register")
-
-[node name="GuardLog" parent="Investigation/DeskRecords" instance=ExtResource("134_notebook")]
-position = Vector3(6.6, 0.7995, 7.15)
-rotation = Vector3(0, -0.400000, 0)
-item = ExtResource("189_guard_log")
-
-[node name="ComplaintSheet" parent="Investigation/DeskRecords" instance=ExtResource("133_job_sheet")]
-position = Vector3(6.45, 0.7995, 7.03)
-rotation = Vector3(0, -0.100000, 0)
-item = ExtResource("190_complaint_sheet")
-
-[node name="MissingNotice" parent="Investigation/DeskRecords" instance=ExtResource("133_job_sheet")]
-position = Vector3(6.3, 0.7995, 7.15)
-rotation = Vector3(0, 0.200000, 0)
-item = ExtResource("191_missing_notice")
-
-[node name="MaintenanceFile" parent="Investigation/DeskRecords" instance=ExtResource("133_job_sheet")]
-position = Vector3(6.6, 0.8295, 7.03)
-rotation = Vector3(0, 0.500000, 0)
-item = ExtResource("192_maintenance_file")
-
-[node name="MayaBox" parent="Investigation" instance=ExtResource("134_notebook")]
-position = Vector3(12.8, -2.746, 1.753)
-rotation = Vector3(0, 0.300000, 0)
-item = ExtResource("193_maya_box")
-
-[node name="MayaCamcorder" parent="Investigation" instance=ExtResource("194_charging_camcorder")]
-position = Vector3(11.5, -3, -6)
-
-[node name="Generator" parent="Investigation" instance=ExtResource("195_generator_set")]
+[node name="Generator" parent="Investigation" instance=ExtResource("187_generator_set")]
 position = Vector3(42.8, -3.6, -2)
 ceiling_above = 3.4
 
-[node name="LobbyDesk" type="Area3D" parent="Triggers"]
-position = Vector3(6.3, 1.2, 6.15)
+[node name="SpareKey307" parent="Investigation" instance=ExtResource("188_key_ring_pickup")]
+position = Vector3(20.15, 9.787, 2.62)
+rotation = Vector3(0, 0.4, 0)
+item = ExtResource("189_key_307")
+flag_on_pickup = &"has_key_307"
+
+[node name="MovingList305" parent="Investigation" instance=ExtResource("133_job_sheet")]
+position = Vector3(20.36, 9.787, 3.25)
+rotation = Vector3(0, -0.200000, 0)
+item = ExtResource("190_moving_list_305")
+
+[node name="EntranceDoors" type="Node3D" parent="Investigation"]
+position = Vector3(4, 0, 8.3)
+script = ExtResource("191_auto_lock_door")
+width = 2.0
+height = 2.4
+
+[node name="GateYard" type="Area3D" parent="Triggers"]
+position = Vector3(3.5, 1.2, 12.9)
 script = ExtResource("36_story_trigger")
-lines = Array[ExtResource("39_dialogue_line")]([SubResource("Line_watchman_0")])
-set_flags = Array[StringName]([&"lobby_desk_seen"])
+set_flags = Array[StringName]([&"gate_entered"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/LobbyDesk"]
-shape = SubResource("Shape_Trigger_LobbyDesk")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/GateYard"]
+shape = SubResource("Shape_Trigger_GateYard")
 
-[node name="StairsFoot" type="Area3D" parent="Triggers"]
-position = Vector3(1.75, 1.2, -1.05)
+[node name="LiftLanding" type="Area3D" parent="Triggers"]
+position = Vector3(2.5, 1.2, -0.8)
 script = ExtResource("36_story_trigger")
-set_flags = Array[StringName]([&"at_stairs_foot"])
+required_flags = Array[StringName]([&"caretaker_log_read"])
+set_flags = Array[StringName]([&"lift_called"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/StairsFoot"]
-shape = SubResource("Shape_Trigger_StairsFoot")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/LiftLanding"]
+shape = SubResource("Shape_Trigger_LiftLanding")
 
-[node name="FirstFloorTV" type="Area3D" parent="Triggers"]
-position = Vector3(1.5, 4.2, -0.8)
+[node name="Enter103" type="Area3D" parent="Triggers"]
+position = Vector3(13.5, 4.2, 1)
 script = ExtResource("36_story_trigger")
-blocking_flags = Array[StringName]([&"footage_reviewed_307"])
-set_flags = Array[StringName]([&"tv_103_heard"])
+set_flags = Array[StringName]([&"entered_103"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/FirstFloorTV"]
-shape = SubResource("Shape_Trigger_FirstFloorTV")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Enter103"]
+shape = SubResource("Shape_Trigger_Enter103")
 
-[node name="StairsKnocks" type="Area3D" parent="Triggers"]
-position = Vector3(0.7, 5.6, -4.633)
+[node name="Enter303" type="Area3D" parent="Triggers"]
+position = Vector3(13.5, 10.2, 1)
 script = ExtResource("36_story_trigger")
-blocking_flags = Array[StringName]([&"footage_reviewed_307"])
-set_flags = Array[StringName]([&"knocks_on_stairs"])
+set_flags = Array[StringName]([&"entered_303"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/StairsKnocks"]
-shape = SubResource("Shape_Trigger_StairsKnocks")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Enter303"]
+shape = SubResource("Shape_Trigger_Enter303")
 
-[node name="SecondFloorShadow" type="Area3D" parent="Triggers"]
-position = Vector3(1.5, 7.2, -0.8)
+[node name="Enter305" type="Area3D" parent="Triggers"]
+position = Vector3(19.5, 10.2, 1)
 script = ExtResource("36_story_trigger")
-blocking_flags = Array[StringName]([&"footage_reviewed_307"])
-set_flags = Array[StringName]([&"second_floor_reached"])
+set_flags = Array[StringName]([&"entered_305"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/SecondFloorShadow"]
-shape = SubResource("Shape_Trigger_SecondFloorShadow")
-
-[node name="ThirdFloorLanding" type="Area3D" parent="Triggers"]
-position = Vector3(1.5, 10.2, -0.8)
-script = ExtResource("36_story_trigger")
-blocking_flags = Array[StringName]([&"footage_reviewed_307"])
-set_flags = Array[StringName]([&"third_floor_reached"])
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/ThirdFloorLanding"]
-shape = SubResource("Shape_Trigger_ThirdFloorLanding")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Enter305"]
+shape = SubResource("Shape_Trigger_Enter305")
 
 [node name="Enter307" type="Area3D" parent="Triggers"]
 position = Vector3(25.5, 10.2, 1)
@@ -8051,15 +8001,23 @@ set_flags = Array[StringName]([&"entered_307"])
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Enter307"]
 shape = SubResource("Shape_Trigger_Enter307")
 
-[node name="MayaStairs" type="Area3D" parent="Triggers"]
-position = Vector3(1.5, 7.2, -0.8)
+[node name="Riser203" type="Area3D" parent="Triggers"]
+position = Vector3(10.4, 7.2, 1.4)
 script = ExtResource("36_story_trigger")
-required_flags = Array[StringName]([&"footage_reviewed_307"])
-blocking_flags = Array[StringName]([&"maya_apparition_seen"])
-set_flags = Array[StringName]([&"maya_on_stairs"])
+set_flags = Array[StringName]([&"at_riser_203"])
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/MayaStairs"]
-shape = SubResource("Shape_Trigger_MayaStairs")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/Riser203"]
+shape = SubResource("Shape_Trigger_Riser203")
+
+[node name="MayaLanding" type="Area3D" parent="Triggers"]
+position = Vector3(0.7, 8.6, -4.633)
+script = ExtResource("36_story_trigger")
+required_flags = Array[StringName]([&"riser_knocks_heard"])
+blocking_flags = Array[StringName]([&"maya_landing_seen"])
+set_flags = Array[StringName]([&"maya_landing"])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/MayaLanding"]
+shape = SubResource("Shape_Trigger_MayaLanding")
 
 [node name="BasementHall" type="Area3D" parent="Triggers"]
 position = Vector3(12, -1.8, -2)
@@ -8079,57 +8037,93 @@ shape = SubResource("Shape_Trigger_GeneratorRoom")
 
 [node name="Marks" type="Node3D" parent="Investigation"]
 
-[node name="ShadowFrom" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(24.75, 6, -0.15)
-rotation = Vector3(0, 1.570796, 0)
-
-[node name="ShadowTo" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(24.75, 6, -1.45)
-rotation = Vector3(0, 1.570796, 0)
-
-[node name="TVWoman" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(25.2, 9, 0.85)
-rotation = Vector3(0, -1.570796, 0)
-
-[node name="BedroomFigure" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(22.5, 9, 4.75)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="PrintsFrom" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(13.5, 6, 0.9)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="PrintsDoor" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(11.85, 6, 5.9)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="PrintsEnd" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(9.9, 6, 6.5)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="PrintsFigure" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(9.55, 6, 6.7)
-rotation = Vector3(0, -1.570796, 0)
-
-[node name="Knock303" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(13.5, 10.3, -0.15)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="Hum103" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(10.4, 4.2, 6.2)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="MayaStairs" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(0.7, 7.6, -4.633)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="DoorBelow" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(3.4, 4, -0.4)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="DoubleStairsFoot" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(1.5, 3, -0.8)
+[node name="WindowFigure" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(25.5, 9, 7.8)
 rotation = Vector3(0, 3.141593, 0)
+
+[node name="YardFrom" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(1.3, 0, 12.2)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="YardTo" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(4, 0, 8.9)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="LiftWait" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(0.55, 0, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Closet103" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(9.6, 3, 7.2)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Drip103" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(10.4, 3, 2)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Riser203" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(10.3, 6, 0.45)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Shape203" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.4, 6, 6.6)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Charge203" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.3, 6, 3.9)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="MayaLanding" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(2.3, 9, -0.9)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Doorway303" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.5, 9, 0.55)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Prints303" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.5, 9, 0.6)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="PrintsCorridor303" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.6, 9, -0.75)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="PrintsCorridor305" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(19.4, 9, -0.75)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Prints305" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(19.5, 9, 0.9)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="StairHead3" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(4.8, 9, -0.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Search305" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(19.5, 9, -0.8)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Withdraw307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(25.5, 9, -0.35)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Window307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(23.15, 9, 7.8)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Maya307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(22.7, 9, 3.4)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="Genkan307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(25.5, 9, 0.6)
+rotation = Vector3(0, 3.141593, 0)
+
+[node name="Aside307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(24, 9, 3.4)
+rotation = Vector3(0, 0.000000, 0)
 
 [node name="OccupantFar" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(5.2, -3, -0.8)
@@ -8139,46 +8133,22 @@ rotation = Vector3(0, -1.570796, 0)
 position = Vector3(12, -3, -0.6)
 rotation = Vector3(0, 1.570796, 0)
 
-[node name="DoubleHall" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(19.6, -3, -0.9)
-rotation = Vector3(0, 1.570796, 0)
-
-[node name="ClipACamera" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(4.6, 1.55, 4.4)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="ClipAFrom" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(3.6, 0, 12.6)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="ClipATo" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(4.1, 0, 6)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="ClipBCamera" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(22.6, 11.2, 4.9)
-rotation = Vector3(0, 0.000000, 0)
-
-[node name="CotSeat" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(26.45, 9, 6.4)
-rotation = Vector3(0, 1.570796, 0)
-
-[node name="LobbyArrive" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(3.4, 0, 1.4)
+[node name="MayaJunction" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(13.8, -3, 0.1)
 rotation = Vector3(0, 3.141593, 0)
-
-[node name="CorridorEndArrive" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(25.6, 0, -0.8)
-rotation = Vector3(0, -1.570796, 0)
 
 [node name="ThirdFloorArrive" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(5, 9, -0.8)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="MayaDoorway" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(25.5, 9, 0.45)
+[node name="CorridorEnd3" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(26.4, 9, -0.8)
+rotation = Vector3(0, 1.570796, 0)
+
+[node name="Genkan307Arrive" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(25.5, 9, 1.2)
 rotation = Vector3(0, 3.141593, 0)
 
-[node name="FinalCamera" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(22.55, 9.12, 4.75)
-rotation = Vector3(0, 0.000000, 0)
+[node name="Register307" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(22.6, 9, 2.1)
+rotation = Vector3(0, 0.300000, 0)

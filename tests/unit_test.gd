@@ -1422,7 +1422,8 @@ func _camcorder_tests() -> void:
 	check(absf(cam.zoom - (1.0 - 1.0 / cam.zoom_steps)) < 0.001 and view.fov > cam.tele_fov,
 		"one step back out", "zoom %.3f" % cam.zoom)
 
-	section("Camcorder: night mode")
+	section("Camcorder: night mode (kept for The Investigation; off since decision D4)")
+	cam.night_vision = true
 	var ir := cam.get_node("InfraredLamp") as SpotLight3D
 	_action(&"night_mode", true)
 	await _settle()
@@ -1550,7 +1551,7 @@ func _camcorder_tests() -> void:
 	cam.set_night_mode(false)
 	await _settle()
 
-	section("Camcorder: F is night vision (owner, 5 Dec 2026)")
+	section("Camcorder: with night vision on, F is night vision (owner, 5 Dec 2026)")
 	var torch := _player.flashlight
 	torch.set_on(false, false)
 	_action(&"flashlight", true)
@@ -1600,6 +1601,38 @@ func _camcorder_tests() -> void:
 	_action(&"flashlight", false)
 	await _settle()
 	check(not cam.is_raised and not cam.is_night, "F again puts it down")
+
+	section("Camcorder: F is the phone torch (Japanese conversion, decision D4, 13 Dec 2026)")
+	var fresh := (load("res://player/camcorder/camcorder.gd") as GDScript).new() as Camcorder
+	check(not fresh.night_vision, "a camcorder has no night vision unless a level gives it")
+	fresh.free()
+	cam.night_vision = false
+	torch.set_on(false, false)
+	await _settle()
+	_action(&"flashlight", true)
+	await _settle()
+	_action(&"flashlight", false)
+	await _settle()
+	check(torch.is_on and not cam.is_raised and not cam.is_night, "F switches the phone torch on, not the camcorder")
+	_action(&"camera_raise", true)
+	await _settle()
+	await seconds(0.3)
+	check(cam.is_raised and not torch.is_on and not cam.is_night and not ir.visible,
+		"raised, the camcorder takes his hand: the torch goes away, and there is no night mode")
+	_action(&"camera_raise", false)
+	await _settle()
+	await seconds(0.3)
+	check(not cam.is_raised and torch.is_on, "lowered, the torch comes back on")
+	_action(&"flashlight", true)
+	await _settle()
+	_action(&"flashlight", false)
+	await _settle()
+	check(not torch.is_on and not cam.is_raised, "F again: the torch off")
+	_action(&"night_mode", true)
+	await _settle()
+	_action(&"night_mode", false)
+	await _settle()
+	check(not cam.is_night and not cam.is_raised, "N does nothing")
 
 	section("Camcorder: battery")
 	var drain := cam.record_drain

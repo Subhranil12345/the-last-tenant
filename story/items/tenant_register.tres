@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/notebook_model.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"tenant_register"
+display_name = "Tenant register"
+description = "The tenant register, open at room 407's row. [Her photo, clipped to the page: M4/M5] [DRAFT]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.2
+inspect_rotation_degrees = Vector3(78, 0, 0)
+text_keys = Array[StringName]([&"doc.register_title", &"doc.maya_name"])

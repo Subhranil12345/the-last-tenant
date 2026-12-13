@@ -1102,7 +1102,9 @@ map_lines = [
     "blocks = Array[Rect2]([" + ", ".join(r2(*b) for b in MAP_BLOCKS) + "])",
     "closures = Array[Rect2]([" + ", ".join(r2(*r) for r in map_closures) + "])",
     f"destination_block = {r2(*MAYA_BLOCK)}", f"destination_grounds = {r2(*MAYA_YARD)}",
-    'destination_name = "Shanti Niwas Apartments"',
+    # Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): as the
+    # tip's location pin names it (story/messages/submission.tres).
+    'destination_name = "松原ハイツ  Matsubara Heights"',
     "nodes = PackedVector2Array(" + ", ".join(f"{x:g}, {z:g}" for x, z in nodes) + ")",
     "edges = PackedInt32Array(" + ", ".join(str(e) for e in edges) + ")",
     f"destination_node = {len(nodes) - 1}", ""]

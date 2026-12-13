@@ -1,6 +1,7 @@
 extends TestSuite
-## The Occupant's hunt in the basement (The Investigation, Scene 9:
-## levels/part1/investigation/basement.gd driving levels/part1/chase.gd):
+## The Occupant's hunt in the basement (Matsubara Heights S10:
+## levels/part1/matsubara/descent.gd driving levels/part1/chase.gd; seen by his
+## eyes from the start, nothing through the camcorder):
 ## dying and the restart, and the hiding places. building_playthrough_test
 ## walks the way he lives through it; this has him caught in the open, found
 ## in the almirah it opens, found in the garbage drum, and safe in the drum,
@@ -14,7 +15,7 @@ const BY_THE_CRATE := Vector3(12.8, -2.98, 0.75)
 var _level: Node3D
 var _player: Player
 var _chase: Chase
-var _hunt: BasementHunt
+var _hunt: Descent
 var _occupant: Occupant
 
 
@@ -25,29 +26,27 @@ func _ready() -> void:
 	add_child(_level)
 	_player = _level.get_node("Player") as Player
 	_chase = _level.get_node("Chase") as Chase
-	_hunt = _level.get_node("Basement") as BasementHunt
+	_hunt = _level.get_node("Descent") as Descent
 	_occupant = _level.get_node("Occupant") as Occupant
-	_hunt.approach_patience = 3.0
 	await frames(5)
-	# Where the story stands when he has watched Maya's card in the basement.
-	for flag: StringName in [StoryFlags.POWER_OUT, StoryFlags.FOOTAGE_REVIEWED_307, StoryFlags.MAYA_APPARITION_SEEN,
-			StoryFlags.BASEMENT_KEYS_TAKEN, &"maya_archive_found", &"maya_card_played"]:
-		GameState.set_flag(flag)
-	_player.camcorder.available = true
+	# Where the story stands when he comes down into the basement hall: the
+	# power out after 407 (the stage is set by hand: no stairs to walk here).
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	_hunt.stage = Descent.Stage.HUNT
 
 	section("Caught in the open")
 	_player.global_position = BY_THE_CRATE
 	await frames(3)
-	_hunt.call(&"_hunt", true)
+	_hunt.hunt(true)
 	await _until(func() -> bool: return GameState.has_flag(&"occupant_seen"), 5.0)
-	check(_occupant.visible and _occupant.seen == Occupant.Seen.LENS, "a dark shape at the hall's stairs end, for the camera only")
+	check(_occupant.visible and _occupant.seen == Occupant.Seen.EVERYONE, "a dark shape at the hall's stairs end, there for his eyes")
 	await _until(func() -> bool: return _chase.state != Chase.State.IDLE, 20.0)
 	check(_occupant.seen == Occupant.Seen.EVERYONE and GameState.has_flag(&"sprint_unlocked") and GameState.objective == "Hide",
 		"the lamps die and it comes; he can run now: hide")
 	check(_basement_lamps_lit() == 0, "every basement lamp is dark")
 	await _until(func() -> bool: return _hunt.deaths == 1, 40.0)
 	check(_hunt.deaths == 1, "standing still in the hall, it catches him")
-	await _until(func() -> bool: return GameState.has_flag(&"occupant_seen") and _occupant.seen == Occupant.Seen.LENS and not _player.is_input_locked(), 15.0)
+	await _until(_back_at_the_start, 15.0)
 	_check_restart("after being caught in the open")
 
 	section("Found in the almirah it opens")
@@ -58,7 +57,7 @@ func _ready() -> void:
 	await _until(func() -> bool: return _hunt.deaths == 2, 60.0)
 	check(_hunt.deaths == 2 and _chase.opened.size() >= 1 and _chase.opened[0] == 2,
 		"it comes, opens his almirah first: he dies (opened %s)" % [_chase.opened])
-	await _until(func() -> bool: return _occupant.seen == Occupant.Seen.LENS and not _player.is_input_locked(), 15.0)
+	await _until(_back_at_the_start, 15.0)
 	_check_restart("after dying in the almirah")
 	check(almirah.occupant == null and not almirah.is_open
 		and not (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled and _player.is_physics_processing(),
@@ -71,7 +70,7 @@ func _ready() -> void:
 	check(drum.occupant == _player, "he hides in the garbage drum")
 	await _until(func() -> bool: return _hunt.deaths == 3, 60.0)
 	check(_hunt.deaths == 3 and _chase.opened.size() >= 1 and _chase.opened[0] == 5, "it lifts the drum's lid first: he dies")
-	await _until(func() -> bool: return _occupant.seen == Occupant.Seen.LENS and not _player.is_input_locked(), 15.0)
+	await _until(_back_at_the_start, 15.0)
 	_check_restart("after dying in the drum")
 	check(drum.occupant == null and is_zero_approx(drum.get_node("LidHinge").rotation.x), "the drum is empty, its lid back on")
 
@@ -90,8 +89,8 @@ func _ready() -> void:
 	out.pressed = false
 	Input.parse_input_event(out)
 	check(drum.occupant == null and not _player.is_input_locked(), "he climbs out")
-	await _until(func() -> bool: return GameState.objective == "Find the generator", 10.0)
-	check(GameState.objective == "Find the generator", "then: find the generator")
+	await _until(func() -> bool: return GameState.objective == "Start the generator", 10.0)
+	check(GameState.objective == "Start the generator", "then: start the generator")
 	finish()
 
 
@@ -110,7 +109,7 @@ func _hide_in(spot: Node3D, front: Vector3) -> void:
 
 func _check_restart(when: String) -> void:
 	var mark := _level.get_node("Building/Investigation/Marks/Checkpoint") as Node3D
-	check(_player.global_position.distance_to(mark.global_position) < 0.6, "%s he is back by Maya's crate" % when,
+	check(_player.global_position.distance_to(mark.global_position) < 0.6, "%s he is back at the checkpoint" % when,
 		"at %s" % _player.global_position)
 	check(_basement_lamps_lit() > 0, "%s the lamps are back" % when)
 	var open := 0
@@ -119,7 +118,14 @@ func _check_restart(when: String) -> void:
 			open += 1
 	check(open == 0, "%s every hiding place is shut and empty" % when)
 	check(_occupant.global_position.distance_to((_level.get_node("Building/Investigation/Marks/OccupantFar") as Node3D).global_position) < 0.5,
-		"%s it stands at the far end again, for the camera" % when)
+		"%s it stands at the hall's stairs end again" % when)
+
+
+## After a death: he is back at the checkpoint, in control, and it stands at
+## its start again.
+func _back_at_the_start() -> bool:
+	var far := (_level.get_node("Building/Investigation/Marks/OccupantFar") as Node3D).global_position
+	return _occupant.visible and _occupant.global_position.distance_to(far) < 0.5 and not _player.is_input_locked()
 
 
 func _basement_lamps_lit() -> int:

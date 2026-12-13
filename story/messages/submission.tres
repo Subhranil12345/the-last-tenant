@@ -5,7 +5,9 @@
 [resource]
 script = ExtResource("1_msg")
 sender = "Anonymous viewer"
-time_text = "9:12 PM"
-bubbles = PackedStringArray("Nobody lives there anymore. Then who keeps knocking?", "[Photo: Shanti Niwas at night. Every window dark but one, on the third floor.]", "[Audio, 0:09: three slow knocks. Then something like breathing.]")
-location_name = "Shanti Niwas Apartments"
+time_text = "21:12"
+bubbles = PackedStringArray("松原ハイツ407号室。夜になると、ノックが三回。\n(Matsubara Heights, room 407. At night, three knocks.)", "[Photo: the building at night. Every window dark but one, on the fourth floor.]", "[Audio, 0:09: three slow knocks. Then something like breathing.]")
+location_name = "松原ハイツ  Matsubara Heights"
 location_detail = "Sent with the tip"
+metadata/text_key = "doc.tip"
+metadata/draft = "The tip's Japanese is the text table's doc.tip (story/text/text_table.json), a draft for the native proofreader (M6)."

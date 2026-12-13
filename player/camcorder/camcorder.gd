@@ -14,12 +14,15 @@ extends Node3D
 ##             still interacts.)
 ##   zoom      [zoom_in] / [zoom_out] while raised: 70 down to 7 degrees, at
 ##             the speed of a small zoom motor. Mouse look slows with it.
-##   night     [flashlight] (F; owner, 5 Dec 2026: "when we click F we should
-##             rather have nightvision mode in the camcorder") or [night_mode]:
-##             night vision. Lowered, it comes up in night mode and stays up
-##             until F again; raised, F turns night mode on and off. Green-grey
-##             mono, the gain up, an infrared lamp that lights a few metres. (He
-##             has no torch: the phone is for messages, on Tab.)
+##   night     only with `night_vision` (off since the Japanese conversion,
+##             decision D4, approved 13 Dec 2026: the phone torch is his light,
+##             on F, and the camcorder an optional recorder). With it,
+##             [flashlight] (F) or [night_mode]: night vision. Lowered, it comes
+##             up in night mode and stays up until F again; raised, F turns
+##             night mode on and off. Green-grey mono, the gain up, an infrared
+##             lamp that lights a few metres.
+##   torch     without night vision, raising it puts the phone torch away (one
+##             hand holds the camcorder) and lowering it brings the torch back.
 ##   playback  [playback]: the clips on its card (playback.gd). It stops a
 ##             recording and lowers the camera first.
 ##
@@ -52,6 +55,9 @@ const FOCUS_GROUP := &"camera_focus"
 ## How often the autofocus looks for something (seconds).
 const FOCUS_INTERVAL := 0.1
 
+## Night vision on F / N (The Investigation). Off: F is the phone torch
+## (decision D4 of the Japanese conversion, approved 13 Dec 2026).
+@export var night_vision: bool = false
 ## Whether he has it. Taking it away stops a recording and lowers it.
 @export var available: bool = false:
 	set(value):
@@ -165,6 +171,8 @@ var _sample_wait: float = 0.0
 var _viewfinder_forced: bool = false
 ## Raised by F for night vision: stays up until F again.
 var _night_view: bool = false
+## The phone torch was on when it came up (it comes back on when lowered).
+var _torch_was_on: bool = false
 var _ir: SpotLight3D
 var _lcd_wait: float = 0.0
 var _focus_wait: float = 0.0
@@ -253,7 +261,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"playback"):
 		open_playback()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"flashlight") or event.is_action_pressed(&"night_mode"):
+	elif night_vision and (event.is_action_pressed(&"flashlight") or event.is_action_pressed(&"night_mode")):
 		toggle_night_view()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"camera_raise"):
@@ -332,6 +340,10 @@ func raise() -> void:
 	if not available or is_raised or battery <= 0.0 or (_player.is_sprinting and not _night_view):
 		return
 	is_raised = true
+	# One hand holds the camcorder: the torch goes away while it is up.
+	_torch_was_on = not night_vision and _player.flashlight.is_on
+	if _torch_was_on:
+		_player.flashlight.set_on(false, false)
 	_camera.cull_mask = CameraLayers.lens_mask(_base_mask)
 	_camera.fov = fov_at(zoom)
 	_player.look_scale = _camera.fov / _eye_fov
@@ -377,6 +389,9 @@ func lower() -> void:
 	if not is_raised:
 		return
 	is_raised = false
+	if _torch_was_on:
+		_torch_was_on = false
+		_player.flashlight.set_on(true, false)
 	_came_from_eye = true
 	_camera.cull_mask = CameraLayers.eye_mask(_base_mask)
 	_camera.fov = _eye_fov
@@ -662,9 +677,11 @@ func _move_hand(delta: float) -> void:
 
 
 ## His phone is in his hands (reading): the camcorder goes down out of view.
+## The phone is in his hand (reading, or the torch on): not while it is on
+## its way back to his pocket (raising the camcorder puts the torch away).
 func _phone_out() -> bool:
-	var held := get_parent().get_node_or_null("HeldPhone") as Node3D
-	return held != null and held.visible
+	var held := get_parent().get_node_or_null("HeldPhone") as HeldPhone
+	return held != null and held.visible and held.pose != HeldPhone.Pose.POCKET
 
 
 func _rate() -> float:

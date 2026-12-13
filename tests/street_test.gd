@@ -56,8 +56,8 @@ func _ready() -> void:
 	await _test_props()
 	section("Round the block and into the building")
 	await _test_route()
-	section("Maya's windows")
-	_test_maya_windows()
+	section("307's window")
+	await _test_maya_windows()
 	section("Signs and trees")
 	_test_signs_are_paint()
 	_test_tree_wind()
@@ -1038,20 +1038,20 @@ func _test_props() -> void:
 
 
 func _test_maya_windows() -> void:
-	# The Investigation (docs/investigation/01 B4, B5; owner, 5 Dec 2026): nobody
-	# has lived in Shanti Niwas for years, so no flat's window is lit to his
-	# eyes; 307's window glows only through the camcorder (render layer 18, lens).
-	check(_level.get_node_or_null("MayaWindowLights") == null, "no flat of Shanti Niwas is lit for the eye (the lit stand-ins are gone)")
-	var glow := _level.get_node("Flat307LensGlow").get_children()
-	var lens := CameraLayers.bit(CameraLayers.LENS)
-	var on_lens := glow.size() == 2
-	for node: Node in glow:
-		on_lens = on_lens and node is MeshInstance3D and (node as MeshInstance3D).layers == lens
-	check(on_lens, "307's two bedroom windows glow on the lens layer only")
-	check(_player.camera.cull_mask & lens == 0, "his own eyes (the camera, lowered) do not see that glow")
-	GameState.set_flag(StoryFlags.POWER_OUT)
-	check(glow.all(func(n: Node) -> bool: return (n as Node3D).visible), "the power cut does not put it out: it is not the mains")
-	GameState.set_flag(StoryFlags.POWER_OUT, false)
+	# Nobody has lived here for years: no flat's window is lit, but 307's. From
+	# the street it is lit for his eyes, a figure's shape behind its curtain
+	# (Matsubara Heights S0: WayIn); in at the gate, it goes dark.
+	check(_level.get_node_or_null("MayaWindowLights") == null, "no other flat of the building is lit for the eye")
+	var glow := _level.get_node("Flat307LensGlow") as Node3D
+	var meshes := glow.find_children("*", "MeshInstance3D", false, false)
+	var to_eye := meshes.size() == 3
+	for node: Node in meshes:
+		to_eye = to_eye and (node as MeshInstance3D).layers == 1
+	check(to_eye, "307's two bedroom windows glow for his eyes, with a figure's shape against them")
+	if not GameState.has_flag(StoryFlags.GATE_ENTERED):          # the walk round the block went in at the gate
+		GameState.set_flag(StoryFlags.GATE_ENTERED)
+		await frames(2)
+	check(not glow.visible and GameState.has_flag(StoryFlags.WINDOW_FIGURE_SEEN), "in at the gate, the window goes dark")
 
 
 func _ray(from: Vector3, to: Vector3) -> Vector3:

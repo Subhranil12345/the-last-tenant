@@ -130,8 +130,8 @@ BAY_INSIDE = {1: (9.2, 15.0), 2: (15.2, 20.8)}             # bay -> x of the roo
 # materials), partitions, and how its door is found:
 #   "ajar"       unlocked and standing a hand's width open from the start, so
 #                it cannot be taken for a sealed one
-#   "after_307"  locked, and without a padlock, until the story is done with
-#                307 (OPENS_AFTER_307); found standing ajar from then on
+#   "chain"      locked, and without a padlock, until the beat that leads to
+#                it (CHAIN_DOORS); found standing ajar from then on
 #   ("z", x, z0, z1, doorways): a 0.2 m wall along Z from z0 to z1, west face at x
 #   ("x", z, x0, x1, doorways): a 0.2 m wall along X from x0 to x1, north face at z
 #   A doorway (a, b) is an opening DOOR_H high between a and b along the wall.
@@ -150,11 +150,11 @@ PLAN_305 = [("x", 4.2, 15.2, 20.8, [(16.4, 17.4)])]
 OPTIONAL_FLATS = {
     "103": {"storey": 1, "bay": 1, "wall": "flat103_wall", "floor": "flat103_floor", "door": "ajar",
             "partitions": PLAN_X03},
-    "203": {"storey": 2, "bay": 1, "wall": "flat203_wall", "floor": "flat203_floor", "door": "ajar",
+    "203": {"storey": 2, "bay": 1, "wall": "flat203_wall", "floor": "flat203_floor", "door": "chain",
             "partitions": PLAN_X03},
-    "303": {"storey": 3, "bay": 1, "wall": "flat303_wall", "floor": "flat303_floor", "door": "after_307",
+    "303": {"storey": 3, "bay": 1, "wall": "flat303_wall", "floor": "flat303_floor", "door": "chain",
             "partitions": PLAN_303},
-    "305": {"storey": 3, "bay": 2, "wall": "flat305_wall", "floor": "flat305_floor", "door": "after_307",
+    "305": {"storey": 3, "bay": 2, "wall": "flat305_wall", "floor": "flat305_floor", "door": "chain",
             "partitions": PLAN_305},
 }
 MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{k}.tres")
@@ -163,11 +163,16 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{k}.tres")
 # mapped in world space so that a CSG box of any size takes it unstretched.
 MAT["partition"] = ext_id("Material", "res://assets/materials/kit/flat_partition.tres")
 AJAR = 0.12     # share of its full swing that an "ajar" door stands open
-# The story flag that lets the "after_307" doors go (Door.unlock_flag).
-# The Investigation (owner, 5 Dec 2026; docs/investigation/02 v2): 303 and 305
-# open once he has reviewed his footage of 307 (Scene 4).
-OPENS_AFTER_307 = "footage_reviewed_307"
-BASEMENT_KEYS = "basement_keys_taken"
+# The physical chain of the Japanese conversion (approved 13 Dec 2026, its
+# screenplay S3-S8): each flat on the way to 307 opens on the beat that sends
+# him there, never on a camcorder flag (Door.unlock_flag; story/story_flags.gd).
+# Water from above in 103 -> 203; the knocks up 203's riser -> 303; wet
+# footprints from 303 -> 305; 307's spare key, found in 305 -> 307.
+CHAIN_DOORS = {"203": "water_from_above", "303": "riser_knocks_heard", "305": "footprints_followed",
+               "307": "has_key_307"}
+# The power cut keeps the entrance's auto-lock doors shut and lets him down to
+# the generator (S9): the basement and generator-room doors open with it.
+BASEMENT_OPENS = "power_out"
 # Every flat door that never opens carries a bolt and padlock on its corridor
 # side (owner, 2 Dec 2026; Door.padlocked), so it cannot be taken for one that
 # does. Except the flats with a lit window (MayaWindowLights in
@@ -253,7 +258,9 @@ def line_array(*keys):
 # Owner, 5 Dec 2026: "we have way too many dialogues we should reduce it" (chose
 # "Heavy: cut 25"). Cut here: "Some security...", "You're kidding me...", "What?", "Who the hell locked this?",
 # "Oh, you've got to be kidding me.", "That's Puja! I need to hurry!", "No way...".
-line("lobby_0", "Hello?")
+# S2: his call into the lobby (text table line.he.anyone_here; the English
+# subtitle of a Japanese line whose voice comes in M6).
+line("lobby_0", "Excuse me... is anyone here?", duration=2.0)
 # Scene 4 of the script: "The lift is waiting on the third floor, but the power
 # is still out." Said the first time the 3rd floor's lift gate is tried.
 line("lift3_0", "Still no power...")
@@ -314,6 +321,23 @@ def shaft_lining(g, y0, y1, door):
 ramps = []      # (name, lane, start_z, dir, base_y, risers)
 doors = []      # (name, label, hinge(x,y,z), yaw, open_angle, props)
 labels = []     # (text, pos, yaw, size)
+
+
+# Japanese numbering (decision D3 of the Japanese conversion, approved
+# 13 Dec 2026): the ground floor is 1F, so every flat is shown one floor up
+# (the story's 307 reads 407; the ground floor's G-2..G-8 read 102..108). Only
+# what is painted changes: node names, tables and story flags keep the
+# building's own numbers (Door_307 is the door that reads 407).
+def shown_number(label: str) -> str:
+    if label.startswith("G-"):
+        return f"10{label[2:]}"
+    return f"{int(label[0]) + 1}{label[1:]}"
+
+
+def shown_floor(storey: int) -> str:
+    return "B1" if storey < 0 else f"{storey + 1}F"
+
+
 street_windows = []     # (storey, bay, centre x, sill y): a window unit in each (see "Street windows")
 
 
@@ -497,7 +521,7 @@ for n in STOREYS:
         ramps.append((f"Ramp_{tag}_B", LANE_B, MID_Z0, 1, y + 1.6, FLIGHT2_STEPS + 1))
     # The painted floor number, beside the lift gate at eye level (the floor
     # dial is over the doorway).
-    labels.append(({-1: "B", 0: "G"}.get(n, str(n)), (0.01, y + 1.75, -0.12), math.pi / 2, 64))
+    labels.append((shown_floor(n), (0.01, y + 1.75, -0.12), math.pi / 2, 64))
 
     # Corridor storeys: corridor walls, flat doors, facades.
     if n in CORRIDOR_STOREYS:
@@ -537,13 +561,13 @@ for n in STOREYS:
         for a, b, num in south_doors:
             label = f"{prefix}{num}" if n == 0 else f"{n}0{num}"
             doors.append((f"Door_{label}", label, (a, y, 0.1), -math.pi / 2, -100.0, "south"))
-            labels.append((label, (a + 0.5, y + DOOR_H + 0.25, -0.01), math.pi, 64))
+            labels.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.25, -0.01), math.pi, 64))
         for a, b, num in north_doors:
             if a <= CORE_X1 + T:
                 continue
             label = f"{prefix}{num}" if n == 0 else f"{n}0{num}"
             doors.append((f"Door_{label}", label, (a, y, CORR_N - 0.1), -math.pi / 2, 100.0, "north"))
-            labels.append((label, (a + 0.5, y + DOOR_H + 0.25, CORR_N + 0.01), 0.0, 64))
+            labels.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.25, CORR_N + 0.01), 0.0, 64))
 
         # Street facade with two windows per flat (and the entrance on ground).
         windows = []
@@ -1417,19 +1441,23 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
                   f'slam_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/gate_slam.wav")}")',
                   f"first_locked_lines = {line_array('gate_locked_1')}"]
     elif name == "Door_307":
-        # The Investigation, Scene 3: the only door on the floor standing open.
-        props += [f"start_angle_degrees = {angle * AJAR:g}", "push_open_on_contact = true"]
-    elif name == "Door_203":
-        # Broken through (owner's playtest list, point 11): the props kit's
-        # Door_Panelled_Broken, its collision built round the hole (door.gd).
-        props += [f"start_angle_degrees = {angle * AJAR:g}", "push_open_on_contact = true", "broken = true"]
+        # S8: locked until he has its spare key (found in 305); then ajar (a
+        # door swings to its start angle when its flag frees it).
+        props += ["locked = true", f'unlock_flag = &"{CHAIN_DOORS["307"]}"', "push_open_on_contact = true",
+                  f"start_angle_degrees = {angle * AJAR:g}"]
     elif name in ("Door_GeneratorRoom", "Door_Basement"):
-        # Scene 7: the building's keys, in the watchman's drawer, open both.
-        props += ["locked = true", f'unlock_flag = &"{BASEMENT_KEYS}"', "push_open_on_contact = true"]
+        # S9: the power cut lets him down to the generator.
+        props += ["locked = true", f'unlock_flag = &"{BASEMENT_OPENS}"', "push_open_on_contact = true"]
     elif label in OPTIONAL_FLATS:
-        props += [f"start_angle_degrees = {angle * AJAR:g}", "push_open_on_contact = true"]
-        if OPTIONAL_FLATS[label]["door"] == "after_307":
-            props += [f'unlock_flag = &"{OPENS_AFTER_307}"']
+        # Ajar from the start, or (on the chain) shut and locked until its
+        # flag, then ajar: a door swings to its start angle when freed.
+        props += ["push_open_on_contact = true", f"start_angle_degrees = {angle * AJAR:g}"]
+        if OPTIONAL_FLATS[label]["door"] == "chain":
+            props += ["locked = true", f'unlock_flag = &"{CHAIN_DOORS[label]}"']
+        if name == "Door_203":
+            # Broken through (owner's playtest list, point 11): the props kit's
+            # Door_Panelled_Broken, its collision built round the hole (door.gd).
+            props += ["broken = true"]
     else:
         props += ["locked = true"]
         if label in BOARDED_DOORS:
@@ -2301,8 +2329,9 @@ tail.append("\n".join([
     f"position = {v3(0.0, 1.25, -1.5)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)",
     'lift_car = NodePath("../../Lift/Shaft/Car")',
     "car_drop = 1.4", "power_cut_delay = 2.4",
-    f"lines_after_power_cut = {line_array('cut_0', 'cut_2')}",
-    'tutorial_after_power_cut = "Press {flashlight} for the camcorder\'s night vision"', "",
+    # S2: the lift is out of service (the figure waits at its gate); the power
+    # stays on until he flees 407 (S8).
+    "out_of_service = true", "",
     # The haunted TV (it replaced the GDD's radio): the interior kit's CRT on
     # 307's small table, facing into the front room. Table top = its published height.
     f'[node name="TV" parent="Props" instance=ExtResource("{TV}")]',
@@ -2337,10 +2366,6 @@ trigger("LobbyHello", (4.0, 1.2, 6.0), (6, 2.4, 2.5), [f"lines = {line_array('lo
 trigger("CorridorEnd", ((22.5 + END_X) / 2, 1.2, CORR_N / 2), (END_X - 22.5, 2.4, -CORR_N), [
     'blocking_flags = Array[StringName]([&"power_out"])',
     'set_flags = Array[StringName]([&"corridor_end_reached"])'])
-trigger("PowerCutStairs", (0.7, 1.0, -2.2), (1.4, 2.0, 1.0), [
-    'set_flags = Array[StringName]([&"stairs_power_cut_pending"])',
-    'blocking_flags = Array[StringName]([&"power_out"])',
-    ])
 # [The Puja story's scream on the 2nd floor's stairs: retired 5 Dec 2026. Its
 # other beats below (DoorSounds307, Leaving307, StairsGhost, SoundAbove,
 # GuardFound, the blood, the guard, the gate chain) wait on flags The
@@ -2550,10 +2575,11 @@ for name, (x, y, z), yaw in (("GhostStart", ((LANE_A[0] + LANE_A[1]) / 2, STOREY
                            f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
 
 
-# --- The Investigation (owner, 5 Dec 2026; docs/investigation/02 v2) ------------------
-# What the new story stands in the building, where its beats fire, and where
-# its figures stand (the scripts are levels/part1/investigation/*.gd).
-line("watchman_0", "No watchman. That's convenient.")
+# --- Matsubara Heights (the Japanese conversion, approved 13 Dec 2026) -------------
+# What its story stands in the building, where its beats fire and where its
+# figures stand (the scripts are levels/part1/matsubara/*.gd; screenplay S0-S11
+# in the proposal doc). The node keeps the name "Investigation" for the props
+# both stories share (the generator, the drawer cabinet).
 INV = "Investigation"
 tail.append(f'[node name="{INV}" type="Node3D" parent="."]\n')
 DESK_TOP = clutter_size("Table_Wooden")[2]
@@ -2568,119 +2594,114 @@ def inv_item(name, scene, item, at, yaw=0.0, parent=INV):
                            f'item = ExtResource("{ext_id("Resource", f"res://story/items/{item}.tres")}")', ""]))
 
 
-# Scene 1: the visitors' register open on the desk.
-inv_item("VisitorsRegister", EXAMINE_BOOK, "visitors_register", (desk_x - 0.25, DESK_TOP, desk_z - 0.05), 0.2)
-# Scenes 1 and 7: the watchman's drawer cabinet beside the desk, against the
-# street wall (x 7.125..7.575): locked, then standing open with the building's
-# keys in it; his papers are then on the desk (a FlagReveal).
+# S2: the caretaker's log open on the desk (the first clue: Kuroda, 407), the
+# tenant register beside it. [The desk becomes the caretaker's room's: M5.]
+inv_item("CaretakerLog", EXAMINE_BOOK, "caretaker_log", (desk_x - 0.25, DESK_TOP, desk_z - 0.05), 0.2)
+inv_item("TenantRegister", EXAMINE_BOOK, "tenant_register", (desk_x + 0.25, DESK_TOP, desk_z + 0.02), -0.25)
+# The drawer cabinet beside the desk, against the street wall: dressing now
+# (its drawer stays shut).
 CABINET_AT = (7.35, 0.0, SOUTH_FACADE - WALL_GAP - 0.25)
 tail.append("\n".join([
     f'[node name="DrawerCabinet" parent="{INV}" instance=ExtResource("{ext_id("PackedScene", "res://props/decor/drawer_cabinet.tscn")}")]',
     f"position = {v3(*CABINET_AT)}", f"rotation = Vector3(0, {math.pi:.6f}, 0)", "",
-    f'[node name="BasementKeys" parent="{INV}/DrawerCabinet/Drawer/Contents" instance=ExtResource("{ext_id("PackedScene", "res://props/keys/key_ring_pickup.tscn")}")]',
-    "position = Vector3(0, 0.03, 0)", f'item = ExtResource("{ext_id("Resource", "res://story/items/basement_keys.tres")}")',
-    f'flag_on_pickup = &"{BASEMENT_KEYS}"', "",
-    f'[node name="DeskRecords" type="Node3D" parent="{INV}"]', f'script = ExtResource("{REVEAL}")',
-    'reveal_flag = &"maya_apparition_seen"', ""]))
-# The residents' register lies on the cabinet itself, by the open drawer.
-inv_item("ResidentsRegister", EXAMINE_BOOK, "residents_register", (CABINET_AT[0], 0.72, CABINET_AT[2] + 0.05), math.pi + 0.15,
-         f"{INV}/DeskRecords")
-for i, (name, scene, item) in enumerate((("GuardLog", EXAMINE_BOOK, "guard_log"),
-                                         ("ComplaintSheet", EXAMINE_SHEET, "complaint_sheet"),
-                                         ("MissingNotice", EXAMINE_SHEET, "missing_notice"),
-                                         ("MaintenanceFile", EXAMINE_SHEET, "maintenance_file"))):
-    inv_item(name, scene, item, (desk_x + 0.3 - 0.15 * (i % 3), DESK_TOP + 0.03 * (i // 3), desk_z + 0.1 - 0.12 * (i % 2)),
-             0.3 * i - 0.4, f"{INV}/DeskRecords")
-# Scene 8: Maya's box (her notebook and the cards) on a crate by the almirahs,
-# and her camcorder on its charger on the hall's north wall.
-_, _, (crate_x, crate_y, crate_z), _ = next(c for c in clutter if c[0] == "B_MayaCrate")
-inv_item("MayaBox", EXAMINE_BOOK, "maya_box", (crate_x, crate_y + clutter_size("Crate_Plastic")[2], crate_z), 0.3)
-tail.append("\n".join([
-    f'[node name="MayaCamcorder" parent="{INV}" instance=ExtResource("{ext_id("PackedScene", "res://props/decor/charging_camcorder.tscn")}")]',
-    f"position = {v3(11.5, -STOREY, -6.0)}", "",
-    # Scene 10: the generator on its plinth at the flooded room's far end, long
+    # S10: the generator on its plinth at the flooded room's far end, long
     # along the room, its work lamp on a cord from the ceiling.
     f'[node name="Generator" parent="{INV}" instance=ExtResource("{ext_id("PackedScene", "res://props/generator/generator_set.tscn")}")]',
     f"position = {v3(*GENERATOR_AT)}", f"ceiling_above = {GEN_CEIL - GEN_PLINTH_TOP:g}", ""]))
+# S7: 407's spare key on 305's desk (x 20.0..20.6 along the east wall),
+# between its notebook and the thermos; the moving list at the desk's far end.
+KEY_PICKUP = ext_id("PackedScene", "res://props/keys/key_ring_pickup.tscn")
+tail.append("\n".join([
+    f'[node name="SpareKey307" parent="{INV}" instance=ExtResource("{KEY_PICKUP}")]',
+    f"position = {v3(20.15, 3 * STOREY + 0.7875, 2.62)}", "rotation = Vector3(0, 0.4, 0)",
+    f'item = ExtResource("{ext_id("Resource", "res://story/items/key_307.tres")}")',
+    f'flag_on_pickup = &"has_key_307"', ""]))
+inv_item("MovingList305", EXAMINE_SHEET, "moving_list_305", (20.36, 3 * STOREY + 0.7875, 3.25), -0.2)
+# S9: the entrance's auto-lock doors (a greybox stand-in until M5): shut and
+# locked from the power cut until the generator runs.
+tail.append("\n".join([
+    f'[node name="EntranceDoors" type="Node3D" parent="{INV}"]',
+    f"position = {v3(4.0, 0.0, SOUTH_FACADE + T / 2)}",
+    f'script = ExtResource("{ext_id("Script", "res://props/door/auto_lock_door.gd")}")',
+    "width = 2.0", "height = 2.4", ""]))
 
 # Where its beats fire (StoryTrigger: they set the flags the scripts listen for).
-trigger("LobbyDesk", (desk_x, 1.2, desk_z - 0.9), (2.6, 2.4, 2.0), [
-    f"lines = {line_array('watchman_0')}", 'set_flags = Array[StringName]([&"lobby_desk_seen"])'])
-# (Clear of the world's origin: the player is there for a moment as the level loads.)
-trigger("StairsFoot", ((0.5 + CORE_X1) / 2, 1.2, (-0.5 + LANDING_Z) / 2), (CORE_X1 - 0.5, 2.4, -0.5 - LANDING_Z), [
-    'set_flags = Array[StringName]([&"at_stairs_foot"])'])
-trigger("FirstFloorTV", (CORE_X1 / 2, STOREY + 1.2, LANDING_Z / 2), (CORE_X1, 2.4, -LANDING_Z), [
-    'blocking_flags = Array[StringName]([&"footage_reviewed_307"])',
-    'set_flags = Array[StringName]([&"tv_103_heard"])'])
-trigger("StairsKnocks", ((LANE_A[0] + LANE_A[1]) / 2, STOREY + 1.6 + 1.0, (MID_Z0 + MID_Z1) / 2),
-        (LANE_A[1] - LANE_A[0], 2.0, MID_Z0 - MID_Z1), [
-    'blocking_flags = Array[StringName]([&"footage_reviewed_307"])',
-    'set_flags = Array[StringName]([&"knocks_on_stairs"])'])
-trigger("SecondFloorShadow", (CORE_X1 / 2, 2 * STOREY + 1.2, LANDING_Z / 2), (CORE_X1, 2.4, -LANDING_Z), [
-    'blocking_flags = Array[StringName]([&"footage_reviewed_307"])',
-    'set_flags = Array[StringName]([&"second_floor_reached"])'])
-trigger("ThirdFloorLanding", (CORE_X1 / 2, 3 * STOREY + 1.2, LANDING_Z / 2), (CORE_X1, 2.4, -LANDING_Z), [
-    'blocking_flags = Array[StringName]([&"footage_reviewed_307"])',
-    'set_flags = Array[StringName]([&"third_floor_reached"])'])
-trigger("Enter307", (25.5, 9.0 + 1.2, 1.0), (1.2, 2.4, 1.0), [
-    'set_flags = Array[StringName]([&"entered_307"])'])
-trigger("MayaStairs", (CORE_X1 / 2, 2 * STOREY + 1.2, LANDING_Z / 2), (CORE_X1, 2.4, -LANDING_Z), [
-    'required_flags = Array[StringName]([&"footage_reviewed_307"])',
-    'blocking_flags = Array[StringName]([&"maya_apparition_seen"])',
-    'set_flags = Array[StringName]([&"maya_on_stairs"])'])
+# S1: just inside the compound gate.
+trigger("GateYard", (3.5, 1.2, 12.9), (3.0, 2.4, 1.0), ['set_flags = Array[StringName]([&"gate_entered"])'])
+# S2: stepping onto the stair landing from the lobby (its east end, so the
+# figure at the lift's gate is 1.5-2 m off), once he has read the log.
+trigger("LiftLanding", ((2.0 + CORE_X1) / 2, 1.2, LANDING_Z / 2), (CORE_X1 - 2.0, 2.4, -LANDING_Z), [
+    'required_flags = Array[StringName]([&"caretaker_log_read"])',
+    'set_flags = Array[StringName]([&"lift_called"])'])
+# S3-S8: just inside each door on the chain (doors hinge at x 13 / 19 / 25).
+for name, (x, storey), flag in (("Enter103", (13.5, 1), "entered_103"), ("Enter303", (13.5, 3), "entered_303"),
+                                ("Enter305", (19.5, 3), "entered_305"), ("Enter307", (25.5, 3), "entered_307")):
+    trigger(name, (x, storey * STOREY + 1.2, 1.0), (1.2, 2.4, 1.0), [f'set_flags = Array[StringName]([&"{flag}"])'])
+# S4: 203's kitchen, by its opened riser.
+trigger("Riser203", (10.4, 2 * STOREY + 1.2, 1.4), (2.2, 2.4, 2.2), ['set_flags = Array[StringName]([&"at_riser_203"])'])
+# S5: the half-landing up to the 3rd floor, once the knocks have climbed.
+trigger("MayaLanding", ((LANE_A[0] + LANE_A[1]) / 2, 2 * STOREY + 1.6 + 1.0, (MID_Z0 + MID_Z1) / 2),
+        (LANE_A[1] - LANE_A[0] + LANE_B[1] - LANE_B[0], 2.0, MID_Z0 - MID_Z1), [
+    'required_flags = Array[StringName]([&"riser_knocks_heard"])',
+    'blocking_flags = Array[StringName]([&"maya_landing_seen"])',
+    'set_flags = Array[StringName]([&"maya_landing"])'])
 trigger("BasementHall", (12.0, -STOREY + 1.2, -2.0), (14.0, 2.4, 8.0), [
     'set_flags = Array[StringName]([&"in_basement_hall"])'])
 trigger("GeneratorRoom", ((GEN_X0 + GEN_X1) / 2, GEN_FLOOR + 1.2, (GEN_Z0 + GEN_Z1) / 2),
         (GEN_X1 - GEN_X0 - 0.2, 2.4, GEN_Z1 - GEN_Z0 - 0.2), [
     'set_flags = Array[StringName]([&"in_generator_room"])'])
 
-# Where its figures stand and its clips are filmed from.
+# Where its figures stand (yaw: the way the mark faces, -Z forward).
 INV_MARKS = {
-    # Scene 2: the shadow crossing the far end of the 2nd floor's corridor, in
-    # the recess by its last doors (the corridor is lined up to x 24.5, 11 Dec
-    # 2026): out from behind the lining's end, across the full 1.6 m.
-    "ShadowFrom": ((24.75, 2 * STOREY, -0.15), math.pi / 2),
-    "ShadowTo": ((24.75, 2 * STOREY, -1.45), math.pi / 2),
-    # Scene 3: the woman by 307's door, behind him, on the TV (and the tape).
-    "TVWoman": ((25.2, F307_FLOOR, 0.85), -math.pi / 2),
-    # Scene 4: the dark figure in the bedroom doorway (tape only).
-    "BedroomFigure": ((22.5, F307_FLOOR, 4.75), 0.0),
-    # Scene 5: 203's wet footprints, door to bedroom doorway, then on (lens
-    # only) to the figure by the bedroom's far wall; 303's door from outside;
-    # where the humming is in 103 (its bedroom).
-    "PrintsFrom": ((13.5, 2 * STOREY, 0.9), 0.0),
-    "PrintsDoor": ((11.85, 2 * STOREY, 5.9), 0.0),
-    "PrintsEnd": ((9.9, 2 * STOREY, 6.5), 0.0),
-    "PrintsFigure": ((9.55, 2 * STOREY, 6.7), -math.pi / 2),
-    "Knock303": ((13.5, 3 * STOREY + 1.3, -0.15), 0.0),
-    "Hum103": ((10.4, STOREY + 1.2, 6.2), 0.0),
-    # Scene 6: Maya on the half-landing above the 2nd floor; a door opening
-    # and his own voice below; his double at the foot of the flight (lens).
-    "MayaStairs": (((LANE_A[0] + LANE_A[1]) / 2, 2 * STOREY + 1.6, (MID_Z0 + MID_Z1) / 2), 0.0),
-    "DoorBelow": ((3.4, STOREY + 1.0, -0.4), 0.0),
-    "DoubleStairsFoot": ((1.5, STOREY, -0.8), math.pi),
-    # Scene 9: where the Occupant first stands: the hall's stairs end, between
-    # him and the way out (he flees deeper in, toward the almirahs; it leaves
-    # the way it came). A restart puts him by Maya's crate, facing it.
+    # S0: behind 307's street window (its bedroom), facing the street.
+    "WindowFigure": ((25.5, 3 * STOREY, 7.8), math.pi),
+    # S1: from the bicycles by the compound wall to the lobby's doorway.
+    "YardFrom": ((1.3, 0.0, 12.2), 0.0),
+    "YardTo": ((4.0, 0.0, 8.9), 0.0),
+    # S2: a resident's place, waiting at the ground floor's lift gate.
+    "LiftWait": ((0.55, 0.0, SHAFT_Z), math.pi / 2),
+    # S3: 103: its bedroom's closet; over its kitchen, where the water drips.
+    "Closet103": ((9.6, STOREY, 7.2), 0.0),
+    "Drip103": ((10.4, STOREY, 2.0), 0.0),
+    # S4: 203: the opened riser in the kitchen; the shape at the far (street)
+    # end of the front room, and where its charge stops: in the front room,
+    # 1.2 m short of his way from the kitchen doorway to the front door.
+    "Riser203": ((10.3, 2 * STOREY, 0.45), 0.0),
+    "Shape203": ((13.4, 2 * STOREY, 6.6), 0.0),
+    "Charge203": ((13.3, 2 * STOREY, 3.9), 0.0),
+    # S5: Maya at the head of flight B, looking down it at him.
+    "MayaLanding": ((2.3, 3 * STOREY, -0.9), math.pi),
+    # S6: 303's doorway (inside), the footprints from its door to 305's.
+    "Doorway303": ((13.5, 3 * STOREY, 0.55), math.pi),
+    "Prints303": ((13.5, 3 * STOREY, 0.6), 0.0),
+    "PrintsCorridor303": ((13.6, 3 * STOREY, -0.75), 0.0),
+    "PrintsCorridor305": ((19.4, 3 * STOREY, -0.75), 0.0),
+    "Prints305": ((19.5, 3 * STOREY, 0.9), 0.0),
+    # S7: where the Occupant comes onto the 3rd floor, where it searches, where
+    # it goes.
+    "StairHead3": ((4.8, 3 * STOREY, -0.8), -math.pi / 2),
+    "Search305": ((19.5, 3 * STOREY, -0.8), -math.pi / 2),
+    "Withdraw307": ((25.5, 3 * STOREY, -0.35), -math.pi / 2),      # into 307's doorway
+    # S8: 307: the figure at its bedroom window; Maya between him and it; the
+    # genkan the Occupant comes through.
+    "Window307": ((23.15, F307_FLOOR, 7.8), 0.0),        # by the west window, clear of the chair under it
+    "Maya307": ((22.7, F307_FLOOR, 3.4), 0.0),
+    "Genkan307": ((25.5, F307_FLOOR, 0.6), math.pi),
+    "Aside307": ((24.0, F307_FLOOR, 3.4), 0.0),          # off his way from the TV to the door
+    # S10: the hunt's start (the hall's stairs end, between him and the way
+    # out), the restart (by the crate, deeper in: the checkpoint at the
+    # basement door is M3's, with a start for the Occupant away from it), Maya
+    # at the turn to the safe almirah.
     "OccupantFar": ((5.2, -STOREY, -0.8), -math.pi / 2),
     "Checkpoint": ((12.0, -STOREY, -0.6), math.pi / 2),
-    # Scene 11: his double at the far end of the hall; the false clips'
-    # cameras (A: from inside the lobby toward the gate; B: 307's corner on
-    # the cot) and where the double walks and sits.
-    "DoubleHall": ((19.6, -STOREY, -0.9), math.pi / 2),
-    "ClipACamera": ((4.6, 1.55, 4.4), 0.0),
-    "ClipAFrom": ((3.6, 0.0, 12.6), 0.0),
-    "ClipATo": ((4.1, 0.0, 6.0), 0.0),
-    "ClipBCamera": ((22.6, F307_FLOOR + 2.2, 4.9), 0.0),
-    "CotSeat": ((26.45, F307_FLOOR, 6.4), math.pi / 2),
-    # Scene 12: where the building puts him (the lobby from the basement door;
-    # the ground floor's corridor end from the gate; the 3rd floor from the
-    # lobby's way out), Maya at 307's door, and the camcorder on the floor.
-    "LobbyArrive": ((3.4, 0.0, 1.4), math.pi),
-    "CorridorEndArrive": ((25.6, 0.0, -0.8), -math.pi / 2),
+    "MayaJunction": ((13.8, -STOREY, 0.1), math.pi),
+    # S11: out of the entrance he is on the 3rd floor's corridor; the tall
+    # figure at its far end; through any door, 307's genkan; the register on
+    # 307's floor by the TV.
     "ThirdFloorArrive": ((5.0, 3 * STOREY, -0.8), -math.pi / 2),
-    "MayaDoorway": ((25.5, F307_FLOOR, 0.45), math.pi),
-    "FinalCamera": ((22.55, F307_FLOOR + 0.12, 4.75), 0.0),           # on the floor in the bedroom doorway
+    "CorridorEnd3": ((26.4, 3 * STOREY, -0.8), math.pi / 2),
+    "Genkan307Arrive": ((25.5, F307_FLOOR, 1.2), math.pi),
+    "Register307": ((22.6, F307_FLOOR, 2.1), 0.3),
 }
 tail.append(f'[node name="Marks" type="Node3D" parent="{INV}"]\n')
 for name, ((x, y, z), yaw) in INV_MARKS.items():
