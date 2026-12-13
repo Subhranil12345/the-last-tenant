@@ -13,14 +13,25 @@ extends Node3D
 @onready var power_cut_audio: AudioStreamPlayer = $PowerCutAudio
 @onready var arrival: Arrival = $Arrival
 @onready var _player_start: Marker3D = $Street/PlayerStart
+@onready var _world_environment: WorldEnvironment = $WorldEnvironment
+
+const BLACKOUT_AMBIENT_ENERGY := 0.035
+var _normal_ambient_energy: float = 0.2
 
 
 func _ready() -> void:
 	GameState.reset()
 	GameState.flag_changed.connect(_on_flag_changed)
+	# This level changes its ambient contribution when the building loses
+	# power. Give each instance its own Environment so a replay starts normally.
+	if _world_environment.environment:
+		_world_environment.environment = _world_environment.environment.duplicate() as Environment
+		_normal_ambient_energy = _world_environment.environment.ambient_light_energy
 	player.global_transform = _player_start.global_transform
-	# His body is seen by 307's TV only, never by his eyes or his camera.
-	($Player/Body as StandInMan).seen_by(CameraLayers.bit(CameraLayers.BODY))
+	# His body is seen by 307's TV only. He carries no camcorder in this story.
+	var body := $Player/Body as StandInMan
+	body.seen_by(CameraLayers.bit(CameraLayers.BODY))
+	body.holds_camcorder = false
 	if arrival.autostart:
 		arrival.start()
 
@@ -28,10 +39,14 @@ func _ready() -> void:
 func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if not value:
 		return
-	if flag == StoryFlags.LOBBY_ENTERED:
-		($Player/Body as StandInMan).holds_camcorder = false
 	if flag == StoryFlags.POWER_OUT and power_cut_audio.stream:
 		power_cut_audio.play()
 	if flag == StoryFlags.POWER_OUT:
+		if _world_environment.environment:
+			_world_environment.environment.ambient_light_energy = BLACKOUT_AMBIENT_ENERGY
 		($Phone as Phone).power_down()
 		player.switch_to_spare_torch()
+		Events.tutorial_prompt_shown.emit(
+			InputHints.format("The phone is dead. {flashlight} toggles your spare torch."), 6.0)
+	elif flag == StoryFlags.GENERATOR_RUNNING and _world_environment.environment:
+		_world_environment.environment.ambient_light_energy = _normal_ambient_energy

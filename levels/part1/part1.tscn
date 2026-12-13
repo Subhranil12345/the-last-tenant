@@ -447,13 +447,13 @@ metadata/_doc = "The Occupant (props/occupant/occupant.gd): the 5 Dec silhouette
 metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird looking separate ghost ... that would make things more mysterious'; 6 Dec: a CC0 tall slender figure): props/occupant/tall_figure.tscn, 2.34 m, faceless, near black. Back inside after the gate, it walks slowly up the stairs ahead of him (Scene2, levels/part1/stairs_sighting.gd)."
 
 [node name="Apparition" parent="." instance=ExtResource("i1_occupant")]
-metadata/_doc = "The Occupant for camera-only moments: the shadow on the 2nd floor, the figure in 307's bedroom doorway (tape), 203's figure (lens), card 307."
+metadata/_doc = "The Occupant for the direct scares: the shadow on the 2nd floor, the figure in 307's bedroom doorway and window, and the 203 charge."
 
 [node name="Body" type="Node3D" parent="Player" node_paths=PackedStringArray("follow")]
 script = ExtResource("i2_standin")
-holds_camcorder = true
+holds_camcorder = false
 follow = NodePath("..")
-metadata/_doc = "His body (tools/blender/build_protagonist.py), seen only by 307's TV feed (CameraLayers.BODY; set by part1.gd): walks when he walks, the camcorder in his right hand."
+metadata/_doc = "His body (tools/blender/build_protagonist.py), seen only by 307's TV feed (CameraLayers.BODY; set by part1.gd): walks when he walks. He carries no camcorder in this story."
 
 [node name="Arrival" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "phone", "gate", "lit_window")]
 script = ExtResource("i3_arrival")

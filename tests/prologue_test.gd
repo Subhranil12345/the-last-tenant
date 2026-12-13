@@ -1,12 +1,10 @@
 extends TestSuite
 ## S0 of Matsubara Heights, the arrival (levels/part1/investigation/
 ## arrival.gd; the Japanese conversion, approved 13 Dec 2026), and the phone
-## it uses: a cold open looks along the street and up at the one lit window
-## (a figure's shape behind its curtain, for his eyes: nothing needs the
-## camcorder), gives his channel intro, cuts to the gate; then the anonymous
-## tip comes up on his phone (typed in as it arrives, in Japanese with its
-## English, the knocks playing on its audio, a shared location that opens a
-## map).
+## it uses: the cold open looks along the street and up at the one lit window,
+## gives his channel intro, and returns control at the street start. He walks
+## to the gate; then the anonymous tip comes up on his phone (typed as it
+## arrives, with the knocks playing on its audio and a shared location).
 ##
 ##   Godot_console.exe --headless --path . res://tests/prologue_test.tscn
 
@@ -23,11 +21,13 @@ var _phone: Phone
 var _arrival: Arrival
 var _lines: Array[String] = []
 var _arrivals: Array[Array] = []
+var _hints: Array[String] = []
 
 
 func _ready() -> void:
 	Engine.time_scale = 3.0
 	Voice.line_started.connect(func(line: DialogueLine) -> void: _lines.append(line.text))
+	Events.tutorial_prompt_shown.connect(func(text: String, _duration: float) -> void: _hints.append(text))
 	_level = LEVEL.instantiate()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -37,13 +37,15 @@ func _ready() -> void:
 		_arrivals.append([index, _phone.displayed_text().split("\n\n", false).size()]))
 	await frames(4)
 
-	section("Channel cold open")
+	section("Street cold open")
 	var cam := _player.camcorder
 	var way_in := _level.get_node("WayIn") as WayIn
 	var glow := _level.get_node("Flat307LensGlow") as Node3D
-	await _wait_until(func() -> bool: return cam.available, 5.0)
-	check(cam.available and not cam.is_raised and not cam.is_recording,
-		"he has his camcorder, but nothing films for him (decision D4: it is optional)")
+	await _wait_until(func() -> bool: return _arrival.cold_open_done, 8.0)
+	var body := _level.get_node("Player/Body") as StandInMan
+	check(not cam.available and not cam.is_raised and not cam.is_recording
+		and not (cam.get_node("Model") as Node3D).visible and not body.holds_camcorder,
+		"there is no camcorder in his hand or on his body")
 	var panes := glow.find_children("*", "MeshInstance3D", false, false)
 	var to_eye := panes.size() >= 3
 	for pane: MeshInstance3D in panes:
@@ -59,9 +61,22 @@ func _ready() -> void:
 		looked = looked or (-eye.basis.z).dot((window + Vector3.UP * 1.2 - eye.origin).normalized()) > 0.97
 	check(looked, "the cold open looks up at it")
 	check(GameState.objective == "Investigate Matsubara Heights", "objective: investigate Matsubara Heights")
+	var street_start := (_level.get_node("Street/PlayerStart") as Marker3D).global_position
+	var gate_position := (_level.get_node("Building/Doors/Gate_Compound") as Node3D).global_position
 	check(not GameState.has_flag(&"submission_shown") and _lines == [LINES[0]]
-		and _player.global_position.distance_to(_level.get_node("Building/Doors/Gate_Compound").global_position) < 3.0,
-		"he gives his channel intro in the cold open, then gets control at the gate")
+		and _player.global_position.distance_to(street_start) < 0.05
+		and _player.global_position.distance_to(gate_position) > _arrival.view_distance,
+		"he gets control at the street start and must walk to the gate")
+	var controls_explained := false
+	for prompt in _hints:
+		var lower := prompt.to_lower()
+		controls_explained = controls_explained or (lower.contains("move") and lower.contains("look")
+			and lower.contains("interact") and lower.contains("phone") and lower.contains("light"))
+	check(controls_explained, "the opening explains movement, looking, interaction, the phone and light")
+
+	# Walk into the street's approach range to continue with the phone tip.
+	_player.global_position = gate_position + Vector3(0.0, 0.0, _arrival.view_distance - 1.0)
+	await frames(3)
 
 	section("The anonymous tip")
 	await _wait_until(func() -> bool: return _phone.is_open, 30.0)

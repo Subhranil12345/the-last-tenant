@@ -81,9 +81,8 @@ const CHASE_STARTED := &"chase_started"
 const CHASE_SURVIVED := &"chase_survived"
 
 # --- The Investigation (story bible v1.0, approved 5 Dec 2026; docs/investigation/) ---
-## He has started the basement's diesel generator (Scene 10): the stair and
-## corridor tubes, the basement hall and its sockets have power again. Until
-## then the camcorder's battery never runs below its floor.
+## He has started the basement's diesel generator: the building's mains lights
+## and powered systems have power again.
 const GENERATOR_RUNNING := &"generator_running"
 ## Maya on the stairs, going down after the 307 footage (Scene 6): the watchman's
 ## drawer downstairs stands open from now on.
@@ -111,7 +110,7 @@ const WINDOW_FIGURE_SEEN := &"window_figure_seen"
 ## something low and dark runs to the lobby.
 const GATE_ENTERED := &"gate_entered"
 const YARD_RUNNER_SEEN := &"yard_runner_seen"
-## He has crossed the entrance into the lobby; the camcorder is put away here.
+## He has crossed the entrance into the lobby.
 const LOBBY_ENTERED := &"lobby_entered"
 ## He turned back after the shadow and saw the compound gate shut behind him.
 const YARD_GATE_SLAMMED := &"yard_gate_slammed"

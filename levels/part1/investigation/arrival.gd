@@ -1,12 +1,10 @@
 class_name Arrival
 extends InvestigationBeat
 ## S0, the arrival (Matsubara Heights: the Japanese conversion, approved
-## 13 Dec 2026). He comes along the lane in the rain with his camcorder (an
-## optional recorder now: nothing needs it, decision D4). The cold open: he
-## looks along the road, then up at the building, at the one lit window
-## (WayIn: a figure behind its curtain), and gives his channel intro; the cut
-## lands at the compound gate. His phone shows the anonymous tip (the
-## message, the photo, the knocks).
+## 13 Dec 2026). The cold open looks along the road, then up at the building
+## and its one lit window (WayIn: a figure behind its curtain), and gives his
+## channel intro. Control returns at the street start so he walks to the gate.
+## His phone shows the anonymous tip (the message, the photo, the knocks).
 
 @export var phone: Phone
 @export var submission: PhoneMessage
@@ -24,8 +22,8 @@ extends InvestigationBeat
 @export var lines_after_tip: Array[DialogueLine] = []
 ## part1.gd starts it on load. Tests of other areas turn it off.
 @export var autostart: bool = true
-## The chosen channel cold open: he records the street, introduces the place,
-## then the cut lands at the compound gate before control is returned.
+## The chosen channel cold open: he introduces the place, then control returns
+## where he started on the street, before he has walked to the compound gate.
 @export var cold_open_intro: bool = true
 
 var has_started: bool = false
@@ -40,14 +38,12 @@ func start() -> void:
 	if has_started:
 		return
 	has_started = true
-	var cam := camcorder()
-	cam.available = true
 	if cold_open_intro:
-		await _cold_open(cam)
+		await _cold_open()
 	else:
 		await wait(0.4)
 	objective("Investigate Matsubara Heights")
-	hint("{flashlight}: torch.   {camera_raise}: hold to film, {record} to record (if you want to).", 7.0)
+	hint("{move_forward}{move_left}{move_back}{move_right} move  ·  Mouse look\n{interact} / Left click interact or open  ·  {phone} messages  ·  {flashlight} light", 8.0)
 	await until(func() -> bool: return player.global_position.distance_to(gate.global_position) < view_distance)
 	if not cold_open_intro:
 		await say(lines_in_view)
@@ -61,7 +57,7 @@ func start() -> void:
 	await say(lines_after_tip)
 
 
-func _cold_open(_cam: Camcorder) -> void:
+func _cold_open() -> void:
 	player.lock_input(INTRO_LOCK)
 	await wait(0.4)
 	# A sweep along the rain-dark road, then up the building to the one lit
@@ -76,8 +72,8 @@ func _cold_open(_cam: Camcorder) -> void:
 	var title := _show_cold_open_title()
 	Events.screen_fade_requested.emit(true, 0.24)
 	await wait(0.28)
-	player.global_position = gate.global_position + Vector3(0.0, 0.02, 2.0)
-	player.velocity = Vector3.ZERO
+	# The fade is the end of the title beat, not a location cut. Keep the
+	# street spawn so the player has to approach Matsubara Heights on foot.
 	player.look_toward(gate.global_position + Vector3.UP * 1.8, 0.0)
 	Events.screen_fade_requested.emit(false, 0.28)
 	await wait(1.5)

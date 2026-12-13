@@ -16,9 +16,11 @@ street outside the compound gate. The Phase 0 test room is still at
 | Action | Key |
 |---|---|
 | Move | WASD / arrows |
+| Look | Mouse |
+| Interact / open doors | E or left mouse |
+| Phone messages | Tab |
+| Phone light; spare torch after the blackout | F |
 | Sprint (unlocked by the scream) | Shift |
-| Interact / tap to force a door | E or left mouse |
-| Phone flashlight | F |
 | Pause / settings | Esc |
 
 **Tests:** one command runs everything (Blender asset audit, GLB import,

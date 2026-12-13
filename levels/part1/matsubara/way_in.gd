@@ -51,8 +51,6 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 		StoryFlags.GATE_ENTERED:
 			_window_out()
 			_yard()
-		StoryFlags.LOBBY_ENTERED:
-			player.camcorder.available = false
 		&"lift_called":
 			_lift()
 

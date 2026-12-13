@@ -4,15 +4,20 @@ extends Node3D
 ## outside the blackout and replaces the dead phone in his hand afterward.
 
 @export var follow_sharpness: float = 20.0
+@export var draw_seconds: float = 0.55
 
 var active: bool = false
 var _camera: Camera3D
+var _model: Node3D
+var _rest_position: Vector3
 
 @onready var led: Marker3D = $Model/LED
 
 
 func _ready() -> void:
 	_camera = get_parent() as Camera3D
+	_model = $Model
+	_rest_position = _model.position
 	top_level = true
 	process_priority = 10
 	global_transform = _camera.global_transform
@@ -32,6 +37,11 @@ func _process(delta: float) -> void:
 
 
 func activate() -> void:
+	if active:
+		return
 	active = true
 	visible = true
 	global_transform = _camera.global_transform
+	_model.position = _rest_position + Vector3(0.0, -0.34, 0.0)
+	var draw := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	draw.tween_property(_model, "position", _rest_position, draw_seconds)

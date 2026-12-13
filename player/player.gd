@@ -71,7 +71,7 @@ var _dizzy_tween: Tween
 @onready var flashlight: PhoneFlashlight = $Head/Camera3D/PhoneFlashlight
 @onready var inspector: ItemInspector = $Head/Camera3D/ItemInspector
 @onready var _footstep_player: AudioStreamPlayer3D = $FootstepPlayer
-## His camcorder (player/camcorder/): off until a level hands it to him.
+## Kept for legacy camera code and tests; the current story never makes it available.
 @onready var camcorder: Camcorder = $Head/Camera3D/Camcorder
 @onready var held_phone: HeldPhone = $Head/Camera3D/HeldPhone
 @onready var held_torch: HeldTorch = $Head/Camera3D/HeldTorch
@@ -86,6 +86,7 @@ func _ready() -> void:
 	Events.camera_shake_requested.connect(add_trauma)
 	Events.flashlight_flicker_requested.connect(flashlight.flicker)
 	footstep.connect(_play_footstep)
+	camcorder.available = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
