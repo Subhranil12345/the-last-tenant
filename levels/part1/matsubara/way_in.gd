@@ -20,6 +20,7 @@ extends InvestigationBeat
 @export var window_glow: Node3D
 ## The Occupant for its manifestations.
 @export var figure: Occupant
+@export var compound_gate: Door
 @export var caretaker_log: ExamineItem
 @export var lift_dial: FloorDial
 ## The lamps that drop out at the lift (the lobby's and the landing's).
@@ -50,6 +51,8 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 		StoryFlags.GATE_ENTERED:
 			_window_out()
 			_yard()
+		StoryFlags.LOBBY_ENTERED:
+			player.camcorder.available = false
 		&"lift_called":
 			_lift()
 
@@ -146,17 +149,41 @@ func _yard() -> void:
 	await wait(0.35)
 	figure.seen_by(Occupant.Seen.EVERYONE)
 	figure.appear(from, to)
+	# He sees only the runner's shadow cross the entrance wall. The hidden mesh
+	# still casts a real moving shadow from a brief light placed out in the yard.
+	var shadow_light := SpotLight3D.new()
+	shadow_light.name = "YardRunnerShadowLight"
+	shadow_light.light_color = Color(0.64, 0.72, 0.78)
+	shadow_light.light_energy = 2.2
+	shadow_light.shadow_enabled = true
+	shadow_light.spot_range = 14.0
+	shadow_light.spot_angle = 68.0
+	shadow_light.spot_angle_attenuation = 1.5
+	add_child(shadow_light)
+	shadow_light.global_position = Vector3(3.2, 4.0, 13.5)
+	shadow_light.look_at(Vector3(4.0, 1.2, 8.4))
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	figure.play(&"Run")
 	var run := create_tween()
-	run.tween_property(figure, "global_position", to, 1.5)
-	for i in 4:
+	run.tween_property(figure, "global_position", to, 2.4)
+	for i in 6:
 		if not run_steps.is_empty():
 			sound(run_steps[i % run_steps.size()], figure.global_position, -2.0, false, 5.0)
-		await wait(0.35)
-	await run.finished
+		await wait(0.4)
+	if run.is_running():
+		await run.finished
 	figure.vanish()
+	shadow_light.queue_free()
 	flag(StoryFlags.YARD_RUNNER_SEEN)
 	await say(lines_who)
+	# Let the player turn back toward the yard. The gate slams when he sees it;
+	# it stays unlocked, as the later escape still depends on the entrance.
+	if compound_gate:
+		await until(func() -> bool: return looking_at(compound_gate.global_position + Vector3.UP * 1.1) > 0.62)
+		await wait(0.12)
+		compound_gate.slam_shut(false, true)
+		flag(StoryFlags.YARD_GATE_SLAMMED)
 
 
 # --- S2 ------------------------------------------------------------------------------

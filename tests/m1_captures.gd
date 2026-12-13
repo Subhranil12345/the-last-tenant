@@ -42,7 +42,7 @@ func _tour() -> void:
 	await _stand(Vector3(3.6, 0.0, 13.2), Vector3(2.6, 0.8, 10.4))
 	GameState.set_flag(StoryFlags.GATE_ENTERED)
 	await _seconds(1.25 + 0.6)
-	await _take("s1_yard_runner", "S1: in at the gate the window goes dark; something dark runs across the yard to the lobby")
+	await _take("s1_yard_runner", "S1: in at the gate the window goes dark; only the runner's shadow crosses the entrance wall")
 	await _seconds(2.5)
 
 	# S2: the auto-lock doors parting; the caretaker's log; the figure at the lift.

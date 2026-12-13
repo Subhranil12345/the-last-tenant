@@ -190,153 +190,16 @@ func _lens_material(head: Node3D) -> Material:
 	return null
 
 
-## Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in
-## the streets and barking"; props/dog/street_dog.gd). With the player out of
-## the way they get on with their night: they move about, stay in their patch
-## of road and on the ground, and bark. Walk up to one and it barks at you or
-## backs off. They never collide, so they can't block a route.
+## Street dogs: retired with the Japanese conversion (approved 13 Dec 2026):
+## none in a Japanese commuter town, and no dog howls in the night (crows and a
+## passing train instead, M5 audio). The dog (props/dog/) stays in Git.
 func _test_street_dogs() -> void:
-	var dogs: Array[StreetDog] = []
-	for node in get_tree().get_nodes_in_group(StreetDog.GROUP):
-		dogs.append(node as StreetDog)
-	check(dogs.size() == 3, "three street dogs: a pair on the main road, one on the back road (%d)" % dogs.size())
-	if dogs.size() != 3:
-		return
-	var anim := dogs[0].find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-	var cycles: Array[StringName] = [&"Idle", &"Walk", &"Trot", &"Run", &"Sit", &"Play"]
-	check(cycles.all(func(n: StringName) -> bool: return anim.has_animation(n) and anim.get_animation(n).loop_mode == Animation.LOOP_LINEAR)
-		and anim.has_animation(&"Bark") and anim.get_animation(&"Bark").loop_mode == Animation.LOOP_NONE,
-		"a dog stands, walks, trots, runs, sits, play-bows (looping) and barks")
-	check(dogs.all(func(d: StreetDog) -> bool: return d.find_children("*", "CollisionObject3D", true, false).is_empty()),
-		"the dogs never collide, so they can't block the way")
-	teleport(_player, Vector3(4.0, 0.02, 5.0), 0.0)                 # in Maya's lobby, out of their way
-	var barks_before := 0
-	for d in dogs:
-		barks_before += d.barks_done
-	var start: Array[Vector3] = []
-	var travelled: Array[float] = []
-	for d in dogs:
-		start.append(d.global_position)
-		travelled.append(0.0)
-	var strays: PackedStringArray = []
-	# They keep out of each other's bodies (owner, 3 Dec 2026: "the dogs were
-	# going through each other"): measured every physics frame, so a pass
-	# through between two samples can't hide.
-	var closest := [INF, ""]
-	var watch := func() -> void:
-		for k in dogs.size():
-			for m in range(k + 1, dogs.size()):
-				var gap := dogs[k].body_gap(dogs[m])
-				if gap < closest[0]:
-					closest[0] = gap
-					closest[1] = "%s / %s" % [dogs[k].name, dogs[m].name]
-	get_tree().physics_frame.connect(watch)
-	for i in 40:
-		await seconds(1.0)
-		for k in dogs.size():
-			var d := dogs[k]
-			var p := d.global_position
-			travelled[k] = maxf(travelled[k], Vector2(p.x - start[k].x, p.z - start[k].z).length())
-			var a := d.roam_area
-			if p.x < a.position.x - 0.05 or p.x > a.end.x + 0.05 or p.z < a.position.z - 0.05 or p.z > a.end.z + 0.05:
-				strays.append("%s at (%.1f, %.1f)" % [d.name, p.x, p.z])
-	var barks := -barks_before
-	for d in dogs:
-		barks += d.barks_done
-	check(travelled.all(func(t: float) -> bool: return t > 1.0),
-		"in 40 s each dog gets about (furthest from its start: %s m)" % [", ".join(travelled.map(func(t: float) -> String: return "%.1f" % t))])
-	get_tree().physics_frame.disconnect(watch)
-	check(strays.is_empty(), "each keeps to its patch of road", ", ".join(strays.slice(0, 4)))
-	check(closest[0] > -0.01, "no dog walks through another (closest: %.2f m between %s)" % [closest[0], closest[1]])
-	var off_ground: PackedStringArray = []
-	for d in dogs:
-		var ground := _ray(d.global_position + Vector3.UP * 0.8, d.global_position + Vector3.DOWN * 1.2).y
-		if absf(d.global_position.y - ground) > 0.06:
-			off_ground.append("%s %.2f m off" % [d.name, d.global_position.y - ground])
-	check(off_ground.is_empty(), "their feet are on the road", ", ".join(off_ground))
-	# Owner, 11 Dec 2026: barks "played in selective situations" ("only when it
-	# matters"): with nobody near they keep quiet; no barking at nothing.
-	check(barks == 0, "with nobody near, the dogs keep quiet: no barking at nothing (%d barks in 40 s)" % barks)
-	# Howling (owner, 4 Dec 2026: "dog howling sounds too with the dogs but not too frequent").
-	var howl := anim.get_animation(&"Howl") if anim.has_animation(&"Howl") else null
-	check(howl != null and howl.loop_mode == Animation.LOOP_NONE and absf(howl.length - 4.0) < 0.1,
-		"a dog can sit and howl, muzzle to the sky (a 4 s animation, played once)")
-	var howler: StreetDog = null
-	for i in 60:                           # one settles (not barking, playing or chasing) within 30 s
-		for d in dogs:
-			if d.can_howl():
-				howler = d
-		if howler:
-			break
-		await seconds(0.5)
-	check(howler != null, "with the player far away, a settled dog may howl")
-	if howler:
-		var dog_anim := howler.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
-		var voice := howler.get_node("Voice") as AudioStreamPlayer3D
-		howler.howl()
-		await frames(2)
-		check(howler.state == StreetDog.State.HOWL and dog_anim.current_animation == &"Howl" and voice.playing
-			and howler.howls.has(voice.stream), "%s howls: the Howl animation and a howl" % howler.name)
-		await seconds(4.6)
-		check(howler.state != StreetDog.State.HOWL, "then it goes back to its night (%s)" % StreetDog.State.keys()[howler.state])
-	# Come within 6 m of the back-road dog: it stops, watches and growls.
-	var lone := dogs.filter(func(d: StreetDog) -> bool: return d.buddy == null)[0] as StreetDog
-	var watch_from := Vector3.INF
-	for k in 16:
-		var dir := Vector3(cos(k * TAU / 16.0), 0.0, sin(k * TAU / 16.0))
-		var spot := lone.global_position + dir * 5.0
-		var eye := lone.global_position + Vector3.UP * 0.8
-		if _ray_hit(eye, spot + Vector3.UP * 0.8).is_empty() and not _ray_hit(spot + Vector3.UP * 1.0, spot + Vector3.DOWN * 1.0).is_empty():
-			watch_from = _ray(spot + Vector3.UP * 1.0, spot + Vector3.DOWN * 1.0) + Vector3.UP * 0.05
-			break
-	var growls_before := lone.growls_done
-	if watch_from.is_finite():
-		lone.call(&"_rest", 30.0)
-		teleport(_player, watch_from, 0.0)
-		var growl_voice := lone.get_node("Voice") as AudioStreamPlayer3D
-		var heard := false
-		for i in 30:
-			await frames(2)
-			if lone.growls_done > growls_before:
-				heard = growl_voice.playing and lone.growls.has(growl_voice.stream)
-				break
-		check(lone.growls_done > growls_before and heard and lone.state == StreetDog.State.WATCH,
-			"come within 6 m of a dog and it stops, watches you and growls, low (%d growls, %s)"
-			% [lone.growls_done - growls_before, StreetDog.State.keys()[lone.state]])
-	else:
-		check(false, "a clear spot 5 m from the back-road dog to walk up from")
-	# Walk up to it: it barks at you or backs off.
-	var lone_barks := lone.barks_done
-	var near := lone.global_position + Vector3(1.4, 0.2, 0.0)
-	teleport(_player, near, 0.0)
-	await seconds(5.0)
-	var gap := Vector2(lone.global_position.x - _player.global_position.x, lone.global_position.z - _player.global_position.z).length()
-	check(lone.barks_done > lone_barks or gap > 2.5,
-		"walk up to a dog and it barks at you or backs off (%d barks, %.1f m away)" % [lone.barks_done - lone_barks, gap])
-	# Turning on the spot swings the whole body round: a dog turning to bark at
-	# something past the dog beside it must not swing into it (the roaming
-	# check above caught one doing so, -0.22 m, on 4 Dec 2026).
-	var a := dogs.filter(func(d: StreetDog) -> bool: return d.buddy != null)[0] as StreetDog
-	var b := a.buddy
-	var mid := a.roam_area.get_center()
-	a.global_position = Vector3(mid.x, a.global_position.y, mid.z)
-	a.rotation.y = 0.0
-	b.global_position = a.global_position + Vector3(0.36, 0.0, 0.0)  # side by side, 6 cm apart
-	b.rotation.y = 0.0
-	a.call(&"_rest", 60.0)
-	b.call(&"_rest", 60.0)
-	a.bark_at(a.global_position + Vector3(4.0, 0.0, 0.0), 2)        # past b, to the east
-	var tightest := INF
-	for i in 60:
-		await frames(1)
-		tightest = minf(tightest, a.body_gap(b))
-	check(tightest > -0.01, "a dog turning on the spot to bark past another doesn't swing into it (closest %.2f m)" % tightest)
+	var dogs := get_tree().get_nodes_in_group(StreetDog.GROUP)
+	var ambience := _level.get_node("NightAmbience")
+	check(dogs.is_empty() and (ambience.get(&"howls") as Array).is_empty(),
+		"no street dogs and no dog howling (%d dogs)" % dogs.size())
 
 
-## Every sign in the street is painted lettering, as bright as the lamp or torch
-## on it (owner, 3 Dec 2026: the signs glowed; "it does not look natural"). An
-## unshaded Label3D draws at full brightness in the dark, and its default
-## outline makes it read as on-screen text.
 func _test_signs_are_paint() -> void:
 	var labels := _level.get_node("Street").find_children("*", "Label3D", true, false)
 	var glowing: PackedStringArray = []
@@ -572,9 +435,9 @@ func _test_kerbs() -> void:
 	await walk_to(_player, Vector3(30, 0, 15.2), "along the drain-cover slabs by Maya's compound (joints don't snag)")
 	check(absf(_player.global_position.y) < 0.01, "still at pavement height after the drain slabs (y %.3f)" % _player.global_position.y)
 	var board := _level.get_node("Street/Signs/MayaNameBoard") as Label3D
-	check(board.text.replace("\n", " ") == "SHANTI NIWAS APARTMENTS"
-		and board.global_position.distance_to(Vector3(3.5, 1.4, 14.2)) < 4.0,
-		"Maya's building is named on a board beside its gate, matching Puja's location pin")
+	check(board.text.replace("\n", " ") == "%s %s" % [TextTable.ja(&"sign.building"), TextTable.ja(&"sign.building_en")]
+		and board.font != null and board.global_position.distance_to(Vector3(3.5, 1.4, 14.2)) < 4.0,
+		"the building is named on a board beside its gate, in Japanese (松原ハイツ), in the Japanese face")
 	section("Facade kit")
 	var facades := _level.get_node("Street/Facades")
 	var kinds := {}
@@ -719,12 +582,9 @@ func _test_night_sounds() -> void:
 	check(wind_high - wind_low > 8.0, "the wind swells with the trees' gusts (%.0f to %.0f dB)" % [wind_low, wind_high])
 	var gusts := ambience.gusts_played - gusts_before
 	check(gusts >= 8 and gusts <= 30, "a gust whooshes down the street now and then (%d in 10 min)" % gusts)
+	# No dogs howl (retired with the Japanese conversion, 13 Dec 2026).
 	var howls := ambience.howl_events - howls_before
-	check(howls >= 3 and howls <= 8, "a dog howls every few minutes, not more (%d in 10 min)" % howls)
-	ambience.play_distant_howl()
-	var far_howl := ambience.get_node("Howl") as AudioStreamPlayer3D
-	var away := far_howl.global_position.distance_to(_player.global_position)
-	check(far_howl.playing and away > 44.0 and away < 75.0, "a far dog howls %.0f m away, beyond the houses" % away)
+	check(howls == 0, "no dog howls in ten minutes of the night (%d)" % howls)
 	# A cricket the player walks up to falls silent; it sings again after he's gone.
 	var cricket := _level.get_node("Street/Crickets/Cricket6") as AudioStreamPlayer3D
 	teleport(_player, cricket.global_position + Vector3(1.5, -0.13, 0.0), 0.0)
@@ -1027,6 +887,36 @@ func _test_props() -> void:
 			repeated.append(sign.text)
 		seen[sign.text] = true
 	check(repeated.is_empty(), "no two shops share a name (%d names)" % seen.size(), ", ".join(repeated))
+	# Matsubara Heights (the Japanese conversion): every name is a shop of the
+	# text table (sign.shop.*), in the bold Noto face, which draws all of it;
+	# the street's other signs too.
+	var table_shops := {}
+	for key: String in TextTable.keys():
+		if key.begins_with("sign.shop."):
+			table_shops[TextTable.ja(key)] = true
+	var not_jp: PackedStringArray = []
+	for label: Node in _level.get_node("Street/Signs").get_children():
+		var l := label as Label3D
+		if l == null:
+			continue
+		var bad_face := l.font == null or l.font.resource_path != "res://assets/fonts/noto_sans_jp/sign_bold.tres"
+		if bad_face or not TextTable.missing_chars(l.font, l.text).is_empty() \
+				or (String(l.name).ends_with("_Sign") and not table_shops.has(l.text)):
+			not_jp.append("%s (%s)" % [l.name, l.text])
+	# The paper notices on the compound wall: 1 mm off it, in the table's words.
+	var notices := _level.get_node("Street/Notices").get_children()
+	for notice: Node in notices:
+		var m := notice as MeshInstance3D
+		var ahead := m.global_transform.basis.z.normalized()
+		var hit := _level.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			m.global_position + ahead * 0.05, m.global_position - ahead * 0.02, 1))
+		var gap := -1.0 if hit.is_empty() else (m.global_position - (hit.position as Vector3)).dot(ahead)
+		var text := (m.get_node("Text") as Label3D).text
+		if gap < 0.0005 or gap > 0.004 or text != TextTable.ja(String(m.get_meta(&"text_key", &""))):
+			not_jp.append("%s (%s, %.1f mm off the wall)" % [m.name, text, gap * 1000.0])
+	check(not_jp.is_empty() and signs <= table_shops.size() and notices.size() == 2,
+		"every street sign is Japanese, in Noto Sans JP bold; the shops are the text table's (%d of %d names)"
+		% [signs, table_shops.size()], ", ".join(not_jp.slice(0, 5)))
 	# A parked car blocks you at its side, exactly where it's drawn (z 21.21..22.99).
 	teleport(_player, Vector3(-30.0, ROAD_Y + 0.02, 19.5), PI)
 	await frames(3)

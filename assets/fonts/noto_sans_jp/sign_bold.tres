@@ -1,0 +1,8 @@
+[gd_resource type="FontVariation" format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/noto_sans_jp/NotoSansJP-Variable.ttf" id="1_font"]
+
+[resource]
+base_font = ExtResource("1_font")
+variation_opentype = {2003265652: 700}
+metadata/_doc = "Noto Sans JP, bold (weight 700): printed signs and painted lettering (the Japanese conversion, M5)."

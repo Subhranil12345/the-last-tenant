@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/metal_paint_worn/metal_paint_worn_normal.jpg" id="1_normal"]
+
+[resource]
+resource_name = "lobby_steel"
+albedo_color = Color(0.76, 0.77, 0.74, 1)
+metallic = 0.05
+roughness = 0.82
+normal_enabled = true
+normal_texture = ExtResource("1_normal")
+uv1_scale = Vector3(1, 1, 1)

@@ -44,12 +44,6 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/wind_gust_3.wav" id="39_gust3"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_1.wav" id="40_howl1"]
-
-[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_2.wav" id="41_howl2"]
-
-[ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_3.wav" id="42_howl3"]
-
 [ext_resource type="Script" path="res://levels/part1/lightning_storm.gd" id="43_storm"]
 
 [ext_resource type="PackedScene" path="res://levels/part1/drizzle.tscn" id="44_drizzle"]
@@ -286,7 +280,6 @@ script = ExtResource("10_ambience")
 player = NodePath("../Player")
 indoor_area = NodePath("IndoorArea")
 gusts = Array[AudioStream]([ExtResource("37_gust1"), ExtResource("38_gust2"), ExtResource("39_gust3")])
-howls = Array[AudioStream]([ExtResource("40_howl1"), ExtResource("41_howl2"), ExtResource("42_howl3")])
 
 [node name="Bed" type="AudioStreamPlayer" parent="NightAmbience"]
 stream = ExtResource("11_bed")
@@ -473,12 +466,13 @@ gate = NodePath("../Building/Doors/Gate_Compound")
 lines_in_view = Array[ExtResource("8_line")]([SubResource("L_jp_intro")])
 lit_window = NodePath("../Building/Investigation/Marks/WindowFigure")
 
-[node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "caretaker_log", "lift_dial", "lobby_lamps")]
+[node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "compound_gate", "caretaker_log", "lift_dial", "lobby_lamps")]
 script = ExtResource("m1_way_in")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 window_glow = NodePath("../Flat307LensGlow")
 figure = NodePath("../Occupant")
+compound_gate = NodePath("../Building/Doors/Gate_Compound")
 caretaker_log = NodePath("../Building/Investigation/CaretakerLog")
 lift_dial = NodePath("../Building/Lift/Dials/Dial_Ground")
 lobby_lamps = [NodePath("../Building/Lights/LobbyLight"), NodePath("../Building/Lights/Landing0")]

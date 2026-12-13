@@ -48,6 +48,10 @@ func _ready() -> void:
 	_test_basement_is_shaded_inside()
 	_test_flooded_generator_room()
 	_test_signs_are_paint()
+	await _test_japanese_signs()
+	_test_graffiti()
+	_test_lobby_of_a_japanese_block()
+	_test_every_sign_is_placed()
 	_test_street_windows()
 	_test_optional_flats()
 	_test_optional_flat_dressing()
@@ -61,6 +65,7 @@ func _ready() -> void:
 	_test_drums()
 	_test_sighting_setting()
 	_test_owner_list_10_dec()
+	_test_key_pickup_size()
 	await _test_lamp_states()
 	await _test_story_chain()      # first: walking the stairs would fire these triggers
 	_test_opened_doors_collision()
@@ -1052,6 +1057,8 @@ const LINING_X0 := 4.4
 const LINING_ALCOVE := 0.5
 const DOOR_XS: Array[float] = [7.0, 13.0, 19.0, 25.0]
 const REACHABLE_STOREYS: Array[int] = [0, 1, 2, 3]   # the grill gate closes the 4th floor
+## The lobby's props-kit pieces (gen_building.py LOBBY_PIECES).
+const LOBBY_PIECES: Array[String] = ["Mailbox_Bank", "Shoe_Cabinet", "Umbrella_Stand"]
 
 
 func _test_clutter() -> void:
@@ -1060,7 +1067,10 @@ func _test_clutter() -> void:
 	var not_kit: PackedStringArray = []
 	for piece: Node in clutter:
 		boxes[piece] = _visual_aabb(piece)
-		if not piece.scene_file_path.begins_with("res://assets/models/clutter/"):
+		# The lobby of a Japanese block is hand-built in the props kit (M5).
+		var lobby_piece := piece.scene_file_path.get_file().get_basename() in LOBBY_PIECES \
+			and piece.scene_file_path.begins_with("res://assets/models/props/")
+		if not piece.scene_file_path.begins_with("res://assets/models/clutter/") and not lobby_piece:
 			not_kit.append(piece.name)
 	check(not_kit.is_empty() and clutter.size() >= 40,
 		"corridors, landings, lobby and basement are dressed with clutter kit pieces (%d)" % clutter.size(), ", ".join(not_kit))
@@ -2721,6 +2731,190 @@ func _test_signs_are_paint() -> void:
 		% labels.size(), ", ".join(glowing.slice(0, 6)))
 
 
+## Japanese signs (the Japanese conversion, M5): every label in the building
+## is in the bold Noto face, which draws every character of it; the printed
+## signs' words are the text table's; a sign on a wall is a plate 1 to 4 mm off
+## it; a hanging sign's stem reaches the ceiling; the 立入禁止 rope runs into the
+## flight's walls; no 空室 plate on the story floor or above; the lift's notice
+## shows only after the lobby sighting.
+func _test_japanese_signs() -> void:
+	var building := _level.get_node("Building")
+	var labels := building.find_children("*", "Label3D", true, false)
+	var wrong_face: PackedStringArray = []
+	var undrawn: PackedStringArray = []
+	for label: Label3D in labels:
+		if label.font == null or label.font.resource_path != "res://assets/fonts/noto_sans_jp/sign_bold.tres":
+			wrong_face.append("%s (%s)" % [label.name, label.text])
+		elif not TextTable.missing_chars(label.font, label.text).is_empty():
+			undrawn.append("%s: %s" % [label.name, TextTable.missing_chars(label.font, label.text)])
+	check(not labels.is_empty() and wrong_face.is_empty() and undrawn.is_empty(),
+		"every sign in the building is in Noto Sans JP bold and the face draws every character (%d labels)" % labels.size(),
+		", ".join(wrong_face.slice(0, 4)) + " " + ", ".join(undrawn.slice(0, 4)))
+	var sign_words: Dictionary = {}
+	for key: String in TextTable.keys():
+		if TextTable.kind(key) == "sign":
+			sign_words[TextTable.ja(key).replace(" ", "")] = true
+	var signs: Array[Node] = building.get_node("JapaneseSigns").get_children() + building.get_node("LiftNotice").get_children()
+	var not_table: PackedStringArray = []
+	var off_wall: PackedStringArray = []
+	var no_stem: PackedStringArray = []
+	var plates := 0
+	for plate: Node in signs:
+		if not plate is MeshInstance3D or not plate.has_node("Text"):
+			continue
+		var text := (plate.get_node("Text") as Label3D).text.replace("\n", "").replace(" ", "")
+		if not sign_words.has(text):
+			not_table.append("%s (%s)" % [plate.name, text])
+		var m := plate as MeshInstance3D
+		var basis := m.global_transform.basis.orthonormalized()
+		if m.mesh is QuadMesh and plate.name == &"NoEntryTop":
+			pass                          # hung on the rope across the flight (checked below)
+		elif m.mesh is QuadMesh:
+			plates += 1
+			var ahead := basis.z
+			var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(
+				m.global_position + ahead * 0.05, m.global_position - ahead * 0.02, 1))
+			var gap := -1.0 if hit.is_empty() else (m.global_position - (hit.position as Vector3)).dot(ahead)
+			if gap < 0.0005 or gap > 0.004:
+				off_wall.append("%s %.1f mm" % [plate.name, gap * 1000.0])
+		elif m.mesh is BoxMesh:
+			var stem := m.get_node("Stem") as MeshInstance3D
+			var top := stem.global_position + Vector3.UP * (stem.mesh as BoxMesh).size.y / 2.0
+			var up := _space.intersect_ray(PhysicsRayQueryParameters3D.create(stem.global_position, top + Vector3.UP * 0.05, 1))
+			if up.is_empty() or absf((up.position as Vector3).y - top.y) > 0.006 or not m.has_node("TextBack"):
+				no_stem.append(String(plate.name))
+	check(not_table.is_empty(), "every printed sign's words are a sign of the text table", ", ".join(not_table))
+	check(plates >= 8 and off_wall.is_empty(), "every sign on a wall is a plate 1-4 mm off it (%d plates)" % plates,
+		", ".join(off_wall))
+	check(building.has_node("JapaneseSigns/Exit_0") and no_stem.is_empty(),
+		"the 非常口 signs hang from the ceiling on a stem and read from both sides", ", ".join(no_stem))
+	var rope := building.get_node("JapaneseSigns/NoEntryRope") as MeshInstance3D
+	var half := (rope.mesh as BoxMesh).size.x / 2.0
+	var ends_in := true
+	for side: float in [-1.0, 1.0]:
+		var to := rope.global_position + Vector3(side * half, 0, 0)
+		var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(rope.global_position, to, 1))
+		ends_in = ends_in and not hit.is_empty() and absf((hit.position as Vector3).x - to.x) > 0.005
+	check(ends_in, "the 立入禁止 rope runs into the flight's walls at both ends")
+	var high: PackedStringArray = []
+	var vacant := 0
+	for plate: Node in building.get_node("JapaneseSigns").get_children():
+		if String(plate.name).begins_with("Vacant_"):
+			vacant += 1
+			if (plate as Node3D).global_position.y > 3 * 3.0 - 0.5:
+				high.append(String(plate.name))
+	check(vacant >= 4 and high.is_empty(), "空室 plates on padlocked doors, none on the story floor or above (%d)" % vacant,
+		", ".join(high))
+	var notice := building.get_node("LiftNotice") as Node3D
+	var hidden_before := not notice.visible
+	GameState.set_flag(StoryFlags.LIFT_FIGURE_SEEN)
+	await frames(2)
+	check(hidden_before and notice.visible, "エレベーター点検中 is taped to the lift gate only after the lobby sighting")
+	GameState.set_flag(StoryFlags.LIFT_FIGURE_SEEN, false)
+
+
+## Graffiti (the Japanese conversion, M5; brief sections 3-4): every decal
+## writes a graffiti line of the text table, its texture the decal's shape;
+## it sits on a wall at its middle, on bare wall (its box touches the building
+## and nothing else); the two hands never mix (Maya's small, the Occupant's big).
+func _test_graffiti() -> void:
+	const MAYA: Array[String] = ["graffiti.dont_open", "graffiti.run"]
+	var decals := _level.get_node("Building/Graffiti").get_children()
+	var faults: PackedStringArray = []
+	for d: Decal in decals:
+		var key := String(d.get_meta(&"text_key", &""))
+		var n: Vector3 = d.get_meta(&"wall_normal", Vector3.ZERO)
+		if TextTable.kind(key) != "graffiti" or d.texture_albedo == null:
+			faults.append("%s: no graffiti line or texture" % d.name)
+			continue
+		var tex_aspect := float(d.texture_albedo.get_width()) / d.texture_albedo.get_height()
+		if absf(tex_aspect / (d.size.x / d.size.z) - 1.0) > 0.03:
+			faults.append("%s: texture %.2f vs decal %.2f" % [d.name, tex_aspect, d.size.x / d.size.z])
+		var projects := -d.global_transform.basis.y.normalized()
+		if projects.dot(-n) < 0.999:
+			faults.append("%s: projects %s, not into its wall" % [d.name, projects])
+		# The wall is flat under all of it (a niche in the lining would swallow
+		# part of the writing): 15 points across it lie on the decal's plane.
+		var across := d.global_transform.basis.x.normalized()
+		var down := d.global_transform.basis.z.normalized()
+		var off_plane := 0
+		for i in 5:
+			for j in 3:
+				var at := d.global_position + across * d.size.x * (i / 4.0 - 0.5) * 0.92 \
+					+ down * d.size.z * (j / 2.0 - 0.5) * 0.9
+				var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(at + n * 0.05, at - n * 0.05, 1))
+				if hit.is_empty() or absf(((hit.position as Vector3) - d.global_position).dot(n)) > 0.01:
+					off_plane += 1
+		if off_plane > 0:
+			faults.append("%s: %d of 15 points off its wall" % [d.name, off_plane])
+		var box := BoxShape3D.new()
+		box.size = d.size
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = box
+		query.transform = d.global_transform.orthonormalized()
+		query.collision_mask = 1
+		for touch: Dictionary in _space.intersect_shape(query, 16):
+			if (touch.collider as Node).name != &"Building":
+				faults.append("%s: paints %s" % [d.name, (touch.collider as Node).name])
+		var small := key in MAYA
+		if small != (d.size.x <= 0.401) or (not small and d.size.x < 0.55):
+			faults.append("%s: %s's writing %.2f m wide" % [d.name, "Maya" if small else "the Occupant", d.size.x])
+	check(decals.size() == 8 and faults.is_empty(),
+		"the graffiti: %d decals on bare wall, in the text table's words, Maya's small and the Occupant's big" % decals.size(),
+		"; ".join(faults.slice(0, 6)))
+
+
+## The lobby of a Japanese block (M5): the letterboxes, the shoe cabinet and
+## the umbrella stand stand against its west wall (the clutter rules check
+## them with the rest); the noticeboard hangs on that wall, its back 1 mm off
+## it, its papers 1 mm off the felt, each printed one in the text table's words.
+func _test_lobby_of_a_japanese_block() -> void:
+	var clutter := _level.get_node("Building/Clutter")
+	var against_wall: PackedStringArray = []
+	for piece: String in ["G_Mailboxes", "G_ShoeCabinet", "G_Umbrellas"]:
+		var node := clutter.get_node_or_null(piece) as Node3D
+		if node == null:
+			against_wall.append("%s missing" % piece)
+			continue
+		var box := _visual_aabb(node)
+		if absf(box.position.x - 0.02) > 0.004 or box.position.y < -0.001 or box.position.y > 0.003:
+			against_wall.append("%s: x %.3f, bottom %.3f" % [piece, box.position.x, box.position.y])
+	check(against_wall.is_empty(), "the lobby's letterboxes, shoe cabinet and umbrella stand stand 2 cm off its west wall",
+		", ".join(against_wall))
+	var board := _level.get_node("Building/Noticeboard") as Node3D
+	var faults: PackedStringArray = []
+	var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(board.global_position + Vector3(0.05, 0, 0),
+		board.global_position - Vector3(0.02, 0, 0), 1))
+	if hit.is_empty() or absf(board.global_position.x - (hit.position as Vector3).x - 0.001) > 0.0005:
+		faults.append("the board is not 1 mm off the wall")
+	for paper: Node in board.get_children():
+		if not paper is MeshInstance3D:
+			continue
+		var m := paper as MeshInstance3D
+		if absf(m.position.z - 0.02) > 0.0001:
+			faults.append("%s %.4f off the board's back" % [paper.name, m.position.z])
+		if m.has_node("Text"):
+			var key := String(m.get_meta(&"text_key", &""))
+			if TextTable.kind(key) != "sign" or (m.get_node("Text") as Label3D).text.replace("\n", "") != TextTable.ja(key):
+				faults.append("%s: not the table's %s" % [paper.name, key])
+	check(faults.is_empty() and board.get_child_count() >= 3,
+		"the noticeboard hangs on the lobby wall, its papers on the felt in the text table's words", "; ".join(faults))
+
+
+## Every sign of the text table (but the shop names, which are a pool) is
+## readable somewhere in the level, the building's or the street's.
+func _test_every_sign_is_placed() -> void:
+	var written := ""
+	for label: Node in _level.find_children("*", "Label3D", true, false):
+		written += "|" + (label as Label3D).text.replace("\n", "").replace(" ", "")
+	var missing: PackedStringArray = []
+	for key: String in TextTable.keys():
+		if TextTable.kind(key) == "sign" and not key.begins_with("sign.shop."):
+			if not written.contains(TextTable.ja(key).replace(" ", "")):
+				missing.append("%s (%s)" % [key, TextTable.ja(key)])
+	check(missing.is_empty(), "every sign of the text table is in the level", ", ".join(missing))
+
+
 ## Street windows (owner, 3 Dec 2026: from the yard, the ground-floor windows
 ## of G-3, G-5 and the rest looked into the empty shell behind the facade; above
 ## the ground floor the shell had no floors, so a window looked into a hollow
@@ -3014,7 +3208,6 @@ func _test_owner_list_10_dec() -> void:
 	check(debris.get_child_count() >= 8 and bodies >= debris.get_child_count() and block.is_in_group(&"collision_proxy")
 		and not _level.has_node("Building/UpperStairJunkCollider"),
 		"the climb above the 3rd floor: %d pieces of junk on the steps, each with its own collision, one named proxy" % debris.get_child_count())
-
 	# Point 5's footprints, now Matsubara Heights S6's trail (WetFootprints:
 	# from 303's door along the corridor into 305, laid for his eyes).
 	var trail := WetFootprints.new()
@@ -3081,10 +3274,11 @@ func _test_owner_list_10_dec() -> void:
 	var windows := _level.get_node("Building/Windows").get_children()
 	var broken_windows := windows.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Window_Grilled_Broken.glb"))
 	var boarded_windows := windows.filter(func(n: Node) -> bool: return n.scene_file_path.ends_with("Window_Boards.glb"))
-	if torans.size() != 3 or plates.size() != 11 or broken_windows.size() != 2 or boarded_windows.size() != 1:
+	# The torans are retired (Matsubara Heights, M5); the blank nameplates stay.
+	if torans.size() != 0 or plates.size() != 11 or broken_windows.size() != 2 or boarded_windows.size() != 1:
 		variant_problems.append("%d torans, %d nameplates, %d broken windows, %d boarded" % [torans.size(), plates.size(),
 			broken_windows.size(), boarded_windows.size()])
-	check(variant_problems.is_empty(), "doors and windows vary: 203 broken through (seen through, not climbed), 3 nailed shut, 3 behind grilles, torans and nameplates; 2 broken windows, 1 boarded",
+	check(variant_problems.is_empty(), "doors and windows vary: 203 broken through (seen through, not climbed), 3 nailed shut, 3 behind grilles, nameplates and no torans; 2 broken windows, 1 boarded",
 		"; ".join(variant_problems))
 	var gate := doors.get_node("Gate_Compound") as Door
 	var chain := gate.get_node_or_null("Hinge/Panel/LooseChain") as LooseChain
@@ -3117,3 +3311,15 @@ func _test_owner_list_10_dec() -> void:
 		problems.append("the Occupant is %s (darken %s, material %s)" % [occupant_model.scene_file_path, occupant.darken, shader])
 	check(problems.is_empty(), "his body (seen on 407's TV) is his own model with the camcorder in his hand; the Occupant is its own faceless model in its own shader",
 		"; ".join(problems))
+
+
+func _test_key_pickup_size() -> void:
+	var pickup := _level.get_node("Building/Investigation/SpareKey307") as PickupItem
+	var visual := pickup.get_node("Keys") as Node3D
+	var visible_bounds := _visual_aabb(visual)
+	var largest_side := maxf(visible_bounds.size.x, maxf(visible_bounds.size.y, visible_bounds.size.z))
+	var collider := pickup.get_node("Interactable/CollisionShape3D") as CollisionShape3D
+	var box := collider.shape as BoxShape3D
+	check(visual.scale.is_equal_approx(Vector3(2.5, 2.5, 2.5)) and largest_side > 0.19 and largest_side < 0.24
+		and box.size.is_equal_approx(Vector3(0.3, 0.26, 0.3)),
+		"the key ring is clearly visible at about 20 cm, with no giant stray mesh and the original pickup reach")

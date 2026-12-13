@@ -1,0 +1,68 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://player/torch/held_torch.gd" id="1_torch"]
+[ext_resource type="PackedScene" path="res://assets/models/people/protagonist/Protagonist_Arm.glb" id="2_arm"]
+
+[sub_resource type="StandardMaterial3D" id="TorchRubber"]
+albedo_color = Color(0.035, 0.042, 0.044, 1)
+metallic = 0.05
+roughness = 0.68
+
+[sub_resource type="StandardMaterial3D" id="TorchMetal"]
+albedo_color = Color(0.18, 0.19, 0.18, 1)
+metallic = 0.42
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="TorchLens"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.78, 0.63, 1)
+emission_enabled = true
+emission = Color(0.62, 0.56, 0.38, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="CylinderMesh" id="TorchBodyMesh"]
+material = SubResource("TorchRubber")
+top_radius = 0.026
+bottom_radius = 0.026
+height = 0.2
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="TorchBezelMesh"]
+material = SubResource("TorchMetal")
+top_radius = 0.031
+bottom_radius = 0.031
+height = 0.018
+radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="TorchLensMesh"]
+material = SubResource("TorchLens")
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.006
+radial_segments = 16
+
+[node name="HeldTorch" type="Node3D"]
+script = ExtResource("1_torch")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0.2, -0.17, -0.34)
+
+[node name="Arm" parent="Model" instance=ExtResource("2_arm")]
+
+[node name="Body" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("TorchBodyMesh")
+rotation = Vector3(1.5708, 0, 0)
+position = Vector3(0, 0, -0.075)
+
+[node name="Bezel" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("TorchBezelMesh")
+rotation = Vector3(1.5708, 0, 0)
+position = Vector3(0, 0, -0.184)
+
+[node name="Lens" type="MeshInstance3D" parent="Model"]
+mesh = SubResource("TorchLensMesh")
+rotation = Vector3(1.5708, 0, 0)
+position = Vector3(0, 0, -0.196)
+
+[node name="LED" type="Marker3D" parent="Model"]
+position = Vector3(0, 0, -0.201)

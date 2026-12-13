@@ -28,5 +28,10 @@ func _ready() -> void:
 func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if not value:
 		return
+	if flag == StoryFlags.LOBBY_ENTERED:
+		($Player/Body as StandInMan).holds_camcorder = false
 	if flag == StoryFlags.POWER_OUT and power_cut_audio.stream:
 		power_cut_audio.play()
+	if flag == StoryFlags.POWER_OUT:
+		($Phone as Phone).power_down()
+		player.switch_to_spare_torch()

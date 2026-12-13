@@ -7,7 +7,8 @@ extends Node3D
 ## glowing); the needle is the kit's Lift_Floor_Dial_Needle, turned about the
 ## dial's axis. @tool, so the editor shows the needle where the game has it.
 
-## The dial's marks, left to right.
+## The dial's marks, left to right, by the building's own floor names (the
+## marks' painted text reads one floor up, B 1 2 3 4 5: the Japanese count, D3).
 const FLOORS: Array[String] = ["B", "G", "1", "2", "3", "4"]
 ## Where each mark sits, in degrees from the dial's right (+X) toward its top.
 const MARK_ANGLES: Array[float] = [160.0, 132.0, 104.0, 76.0, 48.0, 20.0]

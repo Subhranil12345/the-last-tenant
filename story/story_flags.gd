@@ -111,6 +111,10 @@ const WINDOW_FIGURE_SEEN := &"window_figure_seen"
 ## something low and dark runs to the lobby.
 const GATE_ENTERED := &"gate_entered"
 const YARD_RUNNER_SEEN := &"yard_runner_seen"
+## He has crossed the entrance into the lobby; the camcorder is put away here.
+const LOBBY_ENTERED := &"lobby_entered"
+## He turned back after the shadow and saw the compound gate shut behind him.
+const YARD_GATE_SLAMMED := &"yard_gate_slammed"
 ## S2: the caretaker's log on the desk (the first clue: Kuroda, 407).
 const CARETAKER_LOG_READ := &"caretaker_log_read"
 ## S2: at the lift (trigger LiftLanding, after the log): a figure waits at its

@@ -41,7 +41,9 @@ func _test_collision_audit() -> void:
 
 func _test_library_materials() -> void:
 	var missing := 0
-	for node in _level.find_children("*", "MeshInstance3D", true, false):
+	# The player is present so the walking checks can run, but their phone and
+	# camcorder materials are not part of the architecture kit audit.
+	for node in _level.get_node("Kit").find_children("*", "MeshInstance3D", true, false):
 		var mesh := (node as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i)

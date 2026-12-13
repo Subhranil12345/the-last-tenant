@@ -208,8 +208,10 @@ func play_gust() -> void:
 ## street dog (and a far one answering). The next one in howl_interval.
 func start_howl() -> void:
 	_howl_timer = _rng.randf_range(howl_interval.x, howl_interval.y)
-	howl_events += 1
 	var dog := _pick_dog()
+	if howls.is_empty() and dog == null:
+		return                       # no dogs (Matsubara Heights): nothing howls
+	howl_events += 1
 	if dog and _rng.randf() < 0.4:                              # a street dog starts
 		dog.howl()
 		await get_tree().create_timer(_rng.randf_range(2.5, 4.5), false).timeout

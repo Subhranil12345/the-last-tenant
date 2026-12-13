@@ -15,6 +15,8 @@ flag_on_pickup = &"has_generator_key"
 metadata/_doc = "The guard's key ring (tools/blender/build_guard.py), hanging from its origin: the top of the ring. Taking it sets has_generator_key."
 
 [node name="Keys" parent="." instance=ExtResource("3_keys")]
+position = Vector3(0, 0.05, 0)
+scale = Vector3(2.5, 2.5, 2.5)
 
 [node name="Interactable" type="Area3D" parent="."]
 position = Vector3(0, -0.04, 0)

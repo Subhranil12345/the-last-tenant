@@ -55,7 +55,9 @@ func _text_table_tests() -> void:
 	check(caught.size() == 4, "a missing English, an unknown kind, an unknown status and a line with no speaker are caught",
 		"; ".join(caught))
 	# The glossary of the approved proposal, by kind.
-	var expected := {"sign": 13, "document": 8, "graffiti": 7, "line": 8}
+	# 13 of the proposal's glossary, 32 shop names, the name board's second
+	# line, the street's three closure notices (M5).
+	var expected := {"sign": 49, "document": 8, "graffiti": 7, "line": 8}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)

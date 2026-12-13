@@ -53,6 +53,14 @@ func toggle() -> void:
 		set_on(not is_on)
 
 
+## Reposition this one light when the phone dies and the spare torch comes up.
+func mount_to(target: Node3D) -> void:
+	mount = target
+	if mount:
+		process_priority = mount.process_priority + 1
+	_snap_to_target()
+
+
 func set_on(value: bool, play_click: bool = true) -> void:
 	is_on = value
 	visible = value

@@ -43,7 +43,6 @@ All textures are CC0 from [Poly Haven](https://polyhaven.com).
 | `curtain_cream` | [terlenka](https://polyhaven.com/a/terlenka) |
 | `cloth_nylon` | [bi_stretch](https://polyhaven.com/a/bi_stretch) |
 | `cloth_denim` | [denim_fabric_06](https://polyhaven.com/a/denim_fabric_06) |
-| `cloth_canvas` | [book_pattern](https://polyhaven.com/a/book_pattern) |
 | `cloth_leather` | [leather_white](https://polyhaven.com/a/leather_white) |
 | `cloth_linen` | [rough_linen](https://polyhaven.com/a/rough_linen) |
 

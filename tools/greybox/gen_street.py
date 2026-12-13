@@ -35,6 +35,7 @@ the 0.6 m player.
 import math
 import pathlib
 import re
+import sys
 import zlib
 from collections import Counter
 
@@ -354,13 +355,20 @@ street_props = []          # (node name, props-kit piece, (x, y, z), yaw)
 # names are identical which should not be the case"). Ordinary neighbourhood
 # shops: no real chains or brands, nothing that pins down a region or city
 # (still undecided), and no character's name. street_test checks they differ.
-SHOP_NAMES = ["SHARMA GENERAL STORE", "NEW STAR TAILORS", "MOBILE REPAIRING CENTRE", "GUPTA MEDICAL", "LAXMI SWEETS",
+# Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): ordinary
+# family shops of a commuter town, in Japanese (story/text/text_table.json,
+# sign.shop.*). The Indian names below are retired.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import text_table as tt  # noqa: E402
+
+RETIRED_SHOP_NAMES = ["SHARMA GENERAL STORE", "NEW STAR TAILORS", "MOBILE REPAIRING CENTRE", "GUPTA MEDICAL", "LAXMI SWEETS",
               "XEROX & PRINTING", "BALAJI HARDWARE", "FRESH DAIRY", "OM ELECTRICALS", "DEEPAK FOOTWEAR",
               "ROYAL HAIR CUTTING", "KRISHNA KIRANA", "GANESH TEA STALL", "SAI PHOTO STUDIO", "ANAND CLOTH HOUSE",
               "SHREE RAM PROVISIONS", "JYOTI BEAUTY PARLOUR", "RAJU CYCLE REPAIR", "VISHAL PAINTS", "KUMAR BOOK DEPOT",
               "HARI OM PLUMBING", "SURYA OPTICALS", "NEW INDIA BAKERY", "MOHAN WATCH CO.", "SINGH STEEL & UTENSILS",
               "CITY DRY CLEANERS", "NEELAM FANCY STORE", "SAGAR STATIONERY", "PRIYA GIFT CENTRE", "MANGAL JEWELLERS",
               "ASHOKA FURNITURE", "BHARAT AUTO PARTS"]
+SHOP_NAMES = [tt.ja(k) for k in tt.keys("sign.shop.")]
 assert len(set(SHOP_NAMES)) == len(SHOP_NAMES), "two shops share a name"
 shop_signs = []            # (name, text, (x, y, z), yaw)
 
@@ -919,17 +927,43 @@ for name, x0, x1, z0, z1 in MIST:
 # --- Signs (greybox text; real signage comes with the props pass) ------------------------
 # Each label sits on a plain panel, in front of the legs/pillars around it.
 node("Signs", "Node3D", ".")
-SIGNS = [("ColonyGateMain", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 17.3), 1.5708),
-         ("ColonyGateBack", "GATE CLOSED\\n11 PM - 5 AM", (GATE_X1 + 0.04, 1.75, 61.2), 1.5708),
-         ("RoadClosedMain", "ROAD CLOSED\\nWORK IN PROGRESS", (XE - 0.05, 0.6, 18.825), -1.5708),
-         ("RoadClosedBack", "ROAD CLOSED", (XE - 0.05, 0.6, 60.2), -1.5708),
-         ("MayaNameBoard", "SHANTI NIWAS\\nAPARTMENTS", ((NAME_BOARD[0] + NAME_BOARD[1]) / 2, 1.4, NAME_BOARD[5] + 0.01), 0.0)]
+SIGNS = [("ColonyGateMain", tt.ja("sign.night_closed").replace(" ", "\\n", 1), (GATE_X1 + 0.04, 1.75, 17.3), 1.5708),
+         ("ColonyGateBack", tt.ja("sign.night_closed").replace(" ", "\\n", 1), (GATE_X1 + 0.04, 1.75, 61.2), 1.5708),
+         ("RoadClosedMain", tt.ja("sign.road_works").replace(" ", "\\n", 1), (XE - 0.05, 0.6, 18.825), -1.5708),
+         ("RoadClosedBack", tt.ja("sign.road_closed"), (XE - 0.05, 0.6, 60.2), -1.5708),
+         ("MayaNameBoard", tt.ja("sign.building") + "\\n" + tt.ja("sign.building_en"),
+          ((NAME_BOARD[0] + NAME_BOARD[1]) / 2, 1.4, NAME_BOARD[5] + 0.01), 0.0)]
+SIGN_FONT = ext_id("FontVariation", tt.SIGN_FONT)
 # Painted lettering, not lights (owner, 3 Dec 2026: the signs "are glowing which
 # should not be the case"): shaded, so a sign is only as bright as the street
 # lamp or torch on it; one-sided; no outline. street_test checks every Label3D.
 LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
+# Paper notices on the compound wall (the Japanese conversion, M5; the text
+# table's words): a plate 1 mm off the wall, the lettering 1 mm in front of
+# it. Visual only. 入居者募集 on the street face past the name board; 自転車置場
+# on the yard face, where the bicycles stood.
+subs.append('[sub_resource type="StandardMaterial3D" id="NoticePaper"]\nalbedo_color = Color(0.8, 0.78, 0.72, 1)\n'
+            'roughness = 0.95\n')
+NOTICES = [  # name, text key, centre (x, y, z) on the wall, yaw (the plate faces its +Z), plate (w, h), font size
+    ("TenantsWanted", "sign.tenants_wanted", (8.05, 1.35, MAIN[0]), 0.0, (0.3, 0.12), 40),
+    ("BicycleParking", "sign.bicycle_parking", (12.0, 1.6, MAIN[0] - 0.2), math.pi, (0.5, 0.16), 48),
+]
+node("Notices", "Node3D", ".")
+for name, key, (x, y, z), yaw, (pw, ph), size in NOTICES:
+    subs.append(f'[sub_resource type="QuadMesh" id="Notice_{name}"]\nsize = Vector2({pw:g}, {ph:g})\n'
+                'material = SubResource("NoticePaper")\n')
+    ahead = (math.sin(yaw), math.cos(yaw))
+    node(name, "MeshInstance3D", "Notices", [f"position = {v3(x + ahead[0] * 0.001, y, z + ahead[1] * 0.001)}",
+                                            f"rotation = {v3(0, yaw, 0)}", f'mesh = SubResource("Notice_{name}")',
+                                            "cast_shadow = 0", f'metadata/text_key = &"{key}"'], ' groups=["visual_only"]')
+    node("Text", "Label3D", f"Notices/{name}", ["position = Vector3(0, 0, 0.001)", f'text = "{tt.escape(tt.ja(key))}"',
+                                                 f'font = ExtResource("{SIGN_FONT}")', "pixel_size = 0.0025",
+                                                 f"font_size = {size}", *LABEL_PAINT,
+                                                 "modulate = Color(0.1, 0.09, 0.08, 1)"])
+
 for name, text, pos, yaw in SIGNS:
     node(name, "Label3D", "Signs", [f"position = {v3(*pos)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
+                                     f'font = ExtResource("{SIGN_FONT}")',
                                      "pixel_size = 0.004", "font_size = 72", *LABEL_PAINT,
                                      "modulate = Color(0.9, 0.86, 0.74, 1)"])
 
@@ -941,11 +975,15 @@ for name, text, pos, yaw in SIGNS:
 # player's distance; no collision, so they never block the way.
 DOG = ext_id("PackedScene", "res://props/dog/street_dog.tscn")
 node("Dogs", "Node3D", ".")
-DOGS = [  # name, start (x, z), yaw, patch (x0, z0, x1, z1), buddy, rests by, seed
+# [Retired with the Japanese conversion (approved 13 Dec 2026): no street dogs
+# in a Japanese commuter town; crows and a passing train instead (M5 audio).
+# The dog, its sounds and this placement stay in Git; DOGS is empty.]
+RETIRED_DOGS = [  # name, start (x, z), yaw, patch (x0, z0, x1, z1), buddy, rests by, seed
     ("DogMainA", (18.0, 19.4), 1.2, (12.0, 17.0, 34.0, 22.2), "DogMainB", "Sit", 11),
     ("DogMainB", (20.5, 20.6), -2.0, (12.0, 17.0, 34.0, 22.2), "DogMainA", "Idle", 23),
     ("DogBack", (22.0, 61.0), 0.5, (14.0, 59.6, 28.0, 62.6), None, "Sit", 37),
 ]
+DOGS = []
 for name, (x, z), yaw, (x0, z0, x1, z1), buddy, rest, seed in DOGS:
     head = (f'[node name="{name}" parent="Dogs"'
             + (' node_paths=PackedStringArray("buddy")' if buddy else "")
@@ -1035,7 +1073,8 @@ for name, piece, (x, y, z), yaw in street_props:
     nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
 for name, text, (x, y, z), yaw in shop_signs:
     node(name, "Label3D", "Signs", [f"position = {v3(x, y, z)}", f"rotation = {v3(0, yaw, 0)}", f'text = "{text}"',
-                                     "pixel_size = 0.0022", "font_size = 48", *LABEL_PAINT,
+                                     f'font = ExtResource("{SIGN_FONT}")',
+                                     "pixel_size = 0.0028", "font_size = 48", *LABEL_PAINT,
                                      "modulate = Color(0.92, 0.86, 0.66, 1)"])
 CABLES = ext_id("Script", "res://levels/street/overhead_cables.gd")
 node("OverheadCables", "MeshInstance3D", ".", [f'script = ExtResource("{CABLES}")',

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://props/lift/floor_dial.gd" id="1_dial"]
 [ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Floor_Dial.glb" id="2_plate"]
 [ext_resource type="PackedScene" path="res://assets/models/lift/Lift_Floor_Dial_Needle.glb" id="3_needle"]
+[ext_resource type="FontVariation" path="res://assets/fonts/noto_sans_jp/sign_bold.tres" id="4_font"]
 
 [node name="FloorDial" type="Node3D"]
 script = ExtResource("1_dial")
@@ -21,6 +22,7 @@ double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "B"
+font = ExtResource("4_font")
 font_size = 48
 
 [node name="MarkG" type="Label3D" parent="Marks"]
@@ -30,7 +32,8 @@ shaded = true
 double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
-text = "G"
+text = "1"
+font = ExtResource("4_font")
 font_size = 48
 
 [node name="Mark1" type="Label3D" parent="Marks"]
@@ -40,7 +43,8 @@ shaded = true
 double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
-text = "1"
+text = "2"
+font = ExtResource("4_font")
 font_size = 48
 
 [node name="Mark2" type="Label3D" parent="Marks"]
@@ -50,7 +54,8 @@ shaded = true
 double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
-text = "2"
+text = "3"
+font = ExtResource("4_font")
 font_size = 48
 
 [node name="Mark3" type="Label3D" parent="Marks"]
@@ -60,7 +65,8 @@ shaded = true
 double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
-text = "3"
+text = "4"
+font = ExtResource("4_font")
 font_size = 48
 
 [node name="Mark4" type="Label3D" parent="Marks"]
@@ -70,5 +76,6 @@ shaded = true
 double_sided = false
 modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
-text = "4"
+text = "5"
+font = ExtResource("4_font")
 font_size = 48

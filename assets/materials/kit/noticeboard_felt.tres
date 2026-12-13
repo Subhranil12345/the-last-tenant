@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "noticeboard_felt"
+albedo_color = Color(0.17, 0.25, 0.2, 1)
+roughness = 1.0
+metadata/_doc = "The lobby noticeboard's felt (tools/blender/build_props_kit.py noticeboard): dull green, matte."

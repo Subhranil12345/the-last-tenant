@@ -56,6 +56,7 @@ const DOTS: Array[String] = ["●  ·  ·", "·  ●  ·", "·  ·  ●"]
 @export var gap_after_item: float = 0.8
 
 var is_open: bool = false
+var powered: bool = true
 ## Received messages, oldest first. The screen shows the latest one.
 var messages: Array[PhoneMessage] = []
 var has_unread: bool = false
@@ -113,6 +114,8 @@ func _process(delta: float) -> void:
 ## A new message: vibrate and show the banner until it's read. Its first
 ## bubble has arrived; the rest come once he looks (open()).
 func receive(message: PhoneMessage) -> void:
+	if not powered:
+		return
 	messages.append(message)
 	delivered = 1
 	has_unread = true
@@ -129,7 +132,7 @@ func is_delivering() -> bool:
 ## Can the phone come out right now? Not while something else (a story
 ## freeze, the item inspector) has the player's controls.
 func can_open() -> bool:
-	return not is_open and not messages.is_empty() and player != null and not player.is_input_locked()
+	return powered and not is_open and not messages.is_empty() and player != null and not player.is_input_locked()
 
 
 ## Takes the phone out on the latest message. Returns false if it can't.
@@ -162,6 +165,21 @@ func close() -> void:
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_fade(_read_hint, false)
 	closed.emit()
+
+
+## The mains outage kills the phone completely; the player switches to his
+## separately carried spare torch.
+func power_down() -> void:
+	powered = false
+	if is_open:
+		close()
+	has_unread = false
+	_buzz.stop()
+	if _tick and _tick.playing:
+		_tick.stop()
+	_fade(_banner, false)
+	if held_phone:
+		held_phone.power_down()
 
 
 ## Opens the maps view on the shared location, or goes back to the chat.
@@ -217,6 +235,8 @@ func typing_seconds(message: PhoneMessage, index: int) -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not powered:
+		return
 	if is_open:
 		var click := event is InputEventMouseButton and (event as InputEventMouseButton).pressed \
 			and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
@@ -253,6 +273,10 @@ func _deliver(message: PhoneMessage) -> void:
 	while delivered < _item_count(message):
 		_set_typing(message, true)
 		await get_tree().create_timer(typing_seconds(message, delivered), false).timeout
+		if not powered:
+			_set_typing(message, false)
+			_delivering = false
+			return
 		_set_typing(message, false)
 		delivered += 1
 		if is_open:

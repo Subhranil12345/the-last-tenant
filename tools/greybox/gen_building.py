@@ -25,11 +25,14 @@ Plan (any floor):
 import json
 import math
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "levels" / "building" / "building_greybox.tscn"
 
 STOREY, T, SLAB = 3.0, 0.2, 0.2
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import text_table as tt  # noqa: E402  (the game's words: story/text/text_table.json)
 RISE, RUN = 0.2, 1.0 / 3.0
 LANE_A = (0.0, 1.4)
 LANE_B = (1.6, 3.0)
@@ -335,7 +338,7 @@ def shown_number(label: str) -> str:
 
 
 def shown_floor(storey: int) -> str:
-    return "B1" if storey < 0 else f"{storey + 1}F"
+    return f"{tt.ja('sign.basement')} B1" if storey < 0 else f"{storey + 1}F"
 
 
 street_windows = []     # (storey, bay, centre x, sill y): a window unit in each (see "Street windows")
@@ -666,7 +669,7 @@ for n in STOREYS:
         # It stands open into the hall; she pulls it shut as she leaves.
         wall_z(g, "HallDoorWall", 0.2, CORR_N, y, top, CORE_X1, CORE_X1 + T, [(-0.3, -1.3, y, y + DOOR_H)], "basement_wall")
         doors.append(("Door_Basement", "", (CORE_X1 + T / 2, y, -0.3), 0.0, -100.0, "basement"))
-        labels.append(("GENERATOR ROOM", (20.98, y + 2.35, -2.0), -math.pi / 2, 48))
+        labels.append((tt.ja("sign.generator_room"), (20.98, y + 2.35, -2.0), -math.pi / 2, 48))
         flooded_generator_room(g)
 
     # Locked grill gate stopping the climb above the 3rd floor.
@@ -778,13 +781,30 @@ for name, piece, (x, y, z), yaw in FURNITURE_307:
 # props go: ground lit and looked-after, 1st lived-in, 2nd maintenance mess,
 # 3rd sparse. [Which tenant owns what is undecided: nothing here says.]
 CLUTTER_SPEC = json.loads((ROOT / "tests" / "specs" / "clutter_kit.json").read_text(encoding="utf-8"))["pieces"]
+# The lobby of a Japanese block (M5) is hand-built in the props kit
+# (tools/blender/build_props_kit.py LOBBY_PROPS): the same rules hold for it.
+PROPS_SPEC = json.loads((ROOT / "tests" / "specs" / "props_kit.json").read_text(encoding="utf-8"))["pieces"]
+LOBBY_PIECES = ("Mailbox_Bank", "Shoe_Cabinet", "Umbrella_Stand")
 WALL_GAP = 0.02
+
+
+def clutter_model(piece):
+    return f"res://assets/models/{'props' if piece in LOBBY_PIECES else 'clutter'}/{piece}.glb"
 
 
 def clutter_size(piece):
     """Width (X), depth (Z) and height of a clutter piece at yaw 0."""
-    lo, hi = CLUTTER_SPEC[piece]["bounds"]   # Blender axes: X width, Y depth, Z up
+    lo, hi = (PROPS_SPEC if piece in LOBBY_PIECES else CLUTTER_SPEC)[piece]["bounds"]   # Blender axes: X, Y depth, Z up
     return hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]
+
+
+def bounds_offset(piece, yaw):
+    """Where a piece's bounding box is centred, from its pivot, in world X and
+    Z once turned by yaw (a pull or a handle on its front makes it deeper in
+    front than behind). Blender X is Godot X, Blender -Y is Godot +Z."""
+    lo, hi = (PROPS_SPEC if piece in LOBBY_PIECES else CLUTTER_SPEC)[piece]["bounds"]
+    lx, lz = (lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2
+    return lx * math.cos(yaw) + lz * math.sin(yaw), -lx * math.sin(yaw) + lz * math.cos(yaw)
 
 
 def footprint(piece, yaw):
@@ -802,10 +822,11 @@ def against(name, piece, y, yaw=0.0, *, x=None, z=None, e=None, w=None, s=None, 
     or the face of the wall it stands against: e / w = a wall to its east /
     west (x of the face), s / n = a wall to its south / north (z of the face)."""
     fx, fz = footprint(piece, yaw)
+    ox, oz = bounds_offset(piece, yaw)              # the pivot is that far from the box's middle
     if x is None:
-        x = e - WALL_GAP - fx / 2 if e is not None else w + WALL_GAP + fx / 2
+        x = (e - WALL_GAP - fx / 2 if e is not None else w + WALL_GAP + fx / 2) - ox
     if z is None:
-        z = s - WALL_GAP - fz / 2 if s is not None else n + WALL_GAP + fz / 2
+        z = (s - WALL_GAP - fz / 2 if s is not None else n + WALL_GAP + fz / 2) - oz
     clutter.append((name, piece, (x, y, z), yaw))
     return x, z
 
@@ -853,6 +874,13 @@ against("G_Pot2", "Pot_Clay", 0.0, 0.7, x=5.3, s=SOUTH_FACADE)
 # security..."): the chair is pushed back from the table and half turned
 # toward the way in, as if he got up and went.
 against("G_Desk", "Table_Wooden", 0.0, math.pi, x=6.3, z=7.05)
+# The lobby of a Japanese block (M5): along its west wall, from the entrance
+# in, the umbrella stand, the shoe cabinet (下駄箱) and the tenants' letterboxes
+# (集合ポスト); the noticeboard (掲示板) hangs beyond them (Japanese signs, below).
+LOBBY_WEST = 0.0                                   # the lobby's west wall face (x), z 0..8.2
+against("G_Umbrellas", "Umbrella_Stand", 0.0, math.pi / 2, w=LOBBY_WEST, z=7.7)
+against("G_ShoeCabinet", "Shoe_Cabinet", 0.0, math.pi / 2, w=LOBBY_WEST, z=6.75)
+against("G_Mailboxes", "Mailbox_Bank", 0.0, math.pi / 2, w=LOBBY_WEST, z=4.9)
 against("G_DeskChair", "Chair_Wooden", 0.0, -0.45, x=6.45, z=6.1)
 
 # 1st floor: lived-in. Shoe racks and pots by the doors, a gas cylinder waiting
@@ -1034,7 +1062,7 @@ for n in CORRIDOR_STOREYS:
 
 tail.append('[node name="Clutter" type="Node3D" parent="."]\n')
 for name, piece, (x, y, z), yaw in clutter:
-    model = ext_id("PackedScene", f"res://assets/models/clutter/{piece}.glb")
+    model = ext_id("PackedScene", clutter_model(piece))
     tail.append("\n".join([
         f'[node name="{name}" parent="Clutter" instance=ExtResource("{model}")]',
         f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
@@ -1417,7 +1445,10 @@ GRILLE_DOORS = ("102", "105", "G-6")
 # Dressing on the corridor wall round some doors (no collision, never in the
 # way): a dried marigold-and-mango-leaf toran over the doorway, a nameplate
 # (blank brass) beside it on the latch side. [Whose names: TBD, so blank.]
-TORAN_DOORS = ("102", "G-4", "201")
+# Matsubara Heights (the Japanese conversion): the torans are retired; the
+# blank plates stay (a 表札 holder beside a door); padlocked doors carry a
+# paper 空室 plate instead (Japanese signs, below).
+TORAN_DOORS = ()
 NAMEPLATE_DOORS = ("G-2", "G-4", "G-5", "101", "102", "104", "107", "201", "202", "205", "208")
 NAMEPLATE_UP = 1.55                           # its middle, above the floor
 NAMEPLATE_OFF = 0.25                          # its middle, past the doorway's latch side
@@ -1473,10 +1504,15 @@ TORAN = ext_id("PackedScene", "res://assets/models/props/Door_Toran.glb")
 NAMEPLATE = ext_id("PackedScene", "res://assets/models/props/Door_Nameplate.glb")
 tail.append('[node name="DoorDressing" type="Node3D" parent="."]\n')
 door_dressing = []          # (node name, scene, (x, y, z), yaw): checked by building_test
+vacant_plates = []          # (door label, (x, y, z) on the wall face, yaw facing the corridor)
 for name, label, (x, y, z), yaw, angle, kind in doors:
     if kind not in ("south", "north"):
         continue
     face, turn = (0.0, math.pi) if kind == "south" else (CORR_N, 0.0)     # the corridor's face of the wall
+    padlocked = label not in OPTIONAL_FLATS and name != "Door_307" and label not in BOARDED_DOORS
+    # Not on the 3rd floor (the story floor keeps its stage) nor the 4th (never reached).
+    if padlocked and label not in NAMEPLATE_DOORS and label[0] not in "34":
+        vacant_plates.append((label, (x + DOOR_W + NAMEPLATE_OFF, y + NAMEPLATE_UP, face), turn))
     # Both kit pieces stand off the wall toward their +Z, pivot on the wall face.
     if label in TORAN_DOORS:
         door_dressing.append((f"Toran_{label}", TORAN, (x + DOOR_W / 2, y + DOOR_H, face), turn))
@@ -1545,13 +1581,164 @@ for i, (n, k, cx, sill) in enumerate(street_windows):
 # which should not be the case"): shaded, so they are only as bright as the
 # lamps or the torch on them; one-sided; no outline. building_test checks it.
 LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
+SIGN_FONT = ext_id("FontVariation", tt.SIGN_FONT)
 tail.append('[node name="Signs" type="Node3D" parent="."]\n')
 for i, (text, (x, y, z), yaw, size) in enumerate(labels):
     tail.append("\n".join([
         f'[node name="Sign{i:02d}" type="Label3D" parent="Signs"]',
         f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-        "pixel_size = 0.004", f'text = "{text}"', f"font_size = {size}", *LABEL_PAINT,
-        "modulate = Color(0.78, 0.74, 0.62, 1)", ""]))
+        "pixel_size = 0.004", f'text = "{tt.escape(text)}"', f'font = ExtResource("{SIGN_FONT}")', f"font_size = {size}",
+        *LABEL_PAINT, "modulate = Color(0.78, 0.74, 0.62, 1)", ""]))
+
+# Japanese signs (the Japanese conversion, M5; their words are the text
+# table's): printed on a plate (paper, plastic or the green exit sign), the
+# lettering 1 mm in front of it, the plate 1 mm off its wall (no two faces in
+# one plane). Visual only.
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="SignPaper"]', "albedo_color = Color(0.78, 0.76, 0.7, 1)",
+    "roughness = 0.95", ""]))
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="SignPlastic"]', "albedo_color = Color(0.86, 0.86, 0.84, 1)",
+    "roughness = 0.5", ""]))
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="SignExitGreen"]', "albedo_color = Color(0.05, 0.42, 0.2, 1)",
+    "emission_enabled = true", "emission = Color(0.1, 0.75, 0.35, 1)", "emission_energy_multiplier = 0.6",
+    "roughness = 0.4", ""]))
+JP_SIGNS = []      # (name, text, centre (x, y, z), yaw, plate (w, h), plate material, ink colour, font size, parent, hang)
+EXIT_DEPTH, STEM = 0.025, 0.012               # a hanging sign's box depth; its stem's thickness
+
+
+def jp_sign(name, text, at, yaw, plate, material, ink=(0.08, 0.07, 0.06), size=40, parent="JapaneseSigns", hang=None):
+    """A sign on a wall (a quad 1 mm off it), or, given hang (the ceiling's
+    height), a double-faced box hung from the ceiling on a stem."""
+    JP_SIGNS.append((name, text, at, yaw, plate, material, ink, size, parent, hang))
+
+
+# 空室 on every padlocked door without a nameplate (the plate's place).
+for label, (x, y, z), turn in vacant_plates:
+    out = -1.0 if turn == math.pi else 1.0          # off the wall toward the corridor
+    jp_sign(f"Vacant_{label}", tt.ja("sign.vacant"), (x, y, z + out * 0.001), turn, (0.16, 0.07), "SignPaper", size=30)
+# 非常口 at every stair head, hung from the ceiling over the way to the flights
+# (the slab runs to z -1.6 at storey + 2.8 m), read from both sides.
+for n in STOREYS:
+    # Its middle 3.5 cm of stem and half its height under the slab: storey + 2.7, which v3()'s 4 digits keep.
+    jp_sign(f"Exit_{'B' if n < 0 else n}", tt.ja("sign.emergency_exit"), (0.8, n * STOREY + 2.8 - 0.035 - 0.065, -1.45),
+            0.0, (0.36, 0.13), "SignExitGreen", ink=(0.95, 0.97, 0.95), size=44, hang=n * STOREY + 2.8)
+# 管理人室 over the caretaker's desk, on the street wall.
+_, _, (cdx, _, cdz), _ = next(c for c in clutter if c[0] == "G_Desk")
+jp_sign("CaretakerRoom", tt.ja("sign.caretaker_room"), (cdx, 2.45, SOUTH_FACADE - 0.001), math.pi, (0.42, 0.12),
+        "SignPlastic", size=44)
+# 水漏れ注意 by the opened riser in the flat over 103 (it reads 303).
+LEAK_SIGN_X = 10.62        # beside the riser (RISER_X 10.3, below; its pipe stands out to z 0.248), on bare wall
+jp_sign("WaterLeak203", tt.ja("sign.water_leak"), (LEAK_SIGN_X, 2 * STOREY + 1.55, 0.2 + 0.001), 0.0, (0.3, 0.1),
+        "SignPaper",
+        size=34)
+# 立入禁止 on a rope across the flight above the 3rd floor (the top floor stays shut).
+NO_ENTRY_ROPE = (STAIR3 + 1.31, LANDING_Z - 0.06)    # its middle (y, z); 12 mm thick, wall to wall and into both
+# The paper folded over the rope: its top edge at the rope's middle, 1 mm in front of it.
+jp_sign("NoEntryTop", tt.ja("sign.no_entry"), (0.7, NO_ENTRY_ROPE[0] - 0.06, NO_ENTRY_ROPE[1] + 0.006 + 0.001), 0.0,
+        (0.34, 0.12), "SignPaper",
+        ink=(0.55, 0.04, 0.03), size=44)
+# エレベーター点検中 taped to the ground floor's lift gate, once the lift has
+# shown him its figure (S2: the lift then stays dead).
+# The gate's lattice faces the lobby at x -0.08 (build_lift_kit.py), its collider at -0.074: tied on, 2.5 mm out.
+jp_sign("LiftInspection", tt.ja("sign.lift_inspection").replace("点検", "\n点検"), (-0.0725, 1.45, SHAFT_Z), math.pi / 2,
+        (0.34, 0.2), "SignPaper", size=20, parent="LiftNotice")
+tail.append('[node name="JapaneseSigns" type="Node3D" parent="."]\n')
+tail.append("\n".join(['[node name="LiftNotice" type="Node3D" parent="."]', f'script = ExtResource("{REVEAL}")',
+                       'reveal_flag = &"lift_figure_seen"', ""]))
+subs.append('[sub_resource type="BoxMesh" id="NoEntryRope"]\nsize = Vector3(1.44, 0.012, 0.012)\n')
+tail.append("\n".join(['[node name="NoEntryRope" type="MeshInstance3D" parent="JapaneseSigns" groups=["visual_only"]]',
+                       f"position = {v3(0.7, *NO_ENTRY_ROPE)}", 'mesh = SubResource("NoEntryRope")', ""]))
+for name, text, (x, y, z), yaw, (pw, ph), material, ink, size, parent, hang in JP_SIGNS:
+    mesh_id = f"Plate_{name}"
+    ink_line = f"modulate = Color({ink[0]:g}, {ink[1]:g}, {ink[2]:g}, 1)"
+    words = ["pixel_size = 0.0025", f'text = "{tt.escape(text)}"', f'font = ExtResource("{SIGN_FONT}")',
+             f"font_size = {size}", *LABEL_PAINT, ink_line, ""]
+    if hang is None:
+        subs.append("\n".join([f'[sub_resource type="QuadMesh" id="{mesh_id}"]', f"size = Vector2({pw:g}, {ph:g})",
+                               f'material = SubResource("{material}")', ""]))
+        ahead = (math.sin(yaw), 0.0, math.cos(yaw))      # the plate faces its +Z after the yaw
+        tail.append("\n".join([
+            f'[node name="{name}" type="MeshInstance3D" parent="{parent}" groups=["visual_only"]]',
+            f"position = {v3(x + ahead[0] * 0.001, y, z + ahead[2] * 0.001)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+            f'mesh = SubResource("{mesh_id}")', "cast_shadow = 0", "",
+            f'[node name="Text" type="Label3D" parent="{parent}/{name}"]', "position = Vector3(0, 0, 0.001)", *words]))
+        continue
+    assert float(v3(x, y, z).split("(")[1].split(",")[1]) == round(y, 6), f"{name}: v3() would move it"
+    stem = hang + 0.005 - (y + ph / 2)                 # up to the ceiling and 5 mm into it
+    subs.append("\n".join([f'[sub_resource type="BoxMesh" id="{mesh_id}"]',
+                           f"size = Vector3({pw:g}, {ph:g}, {EXIT_DEPTH:g})", f'material = SubResource("{material}")', ""]))
+    subs.append("\n".join([f'[sub_resource type="BoxMesh" id="Stem_{name}"]',
+                           f"size = Vector3({STEM:g}, {stem:.4f}, {STEM:g})", ""]))
+    tail.append("\n".join([
+        f'[node name="{name}" type="MeshInstance3D" parent="{parent}" groups=["visual_only"]]',
+        f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)", f'mesh = SubResource("{mesh_id}")', "",
+        f'[node name="Stem" type="MeshInstance3D" parent="{parent}/{name}" groups=["visual_only"]]',
+        f"position = {v3(0, ph / 2 + stem / 2, 0)}", f'mesh = SubResource("Stem_{name}")', "",
+        f'[node name="Text" type="Label3D" parent="{parent}/{name}"]', f"position = {v3(0, 0, EXIT_DEPTH / 2 + 0.001)}",
+        *words,
+        f'[node name="TextBack" type="Label3D" parent="{parent}/{name}"]',
+        f"position = {v3(0, 0, -EXIT_DEPTH / 2 - 0.001)}", f"rotation = Vector3(0, {math.pi:.6f}, 0)", *words]))
+
+# The lobby's noticeboard (掲示板, props kit), its back on the west wall, and
+# what is pinned to it: a header and the rubbish rules (the text table's
+# words), and one notice too faded to read. Each paper 1 mm off the felt.
+NOTICEBOARD = ext_id("PackedScene", "res://assets/models/props/Noticeboard.glb")
+NOTICEBOARD_AT = (LOBBY_WEST + 0.001, 1.55, 2.6)       # its back 1 mm off the wall, facing +X
+FELT = 0.019                                           # the felt's face, out from the board's back
+tail.append("\n".join(['[node name="Noticeboard" type="Node3D" parent="."]',
+                        f"position = {v3(*NOTICEBOARD_AT)}", f"rotation = Vector3(0, {math.pi / 2:.6f}, 0)", "",
+                        f'[node name="Board" parent="Noticeboard" instance=ExtResource("{NOTICEBOARD}")]', ""]))
+subs.append('[sub_resource type="StandardMaterial3D" id="NoticeFaded"]\nalbedo_color = Color(0.7, 0.66, 0.55, 1)\nroughness = 0.95\n')
+NOTICE_PAPERS = [  # name, text key or None, centre (x, y) on the board, size (w, h), material, font size
+    ("Header", "sign.notice", (0.0, 0.215), (0.26, 0.08), "SignPlastic", 20),
+    ("RubbishRules", "sign.rubbish_rules", (-0.17, -0.03), (0.3, 0.38), "SignPaper", 16),
+    ("Faded", None, (0.22, -0.06), (0.21, 0.29), "NoticeFaded", 0),
+]
+for name, key, (px, py), (pw, ph), material, size in NOTICE_PAPERS:
+    mesh_id = f"Notice_{name}"
+    subs.append("\n".join([f'[sub_resource type="QuadMesh" id="{mesh_id}"]', f"size = Vector2({pw:g}, {ph:g})",
+                            f'material = SubResource("{material}")', ""]))
+    tail.append("\n".join([
+        f'[node name="{name}" type="MeshInstance3D" parent="Noticeboard" groups=["visual_only"]]',
+        f"position = {v3(px, py, FELT + 0.001)}", f'mesh = SubResource("{mesh_id}")', "cast_shadow = 0",
+        *([f'metadata/text_key = &"{key}"'] if key else []), ""]))
+    if key:
+        display_text = tt.ja(key)
+        if key == "sign.rubbish_rules":
+            display_text = display_text.replace("の", "の\n", 1)
+        tail.append("\n".join([
+            f'[node name="Text" type="Label3D" parent="Noticeboard/{name}"]', f"position = {v3(0, 0, 0.001)}",
+            "pixel_size = 0.0025", f'text = "{tt.escape(display_text)}"', f'font = ExtResource("{SIGN_FONT}")',
+            f"font_size = {size}", *LABEL_PAINT, "modulate = Color(0.08, 0.07, 0.06, 1)", ""]))
+
+# Graffiti (the Japanese conversion, M5; brief sections 3-4): the text table's
+# graffiti.* words, drawn by tools/textures/make_graffiti.py, as wall Decals.
+# Two hands that never mix: the Occupant's big repeated scrawl, Maya's small
+# pencil. Each on bare wall (building_test: the decal's box touches the
+# building and nothing else), its wall's normal given; size = the texture's
+# at its pixels per metre (make_graffiti.py GRAFFITI: change both).
+GRAFFITI = [  # name, texture, wall point (x, y, z), wall normal (x, z), size (w, h), strength
+    ("GoHome_Stairs", "go_home", (0.0, 2.35, -3.2), (1, 0), (1.3, 0.65), 0.92),        # flight A's west wall, early
+    ("Watching_4F", "watching", (17.5, 9 + 1.4, CORR_N + LINING), (0, 1), (1.8, 1.0), 0.95),   # the lining's run x 16.55..18.5
+    ("ImHere_407", "im_here", (21.0, 9 + 0.42, 3.2), (1, 0), (0.7, 0.3), 0.8),         # low on the front room's west wall
+    ("DontOpen_407", "dont_open", (21.0, 9 + 1.05, 5.55), (1, 0), (0.36, 0.1), 0.9),   # beside the cabinet (the closet)
+    ("Run_407", "run", (24.45, 9 + 1.35, 0.2), (0, 1), (0.3, 0.1), 0.9),               # by the door, seen leaving
+    ("Run_Basement", "run", (7.0, -3 + 1.1, 2.0), (0, -1), (0.4, 0.133333), 1.0),      # legible from the approach, still Maya's small hand
+    ("StillHere_Basement", "still_here", (10.5, -3 + 1.5, -6.0), (0, 1), (1.6, 0.8), 0.95),
+    ("Help_303", "help", (11.8, 6 + 1.3, 4.0), (1, 0), (0.55, 0.22), 0.8),            # under the paint (it reads 303)
+]
+GRAFFITI_DEPTH = 0.12                         # the projection box's depth, centred on the wall
+tail.append('[node name="Graffiti" type="Node3D" parent="."]\n')
+for name, tex, (x, y, z), (nx, nz), (w, h), strength in GRAFFITI:
+    gid = ext_id("Texture2D", f"res://assets/textures/graffiti/{tex}_albedo.png")
+    tail.append("\n".join([
+        f'[node name="{name}" type="Decal" parent="Graffiti"]',
+        f"position = {v3(x, y, z)}", f"rotation = Vector3({math.pi / 2:.6f}, {math.atan2(nx, nz):.6f}, 0)",
+        f"size = Vector3({w:g}, {GRAFFITI_DEPTH:g}, {h:g})", f'texture_albedo = ExtResource("{gid}")',
+        f"modulate = Color(1, 1, 1, {strength:g})", "normal_fade = 0.5", "upper_fade = 0.05", "lower_fade = 0.05",
+        f'metadata/text_key = &"graffiti.{tex}"', f"metadata/wall_normal = Vector3({nx:g}, 0, {nz:g})", ""]))
 
 # Lights wired to the building power (off after the power cut). Every lamp is
 # a fitting on the ceiling (in Fixtures/). One that works has an omni light of
@@ -1792,6 +1979,7 @@ SHELF_CLEAR = 0.43
 # Exposed water pipe inside a flat: half-inch galvanised, 1.2 cm off the wall.
 PIPE_R, PIPE_OFF = 0.018, 0.012
 RISER_X = 10.3      # the x03 flats' water riser, on the corridor wall of their kitchens
+assert LEAK_SIGN_X - 0.15 > RISER_X + PIPE_R + 0.05, "203's leak sign must clear the riser"
 
 
 # Seats whose arms and back stand above them: the top of the seat's collider
@@ -2628,6 +2816,8 @@ tail.append("\n".join([
 # Where its beats fire (StoryTrigger: they set the flags the scripts listen for).
 # S1: just inside the compound gate.
 trigger("GateYard", (3.5, 1.2, 12.9), (3.0, 2.4, 1.0), ['set_flags = Array[StringName]([&"gate_entered"])'])
+# S1 -> S2: once he crosses inside, the optional camcorder goes away.
+trigger("EnterLobby", (4.0, 1.2, 7.1), (2.4, 2.4, 1.0), ['set_flags = Array[StringName]([&"lobby_entered"])'])
 # S2: stepping onto the stair landing from the lobby (its east end, so the
 # figure at the lift's gate is 1.5-2 m off), once he has read the log.
 trigger("LiftLanding", ((2.0 + CORE_X1) / 2, 1.2, LANDING_Z / 2), (CORE_X1 - 2.0, 2.4, -LANDING_Z), [

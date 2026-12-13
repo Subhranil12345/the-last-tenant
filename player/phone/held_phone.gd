@@ -31,6 +31,7 @@ const POSES := {
 
 var pose: Pose = Pose.POCKET
 var is_reading: bool = false
+var powered: bool = true
 
 var _camera: Node3D
 var _offset: Transform3D
@@ -64,10 +65,20 @@ func _ready() -> void:
 ## Raises the phone to read `screen` (a ViewportTexture with the UI), or
 ## lowers it again (pass false).
 func set_reading(reading: bool, screen: Texture2D = null) -> void:
+	if not powered:
+		return
 	is_reading = reading
 	if reading and screen:
 		_screen_material.albedo_texture = screen
 	_update_pose()
+
+
+## The phone dies at the building's blackout and stays out of view.
+func power_down() -> void:
+	powered = false
+	is_reading = false
+	pose = Pose.POCKET
+	visible = false
 
 
 ## True once the phone has (nearly) reached its pose.
@@ -76,6 +87,9 @@ func is_settled() -> bool:
 
 
 func _process(delta: float) -> void:
+	if not powered:
+		visible = false
+		return
 	var target := _pose_transform(pose)
 	_offset = _offset.interpolate_with(target, 1.0 - exp(-pose_sharpness * delta))
 	var desired := _camera.global_transform * _offset
@@ -86,6 +100,10 @@ func _process(delta: float) -> void:
 
 
 func _update_pose() -> void:
+	if not powered:
+		pose = Pose.POCKET
+		visible = false
+		return
 	if is_reading:
 		pose = Pose.READING
 	elif flashlight and flashlight.is_on:

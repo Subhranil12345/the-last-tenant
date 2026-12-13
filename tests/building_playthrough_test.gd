@@ -37,7 +37,7 @@ const EXPECTED_OBJECTIVES: Array[String] = [
 ]
 # Must come in this order (other flags may come between).
 const EXPECTED_FLAGS: Array[StringName] = [
-	&"submission_shown", &"gate_entered", &"window_figure_seen", &"yard_runner_seen", &"lobby_called_out",
+	&"submission_shown", &"gate_entered", &"window_figure_seen", &"yard_runner_seen", &"yard_gate_slammed", &"lobby_entered", &"lobby_called_out",
 	&"caretaker_log_read", &"lift_called", &"lift_figure_seen", &"entered_103", &"closet_103_slammed",
 	&"water_from_above", &"at_riser_203", &"charge_203_escaped", &"riser_knocks_heard", &"maya_landing",
 	&"maya_landing_seen", &"entered_303", &"footprints_followed", &"entered_305", &"has_key_307",
@@ -351,9 +351,19 @@ func _the_yard() -> void:
 		ran = ran or occupant.visible
 	var way_in := _level.get_node("WayIn") as WayIn
 	check(not way_in.window_lit and GameState.has_flag(StoryFlags.WINDOW_FIGURE_SEEN), "in at the gate, the window goes dark")
-	check(ran and GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and not occupant.visible,
-		"a crash; something dark runs across the yard to the lobby, and is gone")
+	var shadow_only := true
+	for mesh: MeshInstance3D in occupant.find_children("*", "MeshInstance3D", true, false):
+		shadow_only = shadow_only and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
+	check(ran and GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and not occupant.visible and shadow_only,
+		"only a shadow runs across the yard to the lobby and vanishes; no visible figure mesh")
+	var gate_direction := gate.global_position + Vector3.UP * 1.1 - _player.head.global_position
+	_player.rotation.y = atan2(-gate_direction.x, -gate_direction.z)
+	await frames(3)
 	await _wait_voice()
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.YARD_GATE_SLAMMED), 2.0)
+	check(GameState.has_flag(StoryFlags.YARD_GATE_SLAMMED) and not gate.is_open and not gate.locked,
+		"when he turns back, the compound gate slams shut but stays unlocked")
 
 
 func _the_log() -> void:
@@ -364,6 +374,9 @@ func _the_log() -> void:
 	check(GameState.has_flag(StoryFlags.CARETAKER_LOG_READ) and GameState.objective == "Find room 407"
 		and log_item.full_description().contains("407号室の黒田さん"),
 		"the caretaker's log: Ms Kuroda of 407 (in Japanese, with its English): find room 407")
+	check(GameState.has_flag(StoryFlags.LOBBY_ENTERED) and not _cam.available
+		and not (_level.get_node("Player/Body") as StandInMan).holds_camcorder,
+		"crossing into the lobby, he puts the camcorder away for good")
 
 
 func _the_lift() -> void:
@@ -523,8 +536,12 @@ func _the_power_dies() -> void:
 	var doors := _level.get_node("Building/Investigation/EntranceDoors") as AutoLockDoor
 	check(GameState.has_flag(StoryFlags.ESCAPED_307) and GameState.has_flag(StoryFlags.POWER_OUT)
 		and not (_level.get_node("Building/Lights/Landing0") as PoweredLight).is_powered
-		and doors.is_locked and not (_level.get_node("Building/Doors/Door_Basement") as Door).locked,
-		"at the stairs the power dies: the entrance's doors lock, the basement opens")
+		and doors.is_locked and not (_level.get_node("Building/Doors/Door_Basement") as Door).locked
+		and not _phone.powered and not _phone.can_open()
+		and not _player.held_phone.powered and not _player.held_phone.visible
+		and _player.held_torch.visible and _player.flashlight.mount == _player.held_torch.led
+		and _player.flashlight.is_on,
+		"at the stairs the power dies: the phone shuts off; his spare torch lights the stairs; the entrance locks and the basement opens")
 
 
 # --- S9 to S11 ------------------------------------------------------------------------

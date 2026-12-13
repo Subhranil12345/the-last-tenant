@@ -1567,9 +1567,152 @@ BUILDING_PROPS = [lamp_dome, lamp_emergency, door_panelled, door_fittings, gate_
                   door_panelled_broken, door_boards, door_grille, door_toran, door_nameplate, gate_chain_loose]
 
 
+# --- The lobby of a Japanese block (Matsubara Heights, the Japanese conversion M5)
+# Built by hand: no CC0 model fits. Fronts face -Y (Godot +Z); a standing piece
+# is centred on its footprint, on the floor; the noticeboard hangs with its back
+# on the wall (Y 0). Sizes from the real things (tests/specs/props_kit.json).
+MAILBOX_COLS, MAILBOX_ROWS = 8, 5
+MAILBOX_CELL = (0.15, 0.11)                      # one box's opening: width, height
+MAILBOX_RAIL = 0.008                             # the steel between two boxes
+MAILBOX_DEPTH = 0.32
+MAILBOX_BASE = 0.86                              # the closed cabinet the boxes stand on
+MAILBOX_TAPED = (2, 5, 9, 14, 17, 22, 27, 30, 33, 38)   # vacant flats: tape over the slot
+
+
+def mailbox_size() -> tuple[float, float, float]:
+    w = MAILBOX_COLS * MAILBOX_CELL[0] + (MAILBOX_COLS + 1) * MAILBOX_RAIL
+    h = MAILBOX_ROWS * MAILBOX_CELL[1] + (MAILBOX_ROWS + 1) * MAILBOX_RAIL
+    return w, MAILBOX_DEPTH, MAILBOX_BASE + h
+
+
+def mailbox_bank():
+    """集合ポスト: the tenants' letterboxes, 5 rows of 8, in painted steel on
+    a closed base. Each door has its slot (a black flap), a white name strip
+    (blank: whose names, TBD) and a dial lock; vacant flats' slots are taped
+    over. Bounds: the carcass (X +-0.636, Y to +0.16, Z 0..1.458); in front,
+    the base's pull (Y -0.172). Collides as its bounding box."""
+    name = "Mailbox_Bank"
+    coll = kit.collection("Props/Lobby")
+    b = Builder()
+    w, d, h = mailbox_size()
+    steel, black, white, chrome = "lobby_steel", "vehicle_black_matte", "lamp_enamel_white", "chrome"
+    b.box((-w / 2, -d / 2, 0.0), (w / 2, d / 2, MAILBOX_BASE + 0.005), steel)           # the base, into the boxes
+    b.box((-w / 2 + 0.02, -d / 2 - 0.003, 0.03), (w / 2 - 0.02, -d / 2 + 0.01, MAILBOX_BASE - 0.03), steel)  # its door
+    b.box((-0.06, -d / 2 - 0.012, MAILBOX_BASE - 0.12), (0.06, -d / 2 - 0.002, MAILBOX_BASE - 0.105), chrome)  # its pull
+    b.box((-w / 2, -d / 2 + 0.002, MAILBOX_BASE), (w / 2, d / 2, h), steel)             # the boxes' carcass
+    for row in range(MAILBOX_ROWS):
+        for col in range(MAILBOX_COLS):
+            x0 = -w / 2 + MAILBOX_RAIL + col * (MAILBOX_CELL[0] + MAILBOX_RAIL)
+            z0 = MAILBOX_BASE + MAILBOX_RAIL + (MAILBOX_ROWS - 1 - row) * (MAILBOX_CELL[1] + MAILBOX_RAIL)
+            x1, z1 = x0 + MAILBOX_CELL[0], z0 + MAILBOX_CELL[1]
+            front = -d / 2 - 0.004
+            b.box((x0, front, z0), (x1, -d / 2 + 0.004, z1), steel)                     # the door
+            b.box((x0 + 0.025, front - 0.003, z1 - 0.035), (x1 - 0.025, front + 0.001, z1 - 0.018), black)   # slot flap
+            b.box((x0 + 0.012, front - 0.0015, z0 + 0.012), (x0 + 0.072, front + 0.001, z0 + 0.026), white)  # name strip
+            b.cyl((x1 - 0.022, front - 0.003, z0 + 0.028), 0.011, 0.006, "y", chrome, segments=10)          # dial lock
+            if row * MAILBOX_COLS + col in MAILBOX_TAPED:
+                b.rbox(((x0 + x1) / 2, front - 0.0045, z1 - 0.027), (0.13, 0.0012, 0.022), "cardboard_box_01",
+                       pitch=8.0 if col % 2 else -6.0)
+    return name, boxed(name, [b.build(name, coll)], coll)
+
+
+SHOE_CABINET = (0.9, 0.36, 1.05)                 # 下駄箱: width, depth, height
+
+
+def shoe_cabinet():
+    """下駄箱: a steel shoe cabinet by the entrance, two doors with ventilation
+    louvres and pulls, on a plinth. Bounds: X +-0.45, Y to +0.18, Z 0..1.05;
+    in front, the pulls (Y -0.195). Collides as its bounding box."""
+    name = "Shoe_Cabinet"
+    coll = kit.collection("Props/Lobby")
+    b = Builder()
+    w, d, h = SHOE_CABINET
+    steel, black, chrome = "lobby_steel", "vehicle_black_matte", "chrome"
+    b.box((-w / 2 + 0.02, -d / 2 + 0.03, 0.0), (w / 2 - 0.02, d / 2 - 0.02, 0.07), black)   # plinth, set back
+    b.box((-w / 2, -d / 2 + 0.002, 0.07), (w / 2, d / 2, h), steel)                       # carcass
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 0.006, side * (w / 2 - 0.012)))
+        front = -d / 2 - 0.003
+        b.box((x0, front, 0.085), (x1, -d / 2 + 0.006, h - 0.015), steel)                   # door
+        for i in range(6):                                                                  # louvres
+            z = h - 0.12 - i * 0.03
+            b.box((x0 + 0.06, front - 0.002, z), (x1 - 0.06, front + 0.001, z + 0.012), black)
+        px = side * 0.04
+        b.box((px - 0.012, front - 0.012, 0.55), (px + 0.012, front - 0.002, 0.68), chrome)  # pull
+    return name, boxed(name, [b.build(name, coll)], coll)
+
+
+UMBRELLA_STAND = (0.48, 0.24, 0.5)
+
+
+def umbrella(b: Builder, x: float, y: float, canopy: str, handle: str) -> None:
+    """A closed umbrella standing on its tip: the folded canopy, the shaft
+    above it and a J handle turned toward +X."""
+    b.lathe((x, y, 0.0), [(0.0, 0.035), (0.004, 0.035), (0.004, 0.07), (0.022, 0.16), (0.036, 0.36), (0.03, 0.55),
+                          (0.012, 0.64), (0.0, 0.645)], canopy, segments=12)
+    b.cyl((x, y, 0.69), 0.006, 0.1, "z", "chrome", segments=8)
+    hook = [(x + 0.03 - 0.03 * math.cos(t), y, 0.74 + 0.03 * math.sin(t)) for t in (math.pi * i / 8 for i in range(9))]
+    b.tube([(x, y, 0.73)] + hook[1:], 0.009, handle, 8)
+
+
+def umbrella_stand():
+    """傘立て: a stainless umbrella stand (two rows of four holes) on a black
+    drip tray, two umbrellas left in it: a clear vinyl one and a black one.
+    Bounds: the frame (X +-0.24, Y +-0.12, Z 0); the umbrellas' handles
+    rise to Z 0.779. Collides as its convex hull."""
+    name = "Umbrella_Stand"
+    coll = kit.collection("Props/Lobby")
+    b = Builder()
+    w, d, h = UMBRELLA_STAND
+    steel = "lobby_steel"
+    b.box((-w / 2 + 0.01, -d / 2 + 0.01, 0.0), (w / 2 - 0.01, d / 2 - 0.01, 0.03), "vehicle_black_matte")   # tray
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            b.box((sx * w / 2 - (0.012 if sx > 0 else 0.0), sy * d / 2 - (0.012 if sy > 0 else 0.0), 0.0),
+                  (sx * w / 2 + (0.0 if sx > 0 else 0.012), sy * d / 2 + (0.0 if sy > 0 else 0.012), h), steel)
+    # Every rail runs 6 mm into what it meets (no two corners in one place), 1 mm under the legs' tops.
+    for z in (0.12, h - 0.013):                                                             # two rims
+        for sy in (-1, 1):
+            b.box((-w / 2 + 0.006, sy * d / 2 - (0.01 if sy > 0 else 0.0), z), (w / 2 - 0.006, sy * d / 2 + (0.0 if sy > 0 else 0.01), z + 0.012), steel)
+        for sx in (-1, 1):
+            b.box((sx * w / 2 - (0.01 if sx > 0 else 0.0), -d / 2 + 0.006, z - 0.0005), (sx * w / 2 + (0.0 if sx > 0 else 0.01), d / 2 - 0.006, z + 0.0115), steel)
+    b.box((-w / 2 + 0.006, -0.004, h - 0.0125), (w / 2 - 0.006, 0.004, h - 0.0015), steel)  # the middle bar
+    for i in range(1, 4):
+        x = -w / 2 + i * w / 4
+        b.box((x - 0.004, -d / 2 + 0.006, h - 0.012), (x + 0.004, d / 2 - 0.006, h - 0.002), steel)  # the cross bars
+    umbrella(b, -w / 2 + w / 8, -d / 4, "glass_dusty", "lamp_enamel_white")
+    umbrella(b, w / 8, d / 4, "cloth_nylon", "vehicle_black_matte")
+    return name, hulled(name, [b.build(name, coll)], coll)
+
+
+NOTICEBOARD = (0.9, 0.6, 0.025)                  # 掲示板: width, height, depth
+
+
+def noticeboard():
+    """掲示板: a felt noticeboard in an aluminium frame, hung on the wall (its
+    back on Y 0, front toward -Y), centred on its pivot. The notices pinned to
+    it are the level's (gen_building.py), in the text table's words. Bounds:
+    X +-0.45, Y -0.025..0, Z +-0.3. No collider (it is 2.5 cm off the wall)."""
+    name = "Noticeboard"
+    coll = kit.collection("Props/Lobby")
+    b = Builder()
+    w, h, d = NOTICEBOARD
+    frame = "lobby_steel"
+    # The felt and the side bars run into the bars they meet (no two corners in one place).
+    b.box((-w / 2 + 0.012, -d + 0.006, -h / 2 + 0.012), (w / 2 - 0.012, -0.001, h / 2 - 0.012), "noticeboard_felt")
+    for sz in (-1, 1):
+        b.box((-w / 2, -d, sz * h / 2 - (0.02 if sz > 0 else 0.0)), (w / 2, 0.0, sz * h / 2 + (0.0 if sz > 0 else 0.02)), frame)
+    for sx in (-1, 1):
+        b.box((sx * w / 2 - (0.02 if sx > 0 else 0.0), -d + 0.001, -h / 2 + 0.01), (sx * w / 2 + (0.0 if sx > 0 else 0.02), -0.001, h / 2 - 0.01), frame)
+    return name, [b.build(f"{name}_Detail", coll)]
+
+
+LOBBY_PROPS = [mailbox_bank, shoe_cabinet, umbrella_stand, noticeboard]
+
+
 def main() -> None:
     kit.reset_scene()
-    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS]
+    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS + LOBBY_PROPS]
     x = 0.0
     for name, objects in pieces:
         kit.export_glb(objects, OUT / f"{name}.glb")

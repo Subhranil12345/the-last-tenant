@@ -73,6 +73,8 @@ var _dizzy_tween: Tween
 @onready var _footstep_player: AudioStreamPlayer3D = $FootstepPlayer
 ## His camcorder (player/camcorder/): off until a level hands it to him.
 @onready var camcorder: Camcorder = $Head/Camera3D/Camcorder
+@onready var held_phone: HeldPhone = $Head/Camera3D/HeldPhone
+@onready var held_torch: HeldTorch = $Head/Camera3D/HeldTorch
 ## Mouse look is scaled by this (the camcorder slows it as it zooms in).
 var look_scale: float = 1.0
 
@@ -85,6 +87,15 @@ func _ready() -> void:
 	Events.flashlight_flicker_requested.connect(flashlight.flicker)
 	footstep.connect(_play_footstep)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## At the blackout he leaves the dead phone behind and brings up the spare
+## torch. The same toggle now controls the torch mounted in his other hand.
+func switch_to_spare_torch() -> void:
+	flashlight.set_on(false, false)
+	held_torch.activate()
+	flashlight.mount_to(held_torch.led)
+	flashlight.set_on(true, false)
 
 
 func _unhandled_input(event: InputEvent) -> void:

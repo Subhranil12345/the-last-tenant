@@ -434,6 +434,17 @@ def preview(objects: list[bpy.types.Object]) -> None:
 
 
 def main() -> None:
+    # The factory starter objects are not part of the character or its key
+    # ring and should never participate in exports.
+    for helper_name in ("Cube", "Camera", "Light"):
+        helper = bpy.data.objects.get(helper_name)
+        if helper is not None:
+            bpy.data.objects.remove(helper, do_unlink=True)
+    if "--keys-only" in sys.argv:
+        keys = key_ring()
+        mh.export(keys, KEYS_GLB, animated=False)
+        print("KEY RING DONE")
+        return
     mh.start()
     body, rig = mh.human(PHENOTYPE, rig="game_engine", skin="middleage_caucasian_male/middleage_caucasian_male.mhmat",
                          eyes="high-poly/high-poly.mhclo", eyebrows="eyebrow009/eyebrow009.mhclo",

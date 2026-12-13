@@ -134,16 +134,19 @@ WEATHERED = {
     #   2nd  dirty cream over a tall teal dado: damp, seepage, water runs
     #   3rd  a dull grey-green gone dark with grime, a brown-black dado
     #   4th  (behind the grill gate) blue paint coming off in sheets
-    "corridor_wall_1": {**MAYA, "interior_color": (0.97, 0.85, 0.55), "dado_color": (0.27, 0.15, 0.09),
+    # Matsubara Heights (the Japanese conversion, M5): nicotine cream and
+    # green-grey, the paints of a Showa-era block; the saffron, teal, blue and
+    # maroon of the old setting are gone. Only the colours changed.
+    "corridor_wall_1": {**MAYA, "interior_color": (0.68, 0.78, 0.85), "dado_color": (0.24, 0.28, 0.25),
                         "dado_height": 0.12, "interior_damp": 0.2, "seepage": 0.25, "interior_peel": 0.0,
                         "interior_grime": 0.2},
-    "corridor_wall_2": {**MAYA, "interior_color": (0.93, 0.87, 0.69), "dado_color": (0.3, 0.6, 0.53),
+    "corridor_wall_2": {**MAYA, "interior_color": (0.74, 0.79, 0.72), "dado_color": (0.32, 0.4, 0.36),
                         "dado_height": 1.3, "interior_damp": 1.0, "upper_damp": 1.0, "seepage": 1.0,
                         "interior_streaks": 1.0, "mould": 0.9, "interior_peel": 0.14, "interior_grime": 0.55},
-    "corridor_wall_3": {**MAYA, "interior_color": (0.5, 0.5, 0.42), "dado_color": (0.2, 0.14, 0.1),
+    "corridor_wall_3": {**MAYA, "interior_color": (0.5, 0.53, 0.47), "dado_color": (0.16, 0.17, 0.15),
                         "interior_damp": 0.7, "upper_damp": 0.7, "seepage": 0.8, "mould": 0.35,
                         "interior_peel": 0.16, "interior_grime": 0.85},
-    "corridor_wall_4": {**MAYA, "interior_color": (0.5, 0.66, 0.78), "dado_enabled": False, "interior_damp": 0.9,
+    "corridor_wall_4": {**MAYA, "interior_color": (0.63, 0.69, 0.65), "dado_enabled": False, "interior_damp": 0.9,
                         "upper_damp": 0.8, "seepage": 1.0, "interior_streaks": 0.5, "interior_peel": 0.7,
                         "interior_grime": 0.7},
     "corridor_floor": {**FLOOR, "top": "floor_tiles_grey"},
@@ -161,7 +164,7 @@ WEATHERED = {
     "stair_stone": {**FLOOR, "top": "stone_kota", "top_color": (0.95, 1.0, 0.96), "top_on_vertical": True,
                     "interior_color": (0.88, 0.87, 0.8)},
     # Lobby: cream walls with a red-oxide dado, chip-mosaic floor.
-    "lobby_wall": {**MAYA, "interior_color": (0.9, 0.84, 0.68), "dado_color": (0.4, 0.15, 0.1), "dado_height": 1.2},
+    "lobby_wall": {**MAYA, "interior_color": (0.88, 0.84, 0.7), "dado_color": (0.22, 0.27, 0.24), "dado_height": 1.2},
     "lobby_floor": {**FLOOR, "top": "floor_mosaic"},
     # Flat 307: pale blue distemper, damp coming through, red-oxide floor.
     "flat_wall": {**MAYA, "interior_color": (0.8, 0.87, 0.9), "dado_enabled": False, "interior_damp": 0.75,
