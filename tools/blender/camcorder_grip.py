@@ -411,6 +411,12 @@ def solve_grip(rig: bpy.types.Object, skin: list[bpy.types.Object], pose_fn) -> 
 
         lo = -JOINT_OPEN_MAX
         if not clear(lo):
+            # Opened right back it still meets the camcorder (the recast
+            # hand's index tip, 13 Dec 2026): bent over the edge instead, the
+            # least bend from its rest that clears.
+            for deg in sorted(range(int(-JOINT_OPEN_MAX), int(hi) + 1, 3), key=abs):
+                if clear(float(deg)):
+                    return float(deg)
             return lo
         if clear(hi):
             return hi

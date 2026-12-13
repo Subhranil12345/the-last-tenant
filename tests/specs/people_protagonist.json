@@ -1,5 +1,5 @@
 {
-	"_comment": "The investigator, rebuilt from scratch as a MetaHuman (owner, 12 Dec 2026: 'build the characters from scratch ... as realistic as possible'; tools/unreal/build_characters.py makes him in MetaHuman Creator, tools/blender/build_protagonist.py dresses, animates and exports him). An Indian man in his late twenties (the preset Mateo, a quarter of Dominic): MetaHuman's 4K skin with baked stubble, brows and scalp shadow, dark brown eyes, teeth, lashes, hair and brows as groom cards fitted to his head. His clothes made on his body (tools/blender/mh_clothes.py): a dark navy rain jacket (zip, pocket flaps, a stand-up collar, elastic cuffs), dark jeans, grey trainers (he stands 1.6 cm up on their soles), an olive crossbody bag. Skinned on Protagonist_Rig (MetaHuman's 341-bone body and the two eyes) with Idle and Walk (MetaHuman's motion capture), Bowed, Film, FilmWalk, Sit, SitBowed; CamcorderSocket on hand_r, where he holds the camcorder (the grip solved, tools/blender/camcorder_grip.py). Protagonist_Arm: his right forearm and hand alone, gripping the camcorder, in its own frame (player/camcorder/camcorder.tscn); Protagonist_Arm_Strap the hand strap over the back of his hand. Bounds in MetaHuman's rest pose (an A-pose). Seen only on tapes, the TV's feed and as his own hand: no collision. Organic, so 1 cm tolerance.",
+	"_comment": "The investigator, recast for the Japanese conversion (approved 13 Dec 2026; brief 6.1): a Japanese paranormal YouTuber in his mid-to-late twenties, a MetaHuman (tools/unreal/build_characters.py: the preset Kelvin with a fifth of Bo; tools/blender/build_protagonist.py dresses, animates and exports him). MetaHuman's 4K skin, dark eyes, teeth, lashes, hair and brows as groom cards fitted to his head. His clothes made on his body (tools/blender/mh_clothes.py): a dark rain jacket (zip, pocket flaps, a stand-up collar, elastic cuffs), the hem of a slate shirt under it, charcoal cotton trousers with cargo pockets, grey trainers (he stands 1.6 cm up on their soles), a compact camera sling. Skinned on Protagonist_Rig with Idle and Walk (MetaHuman's motion capture), Bowed, Film, FilmWalk, Sit, SitBowed; CamcorderSocket on hand_r (the grip solved, tools/blender/camcorder_grip.py). Protagonist_Arm: his right forearm and hand alone, gripping the camcorder, in its own frame; Protagonist_Arm_Strap the hand strap. Bounds in MetaHuman's rest pose (an A-pose). Seen on the TV's feed and as his own hand: no collision. Organic, so 1 cm tolerance.",
 	"blend": "art_source/blender/people/protagonist.blend",
 	"glb_dir": "res://assets/models/people/protagonist",
 	"material_library": "assets/materials/kit",
@@ -17,21 +17,22 @@
 				"Protagonist_Hair",
 				"Protagonist_Head",
 				"Protagonist_Jacket",
-				"Protagonist_Jeans",
 				"Protagonist_Lashes",
+				"Protagonist_Shirt",
 				"Protagonist_Shoes",
-				"Protagonist_Teeth"
+				"Protagonist_Teeth",
+				"Protagonist_Trousers"
 			],
 			"bounds": [
 				[
-					-0.5215,
-					-0.2734,
-					0.0015
+					-0.5113,
+					-0.2566,
+					0.0014
 				],
 				[
-					0.5213,
-					0.1443,
-					1.7997
+					0.5111,
+					0.1549,
+					1.7974
 				]
 			],
 			"collision": "NONE",
@@ -46,18 +47,20 @@
 				"protagonist_jacket",
 				"protagonist_zip",
 				"protagonist_jacket_trim",
-				"protagonist_jeans",
 				"protagonist_lashes",
+				"protagonist_shirt",
 				"protagonist_shoes",
-				"protagonist_teeth"
+				"protagonist_teeth",
+				"protagonist_trousers"
 			],
-			"max_tris": 148000,
+			"max_tris": 150000,
 			"tolerance_m": 0.01,
 			"max_edge_m": {
 				"Protagonist_Body": 0.03,
 				"Protagonist_Jacket": 0.06,
-				"Protagonist_Jeans": 0.05,
-				"Protagonist_Shoes": 0.06
+				"Protagonist_Shirt": 0.05,
+				"Protagonist_Shoes": 0.06,
+				"Protagonist_Trousers": 0.05
 			}
 		},
 		"Protagonist_Arm": {
@@ -67,14 +70,14 @@
 			],
 			"bounds": [
 				[
-					-0.012,
-					-0.3509,
-					-0.1364
+					-0.0097,
+					-0.3236,
+					-0.1334
 				],
 				[
-					0.2061,
+					0.2203,
 					0.0662,
-					0.0498
+					0.0514
 				]
 			],
 			"collision": "NONE",

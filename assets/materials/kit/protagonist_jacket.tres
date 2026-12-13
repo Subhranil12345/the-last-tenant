@@ -19,4 +19,5 @@ shader_parameter/variation = 1
 shader_parameter/roughness_scale = 0.75
 shader_parameter/normal_strength = 1
 shader_parameter/wet = 0.35
+shader_parameter/specular_amount = 0.5
 metadata/_doc = "The investigator (tools/blender/build_protagonist.py, MetaHuman rebuild, 12 Dec 2026): his rain jacket, dark navy nylon, damp from the rain."

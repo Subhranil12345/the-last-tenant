@@ -7,8 +7,8 @@
 resource_name = "maya_brows"
 shader = ExtResource("1_shader")
 shader_parameter/albedo_texture = ExtResource("2_albedo")
-shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/tint = Color(0.14, 0.12, 0.11, 1)
 shader_parameter/roughness = 0.55
 shader_parameter/alpha_cut = 0.3
 shader_parameter/anisotropy_amount = 0.3
-metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026): her eyebrows (groom Eyebrows_M_Fine)."
+metadata/_doc = "Kuroda Maya (tools/blender/build_maya.py, MetaHuman; recast for the Japanese conversion, 13 Dec 2026): her eyebrows (groom Eyebrows_M_Fine)."

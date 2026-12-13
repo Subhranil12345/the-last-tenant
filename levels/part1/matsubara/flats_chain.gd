@@ -145,9 +145,11 @@ func _maya_on_the_landing() -> void:
 	maya.appear(at, player.global_position)
 	maya.play(&"Idle")
 	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.0)
-	await wait(1.0)
-	caption("[She lifts one hand, palm out: stop]", 2.2)   # [her raised hand: M4's animation]
-	await wait(1.2)
+	# Her hung head comes up to him; then her hand, palm out: stop.
+	maya.play(&"HeadRaise")
+	await wait(1.3)
+	maya.play(&"Warn")
+	await wait(1.6)
 	Events.flashlight_flicker_requested.emit(0.7)
 	await wait(0.35)
 	maya.vanish()

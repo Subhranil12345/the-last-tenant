@@ -46,6 +46,20 @@ def _join(objs: list[bpy.types.Object], name: str) -> bpy.types.Object:
     return out
 
 
+def drop_degenerate(obj: bpy.types.Object) -> int:
+    """Deletes faces with no area (and what only they used)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bad = [f for f in bm.faces if f.calc_area() < 1e-8]
+    if bad:
+        bmesh.ops.delete(bm, geom=bad, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.to_mesh(obj.data)
+        obj.data.update()
+    bm.free()
+    return len(bad)
+
+
 def assemble(key: str, name: str, prefix: str, spec: dict) -> Person:
     """spec: body_lod, head_lod, hair (groom, lod), brows (groom, lod),
     expressions {shape name: function(head_rig)}, keep_body_hi (LOD0 too)."""
@@ -84,6 +98,11 @@ def assemble(key: str, name: str, prefix: str, spec: dict) -> Person:
     game_head = head[head_lod]
     for obj in (game_head, *body.values()):
         print(f"  {obj.name}: {mk.weld(obj)} seam vertices welded")
+        # The recast heads (13 Dec 2026) came with a zero-area face each
+        # (head, teeth): dropped before the shapes are baked.
+        dropped = drop_degenerate(obj)
+        if dropped:
+            print(f"  {obj.name}: {dropped} zero-area face(s) dropped")
     for shape, pose in spec.get("expressions", {}).items():
         mk.clear_pose(head_rig)
         pose(head_rig)

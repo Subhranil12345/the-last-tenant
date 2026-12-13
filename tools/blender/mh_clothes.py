@@ -272,6 +272,32 @@ def drape(obj: bpy.types.Object, pin: np.ndarray, frames: int = 40, mass: float 
         obj.vertex_groups.remove(obj.vertex_groups["Pin"])
 
 
+def open_front(obj: bpy.types.Object, half_width: float, front_y: float, top_z: float) -> int:
+    """Opens a garment down its front (a cardigan): cut along the planes
+    x = +-half_width and z = top_z first, so the opening's edges are clean
+    lines, then the faces between them in front (y < front_y) and below
+    top_z go. Deleting the faces alone left a sawtooth edge (13 Dec 2026).
+    Returns how many faces went."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    m = obj.matrix_world
+    inv = m.inverted()
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    for co, no in (((half_width, 0, 0), (1, 0, 0)), ((-half_width, 0, 0), (1, 0, 0)), ((0, 0, top_z), (0, 0, 1))):
+        local_co = inv @ Vector(co)
+        local_no = (inv.to_3x3().transposed().inverted() @ Vector(no)).normalized()
+        res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=local_co, plane_no=local_no)
+        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    cut = [f for f in bm.faces
+           if (lambda c: abs(c.x) < half_width and c.y < front_y and c.z < top_z)(m @ f.calc_center_median())]
+    bmesh.ops.delete(bm, geom=cut, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return len(cut)
+
+
 def longest_edge(obj: bpy.types.Object) -> float:
     """The longest edge in world units (a stretched face shows up here)."""
     m = np.array(obj.matrix_world)

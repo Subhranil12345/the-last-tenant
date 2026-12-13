@@ -24,6 +24,10 @@ uniform float roughness_scale = 1.0;
 uniform float normal_strength : hint_range(0.0, 2.0) = 1.0;
 uniform float wet : hint_range(0.0, 1.0) = 0.0;
 uniform float inside_darken : hint_range(0.0, 1.0) = 0.6;
+// How much it shines (Godot's default 0.5). Dark, dull cloth needs less, or
+// its sheen outweighs its colour and it reads as satin (the Occupant's clothes,
+// 13 Dec 2026).
+uniform float specular_amount : hint_range(0.0, 1.0) = 0.5;
 
 void fragment() {
 	vec2 uv = UV * uv_scale;
@@ -44,6 +48,7 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ROUGHNESS = rough;
+	SPECULAR = specular_amount;
 	AO = orm.r;
 	AO_LIGHT_AFFECT = 0.3;
 	NORMAL_MAP = texture(normal_texture, uv).rgb;

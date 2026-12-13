@@ -11,4 +11,4 @@ shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.6
 shader_parameter/alpha_cut = 0.25
 shader_parameter/anisotropy_amount = 0
-metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026): her eyelashes."
+metadata/_doc = "Kuroda Maya (tools/blender/build_maya.py, MetaHuman; recast for the Japanese conversion, 13 Dec 2026): her eyelashes."

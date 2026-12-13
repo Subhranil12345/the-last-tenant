@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/people_cloth.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_denim/cloth_denim_albedo.jpg" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_denim/cloth_denim_orm.jpg" id="3_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_denim/cloth_denim_normal.jpg" id="4_normal"]
+
+[resource]
+resource_name = "occupant_slacks"
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/orm_texture = ExtResource("3_orm")
+shader_parameter/normal_texture = ExtResource("4_normal")
+shader_parameter/uv_scale = 3.9346
+shader_parameter/tint = Color(0.05, 0.05, 0.054, 1)
+shader_parameter/keep_colour = false
+shader_parameter/texture_mean = 0.1324
+shader_parameter/variation = 0.9
+shader_parameter/roughness_scale = 1.8
+shader_parameter/normal_strength = 1
+shader_parameter/wet = 0
+shader_parameter/specular_amount = 0.08
+metadata/_doc = "The Occupant (tools/blender/build_occupant.py): a resident's charcoal slacks, too short on its legs, damp."

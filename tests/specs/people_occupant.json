@@ -1,5 +1,5 @@
 {
-	"_comment": "The Occupant, rebuilt from scratch on a MetaHuman (owner, 12 Dec 2026; tools/blender/build_occupant.py): a starved, too-tall body (the preset Walter at the body constraints' extremes), no clothes, no hair, no face (the mouth's inside cut away, the face smoothed flat). Drawn in the game by assets/shaders/occupant.gdshader (near black, its edge crawling), not by a texture (flat black: owner, 11 Dec 2026). Skinned on Occupant_Rig with Idle, Walk, Run (MetaHuman's motion capture, held stiff) and Pounce. Bounds in MetaHuman's rest pose. A ghost: no collision. Organic, so 1 cm tolerance.",
+	"_comment": "The Occupant, on a MetaHuman (tools/blender/build_occupant.py): a starved, too-tall body (the preset Walter at the body constraints' extremes), no hair, no face (smoothed flat), dressed in a resident's clothes it copies (a cardigan open over a pale shirt, slacks), a little wrong (the sleeves and legs too short; the Japanese conversion's brief 6.3; owner, 13 Dec 2026: the bare figure read as a mannequin). Its skin is assets/shaders/occupant.gdshader (near black, its edge crawling); its clothes real cloth soaked near black (occupant_cardigan, occupant_slacks). Skinned on Occupant_Rig with Idle, Walk, Run (MetaHuman's motion capture, held stiff) and Pounce. Bounds in MetaHuman's rest pose. A ghost: no collision. Organic, so 1 cm tolerance.",
 	"blend": "art_source/blender/people/occupant.blend",
 	"glb_dir": "res://assets/models/people/occupant",
 	"material_library": "assets/materials/kit",
@@ -9,7 +9,10 @@
 		"Occupant": {
 			"objects": [
 				"Occupant_Rig",
-				"Occupant_Body"
+				"Occupant_Body",
+				"Occupant_Cardigan",
+				"Occupant_Shirt",
+				"Occupant_Slacks"
 			],
 			"bounds": [
 				[
@@ -19,18 +22,24 @@
 				],
 				[
 					0.5661,
-					0.099,
+					0.1277,
 					1.8495
 				]
 			],
 			"collision": "NONE",
 			"materials": [
-				"occupant_skin"
+				"occupant_skin",
+				"occupant_cardigan",
+				"occupant_shirt",
+				"occupant_slacks"
 			],
-			"max_tris": 29000,
+			"max_tris": 34000,
 			"tolerance_m": 0.01,
 			"max_edge_m": {
-				"Occupant_Body": 0.06
+				"Occupant_Body": 0.06,
+				"Occupant_Cardigan": 0.08,
+				"Occupant_Shirt": 0.06,
+				"Occupant_Slacks": 0.06
 			}
 		}
 	}

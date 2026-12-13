@@ -24,4 +24,4 @@ shader_parameter/roughness_texture = ExtResource("4_rough")
 shader_parameter/use_roughness_texture = true
 shader_parameter/pore_strength = 0.0
 shader_parameter/sss_strength = 0.15
-metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026), her ghost: her face's 4K skin drained and cooled (bible 3.1: pale skin), a faint cold rim; no glow."
+metadata/_doc = "Kuroda Maya (tools/blender/build_maya.py, MetaHuman; recast for the Japanese conversion, 13 Dec 2026), her ghost: her face's 4K skin drained and cooled (bible 3.1: pale skin), a faint cold rim; no glow."

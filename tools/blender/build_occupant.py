@@ -4,9 +4,14 @@ edge"), rebuilt from scratch on a MetaHuman (owner, 12 Dec 2026: "build the
 characters from scratch ... as realistic as possible"; the Occupant stays
 flat black: owner, 11 Dec 2026). A real body's anatomy, a too-thin one (the
 preset Walter at the body constraints' extremes: tall, no fat, no muscle,
-long arms; tools/unreal/build_characters.py), with no clothes, no hair and no
-face: the eyes' and mouth's openings closed and the face smoothed away
-under a soft mask, ears and all. Godot draws it in the Occupant's shader
+long arms; tools/unreal/build_characters.py), with no hair and no face: the
+eyes' and mouth's openings closed and the face smoothed away under a soft
+mask, ears and all. Dressed as a resident it copies (the Japanese
+conversion's brief 6.3: "imitates human occupancy: an almost-correct
+silhouette"; owner, 13 Dec 2026: the bare figure read as a mannequin with
+no textures): a cardigan and slacks, both a little wrong, the sleeves and
+the legs too short on its long limbs, soaked near black but woven cloth
+under a torch (occupant_cardigan, occupant_slacks). Godot draws it in the Occupant's shader
 (assets/shaders/occupant.gdshader: near black, light-absorbing, its edge
 crawling), so its shape reads, never its skin.
 
@@ -21,7 +26,8 @@ names every scene that calls the Occupant uses (levels/part1/chase.gd ...):
   Pounce     into a lunge at you in 8 frames, both arms reaching, shaking
 
 Writes assets/models/people/occupant/Occupant.glb and art_source/blender/
-people/occupant.blend. One material, `occupant_skin`. Blender axes: it
+people/occupant.blend. Materials `occupant_skin`, `occupant_cardigan`,
+`occupant_shirt`, `occupant_slacks`. Blender axes: it
 faces -Y, feet on z = 0.
 """
 import math
@@ -159,6 +165,60 @@ def figure(key: str, name: str) -> mp.Person:
     return p
 
 
+HAND = {"hand*", "thumb*", "index_*", "middle_*", "ring_*", "pinky*"}
+FEET = {"foot*", "ball*", "bigtoe*", "indextoe*", "middletoe*", "ringtoe*", "littletoe*"}
+
+
+def clothes(p: mp.Person) -> list[bpy.types.Object]:
+    """A resident's cardigan and slacks, made on its body: the cardigan's
+    sleeves stop well short of its wrists, the slacks a hand above its
+    ankles (an almost-correct silhouette)."""
+    body = p.body
+    w = lambda bones: mc.weight_of(body, bones)
+    torso = w({"spine*", "clavicle*", "upperarm*", "lowerarm*"})
+    arms = w({"upperarm*", "lowerarm*"})
+    hand = w(HAND)
+    neck = w({"neck_01", "neck_02", "head"})
+    legs = w({"pelvis", "thigh*", "calf*"})
+    feet = w(FEET)
+    wrists = [p.rig.matrix_world @ p.rig.pose.bones[f"hand_{s}"].head for s in ("l", "r")]
+    ankles = [p.rig.matrix_world @ p.rig.pose.bones[f"foot_{s}"].head for s in ("l", "r")]
+    cardigan = mc.shell(body, f"{NAME}_Cardigan",
+                        lambda i, co: (torso[i] > 0.5 or (legs[i] > 0.5 and co.z > 0.88)) and hand[i] < 0.2
+                        and neck[i] < 0.3 and co.z > 0.88 and min((co - wr).length for wr in wrists) > 0.11,
+                        # Down over the slacks' waist, 1.2 cm outside them (no
+                        # bare midriff; no two surfaces in one place).
+                        lambda i, co: 0.014 if arms[i] > 0.5 else 0.03)
+    mc.relax(cardigan, iterations=10, factor=0.5)
+    # Open down the front, over a pale shirt: garments that read as garments
+    # (a cardigan and slacks alone, in one dark tone, read as a bodysuit).
+    mc.open_front(cardigan, 0.065, -0.03, 1.44)
+    shirt = mc.shell(body, f"{NAME}_Shirt",
+                     lambda i, co: torso[i] > 0.5 and arms[i] < 0.3 and hand[i] < 0.2 and neck[i] < 0.3 and co.z > 0.9,
+                     lambda i, co: 0.014)
+    mc.relax(shirt, iterations=6, factor=0.4)
+    slacks = mc.shell(body, f"{NAME}_Slacks",
+                      lambda i, co: legs[i] > 0.5 and feet[i] < 0.2 and co.z < 1.0
+                      and min((co - an).length for an in ankles) > 0.12,
+                      lambda i, co: 0.018)
+    # Its body is a low level of detail: smoothed much, the thin shell sank
+    # into its knees and shins and its crotch stretched open (13 Dec 2026).
+    mc.relax(slacks, iterations=6, factor=0.4)
+    for obj in (cardigan, shirt, slacks):
+        mc.clear_of(obj, body, gap=0.012 if obj is not shirt else 0.008)
+        mc.clean(obj)
+    mk.name_material(cardigan, "occupant_cardigan")
+    mk.name_material(shirt, "occupant_shirt")
+    mk.name_material(slacks, "occupant_slacks")
+    for obj in (cardigan, shirt, slacks):
+        mc.metre_uvs(obj)
+        mc.skin_from_origin(obj, body, p.rig)
+        print(f"  {obj.name}: {len(obj.data.vertices)} verts, longest edge {mc.longest_edge(obj) * 1000:.0f} mm")
+    gone = mh.hide_covered(body, [cardigan, shirt, slacks])
+    print(f"  body: {gone} vertices under the clothes removed")
+    return [cardigan, shirt, slacks]
+
+
 def stoop(rig: bpy.types.Object, amount: float = 1.0, tilt: float = 12.0) -> None:
     mh.turn(rig, "spine_05", X, 5 * amount)
     mh.turn(rig, "neck_01", X, 6 * amount)
@@ -203,6 +263,7 @@ def animate(p: mp.Person, key: str) -> None:
 def main() -> None:
     mk.start()
     p = figure(KEY, NAME)
+    worn = clothes(p)
     cg.curl_axes(p.rig, "r")
     cg.curl_axes(p.rig, "l")
     animate(p, KEY)
@@ -218,7 +279,7 @@ def main() -> None:
     bpy.context.scene.frame_set(0)
     p.body.data.calc_loop_triangles()
     print(f"  {p.body.name}: {len(p.body.data.vertices)} verts, {len(p.body.data.loop_triangles)} tris")
-    mh.export([p.rig, p.body], GLB, animated=True)
+    mh.export([p.rig, p.body, *worn], GLB, animated=True)
     if "--preview" in sys.argv:
         preview(p, "occupant")
     for o in [o for o in bpy.data.objects if o.name.startswith("Preview")]:

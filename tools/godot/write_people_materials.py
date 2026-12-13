@@ -105,7 +105,7 @@ def hair(name: str, texture: str, doc: str, tint=(1, 1, 1), roughness: float = 0
 
 
 def cloth(name: str, folder: str, doc: str, tint=(1, 1, 1), keep: bool = False, wet: float = 0.0,
-          roughness: float = 1.0, variation: float = 1.0, normal: float = 1.0) -> None:
+          roughness: float = 1.0, variation: float = 1.0, normal: float = 1.0, specular: float = 0.5) -> None:
     scale, mean = fabric(folder)
     tex = f"res://assets/textures/{folder}/{folder}"
     write(name, [
@@ -122,7 +122,7 @@ def cloth(name: str, folder: str, doc: str, tint=(1, 1, 1), keep: bool = False, 
         f"shader_parameter/keep_colour = {'true' if keep else 'false'}",
         f"shader_parameter/texture_mean = {mean:.4f}", f"shader_parameter/variation = {variation:g}",
         f"shader_parameter/roughness_scale = {roughness:g}", f"shader_parameter/normal_strength = {normal:g}",
-        f"shader_parameter/wet = {wet:g}",
+        f"shader_parameter/wet = {wet:g}", f"shader_parameter/specular_amount = {specular:g}",
         f'metadata/_doc = "{doc}"'])
 
 
@@ -178,14 +178,17 @@ def protagonist() -> None:
     cloth("protagonist_jacket_trim", "cloth_nylon", f"{who}: the jacket's pocket flaps.",
           tint=(0.026, 0.034, 0.05), wet=0.35, roughness=0.75)
     plain("protagonist_zip", f"{who}: the jacket's zip.", (0.02, 0.02, 0.022), 0.35, 0.4)
-    cloth("protagonist_jeans", "cloth_denim", f"{who}: his jeans, dark worn denim.", tint=(0.8, 0.85, 1.0), keep=True, wet=0.15)
+    cloth("protagonist_trousers", "cloth_denim", f"{who}: his practical trousers, charcoal cotton twill, cargo pockets (the Japanese conversion's brief 6.1).",
+          tint=(0.055, 0.058, 0.052), wet=0.15, variation=0.7)
+    cloth("protagonist_shirt", "cloth_linen", f"{who}: the hem of the shirt under his jacket, slate cotton.",
+          tint=(0.11, 0.125, 0.14), variation=0.6)
     cloth("protagonist_shoes", "cloth_leather", f"{who}: his trainers, grey, worn.", tint=(0.30, 0.29, 0.27), variation=0.6)
-    cloth("protagonist_bag", "cloth_linen", f"{who}: his crossbody bag, olive canvas.", tint=(0.10, 0.10, 0.07), wet=0.2)
-    cloth("protagonist_strap", "cloth_linen", f"{who}: the bag's strap.", tint=(0.045, 0.045, 0.035), variation=0.5)
+    cloth("protagonist_bag", "cloth_nylon", f"{who}: his compact camera sling, black padded nylon.", tint=(0.03, 0.03, 0.032), wet=0.25, roughness=0.8)
+    cloth("protagonist_strap", "cloth_linen", f"{who}: the sling's strap.", tint=(0.04, 0.04, 0.04), variation=0.5)
 
 
 def maya() -> None:
-    who = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026)"
+    who = "Kuroda Maya (tools/blender/build_maya.py, MetaHuman; recast for the Japanese conversion, 13 Dec 2026)"
     skin("maya_skin", "maya", "face", f"{who}, her ghost: her face's 4K skin drained and cooled (bible 3.1: pale skin), a faint cold rim; no glow.", ghost=True)
     skin("maya_body", "maya", "body", f"{who}, her ghost: her body's skin (hands, feet), pale like her face.", ghost=True)
     skin("maya_alive_skin", "maya", "face", f"{who}, alive in her own recording (props/people/maya_recorded.gd): her face as it was.")
@@ -194,18 +197,41 @@ def maya() -> None:
     eyes("maya_alive_eyes", "maya_eyes.jpg", f"{who}, alive: her brown eyes.")
     teeth("maya_teeth", "maya_teeth.jpg", f"{who}: her teeth and tongue.")
     hair("maya_lashes", "maya_lashes.png", f"{who}: her eyelashes.", roughness=0.6, cut=0.25, anisotropy=0.0)
-    hair("maya_hair", "maya_hair.png", f"{who}: her hair, long, straight and loose, black (MetaHuman groom Hair_L_Straight, cards LOD1).", roughness=0.4)
-    hair("maya_brows", "maya_brows.png", f"{who}: her eyebrows (groom Eyebrows_M_Fine).", roughness=0.55, cut=0.3, anisotropy=0.3)
-    ghost_cloth("maya_kameez", f"{who}, her ghost: the off-white kameez gone grey, grimy toward the hem, stained.", (0.6, 0.6, 0.58), 0.6, 0.45)
-    ghost_cloth("maya_salwar", f"{who}, her ghost: the salwar, grey and grimy.", (0.58, 0.58, 0.56), 0.7, 0.4)
-    ghost_cloth("maya_alive_kameez", f"{who}, alive: her off-white kameez as it was, clean.", (0.74, 0.72, 0.67), 0.05, 0.0)
-    ghost_cloth("maya_alive_salwar", f"{who}, alive: her salwar, clean.", (0.72, 0.7, 0.65), 0.05, 0.0)
+    # Black (the brief: long dark hair). The groom's own colour came out light
+    # brown: Unreal could not set its melanin (the collection not built,
+    # 13 Dec 2026), so the material darkens it.
+    hair("maya_hair", "maya_hair.png", f"{who}: her hair, long, straight and loose, black (MetaHuman groom Hair_L_Straight, cards LOD1).",
+         roughness=0.4, tint=(0.11, 0.1, 0.095))
+    hair("maya_brows", "maya_brows.png", f"{who}: her eyebrows (groom Eyebrows_M_Fine).", roughness=0.55, cut=0.3, anisotropy=0.3,
+         tint=(0.14, 0.12, 0.11))
+    # The Japanese conversion (decision D7): a faded blouse, a thin cardigan,
+    # a long skirt. (The kameez and salwar materials stay on disk, retired.)
+    ghost_cloth("maya_blouse", f"{who}, her ghost: the blouse, once white, faded grey, stained.", (0.62, 0.61, 0.58), 0.35, 0.4)
+    ghost_cloth("maya_skirt", f"{who}, her ghost: the long skirt, faded charcoal, grimy and damp toward the hem.", (0.3, 0.3, 0.29), 0.75, 0.3)
+    ghost_cloth("maya_cardigan", f"{who}, her ghost: the thin cardigan, faded grey-beige.", (0.46, 0.44, 0.4), 0.4, 0.25)
+
+
+def occupant() -> None:
+    who = "The Occupant (tools/blender/build_occupant.py)"
+    # Its skin stays assets/materials/kit/occupant_skin.tres (near black,
+    # fraying); its clothes are real cloth, soaked near black (owner, 13 Dec
+    # 2026: the bare figure read as an untextured mannequin).
+    # Dark, damp, dull: the cloth must read as cloth (a cardigan, slacks)
+    # against its matte void of a skin. Soaked and glossy, both shone like
+    # its skin and it was a black mannequin again (13 Dec 2026).
+    cloth("occupant_cardigan", "cloth_linen", f"{who}: a resident's dark brown cardigan it copies, old and damp, open over a shirt.",
+          tint=(0.04, 0.032, 0.026), wet=0.0, variation=1.0, roughness=1.8, specular=0.08)
+    cloth("occupant_shirt", "cloth_linen", f"{who}: the shirt under its cardigan, once white, yellowed and grimy.",
+          tint=(0.2, 0.18, 0.14), wet=0.0, variation=1.0, roughness=1.8, specular=0.12)
+    cloth("occupant_slacks", "cloth_denim", f"{who}: a resident's charcoal slacks, too short on its legs, damp.",
+          tint=(0.05, 0.05, 0.054), wet=0.0, variation=0.9, roughness=1.8, specular=0.08)
 
 
 def main() -> None:
     print("people materials:")
     protagonist()
     maya()
+    occupant()
 
 
 if __name__ == "__main__":

@@ -13,4 +13,4 @@ shader_parameter/whiten = 0.35
 shader_parameter/brightness = 1.0
 shader_parameter/roughness = 0.12
 shader_parameter/rim_strength = 0.0
-metadata/_doc = "Maya Sen (tools/blender/build_maya.py, MetaHuman rebuild, 12 Dec 2026), her ghost: milky eyes (bible 3.1)."
+metadata/_doc = "Kuroda Maya (tools/blender/build_maya.py, MetaHuman; recast for the Japanese conversion, 13 Dec 2026), her ghost: milky eyes (bible 3.1)."

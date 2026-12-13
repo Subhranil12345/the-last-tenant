@@ -1,34 +1,35 @@
-"""Maya Sen (story bible v1.0 section 3: the last tenant; her ghost: long,
-loose black hair, a plain off-white salwar kameez, pale skin; "physically
-present, with believable weight and movement"), rebuilt from scratch as a
-MetaHuman (owner, 12 Dec 2026: "build the characters from scratch I dont like
-them make them as realistic as possible").
+"""Kuroda Maya (黒田 麻耶), the former tenant of 407 and a genuine ghost (the
+Japanese conversion, approved 13 Dec 2026; its brief 6.2: a Japanese woman,
+long dark hair, pale worn clothes adapted to a Japanese resident; decision
+D7: a faded blouse, a thin cardigan and a long skirt; "distinct from the
+Occupant": warning, grief and urgency, never hunting). A MetaHuman (owner,
+12 Dec 2026: "as realistic as possible"): the preset Aera with a fifth of
+Tuya (tools/unreal/build_characters.py). The onryo-inspired pallor, hollow
+eyes and wet look are the game's ghost materials (assets/materials/kit/
+maya_*), not her skin.
 
     python tools/unreal/ue.py tools/unreal/build_characters.py -- --only=Maya
     python tools/textures/make_people_maps.py maya
     blender --background --factory-startup --python tools/blender/build_maya.py [-- --preview]
 
-Her face, skin, eyes, teeth, hair and brows are MetaHuman Creator's (the
-preset Sunita, a little of Etta blended in; long straight loose hair). The
-same model is her ghost (Maya_Ghost: pale, milky eyes; Godot's materials,
-assets/materials/kit/maya_*) and herself alive in her own last recording
-(props/people/maya_recorded.gd swaps in maya_alive_*). Her clothes are made
-here on her body (tools/blender/mh_clothes.py, cut after a reference photo of
-an everyday salwar kameez): the kameez straight-cut to below the knee, slit at
-the sides from the hip, three-quarter sleeves, a round neck; the salwar loose
-through the hip and thigh, gathered into cuffs at the ankles. Bare feet.
+Her clothes are made here on her body (tools/blender/mh_clothes.py): Maya_Dress
+is the blouse and the long skirt in one garment, two materials split at her
+waist (maya_blouse above, maya_skirt below): long sleeves, a round neck, the
+skirt to her ankles, a little flared, soft folds. Maya_Cardigan over it:
+thin, long sleeved, open down the front, to below her hips. Bare feet. Her
+hair drawn out to the middle of her back (mh_hair.py).
 
-Shape keys on her face: "Speak" (the jaw a little open: Godot opens it on
-her lines) and "Scream" (wide open).
+Shape keys on her face: "Speak" (the jaw a little open) and "Scream".
 
 Animations (Godot loops those ending in "-loop" and drops the suffix):
-  Idle-loop  MetaHuman's idle (motion capture), her head hung a little to
-             one side
-  Walk-loop  MetaHuman's walk, her head down
-  Run-loop   MetaHuman's run, leaning in, her mouth half open
-  Talk-loop  alive, in her own recording: the idle, upright and facing her
-             camera, its first frame held by maya_recorded.gd; no face track
-  Pounce     1 s: into a lunge at you in 0.27 s, arms reaching, screaming
+  Idle-loop      MetaHuman's idle, her head hung a little to one side
+  Walk-loop      MetaHuman's walk, her head down
+  Run-loop       MetaHuman's run (kept for old scenes; she never runs at him)
+  Talk-loop      the idle, upright
+  Warn-loop      the warning: her right hand raised, palm out (stop), her
+                 head up, breathing (brief 6.4: "warning hand gesture")
+  HeadRaise      1.2 s: her hung head comes up to look at him
+  Pounce         kept for old scenes
 
 Writes assets/models/people/maya/Maya_Ghost.glb and
 art_source/blender/people/maya.blend. Blender axes: she faces -Y, feet on
@@ -77,38 +78,21 @@ SPEC = {
 }
 HAND = {"hand*", "thumb*", "index_*", "middle_*", "ring_*", "pinky*"}
 TOES = {"bigtoe*", "indextoe*", "middletoe*", "ringtoe*", "littletoe*"}
-COLOURS = {"kameez": (0.62, 0.6, 0.55), "salwar": (0.6, 0.58, 0.53)}
+COLOURS = {"blouse": (0.66, 0.64, 0.6), "skirt": (0.34, 0.33, 0.31), "cardigan": (0.45, 0.43, 0.4)}
 
 
 # --- Clothes -------------------------------------------------------------------------
 
-def salwar_of(body: bpy.types.Object) -> bpy.types.Object:
-    """Loose through the hip and thigh, narrowing to a gathered cuff at the
-    ankle."""
-    legs = mc.weight_of(body, {"pelvis", "thigh*", "calf*"})
-    feet = mc.weight_of(body, {"foot*", "ball*"} | TOES)
-    salwar = mc.shell(body, f"{NAME}_Salwar", lambda i, co: legs[i] > 0.5 and feet[i] < 0.25 and co.z < 0.97,
-                      lambda i, co: 0.010 + 0.045 * min(1.0, max(0.0, (co.z - 0.12) / 0.45)))
-    mc.relax(salwar, iterations=25, factor=0.6)
-    for c, l in [(mc.loop_centre(salwar, l), l) for l in mc.boundary_loops(salwar)]:
-        if c.z < 0.4:                          # the cuffs: gathered round the ankle
-            mc.extend_loop(salwar, l, Vector((0, 0, -0.012)), 2, taper=lambda k: 0.94)
-    mc.clear_of(salwar, body, gap=0.006)
-    co = np.array([salwar.matrix_world @ v.co for v in salwar.data.vertices])
-    pin = np.clip((co[:, 2] - 0.82) / 0.1, 0.0, 1.0) + np.clip((0.14 - co[:, 2]) / 0.04, 0.0, 1.0)
-    mc.drape(salwar, np.clip(pin, 0.0, 1.0), frames=35, stiffness=12.0, mass=0.12)
-    mc.clean(salwar)
-    return salwar
+WAIST_Z = 0.985        # where the blouse meets the skirt (material split)
 
 
-def kameez_of(body: bpy.types.Object, rig: bpy.types.Object) -> bpy.types.Object:
-    """Straight-cut to below the knee, slit at the sides from the hip,
-    three-quarter sleeves, a round neck. The bodice is a shell of her torso
-    and arms; the skirt hangs from it: each ring at the widest her hips and
-    legs get above it at that angle, with ease, a slight A-line and soft
-    folds deepening to the hem. Shaped, not simulated: a first try draped it
-    with cloth against her legs and it came out in shreds, with a leg through
-    it (12 Dec 2026)."""
+def dress_of(body: bpy.types.Object, rig: bpy.types.Object) -> bpy.types.Object:
+    """The blouse and the long skirt in one garment: a shell of her torso and
+    arms (long sleeves, a round neck), the skirt hung from its hem to her
+    ankles, each ring at the widest her hips and legs get above it, with
+    ease, a slight flare and soft folds deepening to the hem. Shaped, not
+    simulated (a skirt draped as cloth against her legs came out in shreds,
+    12 Dec 2026)."""
     w = lambda bones: mc.weight_of(body, bones)
     torso = w({"spine*", "clavicle*", "upperarm*", "lowerarm*"})
     arms = w({"upperarm*", "lowerarm*"})
@@ -120,118 +104,136 @@ def kameez_of(body: bpy.types.Object, rig: bpy.types.Object) -> bpy.types.Object
     def include(i, co):
         if torso[i] <= 0.5 or hand[i] >= 0.2 or neck[i] >= 0.35 or co.z <= 0.96:
             return False
-        return min((co - wr).length for wr in wrists) > 0.075        # three-quarter sleeves
+        return min((co - wr).length for wr in wrists) > 0.035          # long sleeves, to the wrist
 
-    kameez = mc.shell(body, f"{NAME}_Kameez", include,
-                      lambda i, co: 0.018 if arms[i] > 0.5 else 0.024 + 0.014 * min(1.0, max(0.0, (1.2 - co.z) / 0.25)))
-    mc.relax(kameez, iterations=30, factor=0.6)
-    # Below the bust the cloth falls straight to the hips, not in at her
-    # waist: the skirt hung out from a pinched waist, a ridge round her
-    # middle (12 Dec 2026).
-    origin = kameez.data.attributes["origin"].data
-    km = kameez.matrix_world
-    trunk = {v.index for v in kameez.data.vertices
-             if arms[origin[v.index].value - 1] < 0.5 and 0.9 < (km @ v.co).z < 1.18}
-    mc.hang_clear(kameez, body, trunk, gap=0.022, above=0.3, exclude=arms_only)
-    mc.relax(kameez, iterations=6, factor=0.4)
-    info = [(mc.loop_centre(kameez, l), l) for l in mc.boundary_loops(kameez)]
+    dress = mc.shell(body, f"{NAME}_Dress", include,
+                     lambda i, co: 0.014 if arms[i] > 0.5 else 0.018 + 0.012 * min(1.0, max(0.0, (1.2 - co.z) / 0.25)))
+    mc.relax(dress, iterations=30, factor=0.6)
+    origin = dress.data.attributes["origin"].data
+    dm = dress.matrix_world
+    trunk = {v.index for v in dress.data.vertices
+             if arms[origin[v.index].value - 1] < 0.5 and 0.9 < (dm @ v.co).z < 1.18}
+    mc.hang_clear(dress, body, trunk, gap=0.018, above=0.3, exclude=arms_only)
+    mc.relax(dress, iterations=6, factor=0.4)
+    info = [(mc.loop_centre(dress, l), l) for l in mc.boundary_loops(dress)]
     middle = [t for t in info if abs(t[0].x) < 0.15]
     hem = min(middle, key=lambda t: t[0].z)[1]
     neckline = max(middle, key=lambda t: t[0].z)[1]
-    # A narrow band finishes the neck; the sleeves gather a little at their ends.
-    mc.extend_loop(kameez, neckline, Vector((0, 0, 0.006)), 1, taper=lambda k: 0.97)
-    for c, l in [t for t in info if abs(t[0].x) >= 0.15]:
+    mc.extend_loop(dress, neckline, Vector((0, 0, 0.006)), 1, taper=lambda k: 0.97)
+    for c, l in [t for t in info if abs(t[0].x) >= 0.15]:             # the cuffs, a little gathered
         d = (c - Vector((math.copysign(0.2, c.x), c.y, 1.3))).normalized()
-        mc.extend_loop(kameez, l, d * 0.006, 1, taper=lambda k: 0.88)
-    before = len(kameez.data.vertices)
-    rings, drop = 10, 0.052
-    mc.extend_loop(kameez, hem, Vector((0, 0, -drop)), rings)
-    skirt = set(range(before, len(kameez.data.vertices)))
-    # Hang it: clear of the hips and legs above (not the arms), then shape.
-    mc.hang_clear(kameez, body, skirt, gap=0.035, above=0.35, exclude=arms_only)
-    m = kameez.matrix_world
+        mc.extend_loop(dress, l, d * 0.006, 1, taper=lambda k: 0.9)
+    before = len(dress.data.vertices)
+    rings, drop = 16, 0.052                                           # from the hip to the ankle
+    mc.extend_loop(dress, hem, Vector((0, 0, -drop)), rings)
+    skirt = set(range(before, len(dress.data.vertices)))
+    # Each ring hangs clear of the widest her hips and legs get above it at
+    # its angle (her arms left out: in the rest pose her hands hang at her
+    # hips, and mh_clothes.hang_clear pushed the skirt 27 cm out round them,
+    # 13 Dec 2026), with ease, a flare and soft folds deepening to the hem.
+    m = dress.matrix_world
     inv = m.inverted()
-    pts = np.array([m @ v.co for v in kameez.data.vertices])
+    pts = np.array([m @ v.co for v in dress.data.vertices])
     top = max(pts[list(skirt)][:, 2])
-    cx = 0.0
     cy = float(pts[list(skirt)][:, 1].mean())
+    bw = np.array(body.matrix_world)
+    bpts = np.array([v.co for v in body.data.vertices]) @ bw[:3, :3].T + bw[:3, 3]
+    legs = bpts[(arms_only < 0.3) & (bpts[:, 2] < top + 0.05)]
+    leg_a = np.arctan2(legs[:, 1] - cy, legs[:, 0])
+    leg_r = np.hypot(legs[:, 0], legs[:, 1] - cy)
     for i in skirt:
-        v = kameez.data.vertices[i]
+        v = dress.data.vertices[i]
         w_ = m @ v.co
-        depth = (top - w_.z) / (rings * drop)                    # 0 at the waist, 1 at the hem
-        d = Vector((w_.x - cx, w_.y - cy, 0.0))
-        if d.length < 1e-6:
-            continue
-        a = math.atan2(d.y, d.x)
-        r = d.length + 0.035 * depth + 0.009 * depth * math.sin(9.0 * a + 0.7) + 0.004 * depth * math.sin(23.0 * a)
-        v.co = inv @ Vector((cx + math.cos(a) * r, cy + math.sin(a) * r, w_.z))
-    # Side slits from the hip down: the faces on the side seams cut out.
-    bm = bmesh.new()
-    bm.from_mesh(kameez.data)
-    cut = []
-    for f in bm.faces:
-        if not all(v.index in skirt for v in f.verts):
-            continue
-        c = sum((m @ v.co for v in f.verts), Vector()) / len(f.verts)
-        a = math.atan2(c.y - cy, c.x - cx)
-        if c.z < 0.84 and abs(math.cos(a)) > 0.985:
-            cut.append(f)
-    bmesh.ops.delete(bm, geom=cut, context="FACES")
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
-    bm.to_mesh(kameez.data)
-    bm.free()
-    mc.relax(kameez, iterations=4, factor=0.35)
-    mc.clear_of(kameez, body, gap=0.008)
-    kameez["skirt_from"] = before            # vertex indices from here on are the skirt
-    return kameez
+        depth = (top - w_.z) / (rings * drop)                         # 0 at the hip, 1 at the hem
+        a = math.atan2(w_.y - cy, w_.x)
+        near = (np.abs((leg_a - a + math.pi) % (2 * math.pi) - math.pi) < 0.12) & (legs[:, 2] >= w_.z - 0.02)
+        widest = float(leg_r[near].max()) if near.any() else math.hypot(w_.x, w_.y - cy)
+        r = widest + 0.035 + 0.06 * depth + 0.012 * depth * math.sin(9.0 * a + 0.7) + 0.005 * depth * math.sin(23.0 * a)
+        v.co = inv @ Vector((math.cos(a) * r, cy + math.sin(a) * r, w_.z))
+    mc.relax(dress, iterations=4, factor=0.35)
+    mc.clear_of(dress, body, gap=0.008)
+    dress["skirt_from"] = before
+    return dress
+
+
+def cardigan_of(body: bpy.types.Object, dress: bpy.types.Object, rig: bpy.types.Object) -> bpy.types.Object:
+    """A thin knit cardigan over the blouse: long sleeves a little past the
+    blouse's, down to below her hips, open down the front."""
+    w = lambda bones: mc.weight_of(body, bones)
+    torso = w({"spine*", "clavicle*", "upperarm*", "lowerarm*"})
+    arms = w({"upperarm*", "lowerarm*"})
+    hand = w(HAND)
+    neck = w({"neck_01", "neck_02", "head"})
+    wrists = [rig.matrix_world @ rig.pose.bones[f"hand_{s}"].head for s in ("l", "r")]
+
+    def include(i, co):
+        if torso[i] <= 0.5 or hand[i] >= 0.2 or neck[i] >= 0.25 or co.z <= 0.88:
+            return False
+        return min((co - wr).length for wr in wrists) > 0.02
+
+    cardigan = mc.shell(body, f"{NAME}_Cardigan", include,
+                        lambda i, co: 0.024 if arms[i] > 0.5 else 0.034 + 0.016 * min(1.0, max(0.0, (1.2 - co.z) / 0.3)))
+    mc.relax(cardigan, iterations=25, factor=0.6)
+    # Open down the front: the faces either side of her midline, in front,
+    # below the collarbones.
+    mc.open_front(cardigan, 0.05, -0.02, 1.42)
+    mc.relax(cardigan, iterations=4, factor=0.35)
+    # Its own offset stands a centimetre outside the blouse; where the draped
+    # blouse still comes near, its front and back (not the armpits: pushed
+    # off the blouse there it stretched to 8 cm faces) stand clear of it.
+    cm = cardigan.matrix_world
+    middle = {v.index for v in cardigan.data.vertices if abs((cm @ v.co).x) < 0.12}
+    mc.clear_of(cardigan, dress, gap=0.006, only=middle)
+    mc.clear_of(cardigan, body, gap=0.012, passes=1)
+    return cardigan
 
 
 def dress(p: mp.Person) -> dict[str, bpy.types.Object]:
     body = p.body
     mc.collider(body)
     floor = mc.floor_collider(0.0)
-    salwar = salwar_of(body)
-    kameez = kameez_of(body, p.rig)
-    # The bodice settles as cloth: the shoulders held, the shaped skirt held,
-    # the rest (the waist, the sleeves) free.
-    mc.collider(salwar, thickness=0.003)
-    co = np.array([kameez.matrix_world @ v.co for v in kameez.data.vertices])
-    skirt_from = kameez["skirt_from"]
+    gown = dress_of(body, p.rig)
+    # The bodice settles as cloth: the shoulders held, the shaped skirt held.
+    co = np.array([gown.matrix_world @ v.co for v in gown.data.vertices])
+    skirt_from = gown["skirt_from"]
     pin = np.clip((co[:, 2] - 1.28) / 0.1, 0.0, 1.0)
     pin[skirt_from:] = 1.0
-    mc.drape(kameez, pin, frames=25, stiffness=14.0, mass=0.12)
-    mc.clean(kameez)
-    for o in (floor,):
-        bpy.data.objects.remove(o)
-    for o in (body, salwar):
-        if "Collision" in o.modifiers:
-            o.modifiers.remove(o.modifiers["Collision"])
-    for obj, mat in ((kameez, "kameez"), (salwar, "salwar")):
-        mk.name_material(obj, f"{PREFIX}_{mat}")
+    mc.drape(gown, pin, frames=25, stiffness=14.0, mass=0.12)
+    mc.clean(gown)
+    cardigan = cardigan_of(body, gown, p.rig)
+    mc.clean(cardigan)
+    bpy.data.objects.remove(floor)
+    if "Collision" in body.modifiers:
+        body.modifiers.remove(body.modifiers["Collision"])
+    # The blouse above her waist, the skirt below: two materials in one mesh.
+    mk.name_material(gown, f"{PREFIX}_blouse")
+    gown.data.materials.append(bpy.data.materials.get(f"{PREFIX}_skirt") or bpy.data.materials.new(f"{PREFIX}_skirt"))
+    gm = gown.matrix_world
+    for poly in gown.data.polygons:
+        poly.material_index = 1 if (gm @ poly.center).z < WAIST_Z else 0
+    mk.name_material(cardigan, f"{PREFIX}_cardigan")
+    for obj in (gown, cardigan):
         mc.metre_uvs(obj)
-    outfit = {"kameez": kameez, "salwar": salwar}
+    outfit = {"dress": gown, "cardigan": cardigan}
     for obj in outfit.values():
         mc.skin_from_origin(obj, body, p.rig)
-    # The skirt's lower panels follow her thighs, more toward the hem.
+    # The skirt's lower panels follow her thighs, more toward the hem (only
+    # the trunk: the sleeves hang at hip height in the rest pose).
     arms = mc.weight_of(body, {"upperarm*", "lowerarm*"} | HAND)
-    m = kameez.matrix_world
-    # Only the skirt (the trunk, |x| under 0.25): the sleeves' ends hang at
-    # hip height in the rest pose and took the hips' weights (threads from
-    # her wrists to her hips, 12 Dec 2026).
-    amount = {v.index: min(0.75, max(0.0, (0.92 - (m @ v.co).z) / 0.45)) * 0.75
-              for v in kameez.data.vertices if abs((m @ v.co).x) < 0.25}
-    mc.follow_nearest(kameez, body, amount, exclude=arms)
-    # Loose clothes stand further off her than the default reach: the skin
-    # under the salwar and the skirt stayed and showed through in the walk.
-    gone = mh.hide_covered(body, [kameez, salwar], reach=0.08)
+    amount = {v.index: min(0.8, max(0.0, (0.92 - (gm @ v.co).z) / 0.5)) * 0.8
+              for v in gown.data.vertices if abs((gm @ v.co).x) < 0.25 and v.index >= skirt_from}
+    mc.follow_nearest(gown, body, amount, exclude=arms)
+    gone = mh.hide_covered(body, [gown, cardigan], reach=0.08)
     print(f"  body: {gone} vertices under the clothes removed, {len(body.data.vertices)} left")
+    for obj in outfit.values():
+        print(f"  {obj.name}: longest edge {mc.longest_edge(obj) * 1000:.0f} mm")
     return outfit
 
 
-def long_hair(p: mp.Person, kameez: bpy.types.Object) -> None:
-    """Her hair drawn out to the middle of her back (the bible's "long loose
-    black hair"; MetaHuman's longest straight groom stops at her shoulders):
-    tools/blender/mh_hair.py. It falls clear of her body, head and kameez,
+def long_hair(p: mp.Person, cardigan: bpy.types.Object) -> None:
+    """Her hair drawn out to the middle of her back (long loose black hair;
+    MetaHuman's longest straight groom stops at her shoulders):
+    tools/blender/mh_hair.py. It falls clear of her body, head and cardigan,
     not of her arms; her face is not scalp."""
     hair = next(o for o in p.hair if o.name.endswith("_Hair"))
     head = p.head["skin"]
@@ -239,7 +241,7 @@ def long_hair(p: mp.Person, kameez: bpy.types.Object) -> None:
     face = np.array([(head.matrix_world @ v.co).z < eyes_z + 0.03 for v in head.data.vertices])
     reach = {"upperarm*", "lowerarm*", "clavicle*"} | HAND
     got = mhair.lengthen(hair, (head, face), [(p.body, mc.weight_of(p.body, reach) > 0.5), (head, None),
-                                              (kameez, mc.weight_of(kameez, reach) > 0.5)])
+                                              (cardigan, mc.weight_of(cardigan, reach) > 0.5)])
     print(f"  hair: {got['cards']} of {got['of']} cards drawn out, lowest tip "
           f"{got['lowest_before']:.3f} -> {got['lowest_after']:.3f} m")
     mhair.weight_to_back(hair, p.rig)
@@ -252,6 +254,42 @@ def ghost_head(rig: bpy.types.Object, down: float = 10.0, tilt: float = 9.0) -> 
     mh.turn(rig, "neck_01", X, down * 0.4)
     mh.turn(rig, "head", X, down * 0.6)
     mh.turn(rig, "head", Y, tilt)
+
+
+def warn(rig: bpy.types.Object, breath: float = 0.0) -> None:
+    """Her warning (brief 6.2 / 6.4), over her idle: head up, looking at him,
+    her right hand raised in front of her at shoulder height, palm out:
+    stop."""
+    # Solved once (the first frame), then the same rotations every frame:
+    # re-solved on each, the palm's turn picked up the idle's small drift and
+    # the loop did not close at her hand (13 Dec 2026). Her shoulder moves
+    # with the idle; the breath lifts the upper arm a little.
+    arm = ["upperarm_r", "lowerarm_r", "hand_r"] + [f"{f}_{j}_r" for f in cg.FINGERS + ("thumb",) for j in cg.JOINTS]
+    arm = [b for b in arm if b in rig.pose.bones]
+    if not WARN_POSE:
+        for bone in arm:
+            pb = rig.pose.bones[bone]
+            pb.rotation_mode = "QUATERNION"
+            pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        bpy.context.view_layer.update()
+        # The upper arm forward and a little down, the forearm up, the hand
+        # up: the palm at her shoulder's height in front of her (a first try
+        # aimed the upper arm up and she hailed someone over her head).
+        cg.aim(rig, "upperarm_r", (-0.14, -0.8, -0.58))
+        cg.aim(rig, "lowerarm_r", (-0.04, -0.55, 0.83))
+        cg.aim(rig, "hand_r", (0.0, -0.18, 0.98))
+        cg.face_palm(rig, "r", (0.0, -1.0, 0.0), "hand_r")
+        cg.relax_hand(rig, "r", 0.25)
+        WARN_POSE.update({bone: rig.pose.bones[bone].rotation_quaternion.copy() for bone in arm})
+    for bone in arm:
+        pb = rig.pose.bones[bone]
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = WARN_POSE[bone]
+    mh.turn(rig, "head", X, -3.0)
+    mh.turn(rig, "upperarm_r", X, -1.5 * breath)
+
+
+WARN_POSE: dict = {}
 
 
 def lunge(rig: bpy.types.Object, jitter: float = 0.0) -> None:
@@ -285,6 +323,13 @@ def animate(p: mp.Person) -> None:
     made.append(ma.bake_clip(rig, walk, w0, w1, "Walk-loop", post=lambda r, t: ghost_head(r, down=18, tilt=4)))
     made.append(ma.bake_clip(rig, run, r0, r1, "Run-loop", post=lambda r, t: mh.turn(r, "spine_03", X, 8)))
     made.append(ma.bake_clip(rig, idle, i0, i1, "Talk-loop", step=2))
+    made.append(ma.bake_clip(rig, idle, i0, i1, "Warn-loop", step=2,
+                             post=lambda r, t: warn(r, 0.5 - 0.5 * math.cos(2 * math.pi * t * 2))))
+    # The head comes up in the clip's first eighth (about 1.2 s), then she
+    # stands looking at him; played once (no "-loop").
+    made.append(ma.bake_clip(rig, idle, i0, i1, "HeadRaise", step=2,
+                             post=lambda r, t: ghost_head(r, down=34.0 * max(0.0, 1.0 - t / 0.12),
+                                                          tilt=6.0 * max(0.0, 1.0 - t / 0.12))))
     pounce = ma.key_static(rig, "Pounce", [(0, lambda r: mk.clear_pose(r))] +
                            [(f, lambda r, j=j: lunge(r, j)) for f, j in ((8, 0.0), (12, 1.0), (16, -0.6), (20, 0.8), (25, -1.0), (30, 0.5))])
     made.append(pounce)
@@ -332,7 +377,7 @@ def main() -> None:
     mk.start()
     p = mp.assemble(KEY, NAME, PREFIX, SPEC)
     outfit = dress(p)
-    long_hair(p, outfit["kameez"])
+    long_hair(p, outfit["cardigan"])
     materials(p)
     cg.curl_axes(p.rig, "r")
     cg.curl_axes(p.rig, "l")
@@ -376,6 +421,7 @@ def preview(p: mp.Person) -> None:
             ("maya_idle_back", "Idle-loop", 0, Vector((0, 0, 0.85)), 180, 4.0, 50),
             ("maya_walk_side", "Walk-loop", 20, Vector((0, 0, 0.85)), 90, 4.0, 50),
             ("maya_talk_front", "Talk-loop", 0, eyes - Vector((0, 0, 0.25)), 10, 1.6, 50),
+            ("maya_warn_front", "Warn-loop", 0, Vector((0, 0, 1.0)), 15, 3.2, 50),
             ("maya_pounce_side", "Pounce", 12, Vector((0, 0, 0.9)), 70, 4.0, 50)):
         rig.animation_data.action = bpy.data.actions.get(action) if action else None
         if action is None:

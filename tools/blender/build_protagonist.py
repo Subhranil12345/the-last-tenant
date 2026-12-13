@@ -80,7 +80,8 @@ JACKET_MAX_EDGE = 0.06                  # longer, a face was stretched (the cuff
 
 # His clothes' colours (preview only; the game's are the .tres materials).
 COLOURS = {"jacket": (0.018, 0.024, 0.034), "jacket_trim": (0.014, 0.018, 0.026), "zip": (0.01, 0.01, 0.012),
-           "jeans": (0.025, 0.035, 0.06), "shoes": (0.30, 0.29, 0.27), "bag": (0.06, 0.06, 0.045),
+           "trousers": (0.035, 0.037, 0.032), "shirt": (0.09, 0.1, 0.11), "shoes": (0.30, 0.29, 0.27),
+           "bag": (0.03, 0.03, 0.03),
            "strap": (0.03, 0.03, 0.025)}
 
 HAND = {"hand*", "thumb*", "index_*", "middle_*", "ring_*", "pinky*"}
@@ -118,7 +119,21 @@ def jacket_of(body: bpy.types.Object) -> bpy.types.Object:
     mc.relax(jacket, iterations=3, factor=0.3)
     mc.clear_of(jacket, body, gap=0.006, passes=1)
     co = np.array([jacket.matrix_world @ v.co for v in jacket.data.vertices])
-    mc.drape(jacket, np.clip((co[:, 2] - 1.28) / 0.12, 0.0, 1.0), frames=30, stiffness=20.0)
+    # The sleeves and everything from the chest up keep the shell's shape;
+    # only the lower jacket hangs. Free there, the recast body (13 Dec 2026)
+    # pinched the cloth under the armpits into faces 9 cm long.
+    origins = np.array([d.value - 1 for d in jacket.data.attributes["origin"].data])
+    sleeve = (origins >= 0) & (arms[np.maximum(origins, 0)] > 0.5)
+    pin = np.maximum(np.clip((co[:, 2] - 1.1) / 0.1, 0.0, 1.0), 0.9 * sleeve)
+    mc.drape(jacket, pin, frames=30, stiffness=20.0)
+    # The drape laid the lower jacket onto the small of his back, and the
+    # shirt band and the trousers' waist (1.2-1.6 cm off him) came through it
+    # (13 Dec 2026): its body below the chest (not the sleeves, nor the
+    # armpits, which stretched) stands at least 2.5 cm off him again.
+    jm = jacket.matrix_world
+    lower = {v.index for v in jacket.data.vertices
+             if not sleeve[v.index] and (jm @ v.co).z < 1.08 and abs((jm @ v.co).x) < 0.17}
+    mc.clear_of(jacket, body, gap=0.025, passes=2, only=lower)
     mc.clean(jacket)
     longest = mc.longest_edge(jacket)
     print(f"  jacket: longest edge {longest * 1000:.0f} mm")
@@ -143,11 +158,13 @@ def jacket_details(jacket: bpy.types.Object) -> list[bpy.types.Object]:
     return out
 
 
-def jeans_of(body: bpy.types.Object) -> bpy.types.Object:
+def trousers_of(body: bpy.types.Object) -> bpy.types.Object:
+    """Practical trousers (the Japanese conversion's brief 6.1): dark cotton
+    twill, a straight, easy leg; cargo pockets on the thighs (trousers_details)."""
     legs = mc.weight_of(body, {"pelvis", "thigh*", "calf*"})
     feet = mc.weight_of(body, {"foot*", "ball*"} | TOES)
-    jeans = mc.shell(body, f"{NAME}_Jeans", lambda i, co: legs[i] > 0.5 and feet[i] < 0.3 and co.z < 0.99,
-                     lambda i, co: 0.010 + 0.012 * min(1.0, max(0.0, (0.75 - co.z) / 0.4)))
+    jeans = mc.shell(body, f"{NAME}_Trousers", lambda i, co: legs[i] > 0.5 and feet[i] < 0.3 and co.z < 0.99,
+                     lambda i, co: 0.013 + 0.016 * min(1.0, max(0.0, (0.75 - co.z) / 0.4)))
     mc.relax(jeans, iterations=20, factor=0.6)
     for c, l in [(mc.loop_centre(jeans, l), l) for l in mc.boundary_loops(jeans)]:
         if c.z < 0.4:                       # over the shoe, a little wider at the hem
@@ -157,6 +174,34 @@ def jeans_of(body: bpy.types.Object) -> bpy.types.Object:
     mc.drape(jeans, np.clip((co[:, 2] - 0.80) / 0.1, 0.0, 1.0), frames=30, stiffness=25.0, mass=0.2)
     mc.clean(jeans)
     return jeans
+
+
+def shirt_of(body: bpy.types.Object) -> bpy.types.Object:
+    """The layered shirt (brief 6.1): only what shows is made, a band of
+    shirt round his hips, inside the jacket, its hem 5 cm below the jacket's.
+    The jacket's own shell stands 3 cm off him; this 1.6 cm."""
+    torso = mc.weight_of(body, {"spine*", "pelvis"})
+    limbs = mc.weight_of(body, {"thigh*", "upperarm*", "lowerarm*"})
+    shirt = mc.shell(body, f"{NAME}_Shirt", lambda i, co: torso[i] > 0.6 and limbs[i] < 0.3 and 0.84 < co.z < 1.0,
+                     lambda i, co: 0.016)
+    mc.relax(shirt, iterations=10, factor=0.5)
+    info = [(mc.loop_centre(shirt, l), l) for l in mc.boundary_loops(shirt)]
+    hem = min(info, key=lambda t: t[0].z)[1]
+    mc.extend_loop(shirt, hem, Vector((0, 0, -0.03)), 3, flare=0.004)
+    mc.clear_of(shirt, body, gap=0.012)
+    mc.clean(shirt)
+    return shirt
+
+
+def trousers_details(trousers: bpy.types.Object) -> list[bpy.types.Object]:
+    """A cargo pocket on the side of each thigh."""
+    tree = mc.surface_tree(trousers)
+    out = []
+    for s in (-1, 1):
+        at = tree.ray_cast(Vector((0.4 * s, -0.02, 0.6)), Vector((-s, 0, 0)))[0] or Vector((0.14 * s, -0.02, 0.6))
+        out.append(mc.patch(f"{NAME}_Cargo{'L' if s > 0 else 'R'}", trousers, at, Vector((0, -1, 0)), Vector((0, 0, 1)),
+                            (0.075, 0.09), 0.004, 0.002))
+    return out
 
 
 def shoes_of(body: bpy.types.Object) -> bpy.types.Object:
@@ -187,19 +232,19 @@ def shoes_of(body: bpy.types.Object) -> bpy.types.Object:
 
 
 def bag_of(jacket: bpy.types.Object) -> list[bpy.types.Object]:
-    """A canvas crossbody bag on his left hip, its strap over his right
-    shoulder."""
+    """A compact camera sling (brief 6.1): a small padded pouch on his left
+    hip, its strap over his right shoulder."""
     bm = bmesh.new()
     bmesh.ops.create_cube(bm, size=1.0)
     for v in bm.verts:
-        v.co = Vector((v.co.x * 0.07, v.co.y * 0.24, v.co.z * 0.18))
-    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.012, segments=3, affect="EDGES")
+        v.co = Vector((v.co.x * 0.075, v.co.y * 0.17, v.co.z * 0.13))
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.016, segments=3, affect="EDGES")
     mesh = bpy.data.meshes.new(f"{NAME}_Bag")
     bm.to_mesh(mesh)
     bm.free()
     bag = bpy.data.objects.new(f"{NAME}_Bag", mesh)
     bpy.context.scene.collection.objects.link(bag)
-    bag.location = (0.20, -0.06, 0.93)
+    bag.location = (0.20, -0.07, 0.97)
     bag.rotation_euler = (0.0, 0.0, math.radians(-25))
     bpy.context.view_layer.objects.active = bag
     bpy.ops.object.select_all(action="DESELECT")
@@ -218,26 +263,32 @@ def dress(p: mp.Person) -> dict[str, bpy.types.Object]:
     mc.collider(body)
     floor = mc.floor_collider(0.0)
     jacket = jacket_of(body)
+    jeans = trousers_of(body)
+    shirt = shirt_of(body)
     details = jacket_details(jacket)
-    jeans = jeans_of(body)
+    pockets = trousers_details(jeans)
     shoes = shoes_of(body)
     bag, strap = bag_of(jacket)
     bpy.data.objects.remove(floor)
     body.modifiers.remove(body.modifiers["Collision"])
     for obj, mat in ((jacket, "jacket"), (details[0], "zip"), (details[1], "jacket_trim"), (details[2], "jacket_trim"),
-                     (jeans, "jeans"), (shoes, "shoes"), (bag, "bag"), (strap, "strap")):
+                     (jeans, "trousers"), (pockets[0], "trousers"), (pockets[1], "trousers"), (shirt, "shirt"),
+                     (shoes, "shoes"), (bag, "bag"), (strap, "strap")):
         mk.name_material(obj, f"{PREFIX}_{mat}")
         mc.metre_uvs(obj)
     # The shells copy the weights of the body vertices they were made from;
     # what lies on the jacket (zip, pockets, the bag and its strap) takes
     # the jacket's.
-    for obj in (jacket, jeans, shoes):
+    for obj in (jacket, jeans, shoes, shirt):
         mc.skin_from_origin(obj, body, p.rig)
     for obj in (*details, bag, strap):
         mc.skin_to(obj, jacket, p.rig, smooth=1, away_from={"upperarm*", "lowerarm*"} | HAND)
+    for obj in pockets:
+        mc.skin_to(obj, jeans, p.rig, smooth=1, away_from={"upperarm*", "lowerarm*"} | HAND)
     jacket = mc.join([jacket, *details], f"{NAME}_Jacket")
+    jeans = mc.join([jeans, *pockets], f"{NAME}_Trousers")
     bag = mc.join([bag, strap], f"{NAME}_Bag")
-    outfit = {"jacket": jacket, "jeans": jeans, "shoes": shoes, "bag": bag}
+    outfit = {"jacket": jacket, "jeans": jeans, "shirt": shirt, "shoes": shoes, "bag": bag}
     gone = mh.hide_covered(body, [jacket, jeans, shoes])
     print(f"  body: {gone} vertices under the clothes removed, {len(body.data.vertices)} left")
     return outfit
@@ -365,7 +416,7 @@ def materials(p: mp.Person, outfit: dict[str, bpy.types.Object]) -> None:
     for name, colour in COLOURS.items():
         mat = bpy.data.materials.get(f"{PREFIX}_{name}")
         if mat is not None:
-            rough = 0.85 if name in ("jeans", "bag", "strap") else 0.5
+            rough = 0.85 if name in ("trousers", "shirt", "bag", "strap") else 0.5
             mp.preview_material(mat, colour=colour, roughness=rough, specular=0.12)
 
 

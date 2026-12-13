@@ -39,13 +39,15 @@ WORK = "/Game/Characters"
 # preview renders; the ghost's pallor is the game's shader, not her skin.
 CHARACTERS = {
     "Him": {
-        # Indian man, late twenties, an ordinary build (bible 4). Mateo is
-        # the presets' clearest South Asian man (contact sheet, 12 Dec
-        # 2026); a quarter of Dominic makes the face no preset's own. The
-        # preset's skin tone is kept (medium brown).
-        "preset": "Mateo",
-        "blend": [("Dominic", 0.25)],
-        "body": {"Height": 174.0, "Fat": -0.2},
+        # A Japanese man in his mid-to-late twenties, a small paranormal
+        # YouTuber, an ordinary build (the Japanese conversion, approved
+        # 13 Dec 2026; its brief, 6.1). Kelvin is the presets' young East
+        # Asian man (contact sheet); a fifth of Bo makes the face no preset's
+        # own and breaks its symmetry a little. The preset's skin tone is kept.
+        # (12 Dec: Mateo + 0.25 Dominic, the Indian cast.)
+        "preset": "Kelvin",
+        "blend": [("Bo", 0.2)],
+        "body": {"Height": 172.0, "Fat": -0.2},
         "skin": {"roughness": 1.0, "freckles": 0.0},
         "iris": {"primary_color_u": 0.1, "primary_color_v": 0.25, "secondary_color_u": 0.08,
                  "secondary_color_v": 0.18, "global_saturation": 0.9},
@@ -60,12 +62,15 @@ CHARACTERS = {
         "melanin": 0.95,
     },
     "Maya": {
-        # Maya Sen, late twenties; long loose black hair; slim (bible 3.1).
-        # Sunita is the presets' South Asian woman; a little of Etta softens
-        # the face and makes it no preset's own. Her tone is the preset's.
-        "preset": "Sunita",
-        "blend": [("Etta", 0.15)],
-        "body": {"Height": 160.0, "Fat": -0.3},
+        # Kuroda Maya, a Japanese former tenant of 407, late twenties; long
+        # loose black hair; slight (the Japanese conversion, its brief 6.2;
+        # the onryo-inspired pallor, hollows and wet look are the game's
+        # ghost shader, not her skin). Aera is the presets' young East Asian
+        # woman; a fifth of Tuya makes the face no preset's own. Her tone is
+        # the preset's. (12 Dec: Sunita + 0.15 Etta, the Indian cast.)
+        "preset": "Aera",
+        "blend": [("Tuya", 0.2)],
+        "body": {"Height": 158.0, "Fat": -0.4},
         "skin": {"roughness": 1.0, "freckles": 0.0},
         "iris": {"primary_color_u": 0.1, "primary_color_v": 0.22, "secondary_color_u": 0.08,
                  "secondary_color_v": 0.16, "global_saturation": 0.9},
