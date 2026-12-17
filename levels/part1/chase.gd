@@ -95,6 +95,7 @@ func start() -> void:
 	ghost.play(&"Run")
 	_path.clear()
 	state = State.CHASE
+	_act(Occupant.State.PURSUE)
 	set_physics_process(true)
 	if is_hidden():
 		_search()                      # he hid before she came: she searches straight away
@@ -109,6 +110,13 @@ func stop() -> void:
 	opened.clear()
 	_steps.stop()
 	ghost.vanish()
+
+
+## Tells the Occupant what it is doing now (its state log; M2). A ghost
+## that is not the Occupant keeps no log.
+func _act(what: Occupant.State) -> void:
+	if ghost is Occupant:
+		(ghost as Occupant).act(what)
 
 
 func is_hidden() -> bool:
@@ -154,6 +162,7 @@ func _on_hidden(_by: Player) -> void:
 func _search() -> void:
 	var run := _run_id
 	state = State.SEARCH
+	_act(Occupant.State.SEARCH)
 	ghost.play(&"Walk")
 	var picks: Array[int] = forced_search.duplicate()
 	if picks.is_empty():
@@ -181,6 +190,7 @@ func _search() -> void:
 			return
 		ghost.play(&"Walk")
 	state = State.LEAVE
+	_act(Occupant.State.WITHDRAW)
 	if not await _walk_to(exit_marker.global_position, run):
 		return
 	if basement_door:
@@ -203,6 +213,7 @@ func _walk_to(goal: Vector3, run: int) -> bool:
 			return false
 		if not is_hidden() and _sees_player():
 			state = State.CHASE
+			_act(Occupant.State.PURSUE)
 			ghost.play(&"Run")
 			return false
 		_follow(walk_speed, get_physics_process_delta_time())

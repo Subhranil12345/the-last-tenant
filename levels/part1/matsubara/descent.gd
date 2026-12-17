@@ -1,7 +1,10 @@
 class_name Descent
 extends InvestigationBeat
-## S9-S10 of Matsubara Heights. [M1: greybox placeholders; M3 builds the
-## chase's routes, hiding places and checkpoint properly.]
+## S9-S10 of Matsubara Heights. S9 staged in M2 (no caption, no black: his
+## torch and the battery lamps fail together while the building moves him);
+## M3 builds the chase's routes, hiding places and checkpoint properly. The
+## Occupant says what it is doing (basement STALK; the chase PURSUE, SEARCH,
+## WITHDRAW).
 ##
 ##   S9 the stairs  the power is out (Room407). Going down, the first landing
 ##                  he comes to is the floor he just left: the same sign,
@@ -65,21 +68,37 @@ func _physics_process(_delta: float) -> void:
 				hunt(true)
 
 
-## The building puts him back on the floor he just left (the sign there: the
-## same floor, again). The black frame hides the jump.
+## The building puts him back on the floor he just left: the sign on the
+## landing reads that floor again. His torch dies and the battery lamps round
+## him gutter out together for a breath; in that dark he is a floor higher,
+## walking on as he was.
 func _same_floor_again() -> void:
 	_jumping = true
-	player.lock_input(LOCK)
-	Events.screen_fade_requested.emit(true, 0.15)
+	var near := _lamps_near(player.global_position, 9.0)
+	var torch_was_on := player.flashlight.is_on
+	for lamp in near:
+		lamp.set_powered(false)
+	if torch_was_on:
+		player.flashlight.set_on(false, false)
 	await wait(0.18)
 	player.global_position += Vector3(0.0, 3.0, 0.0)
-	player.velocity = Vector3.ZERO
-	Events.screen_fade_requested.emit(false, 0.3)
-	caption("[The same landing. The same floor.]", 2.5)
+	await wait(0.22)
+	for lamp in near:
+		lamp.set_powered(lamp.should_be_lit())
+	if torch_was_on:
+		player.flashlight.set_on(true, false)
+		player.flashlight.flicker(0.5)
 	flag(StoryFlags.STAIRS_LOOPED)
-	await wait(0.4)
-	player.unlock_input(LOCK)
 	_jumping = false
+
+
+## The lit lamps within `metres` of `at` (on either floor of the jump).
+func _lamps_near(at: Vector3, metres: float) -> Array[PoweredLight]:
+	var near: Array[PoweredLight] = []
+	for light in _all_lamps():
+		if light.is_powered and light.global_position.distance_to(at) < metres + 3.0:
+			near.append(light)
+	return near
 
 
 # --- S10 -----------------------------------------------------------------------------
@@ -88,6 +107,7 @@ func hunt(first: bool) -> void:
 	flag(&"occupant_seen")
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(mark(&"OccupantFar").global_position, player.global_position)
+	occupant.act(Occupant.State.STALK, &"basement")
 	_maya_marks_the_turn()
 	await wait(1.6 if first else 1.0)
 	await _lamps_die()

@@ -165,6 +165,8 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{k}.tres")
 # The plywood screens in the flats (plywood_screen()): old varnished plywood, dulled,
 # mapped in world space so that a CSG box of any size takes it unstretched.
 MAT["partition"] = ext_id("Material", "res://assets/materials/kit/flat_partition.tres")
+# Folded futons on a closet's shelf (closet()): cotton covers.
+MAT["futon"] = ext_id("Material", "res://assets/materials/kit/cloth_linen.tres")
 AJAR = 0.12     # share of its full swing that an "ajar" door stands open
 # The physical chain of the Japanese conversion (approved 13 Dec 2026, its
 # screenplay S3-S8): each flat on the way to 307 opens on the beat that sends
@@ -1123,7 +1125,14 @@ def lift_piece(name, piece, pos, yaw, scale_y=1.0):
 tail.append('[node name="Lift" type="Node3D" parent="."]\n')
 tail.append('[node name="Gates" type="Node3D" parent="Lift"]\n')
 tail.append('[node name="Dials" type="Node3D" parent="Lift"]\n')
-tail.append('[node name="Shaft" type="Node3D" parent="Lift"]\n')
+# The car, its ropes and the counterweight move together (props/lift/
+# lift_shaft.gd; S2 of the Japanese conversion, M2: it comes down by itself).
+tail.append("\n".join([
+    '[node name="Shaft" type="Node3D" parent="Lift" node_paths=PackedStringArray("dials")]',
+    f'script = ExtResource("{ext_id("Script", "res://props/lift/lift_shaft.gd")}")',
+    f"storey_height = {STOREY:g}", f"car_hitch = {CAR_HITCH:g}", f"counterweight_hitch = {CW_HITCH:g}",
+    f"shaft_top = {SHAFT_TOP:g}", 'dials = NodePath("../Dials")',
+    f'motor_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/lift_motor.wav")}")', ""]))
 for n in STOREYS:
     y = n * STOREY
     tag = {-1: "Basement", 0: "Ground"}.get(n, f"Floor{n}")
@@ -2025,6 +2034,8 @@ class Dressing:
         self.finds = []         # (name, scene, item, kit piece, (x, y, z), yaw): things to look at
         self.shelved = {}       # a piece on a board of steel shelves or on a seat -> the name of what holds it
         self.ambience = None    # (x, y, z)
+        self.closets = []       # (name, (x, y, z), yaw, opening_side, carcass box): props/closet/closet.gd
+        self.sliding = []       # (name, look, (x, y, z), yaw, start_open, pocket_side): props/door/sliding_door.gd
 
     def solid(self, name, x0, x1, y0, y1, z0, z1, mat):
         """A box of the room's own masonry, written exactly like the shell."""
@@ -2117,6 +2128,8 @@ class Dressing:
         for name, _, _, piece, (x, y, z), yaw in self.finds:
             (x0, x1), (y0, y1), (z0, z1) = piece_box(piece, yaw)
             boxes[name] = ((x + x0, x + x1), (y + y0, y + y1), (z + z0, z + z1))
+        for name, *_, carcass in self.closets:
+            boxes[name] = carcass
         names = list(boxes)
         for i, a in enumerate(names):
             ax, ay, az = boxes[a]
@@ -2159,6 +2172,23 @@ class Dressing:
                 f'[node name="{name}" parent="{path}" instance=ExtResource("{scene}")]',
                 f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
                 f'item = ExtResource("{ext_id("Resource", item)}")', ""]))
+        for name, (x, y, z), yaw, side, _ in self.closets:
+            out.append("\n".join([
+                f'[node name="{name}" type="Node3D" parent="{path}"]',
+                f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+                f'script = ExtResource("{CLOSET_SCRIPT}")', f"width = {CLOSET_W:g}", f"height = {CLOSET_H:g}",
+                f"opening_side = {side:g}", f'slide_sound = ExtResource("{SLIDE_SOUND}")',
+                f'bang_sound = ExtResource("{SLIDE_BANG}")',
+                'metadata/_doc = "A closet (押入れ): its sliding doors (props/closet/closet.gd); its carcass is in Built."', ""]))
+        for name, look, (x, y, z), yaw, start_open, side in self.sliding:
+            out.append("\n".join([
+                f'[node name="{name}" type="Node3D" parent="{path}"]',
+                f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+                f'script = ExtResource("{SLIDING_SCRIPT}")', f"look = {1 if look == 'frosted' else 0}",
+                f"width = {DOOR_W:g}", f"height = {DOOR_H:g}", f"pocket_side = {side:g}",
+                f"start_open = {'true' if start_open else 'false'}", f'slide_sound = ExtResource("{SLIDE_SOUND}")',
+                f'bang_sound = ExtResource("{SLIDE_BANG}")',
+                f'metadata/_doc = "A sliding door ({look}) that runs into its wall (props/door/sliding_door.gd)."', ""]))
         if self.ambience:
             out.append("\n".join([
                 f'[node name="Ambience" type="Marker3D" parent="{path}"]', f"position = {v3(*self.ambience)}",
@@ -2200,6 +2230,42 @@ def plywood_screen(d, axis, line, a, b, free):
             d.solid(name, lo, hi, y0, y1, line - half, line + half, "partition")
         else:
             d.solid(name, line - half, line + half, y0, y1, lo, hi, "partition")
+
+
+CLOSET_W, CLOSET_H, CLOSET_D = 1.7, 1.8, 0.8      # 押入れ: the opening's width and height, its depth
+CLOSET_SIDE = 0.03                                  # its side panel
+CLOSET_FRONT = 0.036                                # the carcass's face ahead of the doors' plane: both tracks behind it
+CLOSET_SHELF = (0.76, 0.79)                          # the middle shelf (中段), from the floor
+CLOSET_SCRIPT = ext_id("Script", "res://props/closet/closet.gd")
+SLIDING_SCRIPT = ext_id("Script", "res://props/door/sliding_door.gd")
+SLIDE_SOUND = ext_id("AudioStream", "res://assets/audio/sfx/slide_door.wav")
+SLIDE_BANG = ext_id("AudioStream", "res://assets/audio/sfx/slide_bang.wav")
+
+
+def closet_on_west_wall(d, name, west, north, shelf=True, futons=2):
+    """A closet (押入れ, the Japanese conversion M2) in a room's north-west
+    corner: its back the west wall (face at x = west), its north end the
+    north wall (face at z = north), an opening CLOSET_W wide along Z with two
+    sliding fusuma (props/closet/closet.gd, the south one opens), a side
+    panel at its south end, a plastered soffit over the doors up to the
+    ceiling, and with `shelf` the middle shelf with folded futons on it.
+    The carcass is the flat's own masonry (Built). Returns its node's place."""
+    front = west + CLOSET_D                       # the doors' plane
+    face = front + CLOSET_FRONT                   # the carcass's face, ahead of the front track
+    south = north + CLOSET_W                      # the side panel's north face
+    f = d.floor
+    wall = OPTIONAL_FLATS[d.number]["wall"]
+    d.solid(f"{name}Side", west, face, f, d.ceiling, south, south + CLOSET_SIDE, "partition")
+    d.solid(f"{name}Soffit", west, face, f + CLOSET_H, d.ceiling, north, south + CLOSET_SIDE, wall)
+    if shelf:
+        back_track = front - CLOSET_FRONT - 0.006     # 6 mm behind the back track's panels
+        d.solid(f"{name}Shelf", west, back_track, f + CLOSET_SHELF[0], f + CLOSET_SHELF[1], north, south, "partition")
+        for i in range(futons):                   # folded, one on the other, a little askew
+            d.solid(f"{name}Futon{i}", west + 0.06 + 0.02 * i, west + 0.66 + 0.02 * i, f + CLOSET_SHELF[1] + 0.16 * i,
+                    f + CLOSET_SHELF[1] + 0.16 * (i + 1) - 0.004 * i, north + 0.08, north + 0.98 - 0.04 * i, "futon")
+    middle = (front, f, (north + south) / 2)
+    d.closets.append((name, middle, math.pi / 2, -1.0, ((west, face), (f, d.ceiling), (north, south + CLOSET_SIDE))))
+    return middle
 
 
 def water_riser(d):
@@ -2283,9 +2349,12 @@ def dress_103():
     nx, _, nz = d.find("Nightstand")[2]
     d.finds.append(("Photo", STANDING_PHOTO, "res://story/items/photo_flat_103.tres", "Frame_Standing",
                     (nx - 0.1, d.top("Nightstand"), nz + 0.05), math.pi - 0.25))
-    d.put("Cupboard", "Cabinet_Painted", y, w=west, n=4.2)
-    d.put("Suitcase", "Suitcase_Plain", y, w=d.extent("Cupboard")[0][1], n=4.2)
+    # S3 (M2): the closet (押入れ) where something slams; a fusuma in the
+    # doorway, run into the wall, that slides shut behind him.
+    closet_on_west_wall(d, "Closet", west, 4.2)
+    d.put("Suitcase", "Suitcase_Plain", y, w=west + CLOSET_D + CLOSET_FRONT, n=4.2)   # before the shut half
     d.put("BedroomCarton", "Carton", y, 0.15, e=11.6, n=4.2)
+    d.sliding.append(("BedroomDoor", "fusuma", (hall - 0.1, y, 5.9), -SIDEWAYS, True, 1.0))
     d.on("Basket", "Basket_Wicker", "BedroomCarton", 0.15 + SIDEWAYS)
     d.fans.append(("BedroomFan", (10.4, 6.2)))
     d.tubes.append(("BedroomTube", (10.4, 7.5), 0.0))
@@ -2363,6 +2432,9 @@ def dress_203():
     # window x 9.9..11.1 with its sill at 0.9 m).
     d.put("Cupboard", "Cabinet_Painted", y, w=west, n=4.2)
     d.put("Daybed", "Daybed_Cane", y, math.pi + 0.2, x=10.45, z=7.2)             # pulled out from the street wall, askew
+    # S4 (M2): a frosted glass door in the doorway, shut; the shape stands
+    # behind it, and it is banged open from inside.
+    d.sliding.append(("BedroomDoor", "frosted", (hall - 0.1, y, 5.9), -SIDEWAYS, False, 1.0))
     d.put("FloorPot", "Pot_Clay", y, x=9.45, z=5.75)                             # where the water comes down
     d.put("FloorPan", "Pan_Brass", y, 0.4, x=9.5, z=6.25)
     d.put("Chair", "Chair_Wooden", y, -SIDEWAYS, x=10.15, z=5.9)                 # turned to face them
@@ -2805,6 +2877,20 @@ tail.append("\n".join([
     f'item = ExtResource("{ext_id("Resource", "res://story/items/key_307.tres")}")',
     f'flag_on_pickup = &"has_key_307"', ""]))
 inv_item("MovingList305", EXAMINE_SHEET, "moving_list_305", (20.36, 3 * STOREY + 0.7875, 3.25), -0.2)
+# S1 (M2): the gate's intercom on the compound wall's street face, left of
+# the opening (x 3..4), its call light dark; the bicycles parked nose to the
+# wall's yard face west of the gate (自転車置場), the one nearest the gate
+# knocked over toward it.
+tail.append("\n".join([
+    f'[node name="Intercom" type="StaticBody3D" parent="{INV}"]', f"position = {v3(2.6, 1.3, 14.2)}",
+    f'script = ExtResource("{ext_id("Script", "res://props/intercom/intercom.gd")}")',
+    f'buzz_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/intercom_buzz.wav")}")', "",
+    f'[node name="Bicycles" type="Node3D" parent="{INV}"]', ""]))
+BICYCLE = ext_id("PackedScene", "res://props/bicycle/bicycle.tscn")
+BIKE_FROM_WALL = 14.0 - WALL_GAP - 0.8815       # its mudguard 2 cm off the wall (tests/specs/props_kit.json)
+for i, bx in enumerate((0.25, 0.9, 1.55)):
+    tail.append("\n".join([f'[node name="Bicycle{i}" parent="{INV}/Bicycles" instance=ExtResource("{BICYCLE}")]',
+                            f"position = {v3(bx, 0.0, BIKE_FROM_WALL)}", f"rotation = Vector3(0, {-math.pi / 2:.6f}, 0)", ""]))
 # S9: the entrance's auto-lock doors (a greybox stand-in until M5): shut and
 # locked from the power cut until the generator runs.
 tail.append("\n".join([
@@ -2846,18 +2932,19 @@ INV_MARKS = {
     # S0: behind 307's street window (its bedroom), facing the street.
     "WindowFigure": ((25.5, 3 * STOREY, 7.8), math.pi),
     # S1: from the bicycles by the compound wall to the lobby's doorway.
-    "YardFrom": ((1.3, 0.0, 12.2), 0.0),
+    "YardFrom": ((1.9, 0.0, 11.9), 0.0),                 # just clear of the bicycles' back wheels
     "YardTo": ((4.0, 0.0, 8.9), 0.0),
     # S2: a resident's place, waiting at the ground floor's lift gate.
     "LiftWait": ((0.55, 0.0, SHAFT_Z), math.pi / 2),
     # S3: 103: its bedroom's closet; over its kitchen, where the water drips.
     "Closet103": ((9.6, STOREY, 7.2), 0.0),
-    "Drip103": ((10.4, STOREY, 2.0), 0.0),
-    # S4: 203: the opened riser in the kitchen; the shape at the far (street)
-    # end of the front room, and where its charge stops: in the front room,
-    # 1.2 m short of his way from the kitchen doorway to the front door.
+    "Drip103": ((10.85, STOREY, 1.5), 0.0),             # clear of the kitchen's tube, on his way in
+    # S4: 203: the opened riser in the kitchen; the shape in the bedroom,
+    # behind its frosted door (0.7 m back from the glass, facing it), and
+    # where its charge stops: in the front room, 1.2 m short of his way from
+    # the kitchen doorway to the front door.
     "Riser203": ((10.3, 2 * STOREY, 0.45), 0.0),
-    "Shape203": ((13.4, 2 * STOREY, 6.6), 0.0),
+    "Shape203": ((11.0, 2 * STOREY, 5.9), -math.pi / 2),
     "Charge203": ((13.3, 2 * STOREY, 3.9), 0.0),
     # S5: Maya at the head of flight B, looking down it at him.
     "MayaLanding": ((2.3, 3 * STOREY, -0.9), math.pi),

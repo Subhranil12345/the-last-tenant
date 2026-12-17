@@ -1,6 +1,7 @@
 class_name WayOut
 extends InvestigationBeat
-## S11 of Matsubara Heights, the way out. [M1: greybox placeholders.]
+## S11 of Matsubara Heights, the way out. The tall figure says what it is
+## doing (Occupant.act: way_out OBSERVE, never closer).
 ##
 ##   the doors  the generator runs: the entrance's auto-lock doors open. He
 ##              goes out through them, and is on the 3rd floor's corridor
@@ -91,6 +92,7 @@ func _stand_the_figure() -> void:
 	var end := mark(&"CorridorEnd3")
 	tall_figure.seen_by(Occupant.Seen.EVERYONE)
 	tall_figure.appear(end.global_position, player.global_position)
+	tall_figure.act(Occupant.State.OBSERVE, &"way_out")
 	tall_figure.play(&"Idle")
 	_figure_leaves()
 

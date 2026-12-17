@@ -119,3 +119,15 @@ func gone(figure: MayaGhost, seconds: float = 1.2) -> void:
 func looking_at(point: Vector3) -> float:
 	var eye := player.camera.global_transform
 	return (-eye.basis.z).dot((point - eye.origin).normalized())
+
+
+## Nothing solid between his eyes and `point` (the world layer), but what
+## `exclude` names (the thing he is looking at, if it is itself solid).
+## Facing something through a wall is not seeing it.
+func in_sight(point: Vector3, exclude: Array[RID] = []) -> bool:
+	var eye := player.camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(eye, point, 1)
+	var skip: Array[RID] = [player.get_rid()]
+	skip.append_array(exclude)
+	query.exclude = skip
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()

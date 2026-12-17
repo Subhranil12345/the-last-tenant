@@ -1,7 +1,9 @@
 class_name Room407
 extends InvestigationBeat
 ## S8 of Matsubara Heights: 407 (the building's flat 307), opened with the
-## spare key from 305. [M1: greybox placeholders; M2 stages it.]
+## spare key from 305. Staged in M2; the Occupant says what it is doing
+## (Occupant.act: 407 MANIFEST on the screen and at the window, then in the
+## genkan MANIFEST and PURSUE, the lunge that misses).
 ##
 ##   the TV     near it, the CRT switches itself on and shows this room from a
 ##              corner where nothing stands: him at the TV, and someone right
@@ -49,6 +51,7 @@ func _room() -> void:
 	# the BODY layer: his body, and this).
 	var behind := player.global_position + player.global_basis.z * 0.8
 	apparition.appear(Vector3(behind.x, player.global_position.y, behind.z), player.global_position)
+	apparition.act(Occupant.State.MANIFEST, &"407")
 	InvestigationBeat.show_to(apparition, CameraLayers.bit(CameraLayers.BODY))
 	var feed := tv.feed_camera()
 	feed.global_position = Vector3(21.7, 11.25, 3.95)
@@ -63,6 +66,7 @@ func _room() -> void:
 	apparition.seen_by(Occupant.Seen.EVERYONE)
 	var window := mark(&"Window307").global_position
 	apparition.appear(window, player.global_position)
+	apparition.act(Occupant.State.MANIFEST, &"407")
 	await until(func() -> bool: return looking_at(window + Vector3.UP * 1.2) > 0.75, 6.0)
 	await wait(1.2)
 	# Maya, close, between him and the window: the figure there is gone.
@@ -81,6 +85,7 @@ func _the_miss() -> void:
 	var corridor := genkan + Vector3(0.0, 0.0, -1.4)
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(corridor, player.global_position)
+	occupant.act(Occupant.State.MANIFEST, &"407")
 	occupant.play(&"Walk")
 	var come := create_tween()
 	come.tween_property(occupant, "global_position", genkan, 0.9)
@@ -90,6 +95,7 @@ func _the_miss() -> void:
 	to.y = 0.0
 	var short := genkan + to.normalized() * maxf(to.length() - 1.0, 0.3)
 	occupant.face(player.global_position)
+	occupant.act(Occupant.State.PURSUE)
 	occupant.play(&"Run")
 	sound(lunge_sound, genkan + Vector3.UP * 1.2, 2.0, false, 5.0)
 	Events.camera_shake_requested.emit(0.4)

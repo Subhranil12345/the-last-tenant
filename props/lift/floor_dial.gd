@@ -30,6 +30,20 @@ static func needle_angle(floor_name: String) -> float:
 	return deg_to_rad(MARK_ANGLES[FLOORS.find(floor_name)] - 90.0)
 
 
+## Points at the car `storey` floors over the ground floor's (-1 the
+## basement), between the marks while it moves: the car drives the dial
+## (props/lift/lift_shaft.gd). `showing` becomes the nearest floor's.
+func point_at_storey(storey: float) -> void:
+	var at := clampf(storey + 1.0, 0.0, float(FLOORS.size() - 1))
+	var nearest := FLOORS[roundi(at)]
+	if showing != nearest:
+		showing = nearest
+	var lo := floori(at)
+	var hi := mini(lo + 1, FLOORS.size() - 1)
+	var degrees := lerpf(MARK_ANGLES[lo], MARK_ANGLES[hi], at - lo)
+	($Needle as Node3D).rotation = Vector3(0.0, 0.0, deg_to_rad(degrees - 90.0))
+
+
 func _point() -> void:
 	if not FLOORS.has(showing):
 		push_warning("FloorDial: no mark '%s' on the dial" % showing)

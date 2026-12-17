@@ -7602,7 +7602,7 @@ outline_size = 0
 modulate = Color(0.1, 0.09, 0.08, 1)
 
 [node name="BicycleParking" type="MeshInstance3D" parent="Notices" groups=["visual_only"]]
-position = Vector3(12, 1.6, 13.999)
+position = Vector3(0.9, 1.5, 13.999)
 rotation = Vector3(0, 3.141593, 0)
 mesh = SubResource("Notice_BicycleParking")
 cast_shadow = 0

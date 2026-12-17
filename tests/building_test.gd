@@ -74,6 +74,7 @@ func _ready() -> void:
 	await _test_lift_gate_blocks()
 	await _test_optional_flat_walks()
 	await _test_optional_flat_finds()
+	_test_closets_and_sliding_doors()
 
 	finish()
 
@@ -1546,9 +1547,14 @@ const OPTIONAL_FLATS := {
 			"Bookshelf": "household/Bookshelf_Worn", "Sofa": "household/Sofa_Painted", "RockingChair": "household/Chair_Rocking",
 			"Carton1": "clutter/Carton", "Carton2": "clutter/Carton", "Carton3": "clutter/Carton",
 			"Daybed": "household/Daybed_Cane", "Nightstand": "interior/Nightstand_Painted", "AlarmClock": "household/Clock_Alarm",
-			"Cupboard": "interior/Cabinet_Painted", "Suitcase": "household/Suitcase_Plain", "BedroomCarton": "clutter/Carton",
+			"Suitcase": "household/Suitcase_Plain", "BedroomCarton": "clutter/Carton",
 			"Basket": "household/Basket_Wicker",
 		},
+		# M2 (S3): the closet (押入れ) where something bangs, and the fusuma in
+		# the bedroom's doorway that slides shut behind him.
+		"closet": {"room": "bedroom", "node": "Closet", "opening": Vector2(4.2, 5.9), "face_x": 10.036,
+			"pieces": ["ClosetSide", "ClosetSoffit", "ClosetShelf", "ClosetFuton0", "ClosetFuton1"]},
+		"sliding": {"BedroomDoor": {"look": SlidingPanel.Look.FUSUMA, "open": true, "doorway": Vector3(11.7, 3.0, 5.9)}},
 		"hung": {"Clock": "interior/Clock_Wall"},
 		"pictures": {"PortraitGroup": "group", "PortraitSitter": "sitter"},
 		"fans": ["FrontRoomFan", "BedroomFan"],
@@ -1617,6 +1623,8 @@ const OPTIONAL_FLATS := {
 		"screen": {"room": "front room", "hides": "WindowChair", "from": Vector3(13.5, 7.6, 0.8)},
 		"shelved": {"RackCrate": "Rack", "RackCan": "Rack", "RackPot": "Rack", "RackBottle": "Rack", "RackBasket": "Rack",
 			"RackKettle": "Rack", "RackCarton": "Rack"},
+		# M2 (S4): the bedroom's frosted door, shut; the shape stands behind it.
+		"sliding": {"BedroomDoor": {"look": SlidingPanel.Look.FROSTED, "open": false, "doorway": Vector3(11.7, 6.0, 5.9)}},
 	},
 	# Over 203, without the long partition: the kitchen recess, the space inside
 	# the door, and one hall across the whole bay on the street side.
@@ -1909,6 +1917,14 @@ func _test_optional_flat_walks() -> void:
 		var flat: Dictionary = OPTIONAL_FLATS[number]
 		var door := _level.get_node("Building/Doors/Door_%s" % number) as Door
 		var route: Array = flat.walk
+		# A sliding door that stands shut he slides open (the interact key)
+		# when he comes to it; put back as it was after the walk.
+		var slid: Array[SlidingDoor] = []
+		for node: Node in _level.get_node("Building/Flats/Flat%s" % number).get_children():
+			if node is SlidingDoor and (node as SlidingDoor).is_shut():
+				slid.append(node as SlidingDoor)
+				(node as SlidingDoor).slide(true, 0.2)
+		await frames(30)
 		await _teleport((route[0][1] as Vector3) + Vector3.UP * 0.02, PI)
 		for k in range(1, route.size()):
 			if not await walk_to(_player, route[k][1], "%s: walks %s" % [number, route[k][0]]):
@@ -1917,6 +1933,9 @@ func _test_optional_flat_walks() -> void:
 		await frames(60)   # let the door finish its swing
 		var blocked := _blocked_along(route.map(func(step: Array) -> Vector3: return step[1]))
 		check(blocked.is_empty(), "%s: the player's capsule fits all along that walk" % number, "; ".join(blocked.slice(0, 3)))
+		for sliding in slid:
+			sliding.slide(false, 0.05)
+		await frames(10)
 	var problems := CollisionAudit.run(_level.get_node("Building/Doors"))
 	check(problems.is_empty(), "doors' collision matches their drawn position after the flats were walked", "; ".join(problems))
 
@@ -2149,11 +2168,14 @@ func _test_optional_flat_dressing() -> void:
 		var built_room: Rect2 = rooms[built_data.room]
 		var bad_built: PackedStringArray = []
 		var screen_data: Dictionary = flat.get("screen", {})
+		var closet_data: Dictionary = flat.get("closet", {})
+		var closet_pieces: Array = closet_data.get("pieces", [])
 		var labels: Array = []
 		labels.append_array(masonry)
 		labels.append_array(pipes)
 		if not screen_data.is_empty():
 			labels.append_array(SCREEN)
+		labels.append_array(closet_pieces)
 		if built == null:
 			bad_built.append("no Built node (a CSGCombiner3D) under Flat%s" % number)
 		elif not built.use_collision:
@@ -2170,6 +2192,13 @@ func _test_optional_flat_dressing() -> void:
 				bad_built.append("%s is missing or not what it should be" % label)
 				continue
 			var box: AABB = shape.global_transform * shape.get_aabb()
+			if closet_pieces.has(label):
+				var closet_room: Rect2 = rooms[closet_data.room]
+				if box.position.x < closet_room.position.x - 0.001 or box.end.x > closet_room.end.x + 0.001 \
+						or box.position.z < closet_room.position.y - 0.001 or box.end.z > closet_room.end.y + 0.001 \
+						or box.position.y < floor_y - 0.001 or box.end.y > floor_y + 2.8 + 0.001:
+					bad_built.append("%s is not inside the %s: %s" % [label, closet_data.room, box])
+				continue
 			if is_screen:
 				var screen_room: Rect2 = rooms[screen_data.room]
 				if box.position.x < screen_room.position.x - 0.001 or box.end.x > screen_room.end.x + 0.001 \
@@ -2347,6 +2376,72 @@ func _shows_its_print(photo: FramedPhoto) -> bool:
 ## and goes back where it stood: it is not taken, it can be looked at again,
 ## and looking changes nothing in the story beyond the flag it declares (none,
 ## as long as what it means is undecided).
+## The direct scares' fittings in the flats (the Japanese conversion, M2): a
+## closet (押入れ) whose carcass is the room's masonry, its two fusuma on twin
+## tracks filling the opening behind the carcass's face; sliding doors that
+## stand in their doorways and run into the wall, open or shut at the start
+## as the story needs (103's fusuma open, 203's frosted door shut).
+func _test_closets_and_sliding_doors() -> void:
+	for number: String in OPTIONAL_FLATS:
+		var flat: Dictionary = OPTIONAL_FLATS[number]
+		var root := _level.get_node("Building/Flats/Flat%s" % number)
+		var floor_y: float = flat.floor
+		var closet_data: Dictionary = flat.get("closet", {})
+		if not closet_data.is_empty():
+			var problems: PackedStringArray = []
+			var closet := root.get_node_or_null(String(closet_data.node)) as Closet
+			var soffit := root.get_node_or_null("Built/ClosetSoffit") as CSGBox3D
+			if closet == null or soffit == null:
+				problems.append("no Closet node or no soffit in Built")
+			else:
+				var opening: Vector2 = closet_data.opening
+				var face: float = closet_data.face_x
+				for panel: SlidingPanel in [closet.left, closet.right]:
+					var box := panel.global_transform * AABB(-panel.size * 0.5, panel.size)
+					if box.position.z < opening.x + 0.003 or box.end.z > opening.y - 0.003:
+						problems.append("%s runs past the opening (z %.3f..%.3f)" % [panel.name, box.position.z, box.end.z])
+					if box.end.x > face - 0.002:
+						problems.append("%s stands proud of the carcass's face (x %.3f)" % [panel.name, box.end.x])
+					if box.position.y < floor_y + 0.003 or box.end.y > floor_y + closet.height - 0.003:
+						problems.append("%s touches the floor or the soffit (y %.3f..%.3f)" % [panel.name, box.position.y, box.end.y])
+				var top := soffit.global_transform * soffit.get_aabb()
+				if absf(top.position.y - (floor_y + closet.height)) > 0.002 or absf(top.end.x - face) > 0.002:
+					problems.append("the soffit is not over the doors at the carcass's face: %s" % top)
+				var behind_right := closet.to_global(Vector3(closet.opening_side * closet.width * 0.25, 1.0, closet.track_offset()))
+				var query := PhysicsPointQueryParameters3D.new()
+				query.position = behind_right
+				if _space.intersect_point(query, 4).is_empty():
+					problems.append("shut, nothing solid where its front panel is drawn")
+			check(problems.is_empty(), "%s: its closet's carcass is the room's masonry; its two fusuma fill the opening on twin tracks, behind the carcass's face"
+				% number, "; ".join(problems))
+		var sliding: Dictionary = flat.get("sliding", {})
+		for door_name: String in sliding:
+			var spec: Dictionary = sliding[door_name]
+			var door := root.get_node_or_null(door_name) as SlidingDoor
+			var problems: PackedStringArray = []
+			if door == null:
+				problems.append("missing")
+			else:
+				var doorway: Vector3 = spec.doorway
+				if door.global_position.distance_to(doorway) > 0.002:
+					problems.append("at %s, not the doorway's middle %s" % [door.global_position, doorway])
+				if door.look != spec.look:
+					problems.append("looks %s" % door.look)
+				if door.is_open() != bool(spec.open):
+					problems.append("open %s at the start" % door.is_open())
+				var query := PhysicsPointQueryParameters3D.new()
+				query.position = doorway + Vector3.UP * 1.0
+				var solid := not _space.intersect_point(query, 4).is_empty()
+				if solid == bool(spec.open):
+					problems.append("the doorway is %s" % ("blocked though it is open" if solid else "clear though it is shut"))
+				var lead := door.to_global(Vector3(door.panel.position.x - door.pocket_side * door.panel.size.x * 0.5, 1.0, 0.0))
+				var inside := door.to_local(lead).x * door.pocket_side
+				if bool(spec.open) and inside < door.width * 0.5:
+					problems.append("open, its edge still shows in the doorway")
+			check(problems.is_empty(), "%s: its %s slides in its doorway and runs into the wall (%s at the start)"
+				% [number, door_name, "open" if spec.open else "shut"], "; ".join(problems))
+
+
 func _test_optional_flat_finds() -> void:
 	for number: String in OPTIONAL_FLATS:
 		var flat: Dictionary = OPTIONAL_FLATS[number]

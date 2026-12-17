@@ -13,6 +13,9 @@ extends MayaGhost
 ##
 ## Who can see it is a layer choice (CameraLayers): everyone, the lens only
 ## (seen through the camcorder, recorded), or the tape only (in playback).
+##
+## What it is doing is its State (the Japanese conversion, M2): each beat says
+## which, in which encounter, and the history is what the tests assert.
 
 ## The dark it is drawn in.
 const SILHOUETTE := Color(0.012, 0.012, 0.015)
@@ -58,3 +61,54 @@ func seen_by(who: Seen) -> void:
 		mesh.layers = layers
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if who == Seen.EVERYONE \
 				else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+# --- What it is doing (the Japanese conversion, M2) -----------------------------------
+# The plan's state machine (proposal doc, "Occupant states"): one per
+# encounter, named, logged, so a test can say what it did and in what order.
+# Every beat that moves it says which state it is in; vanish() is HIDDEN.
+
+## HIDDEN: nowhere. OBSERVE: seen at a distance, doing nothing to him (the
+## window, the yard, the corridor's end). MANIFEST: shown to him, close, and
+## holding. WITHDRAW: going away (into the lift, back out of a doorway).
+## PURSUE: coming at him. STALK: about, unseen or at a distance, closing.
+## SEARCH: looking for him where he hid.
+enum State { HIDDEN, OBSERVE, MANIFEST, WITHDRAW, PURSUE, STALK, SEARCH }
+
+signal state_changed(encounter: StringName, state: State)
+
+var state: State = State.HIDDEN
+## The encounter it is in (the plan's table: street, gate, lobby, 203, 303,
+## 305, 407, basement, way_out).
+var encounter: StringName = &""
+## Every change, in order: {"encounter", "state", "msec"}.
+var history: Array[Dictionary] = []
+
+
+## It is now doing `new_state` (in `at_encounter`, if given: the encounter
+## carries over otherwise). A change is logged once.
+func act(new_state: State, at_encounter: StringName = &"") -> void:
+	if at_encounter != &"":
+		encounter = at_encounter
+	if new_state == state and (at_encounter == &"" or history.is_empty() or history.back()["encounter"] == encounter):
+		return
+	state = new_state
+	history.append({"encounter": encounter, "state": new_state, "msec": Time.get_ticks_msec()})
+	state_changed.emit(encounter, new_state)
+
+
+func vanish() -> void:
+	super.vanish()
+	act(State.HIDDEN)
+
+
+static func state_name(which: State) -> String:
+	return State.keys()[which]
+
+
+## The history as "encounter:STATE" strings, in order (for tests and logs).
+func story() -> PackedStringArray:
+	var out := PackedStringArray()
+	for entry: Dictionary in history:
+		out.append("%s:%s" % [entry["encounter"], state_name(entry["state"])])
+	return out

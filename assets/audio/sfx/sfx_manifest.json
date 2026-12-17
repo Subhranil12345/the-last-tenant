@@ -27,6 +27,17 @@
 		"date": "2026-12-05",
 		"use": "the almirah's doors shutting (props/almirah/almirah.tscn close_sound); in place of almirah_close.wav (synthesised by gen_scene6_sfx.py, kept unused). Owner, 5 Dec 2026 (night) Take 2 chosen by the owner by ear (5 Dec 2026)."
 	},
+	"bicycle_crash.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a parked bicycle falling over on concrete, the bell, the wheel ticking",
+		"duration": 2.6,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/bicycle_crash.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S1: a bicycle crashes over behind the gate"
+	},
 	"breath_heavy_loop.wav": {
 		"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
 		"duration": 8.0,
@@ -335,6 +346,17 @@
 		"date": "2026-12-05",
 		"use": "The Investigation, Scene 5: 103, heard only on his recording"
 	},
+	"intercom_buzz.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a dead gate intercom: a relay click and a short mains buzz",
+		"duration": 0.7,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/intercom_buzz.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S1: the intercom's call light blinks once"
+	},
 	"knock_single.wav": {
 		"prompt": "One single slow heavy knock on an old wooden apartment door, knuckles, in a quiet room, close up, no music, no voices",
 		"duration": 1.5,
@@ -362,6 +384,17 @@
 		"plan": "starter",
 		"date": "2026-12-05",
 		"use": "The Investigation: the three knocks (the tip, the lobby, the stairs, 303, 307, the end). Owner approved the story 5 Dec 2026"
+	},
+	"lift_chime.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: an old apartment lift's arrival chime, two soft tones",
+		"duration": 1.6,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/lift_chime.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S2: the lift arrives and opens by itself"
 	},
 	"lift_motor.wav": {
 		"prompt": "Local procedural synthesis: a short old apartment lift motor starts, sags in pitch, and ends with a relay click",
@@ -415,6 +448,28 @@
 		"plan": "starter",
 		"date": "2026-12-05",
 		"use": "the heavy rain over the drizzle outdoors (levels/part1/night_ambience.gd RainHeavy), layered on drizzle_loop.wav (CC0, light rain), whose patter is what carries indoors. Owner, 5 Dec 2026: yes to a heavier rain recording"
+	},
+	"slide_bang.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a sliding door's wooden stile hitting the jamb hard, the panel rattling",
+		"duration": 0.4,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/slide_bang.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S3: the closet's slam and the fusuma shut; S4: 203's frosted door banged open"
+	},
+	"slide_door.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a paper sliding door running in a dry wooden track",
+		"duration": 0.8,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/slide_door.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S3: 103's fusuma; the closets' panels"
 	},
 	"tube_buzz_loop.wav": {
 		"prompt": "Electrical hum of an old fluorescent tube light, a low steady mains buzz with occasional crackle and ticking, close up, no music, no voices",
@@ -499,5 +554,27 @@
 		"plan": "starter",
 		"date": "2026-12-06",
 		"use": "The flooded generator room: a third wading step (props/water/flood_room.gd)"
+	},
+	"water_drip.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: one drop of water into a shallow puddle on a tiled floor",
+		"duration": 0.5,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/water_drip.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S3: the drip from 203 through 103's kitchen ceiling"
+	},
+	"water_trickle.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a thin trickle of water running along a floor and up a pipe",
+		"duration": 4.5,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/water_trickle.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S4: the water on 203's floor runs to the riser and climbs it"
 	}
 }

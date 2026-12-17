@@ -812,6 +812,33 @@
 				"lobby_steel"
 			],
 			"max_tris": 200
+		},
+		"Bicycle_City": {
+			"objects": [
+				"Bicycle_City",
+				"Bicycle_City_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.8815,
+					-0.287,
+					0
+				],
+				[
+					0.8815,
+					0.287,
+					0.985
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"tyre_rubber",
+				"chrome",
+				"vehicle_paint_white",
+				"vehicle_black_matte",
+				"vehicle_seat_black"
+			],
+			"max_tris": 4000
 		}
 	}
 }

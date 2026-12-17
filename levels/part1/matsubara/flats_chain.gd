@@ -4,21 +4,29 @@ extends InvestigationBeat
 ## the next with something he sees or hears (the doors open on the flags:
 ## Door.unlock_flag, tools/greybox/gen_building.py CHAIN_DOORS). Node names
 ## keep the building's numbers: 103 reads 203, 303 reads 403, 307 reads 407.
-## [M1: greybox placeholders. M2 stages the scares, M3 the 305 chase.]
+## Staged in M2 (the direct scares; M3 builds the 305 chase). The Occupant
+## says what it is doing (Occupant.act: 203 MANIFEST then PURSUE, 303
+## MANIFEST then WITHDRAW, 305 STALK, SEARCH, WITHDRAW).
 ##
-##   S3 103   a slam inside the bedroom's closet; he goes to it: empty ("It's
-##            empty."). Behind him a sliding door shuts. Then water drips
-##            from the kitchen ceiling: the flat above (203 opens).
-##   S4 203   by the opened riser the water runs to it and climbs. A shape by
-##            the far wall of the front room charges, stops short, and is
-##            gone; the front door slams behind him. Three knocks climb the riser
-##            through the ceiling (303 opens).
+##   S3 103   something bangs inside the bedroom's closet (押入れ); at the
+##            bedroom door, looking at it, it bangs again. He slides it open:
+##            futons, nothing else ("It's empty."). With his back to the
+##            doorway (the photograph on the nightstand), the fusuma slides
+##            shut behind him. Then water drips from the kitchen ceiling: a
+##            stain spreading, drops falling, a puddle (203 opens).
+##   S4 203   by the opened riser the water on the floor runs to it and climbs
+##            the pipe. A knock on glass: behind the bedroom's frosted door a
+##            shape stands, lit from the window behind it. The door bangs open
+##            and it comes at him across the front room, stops short, and is
+##            gone; out of the flat, the front door slams behind him. Three
+##            knocks climb the riser through the ceiling (303 opens).
 ##   S5 stair on the half-landing up to the 3rd floor, Maya at the head of the
 ##            flight, head down; she raises a hand: stop. The torch falters;
 ##            she is gone.
-##   S6 303   the cassette deck starts by itself: a kitchen, a television in
-##            another room. Three knocks from the deck, the wall, behind him;
-##            a dark figure in the doorway steps back out of sight. Wet
+##   S6 303   the cassette player starts by itself (its light on): a kitchen,
+##            a television in another room. Three knocks from the deck, from
+##            the wall (the picture there jumps on its nail), behind him; a
+##            dark figure in the doorway steps back out of sight. Wet
 ##            footprints from the door, along the corridor, into 305 (305 opens).
 ##   S7 305   407's spare key on the desk (407 opens). Footsteps at the head
 ##            of the stairs: the Occupant comes along the corridor; he keeps
@@ -29,23 +37,40 @@ extends InvestigationBeat
 @export var maya: MayaGhost
 @export var cassette: ExamineItem
 @export var door_203: Door
+## S3: 103's closet, its bedroom's fusuma, the photograph on its nightstand.
+@export var closet_103: Closet
+@export var fusuma_103: SlidingDoor
+@export var photo_103: ExamineItem
+## S4: 203's bedroom door (frosted glass).
+@export var frosted_203: SlidingDoor
+## S6: the picture on 303's wall by the kitchen that jumps at the knock.
+@export var picture_303: Node3D
+@export var drip_sound: AudioStream
+@export var trickle: AudioStream
 @export var knocks: AudioStream
 @export var knock: AudioStream
-@export var slam: AudioStream
-@export var slide: AudioStream
 @export var tv_murmur: AudioStream
 @export var steps: Array[AudioStream] = []
 @export var lines_empty: Array[DialogueLine] = []
 @export var lines_gone: Array[DialogueLine] = []
-## How close he must come to the closet to have opened it (S3).
-@export var closet_reach: float = 1.8
 
 var prints: WetFootprints
+## S3: the drip from 203 through 103's kitchen ceiling (made when it starts).
+var drip: CeilingDrip
+## S4: the water that runs to 203's riser and climbs it.
+var creep: WaterCreep
+## S4: the light from the bedroom's window behind the shape.
+var backlight: SpotLight3D
+## S6: the cassette player's light.
+var deck_light: OmniLight3D
+var photo_looked: bool = false
 var _stage_305_done: bool = false
 
 
 func _ready() -> void:
 	GameState.flag_changed.connect(_on_flag_changed)
+	if photo_103:
+		photo_103.examined.connect(func(_item: ItemData) -> void: photo_looked = true)
 
 
 func _on_flag_changed(name: StringName, value: bool) -> void:
@@ -68,74 +93,172 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 
 func _flat_103() -> void:
 	await wait(3.0)
-	var closet := mark(&"Closet103").global_position
-	sound(slam, closet + Vector3.UP * 1.2, 2.0, false, 6.0)
-	caption("[A slam, inside the bedroom's closet]", 2.2)
+	# Something inside the bedroom's closet throws a panel against its stop.
+	closet_103.rattle(2)
+	caption("[A bang, inside the bedroom's closet]", 2.2)
 	flag(StoryFlags.CLOSET_103_SLAMMED)
-	var reached := await until(func() -> bool:
-		return Vector2(player.global_position.x - closet.x, player.global_position.z - closet.z).length() < closet_reach, 40.0)
-	if reached:
-		await say(lines_empty)          # (said only where he opens it)
-	await wait(1.5)
-	var behind := player.global_position + player.global_basis.z * 1.6 + Vector3.UP * 1.2
-	sound(slide, behind, 0.0, false, 5.0)
-	caption("[Behind him, a sliding door shuts]", 2.2)
+	# At the bedroom's doorway, looking at it: it bangs again, in front of him.
+	var doorway := fusuma_103.global_position
+	# (The half that opens, toward the doorway: the one seen through it.)
+	var front := closet_103.to_global(Vector3(closet_103.opening_side * closet_103.width * 0.25, 1.0, 0.3))
+	if await until(func() -> bool: return _near(doorway, 1.8) and looking_at(front) > 0.8 and in_sight(front), 40.0):
+		await until(func() -> bool: return not closet_103.is_busy(), 3.0)   # the first bang has finished
+		await wait(0.35)
+		await closet_103.rattle(1)
+	# He slides it open: futons on the shelf, nothing else.
+	if await until(func() -> bool: return closet_103.openness > 0.5, 30.0):
+		await wait(0.5)
+		await say(lines_empty)
+	# Behind him, the fusuma slides shut: as he looks at the photograph, or
+	# once his back is to the doorway (only while he is in the bedroom).
+	var in_bedroom := func() -> bool:
+		var at := player.global_position
+		return at.x < doorway.x - 0.15 and at.z > 4.2 and absf(at.y - doorway.y) < 0.5
+	await until(func() -> bool:
+		return in_bedroom.call() and (photo_looked or looking_at(doorway + Vector3.UP * 1.2) < -0.2) \
+				or not in_bedroom.call() and closet_103.openness > 0.5, 25.0)
+	if in_bedroom.call():
+		await wait(0.4)
+		fusuma_103.slide(false, 0.5, true)
 	await wait(2.5)
-	var drip := mark(&"Drip103").global_position
-	caption("[Water drips from the kitchen ceiling. From the flat above.]", 3.5)
+	_drip_103()
+
+
+## The water starts coming through the kitchen ceiling: a stain, drops, a puddle.
+func _drip_103() -> void:
+	var at := mark(&"Drip103").global_position
+	drip = CeilingDrip.new()
+	drip.name = "Drip103"
+	drip.drip_sound = drip_sound
+	drip.ceiling = _ceiling_over(at)
+	add_child(drip)
+	drip.global_position = at
+	drip.start()
 	flag(StoryFlags.WATER_FROM_ABOVE)
 	objective("Find where the water comes from")
-	_drip_marks(drip)
 
 
-## A wet patch under the drip (placeholder for the drip itself: M2).
-func _drip_marks(at: Vector3) -> void:
-	var patch := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(0.55, 0.42)
-	patch.mesh = plane
-	var wet := StandardMaterial3D.new()
-	wet.albedo_color = Color(0.02, 0.025, 0.03, 0.55)
-	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wet.roughness = 0.05
-	patch.material_override = wet
-	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(patch)
-	patch.global_position = at + Vector3.UP * 0.004
+## How high the ceiling is over `at` (a ray straight up; 2.8 m if nothing).
+func _ceiling_over(at: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.UP * 4.0, 1)
+	var hit := get_viewport().get_world_3d().direct_space_state.intersect_ray(query)
+	return ((hit.position as Vector3).y - at.y) if not hit.is_empty() else 2.8
+
+
+func _near(point: Vector3, metres: float) -> bool:
+	var at := player.global_position
+	return absf(at.y - point.y) < 1.0 and Vector2(at.x - point.x, at.z - point.z).length() < metres
 
 
 # --- S4 ------------------------------------------------------------------------------
 
 func _flat_203() -> void:
-	caption("[The water on the floor runs to the riser, and climbs it]", 3.0)
-	await wait(2.6)
-	var shape := mark(&"Shape203").global_position
-	var stop := mark(&"Charge203").global_position
+	# The water on the floor runs to the riser, and climbs the pipe.
+	var riser := mark(&"Riser203").global_position
+	creep = _water_to_the_riser(riser.y)
+	sound(trickle, Vector3(riser.x, riser.y + 0.3, riser.z), -4.0, false, 4.0)
+	await creep.flow(4.5)
+	await wait(0.8)
+	# A knock on glass. Behind the bedroom's frosted door a shape stands, the
+	# street's light from the window behind it.
+	var shape := mark(&"Shape203")
 	figure.seen_by(Occupant.Seen.EVERYONE)
-	figure.appear(shape, player.global_position)
-	await until(func() -> bool: return looking_at(figure.global_position + Vector3.UP * 1.2) > 0.7, 3.0)
-	await wait(0.4)
+	figure.appear(shape.global_position, frosted_203.global_position)
+	figure.play(&"Idle")
+	figure.act(Occupant.State.MANIFEST, &"203")
+	_backlight_203(true)
+	var glass := frosted_203.global_position + Vector3.UP * 1.3
+	sound(knock, glass, 0.0, false, 5.0)
+	# Held until he looks at it (from the kitchen's doorway or the front
+	# room), or ten seconds.
+	var pane: Array[RID] = [frosted_203.panel.get_rid()]
+	await until(func() -> bool:
+		return looking_at(glass) > 0.85 and player.global_position.distance_to(glass) < 7.0 and in_sight(glass, pane), 10.0)
+	await wait(1.0)
+	await frosted_203.bang_open()
+	# Out through the doorway and across the front room at him. It cannot
+	# catch him here: it stops short, and is gone.
+	figure.act(Occupant.State.PURSUE)
 	figure.play(&"Run")
-	sound(steps[0] if not steps.is_empty() else null, shape, 2.0, false, 6.0)
+	sound(steps[0] if not steps.is_empty() else null, shape.global_position, 2.0, false, 6.0)
+	var out := frosted_203.global_position + Vector3(0.75, 0.0, 0.0)
+	out.y = shape.global_position.y
+	var through := create_tween()
+	through.tween_property(figure, "global_position", out, 0.3)
+	await through.finished
+	var to := player.global_position - out
+	to.y = 0.0
+	var stop := out + to.normalized() * maxf(to.length() - 1.3, 0.4)
+	stop.x = maxf(stop.x, 12.2)                 # it stays in the front room
+	figure.face(player.global_position)
 	var charge := create_tween()
-	charge.tween_property(figure, "global_position", stop, 1.1)
+	charge.tween_property(figure, "global_position", stop, out.distance_to(stop) / 4.2)
 	await charge.finished
-	# It cannot catch him here: it stops short, and is gone (never left
-	# standing). Out of the flat, the front door slams behind him.
-	await wait(0.35)
+	await wait(0.3)
 	await gone(figure, 0.8)
+	_backlight_203(false)
 	await until(func() -> bool: return player.global_position.z < 0.05 or player.global_position.y > 8.0, 15.0)
 	if door_203:
 		door_203.slam_shut(false)
 	flag(StoryFlags.CHARGE_203_ESCAPED)
 	await wait(1.4)
-	var riser := mark(&"Riser203").global_position
 	for i in 3:
 		sound(knock, riser + Vector3.UP * (1.0 + 1.0 * i), 0.0, false, 9.0)
 		await wait(0.75)
 	caption("[Three knocks, climbing the pipe through the ceiling]", 3.0)
 	flag(StoryFlags.RISER_KNOCKS_HEARD)
 	objective("Follow the knocks upstairs")
+
+
+## The wet trail: in from the front room through the kitchen's doorway,
+## across the kitchen clear of what stands there, to the foot of the riser,
+## and up the pipe's face to the ceiling.
+func _water_to_the_riser(floor_y: float) -> WaterCreep:
+	var trail := WaterCreep.new()
+	trail.name = "Creep203"
+	var pipe := mark(&"Riser203").global_position     # in front of the riser
+	var face_z := 0.248                                  # the pipe's room face (gen_building.py RISER_X, pipe_z + PIPE_R)
+	var top := floor_y + _ceiling_over(Vector3(pipe.x, floor_y, face_z + 0.05)) - 0.02
+	var path: Array[Vector3] = [Vector3(12.1, floor_y, 2.85), Vector3(11.2, floor_y, 2.7), Vector3(10.7, floor_y, 2.0),
+		Vector3(10.5, floor_y, 1.3), Vector3(10.38, floor_y, 0.62), Vector3(pipe.x, floor_y, face_z + 0.03),
+		Vector3(pipe.x, floor_y + 0.002, face_z + 0.001), Vector3(pipe.x, top, face_z + 0.001)]
+	var normals: Array[Vector3] = [Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP,
+		Vector3.BACK, Vector3.BACK]
+	trail.points = PackedVector3Array(path)
+	trail.normals = PackedVector3Array(normals)
+	trail.width = 0.06
+	# Up the pipe it is no wider than the pipe's face (36 mm across).
+	trail.widths = PackedFloat32Array([0.16, 0.15, 0.13, 0.12, 0.09, 0.05, 0.026, 0.022])
+	add_child(trail)
+	return trail
+
+
+## The cold light of the street through 203's bedroom window, behind the
+## shape, filling the room round it: on the frosted glass the room glows and
+## the shape stands out against it as a dark form.
+func _backlight_203(on: bool) -> void:
+	if backlight == null:
+		backlight = SpotLight3D.new()
+		backlight.name = "Backlight203"
+		backlight.light_color = Color(0.62, 0.7, 0.78)
+		backlight.light_energy = 0.0
+		backlight.spot_range = 5.0
+		backlight.spot_angle = 40.0
+		backlight.shadow_enabled = true
+		add_child(backlight)
+		var floor_y := mark(&"Shape203").global_position.y
+		backlight.global_position = Vector3(10.5, floor_y + 1.7, 7.9)
+		backlight.look_at(frosted_203.global_position + Vector3.UP * 1.1)
+		var fill := OmniLight3D.new()
+		fill.name = "Fill"
+		fill.light_color = Color(0.6, 0.68, 0.76)
+		fill.omni_range = 2.6
+		fill.shadow_enabled = true
+		backlight.add_child(fill)
+		var shape := mark(&"Shape203").global_position
+		fill.global_position = Vector3(shape.x - 0.9, shape.y + 1.4, shape.z)   # behind it, toward the party wall
+	backlight.light_energy = 1.6 if on else 0.0
+	(backlight.get_node("Fill") as OmniLight3D).light_energy = 1.4 if on else 0.0
 
 
 # --- S5 ------------------------------------------------------------------------------
@@ -161,22 +284,34 @@ func _maya_on_the_landing() -> void:
 func _flat_303() -> void:
 	await wait(2.0)
 	var deck := cassette.global_position
+	_deck_light(true)
 	sound(tv_murmur, deck, -6.0, false, 4.0)
-	caption("[The cassette deck starts by itself: a kitchen, a television in another room]", 3.5)
+	caption("[A cassette plays: a kitchen, a television in another room]", 3.5)
 	await wait(4.0)
 	sound(knocks, deck, -2.0, false, 5.0)
 	await wait(2.4)
-	var wall := Vector3(9.25, deck.y + 0.4, deck.z - 1.6)
+	# From the wall by the kitchen: the picture there jumps on its nail.
+	var wall := picture_303.global_position if picture_303 else Vector3(9.25, deck.y + 0.4, deck.z - 1.6)
 	sound(knocks, wall, -1.0, false, 6.0)
+	if picture_303:
+		var tilt := picture_303.rotation.z
+		var jump := create_tween()
+		for k in 3:
+			jump.tween_property(picture_303, "rotation:z", tilt + deg_to_rad(4.0 + 1.5 * k), 0.05)
+			jump.tween_property(picture_303, "rotation:z", tilt + deg_to_rad(2.0 + 2.0 * k), 0.12)
+			jump.tween_interval(0.45)
 	await wait(2.4)
 	sound(knocks, player.global_position + player.global_basis.z * 1.0 + Vector3.UP * 1.3, 0.0, false, 4.0)
 	caption("[Three knocks. Behind him.]", 2.0)
 	await wait(0.7)
+	_deck_light(false)                                 # the tape stops
 	var door := mark(&"Doorway303").global_position
 	figure.seen_by(Occupant.Seen.EVERYONE)
 	figure.appear(door, player.global_position)
+	figure.act(Occupant.State.MANIFEST, &"303")
 	await until(func() -> bool: return looking_at(door + Vector3.UP * 1.2) > 0.75, 6.0)
 	await wait(1.4)
+	figure.act(Occupant.State.WITHDRAW)
 	figure.play(&"Walk")
 	var back := create_tween()
 	back.tween_property(figure, "global_position", mark(&"PrintsCorridor303").global_position, 0.9)
@@ -189,9 +324,44 @@ func _flat_303() -> void:
 	for m: StringName in [&"Prints303", &"PrintsCorridor303", &"PrintsCorridor305", &"Prints305"]:
 		path.append(mark(m).global_position)
 	prints.lay(path)
-	caption("[Wet footprints, from the door, along the corridor]", 3.0)
 	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
 	objective("Follow the footprints")
+
+
+## The cassette player's little light: on while its tape plays.
+func _deck_light(on: bool) -> void:
+	if deck_light == null:
+		deck_light = OmniLight3D.new()
+		deck_light.name = "DeckLight"
+		deck_light.light_color = Color(1.0, 0.25, 0.18)
+		deck_light.omni_range = 0.45
+		deck_light.shadow_enabled = false
+		var lamp := MeshInstance3D.new()
+		lamp.name = "Lamp"
+		var bead := SphereMesh.new()
+		bead.radius = 0.003
+		bead.height = 0.006
+		lamp.mesh = bead
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = Color(0.3, 0.05, 0.04)
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.2, 0.15)
+		glow.emission_energy_multiplier = 3.0
+		lamp.material_override = glow
+		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lamp.add_to_group(&"visual_only")
+		deck_light.add_child(lamp)
+		cassette.add_child(deck_light)
+		# On its top, toward its front edge.
+		var box := AABB()
+		var first := true
+		for mesh: MeshInstance3D in cassette.find_children("*", "MeshInstance3D", true, false):
+			var local := cassette.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			box = local if first else box.merge(local)
+			first = false
+		deck_light.position = Vector3(box.position.x + box.size.x * 0.8, box.end.y + 0.002, box.get_center().z)
+	deck_light.light_energy = 0.12 if on else 0.0
+	deck_light.visible = on
 
 
 # --- S7 ------------------------------------------------------------------------------
@@ -210,6 +380,7 @@ func _pursuit_305() -> void:
 	objective("Hide")
 	figure.seen_by(Occupant.Seen.EVERYONE)
 	figure.appear(head, door)
+	figure.act(Occupant.State.STALK, &"305")
 	figure.play(&"Walk")
 	var walk := create_tween()
 	walk.tween_property(figure, "global_position", door, head.distance_to(door) / 1.3)
@@ -221,10 +392,12 @@ func _pursuit_305() -> void:
 			t = 0.0
 			sound(steps[randi() % steps.size()], figure.global_position, -3.0, false, 6.0)
 	# It stands at 305's door and listens, turning its head; then on to 307.
+	figure.act(Occupant.State.SEARCH)
 	figure.play(&"Idle")
 	figure.face(door + Vector3(0, 0, 2.0))
 	await wait(3.0)
 	figure.face(door + Vector3(4.0, 0, 0))
+	figure.act(Occupant.State.WITHDRAW)
 	figure.play(&"Walk")
 	var away := mark(&"Withdraw307").global_position
 	var go := create_tween()

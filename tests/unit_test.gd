@@ -29,6 +29,9 @@ func _ready() -> void:
 	await _padlock_tests()
 	await _door_flag_tests()
 	await _lift_tests()
+	await _scare_prop_tests()
+	await _sight_tests()
+	await _occupant_state_tests()
 	await _flag_reveal_tests()
 	await _flood_tests()
 	_zfight_audit_tests()
@@ -1037,6 +1040,276 @@ func _lift_tests() -> void:
 		if angle > 2.0:
 			off.append("%s: %.1f deg" % [floor_name, angle])
 	check(off.is_empty(), "showing each floor, the needle points at that floor's mark", ", ".join(off))
+	# Driven by the car (S2, M2): between two floors, between their marks.
+	dial.point_at_storey(1.5)
+	var between := rad_to_deg((dial.get_node("Needle") as Node3D).rotation.z) + 90.0
+	check(is_equal_approx(between, (FloorDial.MARK_ANGLES[2] + FloorDial.MARK_ANGLES[3]) * 0.5) and dial.showing == "2",
+		"with the car between the 1st and 2nd floors, the needle is between their marks (%.1f deg)" % between)
+	dial.point_at_storey(3.0)
+	check(dial.showing == "3" and is_equal_approx((dial.get_node("Needle") as Node3D).rotation.z, FloorDial.needle_angle("3")),
+		"stopped at a floor, it points at that floor's mark")
+
+	# S2 (M2): the lift folds its own gate back; he still cannot step into the shaft.
+	var proxy := gate.get_node("DoorwayProxy") as StaticBody3D
+	await gate.fold(true, 0.3)
+	await frames(2)
+	var squeezed := true
+	for mesh: MeshInstance3D in gate.get_node("Gate").find_children("*", "MeshInstance3D", true, false):
+		squeezed = squeezed and mesh.scale.x < 0.2
+	var own_off := true
+	for shape: CollisionShape3D in gate.get_node("Gate").find_children("*", "CollisionShape3D", true, false):
+		own_off = own_off and shape.disabled
+	check(gate.is_folded and squeezed and own_off and not (proxy.get_child(0) as CollisionShape3D).disabled
+		and proxy.is_in_group(&"collision_proxy") and not (gate.get_node("Interactable") as Interactable).enabled,
+		"folded back: drawn squeezed to its jamb, its own collider off, a named proxy holding the doorway")
+	await _place(Vector3(-2.5, 0.02, -4.2), 0.0)
+	Input.action_press(&"move_forward")
+	await seconds(1.5)
+	Input.action_release(&"move_forward")
+	check(_player.global_position.z > gate.global_position.z - 0.1,
+		"walked into the open doorway, he is held at its threshold (z %.2f)" % _player.global_position.z)
+	await gate.fold(false, 0.3)
+	await frames(2)
+	var whole := true
+	for mesh: MeshInstance3D in gate.get_node("Gate").find_children("*", "MeshInstance3D", true, false):
+		whole = whole and is_equal_approx(mesh.scale.x, 1.0) and is_zero_approx(mesh.position.x)
+	own_off = false
+	for shape: CollisionShape3D in gate.get_node("Gate").find_children("*", "CollisionShape3D", true, false):
+		own_off = own_off or shape.disabled
+	check(not gate.is_folded and whole and not own_off and (proxy.get_child(0) as CollisionShape3D).disabled,
+		"drawn across again, it is as it was")
+
+	# The car and what hangs on its ropes move together (props/lift/lift_shaft.gd).
+	var rig := Node3D.new()
+	for part: String in ["Car", "CarRopes", "Counterweight", "CounterweightRopes"]:
+		var piece := Node3D.new()
+		piece.name = part
+		rig.add_child(piece)
+	var dials := Node3D.new()
+	dials.name = "Dials"
+	var car_dial := FLOOR_DIAL.instantiate() as FloorDial
+	dials.add_child(car_dial)
+	_level.add_child(dials)
+	(rig.get_node("Car") as Node3D).position.y = 9.0
+	(rig.get_node("Counterweight") as Node3D).position.y = 0.3
+	rig.set_script(LiftShaft)
+	(rig as LiftShaft).dials = dials
+	_level.add_child(rig)
+	var shaft := rig as LiftShaft
+	await shaft.move_car(0, 0.6)
+	var weight := rig.get_node("Counterweight") as Node3D
+	var ropes := rig.get_node("CarRopes") as Node3D
+	check(is_zero_approx(shaft.car.position.y) and is_equal_approx(weight.position.y, 9.3)
+		and is_equal_approx(ropes.position.y + ropes.scale.y, shaft.shaft_top) and car_dial.showing == "G",
+		"the car comes down: the counterweight goes up as far, the ropes still reach the top, the dial says G")
+
+
+# --- The scares' props (the Japanese conversion, M2) ---------------------------------
+
+## A point 1 m up in the middle of a doorway-sized thing, `through` metres
+## in front of (+) or behind (-) its plane: is anything solid there?
+func _solid_point(at: Vector3) -> bool:
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = at
+	return not _level.get_world_3d().direct_space_state.intersect_point(query, 4).is_empty()
+
+
+func _all_on_layer_one(node: Node) -> bool:
+	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if mesh.layers != 1:
+			return false
+	return true
+
+
+## The props M2's direct scares stand on: each does its thing where he can
+## see it (layer 1), and what collides is what is drawn.
+func _scare_prop_tests() -> void:
+	section("Scares (M2): a sliding door run into its wall")
+	await _fresh_level()
+	var fusuma := SlidingDoor.new()
+	fusuma.position = Vector3(0.0, 0.0, -6.0)
+	_level.add_child(fusuma)
+	await frames(3)
+	var middle := fusuma.global_position + Vector3.UP * 1.0
+	check(fusuma.is_open() and not _solid_point(middle)
+		and fusuma.panel.position.is_equal_approx(fusuma.panel_at(1.0)),
+		"it starts open, run into its wall: the doorway is clear")
+	check(fusuma.panel.position.x - fusuma.panel.size.x * 0.5 > fusuma.width * 0.5,
+		"open, nothing of it is left in the doorway (its lead edge %.3f m past the jamb)"
+		% (fusuma.panel.position.x - fusuma.panel.size.x * 0.5 - fusuma.width * 0.5))
+	var moved: Array[bool] = []
+	fusuma.moved.connect(func(open: bool) -> void: moved.append(open))
+	fusuma.slide(false, 0.3, true)
+	await seconds(0.6)
+	check(fusuma.is_shut() and _solid_point(middle) and moved == [false], "slid shut (hard), it fills the doorway")
+	var lead := fusuma.panel.position.x - fusuma.panel.size.x * 0.5
+	var trail := fusuma.panel.position.x + fusuma.panel.size.x * 0.5
+	check(is_equal_approx(lead, -(fusuma.width * 0.5 - fusuma.gap)) and is_equal_approx(trail, fusuma.width * 0.5 + fusuma.overlap),
+		"shut, a few mm short of the far jamb, and still in the wall at its own (%.3f..%.3f)" % [lead, trail])
+	var report := CollisionAudit.run(fusuma)
+	check(report.is_empty(), "its collider is the panel's own box, where it is drawn", "; ".join(report))
+	check(_all_on_layer_one(fusuma), "it is drawn for his eyes")
+	await _place(Vector3(0.0, 0.02, -4.8), 0.0)
+	await frames(3)
+	var reach := fusuma.get_node("Interactable") as Interactable
+	check(_player.interactor.current == reach and reach.enabled, "shut, he can aim at it and slide it open")
+	_player.interactor.try_interact(_player)
+	await seconds(1.2)
+	check(fusuma.is_open() and not _solid_point(middle) and not reach.enabled, "and it runs back into its wall")
+	var frosted := SlidingDoor.new()
+	frosted.look = SlidingPanel.Look.FROSTED
+	frosted.start_open = false
+	frosted.position = Vector3(3.0, 0.0, -6.0)
+	_level.add_child(frosted)
+	await frames(3)
+	var glass := (frosted.panel.get_node("Infill") as MeshInstance3D).material_override as ShaderMaterial
+	check(frosted.is_shut() and glass != null and glass.shader.resource_path.ends_with("frosted_glass.gdshader"),
+		"a frosted door: glass that blurs what stands behind it")
+	var t0 := Time.get_ticks_msec()
+	await frosted.bang_open()
+	check(frosted.is_open() and (Time.get_ticks_msec() - t0) * Engine.time_scale < 600.0,
+		"banged open from the other side, it is in the wall at once (%d ms)" % int((Time.get_ticks_msec() - t0) * Engine.time_scale))
+
+	section("Scares (M2): a closet (押入れ)")
+	var closet := Closet.new()
+	closet.position = Vector3(-3.0, 0.0, -7.0)
+	_level.add_child(closet)
+	await frames(3)
+	check(closet.openness == 0.0 and closet.right.position.z > closet.left.position.z
+		and absf(closet.right.position.x - closet.left.position.x) < closet.width * 0.5 + 0.01,
+		"two panels on two tracks, shut, meeting in the middle")
+	report = CollisionAudit.run(closet)
+	check(report.is_empty(), "each panel collides as it is drawn", "; ".join(report))
+	var peak := [0.0]
+	var watch := func() -> void: peak[0] = maxf(peak[0], closet.openness)
+	get_tree().physics_frame.connect(watch)
+	await closet.rattle(2)
+	get_tree().physics_frame.disconnect(watch)
+	check(peak[0] > 0.05 and closet.openness == 0.0 and closet.bangs == 2,
+		"knocked from inside, a panel jumps a hand's breadth and bangs shut, twice (%.2f)" % peak[0])
+	await _place(closet.global_position + Vector3(0.4, 0.02, 1.1), 0.0)
+	await frames(3)
+	check(_player.interactor.current == closet.get_node("Interactable"), "he can aim at it")
+	_player.interactor.try_interact(_player)
+	await seconds(1.0)
+	check(closet.openness > 0.99 and (closet.right.position.x - closet.left.position.x) < 0.01,
+		"slid open: one panel stands in front of the other")
+	var hider := Closet.new()
+	hider.can_hide = true
+	hider.position = Vector3(3.0, 0.0, -9.0)
+	_level.add_child(hider)
+	await frames(3)
+	var hidden: Array[Player] = []
+	hider.hidden.connect(func(who: Player) -> void: hidden.append(who))
+	await hider.hide_player(_player)
+	check(hider.occupant == _player and hidden == [_player] and hider.openness > 0.0 and hider.openness < 0.05
+		and _player.is_input_locked(), "with room to hide, he shuts himself in, a slit left to look out of")
+	check(await hider.search_open() == _player, "slid open by the Occupant: he is found")
+	hider.reset()
+	await frames(2)
+	check(hider.occupant == null and not _player.is_input_locked() and hider.openness == 0.0, "reset: shut, empty, he is out")
+
+	section("Scares (M2): water through a ceiling, water that climbs")
+	var drip := CeilingDrip.new()
+	drip.ceiling = 2.6
+	drip.every = 0.5
+	drip.position = Vector3(0.0, 0.0, -3.0)
+	_level.add_child(drip)
+	await frames(2)
+	check(not drip.visible, "nothing shows until it starts")
+	drip.start()
+	var stain_before := drip.stain.scale.x
+	await seconds(3.0)
+	check(drip.visible and drip.drops >= 2 and drip.stain.scale.x > stain_before and _all_on_layer_one(drip),
+		"started: the stain spreads, drops form, fall and ring on the floor, for his eyes (%d drops)" % drip.drops)
+	var creep := WaterCreep.new()
+	creep.points = PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1.4, 0, -0.4), Vector3(1.4, 0, -0.45),
+		Vector3(1.4, 1.5, -0.45)])
+	creep.normals = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.BACK, Vector3.BACK])
+	creep.position = Vector3(-2.0, 0.0, -2.0)
+	_level.add_child(creep)
+	await frames(2)
+	check(creep.trail.mesh != null and not creep.trail.visible, "a trail along the floor and up: not there yet")
+	await creep.flow(1.0)
+	var aabb := creep.trail.get_aabb()
+	check(creep.progress == 1.0 and creep.trail.visible and creep.trail.layers == 1 and aabb.size.y > 1.4,
+		"it runs along the floor and climbs (%.2f m up), for his eyes" % aabb.size.y)
+
+	section("Scares (M2): the gate's intercom, a bicycle knocked over")
+	var intercom := Intercom.new()
+	intercom.position = Vector3(2.0, 1.3, -10.0)
+	_level.add_child(intercom)
+	await frames(2)
+	report = CollisionAudit.run(intercom)
+	check(not intercom.is_lit() and report.is_empty(), "dark, its collider its housing", "; ".join(report))
+	var lit_seen := [false]
+	var watch_lit := func() -> void: lit_seen[0] = lit_seen[0] or intercom.is_lit()
+	get_tree().physics_frame.connect(watch_lit)
+	await intercom.blink(1)
+	get_tree().physics_frame.disconnect(watch_lit)
+	check(lit_seen[0] and not intercom.is_lit() and intercom.blinks == 1, "its call light blinks once, and is dark again")
+	var bike := (load("res://props/bicycle/bicycle.tscn") as PackedScene).instantiate() as Bicycle
+	bike.position = Vector3(-1.0, 0.0, -9.0)
+	_level.add_child(bike)
+	await frames(2)
+	check(CollisionAudit.run(bike).is_empty(), "a parked bicycle collides as its hull")
+	await bike.knock_over()
+	await frames(3)
+	var lowest := INF
+	for mesh: MeshInstance3D in bike.find_children("*", "MeshInstance3D", true, false):
+		for v in mesh.mesh.get_faces():
+			lowest = minf(lowest, (mesh.global_transform * v).y)
+	report = CollisionAudit.run(bike)
+	check(bike.fallen and absf(bike.rotation.x) > deg_to_rad(55.0) and absf(lowest) < 0.01 and report.is_empty(),
+		"knocked over, it lies on its side on the ground, nothing under it (lowest %.3f m), its hull with it" % lowest,
+		"; ".join(report))
+
+
+## A beat's sight test (InvestigationBeat.in_sight, M2): facing something
+## through a wall is not seeing it.
+func _sight_tests() -> void:
+	section("Scares (M2): facing a thing through a wall is not seeing it")
+	await _fresh_level()
+	var beat := InvestigationBeat.new()
+	beat.player = _player
+	_level.add_child(beat)
+	await _place(Vector3(0.0, 0.02, -2.0), 0.0)
+	var thing := _player.camera.global_position + Vector3(0.0, 0.0, -4.0)
+	check(beat.looking_at(thing) > 0.95 and beat.in_sight(thing), "in the open, facing it, he sees it")
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(3.0, 3.0, 0.2)
+	shape.shape = box
+	wall.add_child(shape)
+	_level.add_child(wall)
+	wall.global_position = Vector3(thing.x, thing.y, thing.z + 2.0)
+	await frames(3)
+	check(beat.looking_at(thing) > 0.95 and not beat.in_sight(thing), "a wall between: he faces it but does not see it")
+	check(beat.in_sight(thing, [wall.get_rid()]), "unless the wall is what he is looking at")
+	wall.queue_free()
+
+
+## The Occupant's states (the plan's state machine, M2): each change is
+## logged once, with the encounter it belongs to; gone is HIDDEN.
+func _occupant_state_tests() -> void:
+	section("The Occupant: what it is doing, logged")
+	await _fresh_level()
+	var it := (load("res://props/occupant/occupant.tscn") as PackedScene).instantiate() as Occupant
+	_level.add_child(it)
+	await frames(2)
+	var heard: Array[String] = []
+	it.state_changed.connect(func(encounter: StringName, state: Occupant.State) -> void:
+		heard.append("%s:%s" % [encounter, Occupant.state_name(state)]))
+	check(it.state == Occupant.State.HIDDEN and it.history.is_empty(), "it starts nowhere, nothing logged")
+	it.appear(Vector3(0, 0, -5), Vector3.ZERO)
+	it.act(Occupant.State.MANIFEST, &"lobby")
+	it.act(Occupant.State.MANIFEST)
+	it.act(Occupant.State.WITHDRAW)
+	it.vanish()
+	it.act(Occupant.State.OBSERVE, &"street")
+	check(it.story() == PackedStringArray(["lobby:MANIFEST", "lobby:WITHDRAW", "lobby:HIDDEN", "street:OBSERVE"])
+		and PackedStringArray(heard) == it.story(), "each change once, in order, with its encounter (%s)" % [it.story()])
 
 
 # --- The z-fight audit itself --------------------------------------------------

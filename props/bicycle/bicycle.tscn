@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/bicycle/bicycle.gd" id="1_bicycle"]
+[ext_resource type="PackedScene" path="res://assets/models/props/Bicycle_City.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bicycle_crash.wav" id="3_crash"]
+
+[node name="Bicycle" type="Node3D"]
+script = ExtResource("1_bicycle")
+crash_sound = ExtResource("3_crash")
+metadata/_doc = "A parked city bicycle (ママチャリ; props kit Bicycle_City) that can be knocked over (S1)."
+
+[node name="Model" parent="." instance=ExtResource("2_model")]

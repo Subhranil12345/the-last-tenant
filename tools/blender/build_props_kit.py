@@ -1710,9 +1710,105 @@ def noticeboard():
 LOBBY_PROPS = [mailbox_bank, shoe_cabinet, umbrella_stand, noticeboard]
 
 
+# --- The yard (the Japanese conversion, M2: S1's bicycle goes over) ---------------
+# A mamachari (ママチャリ), the step-through city bicycle every Japanese block
+# keeps by its wall: 26" wheels, a wire basket in front, a carrier behind, a
+# chain guard, swept-back bars, on its two-legged rear stand. Built along X
+# (front +X), standing on Z 0. Sizes from the design, not measured.
+BIKE_WHEEL_R = 0.33            # to the tyre's outside (26 x 1 3/8)
+BIKE_TYRE = 0.018              # the tyre's tube radius
+BIKE_BASE = 0.55               # each axle from the middle (wheelbase 1.10)
+
+
+def bicycle(paint: str) -> list:
+    b = Builder()
+    rim_r = BIKE_WHEEL_R - BIKE_TYRE
+    axle_z = BIKE_WHEEL_R
+    black, chrome = "vehicle_black_matte", "chrome"
+    for x in (-BIKE_BASE, BIKE_BASE):
+        b.torus((x, 0.0, axle_z), rim_r, BIKE_TYRE, "y", "tyre_rubber", seg=32, ring=8)      # tyre
+        b.torus((x, 0.0, axle_z), rim_r - 0.022, 0.006, "y", chrome, seg=32, ring=4)          # rim
+        b.cyl((x, 0.0, axle_z), 0.022, 0.1, "y", chrome, segments=12)                         # hub
+        for k in range(16):                                                                   # spokes
+            a = 2 * math.pi * k / 16
+            side = 0.03 if k % 2 else -0.03
+            # From the hub's flange (each its own hole) to the rim.
+            b.tube([(x + 0.018 * math.cos(a), side, axle_z + 0.018 * math.sin(a)),
+                    (x + (rim_r - 0.028) * math.cos(a), 0.0, axle_z + (rim_r - 0.028) * math.sin(a))], 0.0012, chrome, 4)
+        # The mudguard: a flat strip over the top of the wheel.
+        guard = [(x + (BIKE_WHEEL_R + 0.02) * math.cos(t), 0.0, axle_z + (BIKE_WHEEL_R + 0.02) * math.sin(t))
+                 for t in (math.radians(d) for d in range(20, 181, 16))]
+        b.tube(guard if x > 0 else [(-g[0] - 2 * BIKE_BASE, g[1], g[2]) for g in guard], 0.012, chrome, 6,
+               up=(0, 0, 1), section=(0.25, 2.2))
+    head_lo, head_hi = Vector((0.40, 0.0, 0.60)), Vector((0.36, 0.0, 0.80))
+    bb = Vector((0.0, 0.0, 0.27))                                                             # bottom bracket
+    seat = Vector((-0.17, 0.0, 0.72))
+    # The step-through frame: down from the head tube in a low curve to the bracket.
+    b.tube([head_lo, (0.30, 0.0, 0.42), (0.16, 0.0, 0.29), bb], 0.02, paint, 10)
+    b.tube([head_lo, head_hi], 0.022, paint, 10)                                              # head tube
+    b.tube([bb, seat], 0.017, paint, 10)                                                      # seat tube
+    for s in (-1, 1):
+        b.tube([bb + Vector((0, s * 0.02, 0)), (-BIKE_BASE, s * 0.05, axle_z)], 0.009, paint, 8)    # chain stays
+        b.tube([seat + Vector((0.02, s * 0.02, -0.05)), (-BIKE_BASE, s * 0.05, axle_z)], 0.008, paint, 8)  # seat stays
+        b.tube([head_lo + Vector((0, s * 0.04, 0)), (BIKE_BASE, s * 0.05, axle_z)], 0.011, chrome, 8)       # fork
+        # The rear stand, its two legs down to the ground behind the axle.
+        b.tube([(-BIKE_BASE, s * 0.06, axle_z), (-BIKE_BASE - 0.1, s * 0.12, 0.012)], 0.007, chrome, 6)
+    b.box((-0.48, -0.06, 0.25), (0.02, 0.06, 0.3), black)                                     # chain guard
+    b.cyl(bb, 0.08, 0.012, "y", chrome, segments=20)                                          # chain ring
+    for s in (-1, 1):                                                                         # cranks and pedals
+        b.tube([bb + Vector((0, s * 0.03, 0)), bb + Vector((s * 0.13, s * 0.08, -s * 0.06))], 0.008, chrome, 6)
+        b.box((s * 0.13 - 0.04, s * 0.08 + (0.0 if s > 0 else -0.09), -s * 0.06 + 0.27 - 0.012),
+              (s * 0.13 + 0.04, s * 0.08 + (0.09 if s > 0 else 0.0), -s * 0.06 + 0.27 + 0.012), black)
+    b.tube([seat, seat + Vector((-0.01, 0.0, 0.1))], 0.012, chrome, 8)                        # seat post
+    b.blob(seat + Vector((-0.02, 0.0, 0.14)), 0.12, "vehicle_seat_black", squash=(1.0, 0.65, 0.33))   # saddle
+    # The carrier over the rear wheel.
+    for s in (-1, 1):
+        b.tube([(-0.30, s * 0.07, 0.74), (-0.80, s * 0.07, 0.74)], 0.006, chrome, 6)
+        b.tube([(-0.78, s * 0.07, 0.74), (-BIKE_BASE, s * 0.06, axle_z)], 0.005, chrome, 6)
+    for x in (-0.3, -0.55, -0.8):
+        b.tube([(x, -0.07, 0.74), (x, 0.07, 0.74)], 0.005, chrome, 6)
+    # Swept-back bars on a stem, grips at their ends.
+    stem = head_hi + Vector((-0.02, 0.0, 0.14))
+    b.tube([head_hi, stem], 0.013, chrome, 8)
+    for s in (-1, 1):
+        b.tube([stem, stem + Vector((-0.08, s * 0.14, 0.02)), stem + Vector((-0.2, s * 0.26, 0.02))], 0.011, chrome, 8)
+        b.cyl(stem + Vector((-0.235, s * 0.27, 0.02)), 0.017, 0.11, "x", black, segments=10)          # grip
+    # The wire basket in front of the bars, on a stay to the fork's crown.
+    lo_x, hi_x, half_y, z0, z1 = 0.42, 0.74, 0.17, 0.74, 0.98
+    for z in (z0, z1):
+        # Round the rim and 1 cm on past its first corner (no ring where another is).
+        b.tube([(lo_x, -half_y, z), (hi_x, -half_y, z), (hi_x, half_y, z), (lo_x, half_y, z), (lo_x, -half_y + 0.01, z)],
+               0.004, chrome, 4)
+    for x in (lo_x, hi_x):
+        for y in (-half_y, -half_y / 2, 0.0, half_y / 2, half_y):
+            b.tube([(x, y, z0), (x, y, z1)], 0.0025, chrome, 4)
+    for x in (lo_x + 0.08, lo_x + 0.16, lo_x + 0.24):
+        for y in (-half_y, half_y):
+            b.tube([(x, y, z0), (x, y, z1)], 0.0025, chrome, 4)
+    b.box((lo_x + 0.001, -half_y + 0.001, z0 - 0.0035), (hi_x - 0.001, half_y - 0.001, z0 + 0.0015), chrome)   # its floor
+    b.tube([(lo_x + 0.05, 0.0, z0), (BIKE_BASE + 0.02, 0.0, axle_z + 0.05)], 0.005, chrome, 6)  # stay
+    b.cyl(stem + Vector((-0.12, 0.12, 0.035)), 0.022, 0.02, "z", chrome, segments=14)           # the bell
+    return b
+
+
+def bicycle_city():
+    """ママチャリ: the city bicycle on its rear stand, a silver-grey frame.
+    Bounds: the mudguards' tips (X +-0.8815: an axle 0.55 out, the guard's
+    arc 0.35 round it ending 20 degrees above the axle, plus the strip's
+    3 mm), the grips' ends (Y +-0.287: 0.27 out, 17 mm round), the bell's top
+    (Z 0.985); the tyres stand on Z 0. Collides as its convex hull (it may be
+    knocked over: the hull goes with it)."""
+    name = "Bicycle_City"
+    coll = kit.collection("Props/Yard")
+    return name, hulled(name, [bicycle("vehicle_paint_white").build(name, coll)], coll)
+
+
+YARD_PROPS = [bicycle_city]
+
+
 def main() -> None:
     kit.reset_scene()
-    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS + LOBBY_PROPS]
+    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS + LOBBY_PROPS + YARD_PROPS]
     x = 0.0
     for name, objects in pieces:
         kit.export_glb(objects, OUT / f"{name}.glb")

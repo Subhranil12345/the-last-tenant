@@ -88,11 +88,11 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_motor.wav" id="m7_lift"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/camcorder_chirp.wav" id="m8_chime"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_chime.wav" id="m8_chime"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/almirah_shut.wav" id="m9_slam"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water_drip.wav" id="m9_drip"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_close.wav" id="m10_slide"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water_trickle.wav" id="m10_trickle"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="m11_heavy"]
 
@@ -466,7 +466,7 @@ gate = NodePath("../Building/Doors/Gate_Compound")
 lines_in_view = Array[ExtResource("8_line")]([SubResource("L_jp_intro")])
 lit_window = NodePath("../Building/Investigation/Marks/WindowFigure")
 
-[node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "compound_gate", "caretaker_log", "lift_dial", "lobby_lamps")]
+[node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "compound_gate", "caretaker_log", "intercom", "bicycle", "shaft", "landing_gate", "lift_dial", "lobby_lamps")]
 script = ExtResource("m1_way_in")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
@@ -474,6 +474,10 @@ window_glow = NodePath("../Flat307LensGlow")
 figure = NodePath("../Occupant")
 compound_gate = NodePath("../Building/Doors/Gate_Compound")
 caretaker_log = NodePath("../Building/Investigation/CaretakerLog")
+intercom = NodePath("../Building/Investigation/Intercom")
+bicycle = NodePath("../Building/Investigation/Bicycles/Bicycle2")
+shaft = NodePath("../Building/Lift/Shaft")
+landing_gate = NodePath("../Building/Lift/Gates/Gate_Ground")
 lift_dial = NodePath("../Building/Lift/Dials/Dial_Ground")
 lobby_lamps = [NodePath("../Building/Lights/LobbyLight"), NodePath("../Building/Lights/Landing0")]
 crash = ExtResource("m6_crash")
@@ -484,7 +488,7 @@ lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203")]
+[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303")]
 script = ExtResource("m2_flats")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
@@ -492,10 +496,15 @@ figure = NodePath("../Occupant")
 maya = NodePath("../MayaGhost")
 cassette = NodePath("../Building/Flats/Flat303/CassettePlayer")
 door_203 = NodePath("../Building/Doors/Door_203")
+closet_103 = NodePath("../Building/Flats/Flat103/Closet")
+fusuma_103 = NodePath("../Building/Flats/Flat103/BedroomDoor")
+photo_103 = NodePath("../Building/Flats/Flat103/Photo")
+frosted_203 = NodePath("../Building/Flats/Flat203/BedroomDoor")
+picture_303 = NodePath("../Building/Flats/Flat303/Walls/PortraitPair")
 knocks = ExtResource("i13_knocks")
 knock = ExtResource("i14_knock")
-slam = ExtResource("m9_slam")
-slide = ExtResource("m10_slide")
+drip_sound = ExtResource("m9_drip")
+trickle = ExtResource("m10_trickle")
 tv_murmur = ExtResource("i15_tv")
 steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
 lines_empty = Array[ExtResource("8_line")]([SubResource("L_jp_empty")])

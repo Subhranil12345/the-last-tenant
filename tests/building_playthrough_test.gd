@@ -118,6 +118,9 @@ func _ready() -> void:
 	check(lingered.is_empty(), "no figure stands still in his view for more than %.0f s after its scare (longest: %s)"
 		% [STARE_LIMIT, _longest_stare], ", ".join(lingered))
 
+	section("The Occupant: what it did, encounter by encounter")
+	_occupant_log()
+
 	section("Story regression")
 	check(_lines == EXPECTED_LINES, "dialogue plays in screenplay order (%d lines)" % _lines.size(),
 		"expected %s\n        actual   %s" % [EXPECTED_LINES, _lines])
@@ -150,13 +153,20 @@ func _build_route() -> void:
 	_route += [
 		["1st floor: the corridor to 103", Vector3(13.5, 3.0, -0.8)],
 		["through 103's door, which stands ajar", Vector3(13.5, 3.0, 1.6)],
-		["S3: a slam in the closet", _the_closet_slams],
+		["S3: a bang in the closet", _the_closet_slams],
 		["to the bedroom doorway", Vector3(13.1, 3.0, 5.9)],
+		["S3: looking in at the closet, it bangs again", _the_closet_bangs_again],
 		["into the bedroom", Vector3(10.6, 3.0, 5.9)],
-		["to the closet", Vector3(10.8, 3.0, 7.1)],
-		["S3: empty; a door slides shut behind him; water from above", _water_from_above],
+		["S3: he slides the closet open: futons, nothing else", _the_closet_is_empty],
+		["to the nightstand under the bedroom window", Vector3(10.8, 3.0, 7.1)],
+		["S3: the photograph; behind him the fusuma slides shut; he slides it open", _the_fusuma],
 		["back to the bedroom doorway", Vector3(10.6, 3.0, 5.9)],
 		["out of the bedroom", Vector3(13.1, 3.0, 5.9)],
+		["S3: water from above: 203 opens", _water_from_above],
+		["to the kitchen doorway", Vector3(13.1, 3.0, 2.7)],
+		["into the kitchen", Vector3(10.4, 3.0, 2.7)],
+		["S3: the drip, through the ceiling", _the_drip],
+		["back to the kitchen doorway", Vector3(13.1, 3.0, 2.7)],
 		["to 103's door", Vector3(13.5, 3.0, 1.6)],
 		["out of 103", Vector3(13.5, 3.0, -0.8)],
 		["back along the corridor", Vector3(0.9, 3.0, -0.8)],
@@ -168,9 +178,10 @@ func _build_route() -> void:
 		["to the kitchen doorway", Vector3(13.1, 6.0, 2.7)],
 		["into the kitchen", Vector3(10.45, 6.0, 2.7)],
 		["to the opened riser", Vector3(10.5, 6.0, 1.15)],
-		["S4: the water climbs the riser; the shape charges", _the_charge],
-		["run: back to the kitchen doorway", Vector3(10.45, 6.0, 2.7)],
-		["run: into the front room", Vector3(13.1, 6.0, 2.7)],
+		["S4: the water runs to the riser and climbs it", _the_water_climbs],
+		["back to the kitchen doorway", Vector3(10.45, 6.0, 2.7)],
+		["out into the front room", Vector3(12.6, 6.0, 3.0)],
+		["S4: a shape behind the frosted door; it bangs open; it charges", _the_charge],
 		["run: to the front door", Vector3(13.5, 6.0, 1.6)],
 		["run: out of 203", Vector3(13.5, 6.0, -0.8)],
 		["S4: the door shuts on it; knocks climb the riser", _the_riser_knocks],
@@ -358,6 +369,15 @@ func _the_yard() -> void:
 	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
 	check(ran and GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and not occupant.visible and shadow_only,
 		"only a shadow runs across the yard to the lobby and vanishes; no visible figure mesh")
+	var intercom := _level.get_node("Building/Investigation/Intercom") as Intercom
+	check(way_in.intercom_blinked and intercom.blinks == 1 and not intercom.is_lit(),
+		"walking up to the gate, its intercom's call light blinked once, by itself")
+	var bike := _level.get_node("Building/Investigation/Bicycles/Bicycle2") as Bicycle
+	var parked := (_level.get_node("Building/Investigation/Bicycles/Bicycle1") as Bicycle)
+	check(bike.fallen and absf(bike.rotation.x) > deg_to_rad(60.0) and not parked.fallen
+		and (bike.get_node("Model") as Node3D).find_children("*", "MeshInstance3D", true, false).all(
+			func(m: MeshInstance3D) -> bool: return m.layers == 1),
+		"inside the gate a bicycle by the wall went over, in sight; the others stand")
 	var gate_direction := gate.global_position + Vector3.UP * 1.1 - _player.head.global_position
 	_player.rotation.y = atan2(-gate_direction.x, -gate_direction.z)
 	await frames(3)
@@ -382,23 +402,30 @@ func _the_log() -> void:
 
 func _the_lift() -> void:
 	var occupant := _level.get_node("Occupant") as Occupant
-	await _until(func() -> bool: return occupant.visible, 6.0)
+	var way_in := _level.get_node("WayIn") as WayIn
+	var shaft := _level.get_node("Building/Lift/Shaft") as LiftShaft
+	var gate := _level.get_node("Building/Lift/Gates/Gate_Ground") as LiftGate
+	await _until(func() -> bool: return occupant.visible, 12.0)
 	var look := occupant.global_position + Vector3.UP * 1.2 - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
-	var gate := (_level.get_node("Building/Lift/Gates/Gate_Ground") as Node3D).global_position
-	var waiting := occupant.visible and Vector2(occupant.global_position.x - gate.x, occupant.global_position.z - gate.z).length() < 0.8
+	var inside := occupant.visible and absf(shaft.car_y) < 0.01 and occupant.global_position.x < -0.4 \
+			and occupant.global_position.x > -1.45 and absf(occupant.global_position.z + 0.8) < 0.4
+	var back_turned := (-occupant.global_basis.z).dot(Vector3.LEFT) > 0.9
+	await _until(func() -> bool: return way_in.lift_opened, 4.0)
+	var opened := gate.is_folded and shaft.car_light.light_energy > 0.0
 	var lamp := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
 	var dropped := false
 	var deadline := Time.get_ticks_msec() + int(12000 / Engine.time_scale)
 	while not GameState.has_flag(StoryFlags.LIFT_FIGURE_SEEN) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		dropped = dropped or not lamp.is_powered
-	check(waiting and dropped and not occupant.visible and lamp.is_powered,
-		"a figure waits at the lift's gate, its back to him; the lamps drop out and it is gone")
+	check(inside and back_turned and opened, "the lift comes down by itself and folds its gates open: lit, a figure inside, its back to him")
+	check(dropped and not occupant.visible and lamp.is_powered and not gate.is_folded and shaft.car_light.light_energy == 0.0,
+		"the lamps drop out: it is gone, the gates drawn")
 	var dial := _level.get_node("Building/Lift/Dials/Dial_Ground") as FloorDial
-	await _until(func() -> bool: return dial.showing == "3", 6.0)
-	check(dial.showing == "3", "the lift's dial climbs to the floor of 407 (%s)" % dial.showing)
-	await _until(func() -> bool: return Voice.is_playing, 2.0)
+	await _until(func() -> bool: return dial.showing == "3" and shaft.car_y > 8.95, 12.0)
+	check(dial.showing == "3" and shaft.car_y > 8.95, "the car climbs away to 407's floor, the dial with it (%s)" % dial.showing)
+	await _until(func() -> bool: return Voice.is_playing, 3.0)
 	await _wait_voice()
 
 
@@ -407,7 +434,43 @@ func _the_lift() -> void:
 func _the_closet_slams() -> void:
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED), 8.0)
 	check(GameState.has_flag(StoryFlags.ENTERED_103) and GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED),
-		"inside 103, something slams in the bedroom's closet")
+		"inside 103, something bangs in the bedroom's closet")
+
+
+func _the_closet_bangs_again() -> void:
+	var closet := _level.get_node("Building/Flats/Flat103/Closet") as Closet
+	var front := closet.to_global(Vector3(closet.opening_side * closet.width * 0.25, 1.0, 0.3))
+	var bangs := closet.bangs
+	var look := front - _player.head.global_position
+	_player.rotation.y = atan2(-look.x, -look.z)
+	await _until(func() -> bool: return closet.bangs > bangs and not closet.is_busy(), 6.0)
+	check(closet.bangs > bangs and closet.openness == 0.0,
+		"from the bedroom's doorway, as he looks at the closet, a panel jumps and bangs shut",
+		"bangs %d (were %d), busy %s, he is at %s" % [closet.bangs, bangs, closet.is_busy(), _round(_player.global_position)])
+
+
+func _the_closet_is_empty() -> void:
+	var closet := _level.get_node("Building/Flats/Flat103/Closet") as Closet
+	await _aim_and_use(closet.to_global(Vector3(closet.opening_side * closet.width * 0.25, 1.1, 0.1)))
+	await _until(func() -> bool: return closet.openness > 0.99, 3.0)
+	await _until(func() -> bool: return Voice.is_playing, 3.0)
+	await _wait_voice()
+	var futons := _level.get_node("Building/Flats/Flat103/Built").find_children("ClosetFuton*", "", false, false)
+	check(closet.openness > 0.99 and _lines.has("It's empty.") and futons.size() == 2,
+		"he slides it open: two futons on the shelf, nothing else (\"It's empty.\")")
+
+
+func _the_fusuma() -> void:
+	# (It stood open, run into its wall: he walked in through it. It shuts once
+	# his back is to it, or as he looks at the photograph.)
+	var fusuma := _level.get_node("Building/Flats/Flat103/BedroomDoor") as SlidingDoor
+	await _look_at_item(_level.get_node("Building/Flats/Flat103/Photo") as Node3D)
+	await _until(func() -> bool: return fusuma.is_shut(), 5.0)
+	check(fusuma.is_shut(), "with his back to the doorway, by the photograph, the fusuma has slid shut behind him")
+	await _walk_to(Vector3(10.9, 3.0, 5.9), "back to the shut fusuma")
+	await _aim_and_use(fusuma.global_position + Vector3.UP * 1.1)
+	await _until(func() -> bool: return fusuma.is_open(), 3.0)
+	check(fusuma.is_open(), "he slides it open again")
 
 
 func _water_from_above() -> void:
@@ -416,25 +479,56 @@ func _water_from_above() -> void:
 	var door := _level.get_node("Building/Doors/Door_203") as Door
 	check(GameState.has_flag(StoryFlags.WATER_FROM_ABOVE) and not door.locked
 		and GameState.objective == "Find where the water comes from",
-		"the closet is empty; then water drips from above: 203 opens")
+		"then water comes through the kitchen ceiling: 203 opens")
+
+
+func _the_drip() -> void:
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	var drip := chain.drip
+	var look := drip.global_position + Vector3.UP * 1.6 - _player.head.global_position
+	_player.rotation.y = atan2(-look.x, -look.z)
+	await _until(func() -> bool: return drip.drops >= 2, 6.0)
+	check(drip.visible and drip.running and drip.drops >= 2 and drip.puddle.visible and drip.stain.layers == 1
+		and drip.drop.layers == 1 and drip.ceiling > 2.4 and drip.ceiling < 3.0,
+		"a stain spreading on the kitchen ceiling, drops falling from it, a puddle under it, for his eyes (%d drops)" % drip.drops)
+
+
+func _the_water_climbs() -> void:
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.AT_RISER_203), 3.0)
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	await _until(func() -> bool: return chain.creep != null and chain.creep.progress >= 1.0, 10.0)
+	var creep := chain.creep
+	var top := creep.trail.global_transform * creep.trail.get_aabb()
+	check(creep != null and creep.progress >= 1.0 and creep.trail.visible and creep.trail.layers == 1
+		and top.end.y > 6.0 + 2.4, "the water on the floor runs to the riser and climbs the pipe to the ceiling (%.1f m)" % (top.end.y - 6.0))
 
 
 func _the_charge() -> void:
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.AT_RISER_203), 3.0)
 	var occupant := _level.get_node("Occupant") as Occupant
+	var frosted := _level.get_node("Building/Flats/Flat203/BedroomDoor") as SlidingDoor
 	await _until(func() -> bool: return occupant.visible, 6.0)
-	var look := occupant.global_position + Vector3.UP * 1.2 - _player.head.global_position
+	var backlight := (_level.get_node("FlatsChain") as FlatsChain).backlight
+	var behind := occupant.visible and frosted.is_shut() and occupant.global_position.x < 11.6 \
+			and backlight != null and backlight.light_energy > 0.0
+	check(behind, "behind the bedroom's frosted door a shape stands, the window's light behind it",
+		"visible %s, door openness %.2f, figure at %s, backlight %s, he is at %s" % [occupant.visible, frosted.openness,
+			_round(occupant.global_position), backlight.light_energy if backlight else -1.0, _round(_player.global_position)])
+	var glass := frosted.global_position + Vector3.UP * 1.3
+	var look := glass - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
-	var from := occupant.global_position
-	var charged := 0.0
+	var start := occupant.global_position.distance_to(_player.global_position)
+	await _until(func() -> bool: return frosted.is_open(), 6.0)
+	var furthest_out := occupant.global_position.x
 	var nearest := INF
 	var deadline := Time.get_ticks_msec() + int(4000 / Engine.time_scale)
 	while occupant.visible and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		charged = maxf(charged, occupant.global_position.distance_to(from))
+		furthest_out = maxf(furthest_out, occupant.global_position.x)
 		nearest = minf(nearest, occupant.global_position.distance_to(_player.global_position))
-	check(charged > 2.0 and nearest > 1.0 and not occupant.visible,
-		"the water climbs the riser; a shape charges across the front room, stops short of him (%.1f m), and is gone" % nearest)
+	check(frosted.is_open() and furthest_out > 12.0 and start - nearest > 1.0 and nearest > 1.0 and not occupant.visible,
+		"the door bangs open; it comes out at him across the front room (%.1f m closer), stops short of him (%.1f m), and is gone"
+			% [start - nearest, nearest],
+		"door openness %.2f, out to x %.2f, still visible %s" % [frosted.openness, furthest_out, occupant.visible])
 
 
 func _the_riser_knocks() -> void:
@@ -462,14 +556,22 @@ func _maya_on_the_landing() -> void:
 
 func _the_knocks_in_303() -> void:
 	var occupant := _level.get_node("Occupant") as Occupant
-	await _until(func() -> bool: return occupant.visible, 20.0)
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	var picture := _level.get_node("Building/Flats/Flat303/Walls/PortraitPair") as Node3D
+	var tilt := picture.rotation.z
+	var deck_lit := false
+	var deadline := Time.get_ticks_msec() + int(20000 / Engine.time_scale)
+	while not occupant.visible and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		deck_lit = deck_lit or (chain.deck_light != null and chain.deck_light.visible and chain.deck_light.light_energy > 0.0)
+	check(deck_lit and not is_equal_approx(picture.rotation.z, tilt),
+		"the cassette player starts by itself (its light on); at the knock on the wall the picture jumps on its nail")
 	var look := occupant.global_position + Vector3.UP * 1.2 - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
 	var in_door := occupant.visible and occupant.global_position.distance_to(
 		(_level.get_node("Building/Investigation/Marks/Doorway303") as Node3D).global_position) < 0.5
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.FOOTPRINTS_FOLLOWED), 10.0)
 	await frames(3)
-	var chain := _level.get_node("FlatsChain") as FlatsChain
 	var last: MeshInstance3D = chain.prints.prints.back() if chain.prints and not chain.prints.prints.is_empty() else null
 	var reaches_305: bool = last != null and last.global_position.x > 19.0 and last.global_position.z > 0.2
 	check(in_door, "the deck plays, knocks travel round him; a dark figure stands in the doorway")
@@ -628,6 +730,48 @@ func _the_end() -> void:
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.TRAPPED_IN_307), 20.0)
 	check(GameState.has_flag(StoryFlags.HIS_NAME_IN_REGISTER) and GameState.has_flag(StoryFlags.TRAPPED_IN_307),
 		"three knocks at the door, then a fourth; black")
+
+
+# --- The Occupant's states -------------------------------------------------------------
+
+## The plan's state table (proposal doc, "Occupant states"), as the figures
+## logged it: per encounter, the states in order, and the encounters in the
+## screenplay's order.
+const OCCUPANT_STORY := {
+	&"street": ["OBSERVE", "HIDDEN"],
+	&"gate": ["OBSERVE", "HIDDEN"],
+	&"lobby": ["MANIFEST", "WITHDRAW", "HIDDEN"],
+	&"203": ["MANIFEST", "PURSUE", "HIDDEN"],
+	&"303": ["MANIFEST", "WITHDRAW", "HIDDEN"],
+	&"305": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],
+	# The TV's picture and the window (the apparition), then the genkan.
+	&"407": ["MANIFEST", "HIDDEN", "MANIFEST", "HIDDEN", "MANIFEST", "PURSUE", "HIDDEN"],
+	&"basement": ["STALK", "PURSUE", "SEARCH", "WITHDRAW", "HIDDEN"],
+	&"way_out": ["OBSERVE", "HIDDEN"],
+}
+
+
+func _occupant_log() -> void:
+	var entries: Array[Dictionary] = []
+	for figure_name: String in ["Occupant", "Apparition", "TallFigure"]:
+		for entry: Dictionary in (_level.get_node(figure_name) as Occupant).history:
+			entries.append(entry)
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["msec"]) < int(b["msec"]))
+	var by_encounter := {}
+	var order: Array[StringName] = []
+	for entry in entries:
+		var encounter: StringName = entry["encounter"]
+		if not by_encounter.has(encounter):
+			by_encounter[encounter] = []
+			order.append(encounter)
+		(by_encounter[encounter] as Array).append(Occupant.state_name(entry["state"]))
+	var wrong: Array[String] = []
+	for encounter: StringName in OCCUPANT_STORY:
+		if by_encounter.get(encounter, []) != OCCUPANT_STORY[encounter]:
+			wrong.append("%s: %s" % [encounter, by_encounter.get(encounter, [])])
+	check(wrong.is_empty(), "in each encounter it did what the plan says, in order", "; ".join(wrong))
+	check(order == Array(OCCUPANT_STORY.keys(), TYPE_STRING_NAME, &"", null),
+		"the encounters came in the screenplay's order (%s)" % [order])
 
 
 # --- Helpers ---------------------------------------------------------------------------

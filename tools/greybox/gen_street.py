@@ -941,12 +941,13 @@ LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
 # Paper notices on the compound wall (the Japanese conversion, M5; the text
 # table's words): a plate 1 mm off the wall, the lettering 1 mm in front of
 # it. Visual only. 入居者募集 on the street face past the name board; 自転車置場
-# on the yard face, where the bicycles stood.
+# on the yard face, over the bicycles (gen_building.py, M2).
 subs.append('[sub_resource type="StandardMaterial3D" id="NoticePaper"]\nalbedo_color = Color(0.8, 0.78, 0.72, 1)\n'
             'roughness = 0.95\n')
 NOTICES = [  # name, text key, centre (x, y, z) on the wall, yaw (the plate faces its +Z), plate (w, h), font size
     ("TenantsWanted", "sign.tenants_wanted", (8.05, 1.35, MAIN[0]), 0.0, (0.3, 0.12), 40),
-    ("BicycleParking", "sign.bicycle_parking", (12.0, 1.6, MAIN[0] - 0.2), math.pi, (0.5, 0.16), 48),
+    # Over the bicycles parked nose to the wall west of the gate (gen_building.py, M2).
+    ("BicycleParking", "sign.bicycle_parking", (0.9, 1.5, MAIN[0] - 0.2), math.pi, (0.5, 0.16), 48),
 ]
 node("Notices", "Node3D", ".")
 for name, key, (x, y, z), yaw, (pw, ph), size in NOTICES:
