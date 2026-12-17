@@ -41,7 +41,16 @@ func _ready() -> void:
 	var cam := _player.camcorder
 	var way_in := _level.get_node("WayIn") as WayIn
 	var glow := _level.get_node("Flat307LensGlow") as Node3D
-	await _wait_until(func() -> bool: return _arrival.cold_open_done, 8.0)
+	# Watched while the cold open runs (it is over by the time it is checked).
+	var window := (_level.get_node("Building/Investigation/Marks/WindowFigure") as Node3D).global_position
+	var looked := [false]
+	var watch_look := func() -> void:
+		var eye := _player.camera.global_transform
+		looked[0] = looked[0] or (-eye.basis.z).dot((window + Vector3.UP * 1.2 - eye.origin).normalized()) > 0.97
+	get_tree().physics_frame.connect(watch_look)
+	# (The cold open runs about 10 s of game time: his intro is said at its own length.)
+	await _wait_until(func() -> bool: return _arrival.cold_open_done, 30.0)
+	get_tree().physics_frame.disconnect(watch_look)
 	var body := _level.get_node("Player/Body") as StandInMan
 	check(not cam.available and not cam.is_raised and not cam.is_recording
 		and not (cam.get_node("Model") as Node3D).visible and not body.holds_camcorder,
@@ -52,14 +61,7 @@ func _ready() -> void:
 		to_eye = to_eye and pane.layers == 1
 	check(glow.visible and way_in.window_lit and to_eye,
 		"the one lit window, and a figure's shape behind its curtain, are there for his eyes (%d panes)" % panes.size())
-	var looked := false
-	var window := (_level.get_node("Building/Investigation/Marks/WindowFigure") as Node3D).global_position
-	var deadline := Time.get_ticks_msec() + int(30000 / Engine.time_scale)
-	while not _arrival.cold_open_done and Time.get_ticks_msec() < deadline:
-		await get_tree().process_frame
-		var eye := _player.camera.global_transform
-		looked = looked or (-eye.basis.z).dot((window + Vector3.UP * 1.2 - eye.origin).normalized()) > 0.97
-	check(looked, "the cold open looks up at it")
+	check(looked[0], "the cold open looks up at it")
 	check(GameState.objective == "Investigate Matsubara Heights", "objective: investigate Matsubara Heights")
 	var street_start := (_level.get_node("Street/PlayerStart") as Marker3D).global_position
 	var gate_position := (_level.get_node("Building/Doors/Gate_Compound") as Node3D).global_position

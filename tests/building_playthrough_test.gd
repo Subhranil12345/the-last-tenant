@@ -130,7 +130,7 @@ func _ready() -> void:
 
 func _build_route() -> void:
 	_route = [
-		["S0: he has his camcorder, nothing filming; 407's window is lit", _arrives],
+		["S0: no camcorder, nothing filming; 407's window is lit", _arrives],
 		["S0: east along the back road", Vector3(11, -0.15, 61.2)],
 		["S0: up the east lane", Vector3(11, -0.15, 40.0)],
 		["S0: out of the lane onto the main road", Vector3(11, -0.15, 20.5)],
@@ -328,10 +328,11 @@ func _watch_figures() -> void:
 # --- S0 to S2 -------------------------------------------------------------------------
 
 func _arrives() -> void:
-	await _until(func() -> bool: return _cam.available, 5.0)
+	await frames(3)
 	var way_in := _level.get_node("WayIn") as WayIn
-	check(_cam.available and not _cam.is_raised and not _cam.is_recording and way_in.window_lit,
-		"he has his camcorder, nothing is filming; 407's window is lit from the street")
+	# Owner, 13 Dec 2026: no camcorder in the opening, nor anywhere in this story.
+	check(not _cam.available and not _cam.is_raised and not _cam.is_recording and way_in.window_lit,
+		"no camcorder, nothing filming; 407's window is lit from the street")
 
 
 func _the_tip() -> void:

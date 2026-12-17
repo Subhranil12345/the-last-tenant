@@ -3182,8 +3182,8 @@ func _test_no_z_fighting() -> void:
 ##     (clutter kit pieces, collision their own), and one named proxy.
 ##  5  203's wet footprints: left and right soles in turn, fresher toward the
 ##     bedroom, for everyone up to its doorway and the lens after it.
-## 13/14  his body, his double and him on the cot are his own model
-##     (build_protagonist.py), the camcorder in his hand; the Occupant is its
+## 13/14  his body is his own model (build_protagonist.py), its camcorder
+##     socket kept but nothing in his hand (13 Dec 2026); the Occupant is its
 ##     own faceless model (build_occupant.py), drawn by its own shader.
 func _test_owner_list_10_dec() -> void:
 	var space := _level.get_world_3d().direct_space_state
@@ -3300,16 +3300,18 @@ func _test_owner_list_10_dec() -> void:
 				problems.append("%s has no %s" % [path, name])
 		if model.find_child("CamcorderSocket", true, false) == null or man.find_child("Camcorder", true, false) == null:
 			problems.append("%s: no camcorder in his hand" % path)
+	# He carries no camcorder in Matsubara Heights (owner, 13 Dec 2026: "His
+	# body no longer carries it either"); the model keeps its socket.
 	var body := _level.get_node("Player/Body") as StandInMan
-	if not body.holds_camcorder or body.follow != _player:
-		problems.append("his own body does not follow him with the camcorder")
+	if body.holds_camcorder or body.follow != _player:
+		problems.append("his own body does not follow him, empty-handed (holds_camcorder %s)" % body.holds_camcorder)
 	var occupant := _level.get_node("Occupant") as Occupant
 	var occupant_model := occupant.get_node("Figure")
 	var drawn := occupant.find_children("*", "MeshInstance3D", true, false)
 	var shader := ((drawn[0] as MeshInstance3D).get_active_material(0) as ShaderMaterial) if not drawn.is_empty() else null
 	if not String(occupant_model.scene_file_path).ends_with("people/occupant/Occupant.glb") or occupant.darken 			or shader == null or not shader.shader.resource_path.ends_with("occupant.gdshader"):
 		problems.append("the Occupant is %s (darken %s, material %s)" % [occupant_model.scene_file_path, occupant.darken, shader])
-	check(problems.is_empty(), "his body (seen on 407's TV) is his own model with the camcorder in his hand; the Occupant is its own faceless model in its own shader",
+	check(problems.is_empty(), "his body (seen on 407's TV) is his own model, following him empty-handed; the Occupant is its own faceless model in its own shader",
 		"; ".join(problems))
 
 
