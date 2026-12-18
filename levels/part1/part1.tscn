@@ -164,7 +164,14 @@ ssr_fade_in = 0.15
 ssr_fade_out = 2.0
 ssr_depth_tolerance = 0.2
 ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.6
+ssao_power = 1.7
+ssao_detail = 0.5
 glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.04
+glow_hdr_threshold = 0.9
 fog_enabled = true
 fog_light_color = Color(0.1, 0.13, 0.19, 1)
 fog_sun_scatter = 0.12
@@ -182,6 +189,7 @@ volumetric_fog_length = 96.0
 volumetric_fog_ambient_inject = 0.6
 volumetric_fog_sky_affect = 0.25
 adjustment_enabled = true
+adjustment_contrast = 1.06
 adjustment_saturation = 0.8
 
 [sub_resource type="FogMaterial" id="FogClear"]

@@ -11,6 +11,9 @@ extends "res://tests/room_captures.gd"
 ## (--size, not --resolution: Godot keeps --resolution to itself, and
 ## Settings opens every scene under tests/ at the 1600 x 900 override.)
 ##
+## With -- --torch: by his phone's torch instead (the camcorder is optional
+## since 13 Dec 2026; the graphics pass of 18 Dec 2026 is measured so).
+##
 ## Writes docs/snapshots/frame_time/<stage>_<width>x<height>.md. Not part of
 ## the test runner: a frame time depends on the machine.
 
@@ -50,6 +53,12 @@ func _tour() -> void:
 			await _row(String(spot["name"]) + ", by eye, power on")
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	await _seconds(0.5)
+	if OS.get_cmdline_user_args().has("--torch"):
+		_player.flashlight.set_on(true, false)
+		for spot in _spots:
+			await _stand(spot["feet"], spot["look"])
+			await _row(String(spot["name"]) + ", by torch")
+		return
 	for spot in _spots:
 		await _stand(spot["feet"], spot["look"])
 		cam.toggle_night_view()

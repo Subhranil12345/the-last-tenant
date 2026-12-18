@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj8q7v1vcuogv"
-path.s3tc="res://.godot/imported/modular_electric_cables_boxes_albedo.jpg-8425f6733b023a5ca7a3fc542931d455.s3tc.ctex"
+path.bptc="res://.godot/imported/modular_electric_cables_boxes_albedo.jpg-8425f6733b023a5ca7a3fc542931d455.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/modular_electric_cables_boxes/modular_electric_cables_boxes_albedo.jpg"
-dest_files=["res://.godot/imported/modular_electric_cables_boxes_albedo.jpg-8425f6733b023a5ca7a3fc542931d455.s3tc.ctex"]
+dest_files=["res://.godot/imported/modular_electric_cables_boxes_albedo.jpg-8425f6733b023a5ca7a3fc542931d455.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

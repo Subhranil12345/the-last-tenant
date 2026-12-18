@@ -10,7 +10,9 @@ extends SpotLight3D
 
 signal switched(is_on: bool)
 
-@export var on_energy: float = 2.4
+## Its brightness on (owner, 18 Dec 2026: "very slightly increase its
+## brightness": 2.4 -> 2.7).
+@export var on_energy: float = 2.7
 ## Where the light comes from: the LED on the held phone. Empty = hand_offset.
 @export var mount: Node3D
 ## Higher = tighter follow, lower = more lag.

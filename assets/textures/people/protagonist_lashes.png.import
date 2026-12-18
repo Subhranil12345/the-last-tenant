@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drpbtq0b0xls5"
-path.s3tc="res://.godot/imported/protagonist_lashes.png-8f66929740166451885b34161111ccb7.s3tc.ctex"
+path.bptc="res://.godot/imported/protagonist_lashes.png-8f66929740166451885b34161111ccb7.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/people/protagonist_lashes.png"
-dest_files=["res://.godot/imported/protagonist_lashes.png-8f66929740166451885b34161111ccb7.s3tc.ctex"]
+dest_files=["res://.godot/imported/protagonist_lashes.png-8f66929740166451885b34161111ccb7.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

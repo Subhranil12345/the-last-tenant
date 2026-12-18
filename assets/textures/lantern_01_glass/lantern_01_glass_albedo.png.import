@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bayct2gc8odto"
-path.s3tc="res://.godot/imported/lantern_01_glass_albedo.png-52e706c2a4d23e5c3ac0e70e367e2cff.s3tc.ctex"
+path.bptc="res://.godot/imported/lantern_01_glass_albedo.png-52e706c2a4d23e5c3ac0e70e367e2cff.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/lantern_01_glass/lantern_01_glass_albedo.png"
-dest_files=["res://.godot/imported/lantern_01_glass_albedo.png-52e706c2a4d23e5c3ac0e70e367e2cff.s3tc.ctex"]
+dest_files=["res://.godot/imported/lantern_01_glass_albedo.png-52e706c2a4d23e5c3ac0e70e367e2cff.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

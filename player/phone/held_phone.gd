@@ -40,6 +40,13 @@ var _screen_material := StandardMaterial3D.new()
 ## Torch mode: the screen is on but dim (flashlight toggle UI), so the phone
 ## reads as a phone rather than a black slab.
 var _torch_screen := StandardMaterial3D.new()
+## The lock screen it shows while it is a torch (owner, 18 Dec 2026: "improve
+## the graphics and looks": it was a black slab in the corner of every torch
+## view): the time, dim, and the torch shortcut lit. Drawn once.
+const LOCK_TIME := "23:08"
+const LOCK_SIZE := Vector2i(270, 585)
+const LOCK_DIM := 0.3
+var lock_screen: SubViewport
 
 @onready var led: Marker3D = $LED
 
@@ -55,7 +62,9 @@ func _ready() -> void:
 	_screen = find_child("Phone_Smartphone_Screen", true, false) as MeshInstance3D
 	_screen_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED   # the screen gives its own light
 	_torch_screen.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_torch_screen.albedo_color = Color(0.05, 0.065, 0.09)
+	lock_screen = _make_lock_screen()
+	_torch_screen.albedo_texture = lock_screen.get_texture()
+	_torch_screen.albedo_color = Color(LOCK_DIM, LOCK_DIM, LOCK_DIM)
 	if flashlight:
 		flashlight.switched.connect(func(_on: bool) -> void: _update_pose())
 	_update_pose()
@@ -118,6 +127,49 @@ func _update_pose() -> void:
 			_screen.material_override = _torch_screen
 		_:
 			_screen.material_override = null      # screen off: black glass
+
+
+## The lock screen, drawn once: night-blue glass, the time, a lit torch
+## button and a dim camera one, as a phone shows them.
+func _make_lock_screen() -> SubViewport:
+	var view := SubViewport.new()
+	view.name = "LockScreen"
+	view.size = LOCK_SIZE
+	view.disable_3d = true
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(view)
+	var sky := Gradient.new()
+	sky.set_color(0, Color(0.2, 0.25, 0.36))
+	sky.set_color(1, Color(0.07, 0.08, 0.12))
+	var fill := GradientTexture2D.new()
+	fill.gradient = sky
+	fill.fill_from = Vector2(0.5, 0.0)
+	fill.fill_to = Vector2(0.5, 1.0)
+	var back := TextureRect.new()
+	back.texture = fill
+	back.stretch_mode = TextureRect.STRETCH_SCALE
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.add_child(back)
+	var face := load("res://ui/theme/key_font.tres") as Font
+	var time := Label.new()
+	time.text = LOCK_TIME
+	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	time.position = Vector2(0, 96)
+	time.size = Vector2(LOCK_SIZE.x, 80)
+	time.add_theme_font_override(&"font", face)
+	time.add_theme_font_size_override(&"font_size", 54)
+	time.add_theme_color_override(&"font_color", Color(0.75, 0.8, 0.88))
+	view.add_child(time)
+	for corner: Array in [[Vector2(36, 500), Color(0.92, 0.94, 0.98, 0.95)], [Vector2(LOCK_SIZE.x - 36 - 52, 500), Color(0.5, 0.55, 0.62, 0.35)]]:
+		var button := Panel.new()
+		var disc := StyleBoxFlat.new()
+		disc.bg_color = corner[1]
+		disc.set_corner_radius_all(26)
+		button.add_theme_stylebox_override(&"panel", disc)
+		button.position = corner[0]
+		button.size = Vector2(52, 52)
+		view.add_child(button)
+	return view
 
 
 func _snap() -> void:

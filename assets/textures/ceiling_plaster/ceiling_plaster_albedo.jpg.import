@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk0j6xap5vxk8"
-path.s3tc="res://.godot/imported/ceiling_plaster_albedo.jpg-9d33316a7a9dfbe02f78195dd19fae74.s3tc.ctex"
+path.bptc="res://.godot/imported/ceiling_plaster_albedo.jpg-9d33316a7a9dfbe02f78195dd19fae74.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/ceiling_plaster/ceiling_plaster_albedo.jpg"
-dest_files=["res://.godot/imported/ceiling_plaster_albedo.jpg-9d33316a7a9dfbe02f78195dd19fae74.s3tc.ctex"]
+dest_files=["res://.godot/imported/ceiling_plaster_albedo.jpg-9d33316a7a9dfbe02f78195dd19fae74.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

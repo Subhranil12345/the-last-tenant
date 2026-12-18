@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cmy0q14fjiibj"
-path.s3tc="res://.godot/imported/protagonist_brows.png-a7792b66551e2783f3217f0b3273ddf9.s3tc.ctex"
+path.bptc="res://.godot/imported/protagonist_brows.png-a7792b66551e2783f3217f0b3273ddf9.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/people/protagonist_brows.png"
-dest_files=["res://.godot/imported/protagonist_brows.png-a7792b66551e2783f3217f0b3273ddf9.s3tc.ctex"]
+dest_files=["res://.godot/imported/protagonist_brows.png-a7792b66551e2783f3217f0b3273ddf9.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

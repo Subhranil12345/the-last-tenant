@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c507i6wyexswk"
-path.s3tc="res://.godot/imported/pillow_ticking_albedo.jpg-030ee3a46b4da0dc9add92df0926954c.s3tc.ctex"
+path.bptc="res://.godot/imported/pillow_ticking_albedo.jpg-030ee3a46b4da0dc9add92df0926954c.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/textiles/pillow_ticking_albedo.jpg"
-dest_files=["res://.godot/imported/pillow_ticking_albedo.jpg-030ee3a46b4da0dc9add92df0926954c.s3tc.ctex"]
+dest_files=["res://.godot/imported/pillow_ticking_albedo.jpg-030ee3a46b4da0dc9add92df0926954c.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

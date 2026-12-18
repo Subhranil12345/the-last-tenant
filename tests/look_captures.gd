@@ -1,0 +1,150 @@
+extends "res://tests/room_captures.gd"
+## The game's look (owner, 18 Dec 2026: "lets focus on only improving the
+## graphics the textures and the black ghost should look menacing ... improve
+## the graphics and looks of the game overall"): the street, the building by
+## its lamps and by his torch, the Occupant and Maya close, the HUD's words
+## over a lit wall and in the dark, and a sign read in English. The before and
+## after of the graphics pass. It renders, so it needs a window:
+##
+##   Godot_console.exe --path . res://tests/look_captures.tscn -- --stage=<name> [--only=a,b]
+##
+## Writes docs/snapshots/look/<stage>/ (1600 x 900). --only takes the named
+## shots (each shot's file name).
+
+## By the lamps (the power on): a name, what it shows, his feet, where he looks.
+const LIT: Array[Array] = [
+	["street_back_road", "The back road at night, where the walk begins", Vector3(-5.0, -0.12, 61.2), Vector3(-30.0, 2.0, 61.0)],
+	["street_gate", "The compound gate and Matsubara Heights' facade", Vector3(5.0, -0.1, 21.5), Vector3(4.0, 3.2, 8.4)],
+	["lobby_lit", "The lobby by its lamps, from the entrance", Vector3(4.0, 0.0, 7.4), Vector3(8.0, 1.0, 1.0)],
+	["corridor_2_lit", "2nd-floor corridor by its lamps", Vector3(4.6, 6.0, -0.8), Vector3(27.0, 7.2, -0.8)],
+]
+## By his torch, after the power cut.
+const TORCH: Array[Array] = [
+	["corridor_3_torch", "3rd-floor corridor toward 407, by torch", Vector3(4.6, 9.0, -0.8), Vector3(27.0, 10.2, -0.8)],
+	["stairs_torch", "The stairs up from the 2nd-floor landing, by torch", Vector3(2.3, 6.0, -0.6), Vector3(0.7, 7.6, -4.6)],
+	["flat103_torch", "103 from its door, by torch", Vector3(13.5, 3.0, 1.0), Vector3(10.0, 3.6, 6.0)],
+	["flat203_kitchen_torch", "203's kitchen and its opened riser, by torch", Vector3(11.0, 6.0, 3.2), Vector3(10.3, 6.6, 0.4)],
+	["flat303_torch", "303's ring of seats, by torch", Vector3(13.5, 9.0, 0.9), Vector3(10.0, 9.6, 6.0)],
+	["flat305_torch", "305's bedroom, by torch", Vector3(16.9, 9.0, 4.9), Vector3(18.4, 9.8, 7.6)],
+	["flat407_torch", "407's front room and the TV, by torch", Vector3(24.6, 9.0, 3.6), Vector3(21.25, 9.65, 1.65)],
+	["basement_torch", "The basement hall, by torch", Vector3(4.0, -3.0, -0.8), Vector3(21.0, -2.0, -1.0)],
+	["flood_room_torch", "The flooded generator room from its landing, by torch", Vector3(22.0, -3.0, -2.0), Vector3(44.0, -3.6, -2.0)],
+]
+
+var _look_stage := "before"
+var _only: PackedStringArray = []
+
+
+func _default_out() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--stage="):
+			_look_stage = arg.trim_prefix("--stage=")
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=").split(",")
+	return "res://docs/snapshots/look/%s/" % _look_stage
+
+
+func _index_heading() -> String:
+	return ("# The game's look: %s (%s)\n\n" % [_look_stage, Time.get_date_string_from_system()]
+		+ "Taken by tests/look_captures.tscn through the player's own camera (the HUD on).")
+
+
+func _wanted(file: String) -> bool:
+	return _only.is_empty() or _only.has(file)
+
+
+func _tour() -> void:
+	_player.set_physics_process(false)
+	_player.collision_layer = 0                     # no story trigger sees him
+	_player.camera.current = true
+	_open_doors()
+	var occupant := _level.get_node("Occupant") as Occupant
+	var maya := _level.get_node("MayaGhost") as MayaGhost
+	_player.flashlight.set_on(false, false)
+	for shot in LIT:
+		if _wanted(shot[0]):
+			await _stand(shot[2], shot[3])
+			await _take(shot[0], shot[1])
+
+	# The Occupant, close, in the lit 3rd-floor corridor, then by torch in 203.
+	if _wanted("occupant_lit"):
+		occupant.seen_by(Occupant.Seen.EVERYONE)
+		occupant.appear(Vector3(9.0, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))
+		occupant.act(Occupant.State.MANIFEST, &"captures")
+		await _stand(Vector3(6.6, 9.0, -0.8), occupant.global_position + Vector3.UP * 1.3)
+		await _seconds(1.5)
+		await _take("occupant_lit", "The Occupant close, under a corridor lamp (MANIFEST)")
+		occupant.vanish()
+	_player.flashlight.set_on(true, false)
+	if _wanted("maya_landing"):
+		var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
+		await _stand(Vector3(2.3, 7.6, -4.2), landing + Vector3.UP * 1.4)
+		maya.appear(landing, _player.global_position)
+		maya.play(&"Warn")
+		await _seconds(1.2)
+		await _take("maya_landing", "Maya at the head of the flight, her hand up, by torch")
+		maya.vanish()
+
+	await _hud_words()
+
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	await _seconds(0.5)
+	# The Occupant by torch in the dark 3rd-floor corridor: coming, and close.
+	if _wanted("occupant_torch"):
+		occupant.appear(Vector3(12.0, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))
+		occupant.act(Occupant.State.PURSUE, &"captures")
+		occupant.play(&"Walk")
+		await _stand(Vector3(6.6, 9.0, -0.8), occupant.global_position + Vector3.UP * 1.3)
+		await _seconds(1.2)
+		await _take("occupant_torch", "The Occupant coming along the dark corridor at him, by torch (PURSUE)")
+		occupant.vanish()
+	if _wanted("occupant_face"):
+		occupant.appear(Vector3(8.3, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))
+		occupant.act(Occupant.State.MANIFEST, &"captures")
+		occupant.play(&"Idle")
+		await _stand(Vector3(6.6, 9.0, -0.8), occupant.global_position + Vector3.UP * 1.45)
+		await _seconds(1.5)
+		await _take("occupant_face", "The Occupant at arm's length, by torch: its head hung over, its long hands")
+		occupant.vanish()
+	for shot in TORCH:
+		if _wanted(shot[0]):
+			await _stand(shot[2], shot[3])
+			await _take(shot[0], shot[1])
+
+
+## The HUD's words over the lit lobby wall and in the dark: the controls card,
+## a hint with keys, a subtitle on two lines, a prompt, the objectives, a
+## paper looked at (every one must sit inside its plate).
+func _hud_words() -> void:
+	if not (_wanted("hud_lit") or _wanted("hud_dark") or _wanted("hud_paper") or _wanted("sign_read")):
+		return
+	var long_hint := "Run ({sprint}). Hide: an almirah or the drum ({interact})."
+	var card := "{move_forward}{move_left}{move_back}{move_right} Move      Hold {sprint} Run      Mouse  Look\n{interact} Interact      {phone} Phone      {flashlight} Light"
+	for pass_: Array in [["hud_lit", Vector3(4.0, 0.0, 7.4), Vector3(9.0, 1.6, 7.6), card],
+			["hud_dark", Vector3(9.5, 6.0, -0.8), Vector3(9.5, 6.4, 4.0), long_hint]]:
+		if not _wanted(pass_[0]):
+			continue
+		await _stand(pass_[1], pass_[2])
+		GameState.set_objective("Find where the water comes from")
+		GameState.set_objective("Follow the knocks upstairs")
+		Events.tutorial_prompt_shown.emit(InputHints.format(pass_[3]), 30.0)
+		Events.interaction_prompt_changed.emit("Hide in the almirah")
+		Events.subtitle_shown.emit("", "[On a cassette: a kitchen, a television in another room, and under it a voice saying something about the rain that will not stop]", 30.0)
+		await _seconds(1.0)
+		await _take(pass_[0], "The HUD's words: the card or a hint, a prompt, a long caption on two lines, the objectives")
+		Events.tutorial_prompt_hidden.emit()
+		Events.interaction_prompt_changed.emit("")
+		Events.subtitles_cleared.emit()
+	if _wanted("hud_paper"):
+		await _stand(Vector3(4.0, 0.0, 7.4), Vector3(9.0, 1.6, 7.6))
+		var log_item := load("res://story/items/caretaker_log.tres") as ItemData
+		Events.inspect_started.emit(log_item)
+		await _seconds(1.0)
+		await _take("hud_paper", "A paper looked at: the caretaker's log, its Japanese and its English, over the lit lobby")
+		Events.inspect_ended.emit(log_item)
+	if _wanted("sign_read"):
+		await _stand(Vector3(6.0, 0.0, 5.2), Vector3(6.3, 2.45, 8.2))
+		await _seconds(1.5)
+		await _take("sign_read", "Looking at 管理人室 over the caretaker's desk: what it says, in English")
+	GameState.set_objective("")
+	await _seconds(0.6)

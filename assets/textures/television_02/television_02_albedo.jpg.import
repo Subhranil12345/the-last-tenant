@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cso7o2he1njxa"
-path.s3tc="res://.godot/imported/television_02_albedo.jpg-3d6cec5f1f135fafaa33dee0d8356118.s3tc.ctex"
+path.bptc="res://.godot/imported/television_02_albedo.jpg-3d6cec5f1f135fafaa33dee0d8356118.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/television_02/television_02_albedo.jpg"
-dest_files=["res://.godot/imported/television_02_albedo.jpg-3d6cec5f1f135fafaa33dee0d8356118.s3tc.ctex"]
+dest_files=["res://.godot/imported/television_02_albedo.jpg-3d6cec5f1f135fafaa33dee0d8356118.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

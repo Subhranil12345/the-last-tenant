@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2ghudfk8el2u"
-path.s3tc="res://.godot/imported/plaster_painted_albedo.jpg-f4648bd9d46a13e3ff67fc654348be8e.s3tc.ctex"
+path.bptc="res://.godot/imported/plaster_painted_albedo.jpg-f4648bd9d46a13e3ff67fc654348be8e.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/plaster_painted/plaster_painted_albedo.jpg"
-dest_files=["res://.godot/imported/plaster_painted_albedo.jpg-f4648bd9d46a13e3ff67fc654348be8e.s3tc.ctex"]
+dest_files=["res://.godot/imported/plaster_painted_albedo.jpg-f4648bd9d46a13e3ff67fc654348be8e.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://r0e2ag7ui3ea"
-path.s3tc="res://.godot/imported/hanging_picture_frame_01_artwork_albedo.jpg-1d99f55655ceff09ed7eb165140c6170.s3tc.ctex"
+path.bptc="res://.godot/imported/hanging_picture_frame_01_artwork_albedo.jpg-1d99f55655ceff09ed7eb165140c6170.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/hanging_picture_frame_01_artwork/hanging_picture_frame_01_artwork_albedo.jpg"
-dest_files=["res://.godot/imported/hanging_picture_frame_01_artwork_albedo.jpg-1d99f55655ceff09ed7eb165140c6170.s3tc.ctex"]
+dest_files=["res://.godot/imported/hanging_picture_frame_01_artwork_albedo.jpg-1d99f55655ceff09ed7eb165140c6170.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

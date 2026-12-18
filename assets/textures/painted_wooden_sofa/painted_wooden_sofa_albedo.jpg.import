@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clpe1iwp6vt82"
-path.s3tc="res://.godot/imported/painted_wooden_sofa_albedo.jpg-b292935fb2debd0e5dede862fb84e2ba.s3tc.ctex"
+path.bptc="res://.godot/imported/painted_wooden_sofa_albedo.jpg-b292935fb2debd0e5dede862fb84e2ba.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/painted_wooden_sofa/painted_wooden_sofa_albedo.jpg"
-dest_files=["res://.godot/imported/painted_wooden_sofa_albedo.jpg-b292935fb2debd0e5dede862fb84e2ba.s3tc.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_sofa_albedo.jpg-b292935fb2debd0e5dede862fb84e2ba.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

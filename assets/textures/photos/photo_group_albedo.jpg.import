@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2f17jxrdssnm"
-path.s3tc="res://.godot/imported/photo_group_albedo.jpg-dd1e775070fd5cfdb1c4a5cabd3b441e.s3tc.ctex"
+path.bptc="res://.godot/imported/photo_group_albedo.jpg-dd1e775070fd5cfdb1c4a5cabd3b441e.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/photos/photo_group_albedo.jpg"
-dest_files=["res://.godot/imported/photo_group_albedo.jpg-dd1e775070fd5cfdb1c4a5cabd3b441e.s3tc.ctex"]
+dest_files=["res://.godot/imported/photo_group_albedo.jpg-dd1e775070fd5cfdb1c4a5cabd3b441e.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

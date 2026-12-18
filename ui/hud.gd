@@ -7,8 +7,12 @@ const OBJECTIVE_VISIBLE_SECONDS := 5.0
 const SPEAKER_COLOR := "#d9b27a"
 ## A key, drawn as a small keycap among the words (owner, 18 Dec 2026: the
 ## tutorial's lettering looked amateurish): its letters in Noto Sans JP on a
-## faint plate.
-const KEYCAP := "[font=res://ui/theme/key_font.tres][font_size=19][bgcolor=#e9e2cf36][color=#f6f1e4] %s [/color][/bgcolor][/font_size][/font]"
+## faint plate. The plate is the label's highlight, padded round the letters
+## (KEYCAP_PADDING) and kept off the words beside it by an en space each
+## side (owner, 18 Dec 2026: the letters ran past their plates).
+const KEYCAP := "\u2002[font=res://ui/theme/key_font.tres][font_size=18][bgcolor=#e9e2cf4a][color=#f6f1e4]%s[/color][/bgcolor][/font_size][/font]\u2002"
+## The keycap plate's margin round its letters (pixels: across, up and down).
+const KEYCAP_PADDING := Vector2i(6, 3)
 static var _key := RegEx.create_from_string("\\[([^\\[\\]]+)\\]")
 
 var _tutorial_token: int = 0
@@ -36,14 +40,37 @@ var objectives: ObjectiveList
 ## (TextPlate: a cold playtest, 18 Dec 2026, could not read them over bright
 ## walls or in the dark).
 var plates: Array[TextPlate] = []
+## What a sign or graffiti he looks at says, in Japanese and English (owner, 18
+## Dec 2026: "give subtitles for the japanese texts"): under the prompt, on
+## its own plate (player/sign_reader.gd sends it).
+var sign_reading: RichTextLabel
+const SIGN_JA_FONT := "res://ui/theme/key_font.tres"
+const SIGN_COLOR := "#e8dcc0"
+## The lens over the 3D view (ui/lens.gdshader: grain and vignette), under the
+## HUD's words; off while the camcorder's viewfinder is up (it has its own).
+var lens: ColorRect
+const LENS := preload("res://ui/lens.gdshader")
 
 
 func _ready() -> void:
 	for node: CanvasItem in [_interaction_prompt, _subtitles, _tutorial, _objective, _inspect_info]:
 		node.modulate.a = 0.0
 	_blackout.modulate.a = 0.0
-	for text: Control in [_subtitles, _interaction_prompt, _inspect_info]:
+	lens = ColorRect.new()
+	lens.name = "Lens"
+	lens.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lens.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var lens_material := ShaderMaterial.new()
+	lens_material.shader = LENS
+	lens.material = lens_material
+	add_child(lens)
+	move_child(lens, _blur.get_index() + 1)                # over the fear blur, under the black and the words
+	sign_reading = _make_sign_reading()
+	for text: Control in [_subtitles, _interaction_prompt, _inspect_info, sign_reading]:
 		plates.append(TextPlate.behind(text))
+	for keyed: RichTextLabel in [_interaction_prompt, _tutorial]:
+		keyed.add_theme_constant_override(&"text_highlight_h_padding", KEYCAP_PADDING.x)
+		keyed.add_theme_constant_override(&"text_highlight_v_padding", KEYCAP_PADDING.y)
 	Events.screen_fade_requested.connect(_on_screen_fade_requested)
 	Events.screen_blur_requested.connect(_on_screen_blur_requested)
 	Events.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
@@ -53,6 +80,7 @@ func _ready() -> void:
 	Events.tutorial_prompt_hidden.connect(_fade.bind(_tutorial, false))
 	Events.inspect_started.connect(_on_inspect_started)
 	Events.inspect_ended.connect(_on_inspect_ended)
+	Events.sign_read.connect(_on_sign_read)
 	Events.camcorder_raised.connect(_on_camcorder_raised)
 	Events.camcorder_playback.connect(_on_camcorder_playback)
 	objectives = ObjectiveList.new()
@@ -136,6 +164,41 @@ func _on_objective_changed(text: String) -> void:
 		_fade(_objective, false)
 
 
+func _make_sign_reading() -> RichTextLabel:
+	var label := RichTextLabel.new()
+	label.name = "SignReading"
+	label.bbcode_enabled = true
+	label.scroll_active = false
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.set_anchors_preset(Control.PRESET_CENTER)
+	label.offset_left = -560.0
+	label.offset_right = 560.0
+	label.offset_top = 86.0
+	label.offset_bottom = 128.0
+	label.add_theme_font_override(&"normal_font", _interaction_prompt.get_theme_font(&"normal_font"))
+	label.add_theme_font_size_override(&"normal_font_size", 21)
+	label.add_theme_color_override(&"default_color", Color(SIGN_COLOR))
+	label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override(&"shadow_offset_y", 2)
+	label.add_theme_constant_override(&"shadow_outline_size", 8)
+	label.modulate.a = 0.0
+	add_child(label)
+	move_child(label, _subtitles.get_index())
+	return label
+
+
+## A sign's words, Japanese then English ("": he looked away).
+func _on_sign_read(japanese: String, english: String) -> void:
+	if english.is_empty() or not Settings.subtitles_enabled:
+		_fade(sign_reading, false)
+		return
+	sign_reading.text = "[center][font=%s][color=#b9ae96]%s[/color][/font]   %s[/center]" % [SIGN_JA_FONT,
+		japanese.replace("\n", " ").replace("[", "[lb]"), english.replace("\n", " ").replace("[", "[lb]")]
+	_fade(sign_reading, true)
+
+
 func _on_inspect_started(item: ItemData) -> void:
 	_inspect_name.text = item.display_name
 	_inspect_description.text = item.full_description()
@@ -165,6 +228,8 @@ func _on_camcorder_playback(open: bool) -> void:
 
 func _show_crosshair() -> void:
 	_crosshair.visible = not _inspecting and not _camcorder_up and not _playback
+	if lens:
+		lens.visible = not _camcorder_up and not _playback
 
 
 func _fade(node: CanvasItem, fade_in: bool) -> void:

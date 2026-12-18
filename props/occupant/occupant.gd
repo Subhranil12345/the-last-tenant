@@ -39,6 +39,12 @@ enum Seen { EVERYONE, LENS, TAPE }
 @export var drips: bool = true
 ## Its head held over at a wrong angle and jerking (HeadTilt), by state.
 @export var head_lean: bool = true
+## Drawn out longer than a person: its arms, fingers and neck (Elongate;
+## owner, 18 Dec 2026: "the black ghost should look menacing").
+@export var elongated: bool = true
+## Wet through (its clothes soaked dark and slick) and smoke rising off its
+## outline (a second pass on every surface: SMOKE).
+@export var menace: bool = true
 
 ## How it holds its head in each state (HeadTilt: nod, turn, roll; radians).
 ## Shown close it hangs its head right over toward a shoulder; searching it
@@ -56,7 +62,16 @@ const HEAD := {
 ## Seconds between its rattles while it is close or searching.
 const RATTLE_EVERY := Vector2(3.0, 5.5)
 
+const SMOKE := preload("res://assets/shaders/occupant_smoke.gdshader")
+## Its clothes' wetness and sheen (people_cloth.gdshader) when menace is on.
+const SOAKED := 0.6
+const SOAKED_SPECULAR := 0.16
+
 var seen: Seen = Seen.EVERYONE
+## Its limbs drawn out (null without a skeleton or with elongated off).
+var stretch: Elongate
+## The smoke pass on its surfaces (null with menace off).
+var smoke: ShaderMaterial
 ## The lean on its neck (null without a skeleton or with head_lean off).
 var head: HeadTilt
 ## How many times it has screamed and rattled (tests).
@@ -70,8 +85,13 @@ var _search_time: float = 0.0
 func _ready() -> void:
 	super._ready()
 	_dress_character()
-	if not darken:
-		return
+	if darken:
+		_darken()
+	if menace:
+		_soak_and_smoke()
+
+
+func _darken() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
 			var own := mesh.get_active_material(i)
@@ -84,6 +104,25 @@ func _ready() -> void:
 			dark.rim_enabled = false
 			dark.normal_enabled = false
 			mesh.set_surface_override_material(i, dark)
+
+
+## Wet through and smoking: every surface its own copy, clothes soaked
+## (people_cloth's wet), and the smoke drawn over each (SMOKE).
+func _soak_and_smoke() -> void:
+	smoke = ShaderMaterial.new()
+	smoke.shader = SMOKE
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			var own := mesh.get_active_material(i)
+			if own == null:
+				continue
+			var soaked := own.duplicate() as Material
+			var cloth := soaked as ShaderMaterial
+			if cloth and cloth.shader and cloth.shader.resource_path.ends_with("people_cloth.gdshader"):
+				cloth.set_shader_parameter(&"wet", SOAKED)
+				cloth.set_shader_parameter(&"specular_amount", SOAKED_SPECULAR)
+			soaked.next_pass = smoke
+			mesh.set_surface_override_material(i, soaked)
 
 
 ## Who sees it from now on. Seen only through a camera, it casts no shadow
@@ -178,6 +217,12 @@ func rattle() -> void:
 
 
 func _dress_character() -> void:
+	if elongated:
+		var skeletons := find_children("*", "Skeleton3D", true, false)
+		if not skeletons.is_empty():
+			stretch = Elongate.new()
+			stretch.name = "Elongate"
+			(skeletons[0] as Skeleton3D).add_child(stretch)        # before HeadTilt: the lean goes on top
 	if head_lean:
 		var skeleton := find_children("*", "Skeleton3D", true, false)
 		if not skeleton.is_empty():

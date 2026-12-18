@@ -43,6 +43,7 @@ func _ready() -> void:
 	await _camcorder_tests()
 	await _objective_list_tests()
 	await _hud_text_tests()
+	await _look_tests()
 	_fullscreen_tests()
 	_text_table_tests()
 	finish()
@@ -2513,3 +2514,108 @@ func _hud_text_tests() -> void:
 			if item and (item.full_description().contains("DRAFT") or item.full_description().contains("TBD")):
 				leaks.append(file)
 	check(leaks.is_empty(), "no item shows a placeholder note (DRAFT, TBD): they are in `placeholder`", ", ".join(leaks))
+
+
+## The graphics pass (owner, 18 Dec 2026: "lets focus on only improving the
+## graphics ... the black ghost should look menacing ... some of the texts get
+## placed over the plate ... the flash is too low uplift it slightly and very
+## slighlty increase its brightness also give subtitles for the japanese texts").
+func _look_tests() -> void:
+	section("The look: torch, signs read, the Occupant, the lens, keycaps")
+	await _fresh_level()
+	# The torch: a little brighter, and up where he looks.
+	_player.flashlight.set_on(true, false)
+	await seconds(1.0)
+	var beam := _player.camera.global_basis.inverse() * (-_player.flashlight.global_basis.z)
+	var down := rad_to_deg(atan2(-beam.y, -beam.z))
+	var right := rad_to_deg(atan2(beam.x, -beam.z))
+	check(down > 11.0 and down < 19.0 and absf(right) < 5.0, "the torch points just below his gaze, toward the middle (%.1f down, %.1f right; was 30 down, 14 right)" % [down, right])
+	check(is_equal_approx(_player.flashlight.on_energy, 2.7) and is_equal_approx(_player.flashlight.light_energy, 2.7),
+		"and a little brighter (2.7, was 2.4)")
+	var phone := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
+	check(phone.lock_screen != null and phone.lock_screen.size == HeldPhone.LOCK_SIZE,
+		"the phone in his hand shows its lock screen while it is a torch, not a black slab")
+
+	# A sign he looks at: its words in English.
+	var reader := _player.get_node("SignReader") as SignReader
+	var read: Array[String] = []
+	var on_read := func(_ja: String, en: String) -> void: read.append(en)
+	Events.sign_read.connect(on_read)
+	var sign := Label3D.new()
+	sign.text = TextTable.ja("sign.caretaker_room")
+	sign.font_size = 44
+	sign.pixel_size = 0.0025
+	_level.add_child(sign)
+	var eye := _player.camera.global_transform
+	sign.global_position = eye.origin - eye.basis.z * 2.5
+	sign.look_at(eye.origin, Vector3.UP, true)                      # its face (+Z) to him
+	await seconds(0.6)
+	check(reader.reading == "sign.caretaker_room" and read.has(TextTable.en("sign.caretaker_room")),
+		"looking at 管理人室 (2.5 m), he is told what it says: \"%s\"" % TextTable.en("sign.caretaker_room"), str(read))
+	_player.rotate_y(PI * 0.5)
+	await seconds(1.4)
+	check(reader.reading.is_empty() and read.back() == "", "he looks away: the words go", str(read))
+	_player.rotate_y(-PI * 0.5)
+	sign.rotate_y(PI)                                               # its back to him
+	read.clear()
+	await seconds(0.6)
+	check(read.is_empty() and reader.reading.is_empty(), "a sign seen from behind is not read")
+	sign.rotate_y(PI)
+	sign.global_position = eye.origin - eye.basis.z * 9.0         # letters 11 cm high, 9 m off
+	await seconds(0.6)
+	check(reader.reading.is_empty(), "nor one too far off to read")
+	Events.sign_read.disconnect(on_read)
+	var hud := get_node("/root/UI/HUD") as Control
+	var line := hud.get("sign_reading") as RichTextLabel
+	Events.sign_read.emit(TextTable.ja("sign.vacant"), TextTable.en("sign.vacant"))
+	await frames(3)
+	check(line != null and line.get_parsed_text().contains(TextTable.ja("sign.vacant")) and line.get_parsed_text().contains("Vacant")
+		and hud.get_node_or_null("SignReadingPlate") is TextPlate, "the HUD shows it, Japanese and English, on its own plate")
+	Events.sign_read.emit("", "")
+
+	# The keycaps: padded plates, an en space off the words.
+	var prompt := hud.get_node("InteractionPrompt") as RichTextLabel
+	check(_keycap_ok(hud) and prompt.get_theme_constant(&"text_highlight_h_padding") >= 5
+		and prompt.get_theme_constant(&"text_highlight_v_padding") >= 2,
+		"a key's letters sit inside its plate (padded), apart from the words beside it")
+
+	# The lens: on over the view, off under the camcorder's own.
+	var lens := hud.get("lens") as ColorRect
+	check(lens != null and lens.visible and (lens.material as ShaderMaterial).shader.resource_path == "res://ui/lens.gdshader"
+		and lens.get_index() < (hud.get_node("Subtitles") as Control).get_index(), "grain and a vignette over the view, under the words")
+	Events.camcorder_raised.emit(true)
+	await frames(1)
+	var hidden := not lens.visible
+	Events.camcorder_raised.emit(false)
+	await frames(1)
+	check(hidden and lens.visible, "off while the camcorder's viewfinder is up")
+
+	# The Occupant: drawn out, soaked, smoking.
+	var occupant := (load("res://props/occupant/occupant.tscn") as PackedScene).instantiate() as Occupant
+	_level.add_child(occupant)
+	occupant.appear(Vector3(0.0, 0.0, -4.0), _player.global_position)
+	occupant.play(&"Idle")
+	await frames(6)
+	check(occupant.stretch != null and occupant.stretch.reach_ratio > 1.12,
+		"its arms reach further than a man's (%.2f of the animation's)" % (occupant.stretch.reach_ratio if occupant.stretch else 0.0))
+	var smoked := 0
+	var surfaces := 0
+	var soaked := true
+	for mesh: MeshInstance3D in occupant.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.get_surface_override_material_count():
+			surfaces += 1
+			var m := mesh.get_surface_override_material(i)
+			if m and m.next_pass == occupant.smoke:
+				smoked += 1
+			var cloth := m as ShaderMaterial
+			if cloth and cloth.shader.resource_path.ends_with("people_cloth.gdshader"):
+				soaked = soaked and is_equal_approx(float(cloth.get_shader_parameter(&"wet")), Occupant.SOAKED)
+	check(occupant.smoke != null and surfaces > 0 and smoked == surfaces and soaked,
+		"smoke rises off every surface of it (%d of %d), its clothes soaked" % [smoked, surfaces])
+	occupant.queue_free()
+
+
+static func _keycap_ok(hud: Control) -> bool:
+	var keycap: String = hud.get_script().get_script_constant_map().get("KEYCAP", "")
+	return keycap.begins_with(" ") and keycap.ends_with(" ") and keycap.contains("[bgcolor=") \
+		and not keycap.contains("] %s [")

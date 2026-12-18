@@ -16,6 +16,9 @@ signal tutorial_prompt_hidden
 signal interaction_prompt_changed(text: String)
 signal inspect_started(item: ItemData)
 signal inspect_ended(item: ItemData)
+## He is reading a sign or graffiti: its words in Japanese and English (both
+## empty: he has looked away). player/sign_reader.gd.
+signal sign_read(japanese: String, english: String)
 
 # --- Player feedback ---
 signal camera_shake_requested(trauma: float)

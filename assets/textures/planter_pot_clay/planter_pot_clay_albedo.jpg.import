@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vv8wncsulr0r"
-path.s3tc="res://.godot/imported/planter_pot_clay_albedo.jpg-c584f0c53eb41bcf2a5083a27dd12295.s3tc.ctex"
+path.bptc="res://.godot/imported/planter_pot_clay_albedo.jpg-c584f0c53eb41bcf2a5083a27dd12295.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/planter_pot_clay/planter_pot_clay_albedo.jpg"
-dest_files=["res://.godot/imported/planter_pot_clay_albedo.jpg-c584f0c53eb41bcf2a5083a27dd12295.s3tc.ctex"]
+dest_files=["res://.godot/imported/planter_pot_clay_albedo.jpg-c584f0c53eb41bcf2a5083a27dd12295.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -10,3 +10,5 @@ script = ExtResource("1_held")
 
 [node name="LED" type="Marker3D" parent="."]
 position = Vector3(0.0195, 0.056, -0.0065)
+rotation = Vector3(0.21366, 0.26644, 0)
+metadata/_doc = "The torch's LED, turned off the phone's back (12.2 up, 15.3 toward his left) so the beam, from the phone held low on his right in TORCH pose, points 15 degrees below his gaze and 1.5 toward the middle: it was 30 down and 14 right (owner, 18 Dec 2026: \"the flash is too low uplift it slightly\"). unit_test checks the angles."

@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnqrsi5d1ie6g"
-path.s3tc="res://.godot/imported/painted_wooden_stool_albedo.jpg-b3e67537872d098c1babc8a69d8af37b.s3tc.ctex"
+path.bptc="res://.godot/imported/painted_wooden_stool_albedo.jpg-b3e67537872d098c1babc8a69d8af37b.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/painted_wooden_stool/painted_wooden_stool_albedo.jpg"
-dest_files=["res://.godot/imported/painted_wooden_stool_albedo.jpg-b3e67537872d098c1babc8a69d8af37b.s3tc.ctex"]
+dest_files=["res://.godot/imported/painted_wooden_stool_albedo.jpg-b3e67537872d098c1babc8a69d8af37b.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

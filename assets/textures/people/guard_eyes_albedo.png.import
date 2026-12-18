@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jsm2rdnbkemq"
-path.s3tc="res://.godot/imported/guard_eyes_albedo.png-2df58e0c13f3c4e00bdf792a80400b46.s3tc.ctex"
+path.bptc="res://.godot/imported/guard_eyes_albedo.png-2df58e0c13f3c4e00bdf792a80400b46.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://assets/textures/people/guard_eyes_albedo.png"
-dest_files=["res://.godot/imported/guard_eyes_albedo.png-2df58e0c13f3c4e00bdf792a80400b46.s3tc.ctex"]
+dest_files=["res://.godot/imported/guard_eyes_albedo.png-2df58e0c13f3c4e00bdf792a80400b46.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
