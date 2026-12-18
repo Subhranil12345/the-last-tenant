@@ -54,6 +54,7 @@ func _ready() -> void:
 	_test_exit_signs()
 	_test_fire_hydrants()
 	_test_neighbour_lamp()
+	await _test_drips()
 	_test_lobby_of_a_japanese_block()
 	_test_every_sign_is_placed()
 	_test_street_windows()
@@ -3173,8 +3174,12 @@ func _test_water_stains() -> void:
 		for touch: Dictionary in _space.intersect_shape(shape_query, 16):
 			if touch.collider != shell:
 				faults.append("%s: its box holds %s" % [d.name, (touch.collider as Node).name])
-		# ...and nothing drawn.
+		# ...and nothing drawn, but the drips that hang from a stain (their
+		# wet bead and the drop swelling on it: the stain's own water).
+		var drips := _level.get_node_or_null("Building/Drips")
 		for thing: Node in _drawn_in(d, drawn):
+			if drips and drips.is_ancestor_of(thing):
+				continue
 			faults.append("%s: would paint %s" % [d.name, _level.get_path_to(thing)])
 		var zone := _stain_zone(at)
 		zones[zone] = int(zones.get(zone, 0)) + 1
@@ -3404,6 +3409,64 @@ func _test_fire_hydrants() -> void:
 ## its shadows on (the wall keeps it out but for the window); its light falls
 ## on the corridor's floor inside; its glass glows. Not the building's: no
 ## power cut puts it out. Out of reach: visual only, nothing to collide with.
+## The drips (owner, 18 Dec 2026: "water droplets wherever applicable ... with
+## a subtle drop sound"): old leaks under the stains, dripping from the start,
+## quietly; a drop falls clear to the floor (or into the vessel under it),
+## never through anything.
+const DRIP_VESSELS := {"Bucket203": "DripBucket", "Clay203": "DripClay", "FloorPot203": "FloorPot", "FloorPan203": "FloorPan"}
+
+
+func _test_drips() -> void:
+	var drips := _level.get_node_or_null("Building/Drips")
+	var all: Array[CeilingDrip] = []
+	if drips:
+		for node: Node in drips.get_children():
+			if node is CeilingDrip:
+				all.append(node as CeilingDrip)
+	check(drips != null and all.size() == drips.get_child_count() and all.size() >= 8,
+		"old leaks drip upstairs (%d drips)" % all.size())
+	var stains: Array[Decal] = []
+	for node: Node in _level.get_node("Building/Stains").find_children("*", "Decal", true, false):
+		stains.append(node as Decal)
+	await seconds(8.0)
+	var bad: PackedStringArray = []
+	for drip in all:
+		var at := drip.global_position
+		var top := at.y + drip.ceiling
+		if not drip.running or not drip.visible or drip.drops < 1:
+			bad.append("%s is not dripping (%d drops)" % [drip.name, drip.drops])
+		if drip.drip_sound == null or drip.drip_volume_db > -12.0 or drip.drip_max_distance > 8.0:
+			bad.append("%s: no sound, or not quiet" % drip.name)
+		var under := false
+		for stain in stains:
+			var local := stain.global_transform.affine_inverse() * Vector3(at.x, top, at.z)
+			if absf(local.x) < stain.size.x * 0.5 and absf(local.z) < stain.size.z * 0.5 and absf(local.y) < stain.size.y \
+					and stain.global_basis.y.dot(Vector3.DOWN) > 0.9:
+				under = true
+		if not under:
+			bad.append("%s is under no stain" % drip.name)
+		# The ceiling is there, at its height.
+		var up := PhysicsRayQueryParameters3D.create(Vector3(at.x, top - 0.3, at.z), Vector3(at.x, top + 0.3, at.z), 1)
+		var hit_up := _space.intersect_ray(up)
+		if hit_up.is_empty() or absf((hit_up.position as Vector3).y - top) > 0.01:
+			bad.append("%s: no ceiling %.3f over it" % [drip.name, top])
+		# The fall: clear to its floor, or into its vessel.
+		var down := PhysicsRayQueryParameters3D.create(Vector3(at.x, top - 0.01, at.z), Vector3(at.x, at.y - 0.3, at.z), 1)
+		var hit := _space.intersect_ray(down)
+		var hit_y: float = (hit.position as Vector3).y if not hit.is_empty() else -INF
+		if DRIP_VESSELS.has(drip.name):
+			var vessel := _level.get_node_or_null("Building/Flats/Flat203/Furniture/" + String(DRIP_VESSELS[drip.name]))
+			var holder: Node = hit.get("collider") as Node if not hit.is_empty() else null
+			var into := vessel != null and holder != null and (holder == vessel or vessel.is_ancestor_of(holder))
+			if not into or hit_y < at.y - 0.3 or hit_y > at.y + 0.4 or drip.puddle_radius > 0.0:
+				bad.append("%s does not fall into %s (hit %s at %.3f, lands %.3f)" % [drip.name, DRIP_VESSELS[drip.name],
+					holder.name if holder else "nothing", hit_y, at.y])
+		elif hit.is_empty() or absf(hit_y - at.y) > 0.01 or drip.puddle_radius <= 0.0:
+			bad.append("%s: its fall is not clear to the floor (hit %.3f, floor %.3f)" % [drip.name, hit_y, at.y])
+	check(bad.is_empty(), "each drips quietly from under a ceiling stain, clear to the floor or into the vessel put under it",
+		"; ".join(bad))
+
+
 func _test_neighbour_lamp() -> void:
 	var lamp := _level.get_node("Building/YardLamp")
 	var light := lamp.get_node("Light") as SpotLight3D

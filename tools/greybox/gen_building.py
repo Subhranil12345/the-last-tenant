@@ -2891,6 +2891,52 @@ tail.append('[node name="Flats" type="Node3D" parent="."]\n')
 for dressing in DRESSINGS.values():
     tail += dressing.emit()
 
+# Drips (owner, 18 Dec 2026: "we can add like water droplets wherever
+# applicable in that scene with a subtle drop sound"): old leaks under the
+# wettest stains (STAINS, "Scare detailing"), dripping from the start,
+# quietly, each at its own pace. In 203 into the vessels put under them (the
+# drop is gone into the vessel, 60% of its height up: no puddle); elsewhere
+# onto the floor (a small glossy puddle, its ring). props/water/ceiling_drip.gd
+# with autostart; building_test _test_drips. Never in 307, never in a walk's
+# doorway; quiet enough to be heard only near (max 7 m).
+DRIP_SCRIPT = ext_id("Script", "res://props/water/ceiling_drip.gd")
+DRIP_SOUND = ext_id("AudioStream", "res://assets/audio/sfx/water_drip.wav")
+DRIPS = [  # name, storey, (x, z) or the vessel it falls into (flat, piece), every (s), puddle radius
+    ("Bucket203", 2, ("203", "DripBucket"), 3.1, 0.0),
+    ("Clay203", 2, ("203", "DripClay"), 4.6, 0.0),
+    ("FloorPot203", 2, ("203", "FloorPot"), 3.7, 0.0),
+    ("FloorPan203", 2, ("203", "FloorPan"), 5.3, 0.0),
+    ("Hall303", 3, (13.7, 7.55), 2.6, 0.18),
+    ("Hall303West", 3, (10.55, 5.6), 4.1, 0.15),
+    ("Entrance303", 3, (14.3, 1.75), 5.0, 0.13),
+    ("Corridor3By307", 3, (21.7, -0.62), 3.4, 0.16),
+    ("Corridor2", 2, (15.1, -0.66), 4.4, 0.14),
+    ("Landing3", 3, (2.5, -0.85), 5.6, 0.12),
+]
+tail.append('[node name="Drips" type="Node3D" parent="."]\n')
+for name, n, at, every, puddle in DRIPS:
+    floor = n * STOREY
+    if isinstance(at[0], str):
+        flat, piece = at
+        (x0, x1), (y0, y1), (z0, z1) = DRESSINGS[flat].extent(piece)
+        x, z, land = (x0 + x1) / 2, (z0 + z1) / 2, y0 + 0.6 * (y1 - y0) - floor
+    else:
+        (x, z), land = at, 0.0
+    assert not (FLAT_307_X[0] < x < FLAT_307_X[1] and 0.2 < z < SOUTH_FACADE and n == 3), f"{name}: inside 307"
+    assert any(abs(sx - x) < sw / 2 and abs(sz - z) < sh / 2 and abs(sy - (floor + CLEAR)) < 1e-6
+               for _, _, (sx, sy, sz), (_, ny, _), (sw, sh), turn, _ in STAINS if ny < 0 and abs(math.sin(turn)) < 0.01) \
+        or any(abs(sx - x) < sh / 2 and abs(sz - z) < sw / 2 and abs(sy - (floor + CLEAR)) < 1e-6
+               for _, _, (sx, sy, sz), (_, ny, _), (sw, sh), turn, _ in STAINS if ny < 0 and abs(math.cos(turn)) < 0.01), \
+        f"{name}: under no ceiling stain"
+    tail.append("\n".join([
+        f'[node name="{name}" type="Node3D" parent="Drips"]',
+        f"position = Vector3({x:.4f}, {floor + land:.4f}, {z:.4f})",
+        f'script = ExtResource("{DRIP_SCRIPT}")', f"ceiling = {CLEAR - land:.4f}", f"every = {every:g}",
+        f'drip_sound = ExtResource("{DRIP_SOUND}")', "stain_radius = 0.035", f"puddle_radius = {puddle:g}",
+        "spread_seconds = 0.0", "autostart = true", "every_jitter = 0.35", "drip_volume_db = -15.0",
+        "drip_max_distance = 7.0",
+        'metadata/_doc = "An old leak dripping from a stained ceiling (gen_building.py DRIPS; props/water/ceiling_drip.gd)."', ""]))
+
 # Props.
 tail.append('[node name="Props" type="Node3D" parent="."]\n')
 tail.append("\n".join([

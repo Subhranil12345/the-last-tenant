@@ -8,6 +8,12 @@ extends Node3D
 ##
 ## The node stands on the floor under the drip; `ceiling` is the ceiling's
 ## height over it. Hidden until `start()`.
+##
+## With `autostart` it is an old leak (the drips upstairs, owner 18 Dec 2026:
+## "water droplets wherever applicable ... with a subtle drop sound"): there
+## from the start, already its size, a drop every `every` seconds give or take
+## `every_jitter`, quiet (`drip_volume_db`). A puddle_radius of 0 is a drop
+## falling into a vessel: no puddle, no ring, it is gone into it.
 
 const STAIN := preload("res://props/water/wet_stain.gdshader")
 
@@ -17,8 +23,16 @@ const STAIN := preload("res://props/water/wet_stain.gdshader")
 @export var drip_sound: AudioStream
 @export var stain_radius: float = 0.32
 @export var puddle_radius: float = 0.42
-## Seconds for the stain and the puddle to reach their size.
+## Seconds for the stain and the puddle to reach their size (0: at once).
 @export var spread_seconds: float = 25.0
+## Dripping from the start (an old leak), not when a beat starts it.
+@export var autostart: bool = false
+## Each gap between drops is `every` times 1 give or take this.
+@export_range(0.0, 0.9) var every_jitter: float = 0.0
+## How loud a drop is.
+@export var drip_volume_db: float = 0.0
+## How far a drop is heard.
+@export var drip_max_distance: float = 0.0
 
 var running: bool = false
 var drops: int = 0
@@ -93,7 +107,13 @@ func _ready() -> void:
 	add_child(_audio)
 	for mesh: MeshInstance3D in [stain, puddle, drop, _ring]:
 		mesh.add_to_group(&"visual_only")
+	_audio.volume_db = drip_volume_db
+	if drip_max_distance > 0.0:
+		_audio.max_distance = drip_max_distance
+	puddle.visible = puddle_radius > 0.0
 	_set_spread(0.0)
+	if autostart:
+		start.call_deferred()
 
 
 func _disc(disc_name: String, material: Material) -> MeshInstance3D:
@@ -114,8 +134,11 @@ func start() -> void:
 		return
 	running = true
 	visible = true
-	var grow := create_tween()
-	grow.tween_method(_set_spread, 0.08, 1.0, spread_seconds)
+	if spread_seconds <= 0.0:
+		_set_spread(1.0)
+	else:
+		var grow := create_tween()
+		grow.tween_method(_set_spread, 0.08, 1.0, spread_seconds)
 	_drip_loop()
 
 
@@ -132,11 +155,12 @@ func _set_spread(amount: float) -> void:
 
 func _drip_loop() -> void:
 	while running and is_inside_tree():
+		var gap := every * randf_range(1.0 - every_jitter, 1.0 + every_jitter)
 		# The drop swells under the stain, lets go and falls (g = 9.8).
 		drop.position = Vector3(0.0, ceiling - 0.008, 0.0)
 		drop.scale = Vector3.ONE * 0.2
 		var swell := create_tween()
-		swell.tween_property(drop, "scale", Vector3.ONE, every * 0.55)
+		swell.tween_property(drop, "scale", Vector3.ONE, gap * 0.55)
 		await swell.finished
 		var fall_time := sqrt(2.0 * ceiling / 9.8)
 		var fall := create_tween()
@@ -148,10 +172,13 @@ func _drip_loop() -> void:
 			_audio.stream = drip_sound
 			_audio.pitch_scale = randf_range(0.9, 1.12)
 			_audio.play()
-		_ring.visible = true
-		_ring.scale = Vector3(0.3, 0.1, 0.3)
-		var ring := create_tween()
-		ring.tween_property(_ring, "scale", Vector3(2.2, 0.1, 2.2), 0.5)
-		await ring.finished
-		_ring.visible = false
-		await get_tree().create_timer(maxf(every * 0.45 - 0.5, 0.05), false).timeout
+		if puddle_radius > 0.0:
+			_ring.visible = true
+			_ring.scale = Vector3(0.3, 0.1, 0.3)
+			var ring := create_tween()
+			ring.tween_property(_ring, "scale", Vector3(2.2, 0.1, 2.2), 0.5)
+			await ring.finished
+			_ring.visible = false
+		else:
+			await get_tree().create_timer(0.5, false).timeout
+		await get_tree().create_timer(maxf(gap * 0.45 - 0.5, 0.05), false).timeout

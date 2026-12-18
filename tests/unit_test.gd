@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _sight_tests()
 	await _occupant_state_tests()
 	await _ghost_character_tests()
+	await _old_leak_tests()
 	await _flag_reveal_tests()
 	await _flood_tests()
 	_zfight_audit_tests()
@@ -1545,6 +1546,44 @@ func _ghost_character_tests() -> void:
 	check(widest > deg_to_rad(1.0) and widest < deg_to_rad(6.0) and is_zero_approx(hinge.rotation.y) and not almirah.is_open,
 		"tried from outside, the almirah's doors give a finger's width (%.1f degrees) and clap shut" % rad_to_deg(widest))
 	almirah.queue_free()
+
+
+## An old leak (CeilingDrip with autostart): dripping from the start, already
+## its size, quiet, each gap its own; into a vessel, no puddle and no ring.
+func _old_leak_tests() -> void:
+	section("Drips: an old leak")
+	await _fresh_level()
+	var leak := CeilingDrip.new()
+	leak.ceiling = 2.5
+	leak.every = 0.8
+	leak.every_jitter = 0.35
+	leak.autostart = true
+	leak.spread_seconds = 0.0
+	leak.puddle_radius = 0.15
+	leak.drip_volume_db = -15.0
+	leak.drip_sound = load("res://assets/audio/sfx/water_drip.wav") as AudioStream
+	_level.add_child(leak)
+	leak.global_position = Vector3(0, 0, -6)
+	await frames(2)
+	check(leak.running and leak.visible and is_equal_approx(leak.puddle.scale.x, 0.15),
+		"it drips from the start, its puddle already its size")
+	await seconds(4.0)
+	check(leak.drops >= 2, "a drop every second or two (%d in 4 s)" % leak.drops)
+	var vessel := CeilingDrip.new()
+	vessel.ceiling = 2.3
+	vessel.every = 0.8
+	vessel.autostart = true
+	vessel.spread_seconds = 0.0
+	vessel.puddle_radius = 0.0
+	_level.add_child(vessel)
+	vessel.global_position = Vector3(1, 0.2, -6)
+	var ringed := false
+	for i in 120:
+		await frames(1)
+		ringed = ringed or (vessel.get_node("Ring") as Node3D).visible
+	check(vessel.drops >= 1 and not vessel.puddle.visible and not ringed, "into a vessel: no puddle, no ring")
+	leak.queue_free()
+	vessel.queue_free()
 
 
 # --- The z-fight audit itself --------------------------------------------------

@@ -73,3 +73,22 @@ func _tour() -> void:
 	await _seconds(2.0)
 	await _take("almirah_305_inside", "From inside, through the gap: it stands at the doors, head cocked, listening")
 	occupant.vanish()
+
+	# The drips (owner, 18 Dec 2026: "water droplets wherever applicable"):
+	# 303's hall, onto the floor; 203's front room, into the red bucket.
+	var hall := _level.get_node("Building/Drips/Hall303") as CeilingDrip
+	await _stand(hall.global_position + Vector3(1.1, 0.0, -1.0), hall.global_position + Vector3.UP * 0.6)
+	await _until_falling(hall)
+	await _take("drip_303_hall", "303's hall: a drop falling from the stain over the ring onto its small puddle")
+	var bucket := _level.get_node("Building/Drips/Bucket203") as CeilingDrip
+	await _stand(bucket.global_position + Vector3(-1.2, -bucket.global_position.y + 6.0, -0.6), bucket.global_position + Vector3.UP * 0.9)
+	await _until_falling(bucket)
+	await _take("drip_203_bucket", "203's front room: a drop falling from the stain into the red bucket under it")
+
+
+## Waits until `drip`'s drop is on its way down (half way).
+func _until_falling(drip: CeilingDrip) -> void:
+	for i in 600:
+		await _frames(1)
+		if drip.drop.position.y < drip.ceiling * 0.55 and drip.drop.scale.x > 0.5:
+			return
