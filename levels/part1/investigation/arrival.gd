@@ -43,7 +43,7 @@ func start() -> void:
 	else:
 		await wait(0.4)
 	objective("Investigate Matsubara Heights")
-	hint("{move_forward}{move_left}{move_back}{move_right} move  ·  Hold {sprint} run  ·  Mouse look\n{interact} / Left click interact or open  ·  {phone} phone  ·  {flashlight} light", 8.0)
+	hint("{move_forward}{move_left}{move_back}{move_right} Move      Hold {sprint} Run      Mouse  Look\n{interact} Interact      {phone} Phone      {flashlight} Light", 9.0)
 	await until(func() -> bool: return player.global_position.distance_to(gate.global_position) < view_distance)
 	if not cold_open_intro:
 		await say(lines_in_view)

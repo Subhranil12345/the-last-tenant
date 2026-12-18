@@ -8,8 +8,8 @@ script = ExtResource("1_item")
 id = &"sticky_note_generator_key"
 display_name = "Sticky note"
 description = "Stuck on the generator-room door, in black felt pen:
-\"GEN. ROOM KEY IS WITH SECURITY. Ask the night guard at the gate.\"
-[DRAFT note text: for the owner's review]"
+\"GEN. ROOM KEY IS WITH SECURITY. Ask the night guard at the gate.\""
+placeholder = "[DRAFT note text: for the owner's review]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 2.6
 inspect_rotation_degrees = Vector3(0, 0, 0)

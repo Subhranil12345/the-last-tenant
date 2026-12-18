@@ -8,8 +8,8 @@ script = ExtResource("1_item")
 id = &"maya_box"
 display_name = "A shoebox"
 description = "SD cards in envelopes, each labelled by hand: 103, 203, 303, 305, 307, BSMT. A notebook of dates. A plan of the building with 103, 203, 303 and 305 crossed through.
-The card marked 307 fits his camera. [V to play it.]
-[DRAFT text]"
+The card marked 307 fits his camera. [V to play it.]"
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)

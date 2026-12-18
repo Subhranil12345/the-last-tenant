@@ -7,7 +7,8 @@
 script = ExtResource("1_item")
 id = &"tenant_register"
 display_name = "Tenant register"
-description = "The tenant register, open at room 407's row. [Her photo, clipped to the page: M4/M5] [DRAFT]"
+description = "The tenant register, open at room 407's row."
+placeholder = "[Her photo, clipped to the page: M4/M5] [DRAFT]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)

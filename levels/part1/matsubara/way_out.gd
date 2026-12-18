@@ -11,7 +11,7 @@ extends InvestigationBeat
 ##              stairs: the same corridor again. Every flat door he goes to
 ##              lets him into 407's genkan.
 ##   407        the tenant register lies open by the TV, his name in 407's row
-##              ([name TBD]). Three knocks at the door; a pause; a fourth.
+##              (his name: TBD). Three knocks at the door; a pause; a fourth.
 ##              Black. The title.
 
 const LOCK := &"way_out"
@@ -28,7 +28,9 @@ const LOCK := &"way_out"
 ## stays 0.9 m from every door; stepping into a door's recess comes within 0.4.
 @export var door_reach: float = 0.6
 @export var figure_too_close: float = 7.0
-@export_multiline var register_line: String = "The last line is new, in a hand like his own: \"[name TBD] — 407\". No date."
+@export_multiline var register_line: String = "The last line is new, in a hand like his own: his own name, and 407. No date."
+## What his name in the row will be (not shown).
+@export var register_placeholder: String = "[His name in 407's row: TBD]"
 
 enum Stage { WAITING, ENTRANCE, CORRIDOR, ROOM, DONE }
 var stage: Stage = Stage.WAITING
@@ -125,12 +127,14 @@ func _jump(where: StringName) -> void:
 func _lay_register() -> void:
 	var page := register.item.duplicate() as ItemData
 	page.description = register_line
+	page.placeholder = register_placeholder
 	register.item = page
 	var at := mark(&"Register307")
 	register.global_position = at.global_position + Vector3.UP * 0.01
 	register.rotation.y = at.global_rotation.y
 	register.examined.connect(func(_i: ItemData) -> void: _end(), CONNECT_ONE_SHOT)
-	objective("")
+	# "Get out" is never ticked: he did not get out (a cold playtest, 18 Dec
+	# 2026, saw it ticked as he was pulled back in). It stays to the end.
 
 
 func _end() -> void:

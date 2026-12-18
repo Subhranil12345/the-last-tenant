@@ -35,12 +35,14 @@ func _ready() -> void:
 	await _occupant_state_tests()
 	await _ghost_character_tests()
 	await _old_leak_tests()
+	await _knocking_door_tests()
 	await _flag_reveal_tests()
 	await _flood_tests()
 	_zfight_audit_tests()
 	await _voice_tests()
 	await _camcorder_tests()
 	await _objective_list_tests()
+	await _hud_text_tests()
 	_fullscreen_tests()
 	_text_table_tests()
 	finish()
@@ -63,8 +65,9 @@ func _text_table_tests() -> void:
 	# The glossary of the approved proposal, by kind.
 	# 13 of the proposal's glossary, 32 shop names, the name board's second
 	# line, the street's three closure notices (M5), the intercom's 呼出 (M2
-	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026).
-	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 9}
+	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026),
+	# his "...Third floor?" (the cold playtest, 18 Dec 2026).
+	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 10}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)
@@ -1586,6 +1589,41 @@ func _old_leak_tests() -> void:
 	vessel.queue_free()
 
 
+## The stairs that will not go up (StairsUp): while a beat asks it, a shut
+## door is knocked on, not tried ("Knock"); battered from inside, it jumps in
+## its frame and stays shut.
+func _knocking_door_tests() -> void:
+	section("A door that is knocked on, and battered")
+	await _fresh_level()
+	var door := (load("res://props/door/door.tscn") as PackedScene).instantiate() as Door
+	door.padlocked = true
+	_level.add_child(door)
+	door.global_position = Vector3(4, 0, -8)
+	await frames(2)
+	check(door.interactable.prompt == "Padlocked", "a padlocked door says so")
+	door.knock_sound = load("res://assets/audio/sfx/knock_single.wav") as AudioStream
+	door.answers_knocks = true
+	check(door.interactable.prompt == "Knock", "asked to answer knocks, it says \"Knock\"")
+	var knocked := [0]
+	door.knocked.connect(func() -> void: knocked[0] += 1)
+	door.interactable.interact(_player)
+	door.interactable.interact(_player)                 # a second press while knocking: one knocking
+	await seconds(1.6)
+	check(knocked[0] == 1 and door.locked and not door.is_open, "used, he knocks (three knocks, once); it stays shut")
+	var rest := door.hinge.rotation.y
+	var jumped := 0.0
+	door.batter(load("res://assets/audio/sfx/door_pound.wav") as AudioStream)
+	for i in 20:
+		await frames(1)
+		jumped = maxf(jumped, absf(door.hinge.rotation.y - rest))
+	await seconds(0.6)
+	check(jumped > deg_to_rad(0.5) and is_equal_approx(door.hinge.rotation.y, rest) and not door.is_open,
+		"battered from inside, it jumps in its frame (%.1f degrees) and stays shut" % rad_to_deg(jumped))
+	door.answers_knocks = false
+	check(door.interactable.prompt == "Padlocked", "done with knocking, it is padlocked again")
+	door.queue_free()
+
+
 # --- The z-fight audit itself --------------------------------------------------
 
 ## A slab with its top 2 m up (or at `top`), `out` from the origin, and a
@@ -2417,3 +2455,61 @@ func _objective_list_tests() -> void:
 	check(box.position.y >= 100.0 and box.end.x > get_viewport().get_visible_rect().size.x - 80.0,
 		"top right, below the viewfinder's read-outs", str(box))
 	GameState.set_objective("")
+
+
+## The HUD's words (a cold playtest, 18 Dec 2026): a caption's brackets shown
+## as themselves (it showed a stray "[/center]"), a soft plate behind the
+## subtitles, the prompt and an inspected item, a speaker named only as the
+## world has named her, no placeholder notes in what he reads.
+func _hud_text_tests() -> void:
+	section("The HUD's words: captions, plates, names")
+	var hud := get_node("/root/UI/HUD") as Control
+	var subtitles := hud.get_node("Subtitles") as RichTextLabel
+	Events.subtitle_shown.emit("", "[A bang, from the bedroom closet]", 0.0)
+	await frames(3)
+	check(subtitles.get_parsed_text() == "[A bang, from the bedroom closet]", "a caption shows its brackets, and no markup",
+		subtitles.get_parsed_text())
+	var maya := DialogueLine.make("Stop!", "Maya")
+	maya.shown_as = "Woman"
+	var shown: Array[String] = []
+	var on_shown := func(speaker: String, _text: String, _duration: float) -> void: shown.append(speaker)
+	Events.subtitle_shown.connect(on_shown)
+	Voice.play([maya], true)
+	await frames(3)
+	Events.subtitle_shown.disconnect(on_shown)
+	check(shown == ["Woman"] and subtitles.get_parsed_text() == "Woman: Stop!",
+		"a speaker the world has not named shows by what he can tell (\"Woman\"), not her name", "%s / %s" % [shown, subtitles.get_parsed_text()])
+	await seconds(0.6)
+	var plate := hud.get_node_or_null("SubtitlesPlate") as TextPlate
+	if check(plate != null and plate.target == subtitles, "the subtitles have a plate"):
+		var text := subtitles.get_global_transform() * Rect2(Vector2((subtitles.size.x - subtitles.get_content_width()) * 0.5,
+			subtitles.size.y - subtitles.get_content_height()), Vector2(subtitles.get_content_width(), subtitles.get_content_height()))
+		var drawn := plate.get_global_transform() * plate.plate_rect()
+		check(plate.visible and plate.get_index() == subtitles.get_index() - 1 and drawn.encloses(text)
+			and drawn.size.x < text.size.x + 100.0 and drawn.size.y < text.size.y + 40.0,
+			"under them, fitted round their words", "plate %s, words %s" % [drawn, text])
+		Voice.stop()
+		Events.subtitles_cleared.emit()
+		await seconds(0.7)
+		check(not plate.visible, "and gone with them")
+	check(hud.get_node_or_null("InteractionPromptPlate") is TextPlate and hud.get_node_or_null("InspectInfoPlate") is TextPlate,
+		"the prompt and an inspected item's words have one too")
+	# Part I's Maya lines say "Woman".
+	var state := (load("res://levels/part1/part1.tscn") as PackedScene).get_state()
+	var named: Array[String] = []
+	for i in state.get_node_count():
+		for j in state.get_node_property_count(i):
+			var value: Variant = state.get_node_property_value(i, j)
+			if value is Array:
+				for line: Variant in value:
+					if line is DialogueLine and (line as DialogueLine).speaker == "Maya":
+						named.append((line as DialogueLine).subtitle_name())
+	check(named.size() >= 3 and named.count("Woman") == named.size(), "in Part I her lines are shown as \"Woman\"", str(named))
+	# Placeholder notes stay out of what he reads.
+	var leaks: Array[String] = []
+	for file in DirAccess.get_files_at("res://story/items/"):
+		if file.ends_with(".tres"):
+			var item := load("res://story/items/" + file) as ItemData
+			if item and (item.full_description().contains("DRAFT") or item.full_description().contains("TBD")):
+				leaks.append(file)
+	check(leaks.is_empty(), "no item shows a placeholder note (DRAFT, TBD): they are in `placeholder`", ", ".join(leaks))

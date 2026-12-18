@@ -12,8 +12,8 @@ description = "The watchman's night book. Its last page, one night:
 \"Power failure 11:52.\"
 \"Gen. not starting.\"
 \"307 madam going out.\"
-Then nothing. Every page after it is blank.
-[DRAFT text]"
+Then nothing. Every page after it is blank."
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)

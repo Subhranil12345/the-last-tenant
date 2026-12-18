@@ -6,6 +6,10 @@ extends Resource
 @export var id: StringName
 @export var display_name: String = ""
 @export_multiline var description: String = ""
+## What in this item is still a placeholder ("DRAFT text", "TBD"), for us:
+## never shown to the player (a cold playtest, 18 Dec 2026, read "[DRAFT]" on
+## the caretaker's log and the key as a bug).
+@export_multiline var placeholder: String = ""
 ## Scene shown in front of the camera while inspecting.
 @export var inspect_scene: PackedScene
 @export var inspect_scale: float = 1.0

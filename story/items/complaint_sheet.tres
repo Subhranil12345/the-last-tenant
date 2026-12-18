@@ -9,8 +9,8 @@ id = &"complaint_sheet"
 display_name = "Complaint sheet"
 description = "A society complaint sheet, two entries in the same hand.
 \"Flat 307: people heard and seen inside vacant flats.\" — \"Inspected. Nobody found.\"
-\"Flat 307: again.\" — \"Inspected. Nobody found.\"
-[DRAFT text]"
+\"Flat 307: again.\" — \"Inspected. Nobody found.\""
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(78, 0, 0)

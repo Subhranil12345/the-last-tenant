@@ -12,7 +12,7 @@ const LEVEL := preload("res://levels/part1/part1.tscn")
 const TIP_TEXT := "松原ハイツ407号室。夜になると、ノックが三回。\n(Matsubara Heights, room 407. At night, three knocks.)\n\n[Photo: the building at night. Every window dark but one, on the fourth floor.]\n\n[Audio, 0:09: three slow knocks. Then something like breathing.]"
 const LOCATION := "松原ハイツ  Matsubara Heights"
 const LINES: Array[String] = [
-	"Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in.",
+	"Hi, everyone. Tonight I'm checking out a tip a viewer sent in.",
 ]
 
 var _level: Node3D

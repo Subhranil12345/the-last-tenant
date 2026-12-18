@@ -2,7 +2,9 @@
 
     python tools/audio/gen_m2_sfx.py
 
-[PLACEHOLDERS: local procedural synthesis, like gen_lift_sfx.py. The plan's
+[SUPERSEDED 18 Dec 2026: every sound below is an ElevenLabs take now
+(tools/audio/sfx_script.json, gen_sfx.py); main() skips them. Kept for the
+record. PLACEHOLDERS: local procedural synthesis, like gen_lift_sfx.py. The plan's
 asset list (P0 audio) wants real takes for the lift chime and doors, the
 intercom and the auto-lock buzzer: proposed for the owner's choice, never
 bought without asking.]
@@ -284,7 +286,13 @@ SOUNDS = {
 
 def main():
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    # Made with ElevenLabs since 18 Dec 2026 (tools/audio/sfx_script.json):
+    # never overwritten by these placeholders again.
+    real = json.loads((ROOT / "tools" / "audio" / "sfx_script.json").read_text(encoding="utf-8"))["sounds"]
     for name, (fn, duration, seed, loop, prompt, use) in SOUNDS.items():
+        if name in real:
+            print(f"skip {name}: an ElevenLabs take now (sfx_script.json)")
+            continue
         out = OUT / f"{name}.wav"
         with wave.open(str(out), "wb") as sound:
             sound.setnchannels(1)

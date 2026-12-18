@@ -105,8 +105,22 @@ class ObjectiveRow:
 		_label.text = objective
 		_label.add_theme_font_size_override(&"font_size", size)
 		_label.add_theme_color_override(&"font_color", WHITE)
-		_label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
-		_label.add_theme_constant_override(&"outline_size", 5)
+		_label.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
+		_label.add_theme_constant_override(&"shadow_offset_x", 0)
+		_label.add_theme_constant_override(&"shadow_offset_y", 2)
+		_label.add_theme_constant_override(&"shadow_outline_size", 6)
+		# A soft plate under it, so it reads over a lit wall (a cold playtest,
+		# 18 Dec 2026: objectives vanished over bright areas).
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color(0.015, 0.015, 0.02, 0.42)
+		plate.set_corner_radius_all(8)
+		plate.shadow_color = Color(0.015, 0.015, 0.02, 0.28)
+		plate.shadow_size = 8
+		plate.content_margin_left = 12.0
+		plate.content_margin_right = 12.0
+		plate.content_margin_top = 1.0
+		plate.content_margin_bottom = 3.0
+		_label.add_theme_stylebox_override(&"normal", plate)
 		add_child(_label)
 		_box = Control.new()
 		_box.custom_minimum_size = Vector2(size, size)

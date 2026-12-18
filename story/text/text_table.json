@@ -254,8 +254,8 @@
 		"line.he.intro": {
 			"kind": "line",
 			"speaker": "He",
-			"ja": "どうも、[チャンネル名]です。今夜は視聴者さんから届いたタレコミを確かめに来ました。",
-			"en": "Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in.",
+			"ja": "どうも、こんばんは。今夜は視聴者さんから届いたタレコミを確かめに来ました。",
+			"en": "Hi, everyone. Tonight I'm checking out a tip a viewer sent in.",
 			"where": "Street, to his camera (plays whether or not he records)",
 			"status": "draft"
 		},
@@ -297,6 +297,14 @@
 			"ja": "……行った？",
 			"en": "...Is it gone?",
 			"where": "The hiding place on the 405 chase",
+			"status": "draft"
+		},
+		"line.he.third_floor": {
+			"kind": "line",
+			"speaker": "He",
+			"ja": "……3階？",
+			"en": "...Third floor?",
+			"where": "The stairs up to 4F: at the top of the flight he is on 3F again (S5, StairsUp; it replaced a caption that narrated it)",
 			"status": "draft"
 		},
 		"line.maya.stop": {

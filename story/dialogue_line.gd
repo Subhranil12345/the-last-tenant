@@ -14,6 +14,10 @@ const MIN_DURATION := 1.4
 const VOICE_TAIL := 0.25
 
 @export var speaker: String = ""
+## The name the subtitle shows, when it is not yet `speaker`: someone the
+## world has not named (a cold playtest, 18 Dec 2026, met "Maya" in a
+## subtitle before anything had told who she was). Empty: `speaker`.
+@export var shown_as: String = ""
 @export_multiline var text: String = ""
 ## A recording of this line only. Leave empty to play its voice from the VoiceIndex.
 @export var audio: AudioStream
@@ -22,6 +26,11 @@ const VOICE_TAIL := 0.25
 @export var duration: float = 0.0
 ## Pause before this line starts (for beats like "the lights go out... then").
 @export var delay_before: float = 0.0
+
+
+## The speaker as the subtitle names them.
+func subtitle_name() -> String:
+	return speaker if shown_as.is_empty() else shown_as
 
 
 func is_caption() -> bool:

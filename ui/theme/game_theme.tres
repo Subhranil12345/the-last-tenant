@@ -1,0 +1,13 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://ui/theme/ui_font.tres" id="1_font"]
+
+[resource]
+default_font = ExtResource("1_font")
+default_font_size = 22
+Label/colors/font_color = Color(0.88, 0.86, 0.8, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.8)
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 2
+Label/constants/shadow_outline_size = 6
+metadata/_doc = "The game UI's theme (ui/game_ui.tscn: HUD and pause menu): Shippori Mincho, warm off-white, soft shadows instead of hard black outlines."

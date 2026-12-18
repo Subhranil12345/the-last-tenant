@@ -4,7 +4,12 @@ extends Control
 
 const FADE_SECONDS := 0.35
 const OBJECTIVE_VISIBLE_SECONDS := 5.0
-const SPEAKER_COLOR := "#e8b25a"
+const SPEAKER_COLOR := "#d9b27a"
+## A key, drawn as a small keycap among the words (owner, 18 Dec 2026: the
+## tutorial's lettering looked amateurish): its letters in Noto Sans JP on a
+## faint plate.
+const KEYCAP := "[font=res://ui/theme/key_font.tres][font_size=19][bgcolor=#e9e2cf36][color=#f6f1e4] %s [/color][/bgcolor][/font_size][/font]"
+static var _key := RegEx.create_from_string("\\[([^\\[\\]]+)\\]")
 
 var _tutorial_token: int = 0
 var _subtitle_token: int = 0
@@ -17,9 +22,9 @@ var _blur_tween: Tween
 var _inspecting: bool = false
 var _camcorder_up: bool = false
 var _playback: bool = false
-@onready var _interaction_prompt: Label = $InteractionPrompt
+@onready var _interaction_prompt: RichTextLabel = $InteractionPrompt
 @onready var _subtitles: RichTextLabel = $Subtitles
-@onready var _tutorial: Label = $Tutorial
+@onready var _tutorial: RichTextLabel = $Tutorial
 @onready var _objective: Label = $Objective
 ## The objectives as a checklist, top right (ui/objective_list.gd).
 var objectives: ObjectiveList
@@ -27,12 +32,18 @@ var objectives: ObjectiveList
 @onready var _inspect_name: Label = $InspectInfo/Name
 @onready var _inspect_description: Label = $InspectInfo/Description
 @onready var _inspect_hint: Label = $InspectInfo/Hint
+## Soft plates behind the subtitles, the prompt and an inspected item's words
+## (TextPlate: a cold playtest, 18 Dec 2026, could not read them over bright
+## walls or in the dark).
+var plates: Array[TextPlate] = []
 
 
 func _ready() -> void:
 	for node: CanvasItem in [_interaction_prompt, _subtitles, _tutorial, _objective, _inspect_info]:
 		node.modulate.a = 0.0
 	_blackout.modulate.a = 0.0
+	for text: Control in [_subtitles, _interaction_prompt, _inspect_info]:
+		plates.append(TextPlate.behind(text))
 	Events.screen_fade_requested.connect(_on_screen_fade_requested)
 	Events.screen_blur_requested.connect(_on_screen_blur_requested)
 	Events.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
@@ -63,13 +74,16 @@ func _on_interaction_prompt_changed(text: String) -> void:
 		_fade(_interaction_prompt, false)
 		_crosshair.scale = Vector2.ONE
 		return
-	_interaction_prompt.text = "%s  %s" % [InputHints.format("{interact}"), text]
+	_interaction_prompt.text = "[center]%s[/center]" % rich("%s   %s" % [InputHints.format("{interact}"), text])
 	_fade(_interaction_prompt, true)
 	_crosshair.scale = Vector2.ONE * 1.8
 
 
 func _on_subtitle_shown(speaker: String, text: String, duration: float) -> void:
-	var line := text if speaker.is_empty() else "[color=%s]%s:[/color] %s" % [SPEAKER_COLOR, speaker, text]
+	# A caption is written in square brackets: shown as itself, never read as
+	# markup (it showed a stray "[/center]").
+	var words := text.replace("[", "[lb]")
+	var line := words if speaker.is_empty() else "[color=%s]%s:[/color] %s" % [SPEAKER_COLOR, speaker.replace("[", "[lb]"), words]
 	_subtitles.text = "[center]%s[/center]" % line
 	_fade(_subtitles, true)
 	_subtitle_token += 1
@@ -86,7 +100,7 @@ func _on_subtitles_cleared() -> void:
 
 
 func _on_tutorial_prompt_shown(text: String, duration: float) -> void:
-	_tutorial.text = InputHints.format(text)
+	_tutorial.text = "[center]%s[/center]" % rich(InputHints.format(text))
 	_fade(_tutorial, true)
 	_tutorial_token += 1
 	var token := _tutorial_token
@@ -94,6 +108,18 @@ func _on_tutorial_prompt_shown(text: String, duration: float) -> void:
 		await get_tree().create_timer(duration, false).timeout
 		if token == _tutorial_token:
 			_fade(_tutorial, false)
+
+
+## `text` for a RichTextLabel: every "[key]" InputHints made drawn as a
+## keycap, any other bracket shown as itself.
+static func rich(text: String) -> String:
+	var out := ""
+	var at := 0
+	for found in _key.search_all(text):
+		out += text.substr(at, found.get_start() - at).replace("[", "[lb]")
+		out += KEYCAP % found.get_string(1).replace("[", "[lb]")
+		at = found.get_end()
+	return out + text.substr(at).replace("[", "[lb]")
 
 
 func _on_objective_changed(text: String) -> void:

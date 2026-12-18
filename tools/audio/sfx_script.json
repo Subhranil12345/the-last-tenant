@@ -1,5 +1,5 @@
 {
-	"_comment": "Sound effects made with ElevenLabs text-to-sound (tools/audio/gen_sfx.py), on the owner's paid plan (Starter, commercial licence). Owner, 5 Dec 2026: 'we need to change the heavy breathing sounds, we need to add door opening with a creak like in horror movies and also the sound for slamming the door open'. PROPOSED: the owner picks by ear. Each sound is rendered `variants` times for the audition (docs/snapshots/sfx_audition_el/index.html); `pick` (1-based) is the take the game uses, copied to assets/audio/sfx/<name>.wav. `loop`: ElevenLabs makes it loop seamlessly. Bump `take` for new variants of the same prompt.",
+	"_comment": "Sound effects made with ElevenLabs text-to-sound (tools/audio/gen_sfx.py), on the owner's paid plan (Starter, commercial licence). Owner, 5 Dec 2026: 'we need to change the heavy breathing sounds, we need to add door opening with a creak like in horror movies and also the sound for slamming the door open'. PROPOSED: the owner picks by ear. Each sound is rendered `variants` times for the audition (docs/snapshots/sfx_audition_el/index.html); `pick` (1-based) is the take the game uses, copied to assets/audio/sfx/<name>.wav. `loop`: ElevenLabs makes it loop seamlessly. Bump `take` for new variants of the same prompt. 18 Dec 2026 (owner: \"use elevenlabs for the sounds why else would we pay for it\"): the M2 placeholders (gen_m2_sfx.py), Maya's laugh and scream (gen_scene6/gen_scene4_sfx.py), the Occupant's shriek and rattle (gen_ghost_voices.py) and 303's chair creak made here; picks are Claude's by measurement (loudness, silence), for the owner to confirm by ear.",
 	"model": "eleven_text_to_sound_v2",
 	"output_format": "wav_44100",
 	"sounds": {
@@ -323,6 +323,195 @@
 			"pick": 2,
 			"dir": "animals",
 			"use": "a street dog growling as he comes near, before it barks (props/dog/street_dog.tscn growls; owner, 11 Dec 2026: barks only when it matters)"
+		},
+		"laugh_manic": {
+			"prompt": "A young woman's laughter echoing down an empty concrete stairwell at night: soft breathy giggling that grows into uncontrolled, unhinged manic laughing, gasping for breath between, then breaking into a shrill cackle, no music, no other voices",
+			"duration": 9.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 1,
+			"use": "Maya's laugh (props/ghost/maya_ghost.gd laugh_sound): S5 above him on the stairs, S8 behind him in 407; replaces the synthesised laugh (gen_scene6_sfx.py)"
+		},
+		"ghost_scream": {
+			"prompt": "A woman's sudden piercing horror scream right in your face, raw and distorted at its peak, short, no music",
+			"duration": 2.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 3,
+			"use": "Maya's scream as she comes at him (MayaGhost.pounce: the way up to 4F, StairsUp); replaces the synthesised scream (gen_scene4_sfx.py)"
+		},
+		"occupant_shriek": {
+			"prompt": "An inhuman guttural shriek from a thin dark creature: a low wet growl that tears upward into a high, layered, distorted scream of several voices at once, monstrous, close, no music",
+			"duration": 2.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 1,
+			"use": "the Occupant's scream as it comes at him (props/occupant/occupant.gd shriek): 203's charge, 303's eighth place, 407's lunge, 305's catch, the basement hunt; replaces the synthesised one (gen_ghost_voices.py)"
+		},
+		"occupant_rattle": {
+			"prompt": "A wet clicking death rattle in a creature's throat, slow clicks speeding up into a gurgling croak, close and quiet, horror, no music",
+			"duration": 2.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 2,
+			"use": "the Occupant's breath when it shows itself close or searches (occupant.gd rattle); replaces the synthesised one (gen_ghost_voices.py)"
+		},
+		"chair_creak": {
+			"prompt": "An old wooden chair creaking slowly as a heavy weight settles onto it, in a silent dark room, close, no voice, no music",
+			"duration": 1.3,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 3,
+			"use": "303's ring in the dark: each seat taking a weight (levels/part1/matsubara/flats_chain.gd creak)"
+		},
+		"water_drip": {
+			"prompt": "A single water drop falling from a ceiling into a shallow puddle on a tiled floor, one clear plink, quiet room, close",
+			"duration": 0.8,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 2,
+			"pick": 2,
+			"use": "a drop (props/water/ceiling_drip.gd): 103's kitchen (S3) and the old leaks upstairs (DRIPS); replaces the synthesised drop (gen_m2_sfx.py)"
+		},
+		"water_trickle": {
+			"prompt": "A thin trickle of water running across a floor and creeping up a metal pipe, quiet, close, no drips of rain",
+			"duration": 5.0,
+			"loop": false,
+			"prompt_influence": 0.5,
+			"variants": 2,
+			"pick": 2,
+			"use": "203: the water running to the riser and climbing it (S4); replaces the synthesised trickle (gen_m2_sfx.py)"
+		},
+		"slide_door": {
+			"prompt": "A Japanese paper sliding door (fusuma) sliding along its wooden track, a dry wooden rumble, one movement, quiet room",
+			"duration": 1.1,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a fusuma or a frosted sliding door moving (props/door/sliding_door.gd, props/closet/closet.gd); replaces the synthesised slide (gen_m2_sfx.py)"
+		},
+		"slide_bang": {
+			"prompt": "A wooden sliding door slammed hard into its frame, one sharp wooden bang with a rattle of the paper panel, indoor",
+			"duration": 0.8,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a sliding panel banging against its stop: 103's closet from inside, a slammed fusuma, 203's frosted door bursting open; replaces the synthesised bang (gen_m2_sfx.py)"
+		},
+		"drawer_wood_open": {
+			"prompt": "An old wooden drawer pulled open on dry wooden runners until it stops, short, quiet room",
+			"duration": 0.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a wooden drawer opening (props/furniture/openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"drawer_wood_shut": {
+			"prompt": "An old wooden drawer pushed shut, its front knocking the cabinet, short, quiet room",
+			"duration": 0.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 2,
+			"use": "a wooden drawer shutting (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"drawer_metal_open": {
+			"prompt": "A steel office desk drawer rolling open on metal runners, short, quiet office",
+			"duration": 0.7,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 2,
+			"use": "a steel desk drawer opening (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"drawer_metal_shut": {
+			"prompt": "A steel office desk drawer rolled shut with a metallic clank, short",
+			"duration": 0.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 2,
+			"use": "a steel desk drawer shutting (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"cupboard_open": {
+			"prompt": "An old wooden cupboard door opened: the catch clicking, a dry hinge creak, short, quiet room",
+			"duration": 0.9,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a cupboard door opening (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"cupboard_shut": {
+			"prompt": "An old wooden cupboard door shut: a soft wooden knock and the catch clicking, short",
+			"duration": 0.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a cupboard door shutting (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"locker_open": {
+			"prompt": "A thin sheet steel cabinet door opened, a light metal catch and a tinny swing, short",
+			"duration": 0.7,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 2,
+			"use": "a thin steel door opening: the lobby's shoe cabinet, a letterbox (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"locker_shut": {
+			"prompt": "A thin sheet steel cabinet door shut, a tinny metal clap ringing a little, short",
+			"duration": 0.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "a thin steel door shutting (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
+		},
+		"lift_chime": {
+			"prompt": "An old apartment elevator arrival chime, two soft electronic tones, slightly out of tune, in an empty hall",
+			"duration": 1.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "the lift's arrival chime (S2, props/lift); replaces the synthesised chime (gen_m2_sfx.py)"
+		},
+		"intercom_buzz": {
+			"prompt": "An old apartment door intercom call buzzer, a short dead electric buzz through a small speaker, outdoors at night",
+			"duration": 1.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 2,
+			"use": "the gate intercom's call light blinking (S1, props/intercom/intercom.gd); replaces the synthesised buzz (gen_m2_sfx.py)"
+		},
+		"bicycle_crash": {
+			"prompt": "A parked city bicycle falling over onto concrete: the stand scraping, the metal frame clattering, the bell ringing once, a wheel ticking as it spins, outdoors at night",
+			"duration": 2.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 2,
+			"pick": 1,
+			"use": "the bicycle knocked over in the yard (S1, props/bicycle); replaces the synthesised crash (gen_m2_sfx.py)"
+		},
+		"tube_flicker_on": {
+			"prompt": "A plastic wall light switch clicked on, then an old fluorescent tube light's glow starter ticking and the tube stuttering on with a few buzzing flickers, then a faint steady hum, in a silent dark apartment bedroom, close, no voice, no music",
+			"duration": 3.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 3,
+			"pick": 1,
+			"use": "305's bedroom: the Occupant switches the dead tube on as it comes in, like the tenant coming home (levels/part1/matsubara/flats_chain.gd switch_on; its first click alone switches it off)"
 		}
 	}
 }

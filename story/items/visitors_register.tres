@@ -8,8 +8,8 @@ script = ExtResource("1_item")
 id = &"visitors_register"
 display_name = "Visitors' register"
 description = "The watchman's register: date, name, flat, in, out. Crowded pages at the front; then a line a month, then a line a season.
-The last line written by a resident: \"307 — [the name has run in the damp] — in 21:10\". Nothing after it.
-[DRAFT text]"
+The last line written by a resident: \"307 — [the name has run in the damp] — in 21:10\". Nothing after it."
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)

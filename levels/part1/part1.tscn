@@ -18,6 +18,14 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/voice/him_4028cb3b7c7c_00e90784.mp3" id="g4_tape_hello"]
 
+[ext_resource type="Script" path="res://levels/part1/matsubara/stairs_up.gd" id="g5_stairs_up"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_pound.wav" id="g6_pound"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chair_creak.wav" id="g7_creak"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/occupant_shriek.wav" id="g8_shriek"]
+
 [ext_resource type="Script" path="res://story/dialogue_line.gd" id="8_line"]
 
 [ext_resource type="Shader" path="res://assets/sky/night_sky.gdshader" id="9_sky"]
@@ -103,6 +111,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/water_trickle.wav" id="m10_trickle"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="m11_heavy"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tube_flicker_on.wav" id="p1_tube_on"]
 
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
 albedo_color = Color(0.09, 0.07, 0.055, 1)
@@ -189,11 +198,11 @@ size = Vector2(1.2, 1.2)
 
 [sub_resource type="Resource" id="L_jp_intro"]
 script = ExtResource("8_line")
-text = "Hi, it's [channel]. Tonight I'm checking out a tip a viewer sent in."
+text = "Hi, everyone. Tonight I'm checking out a tip a viewer sent in."
 duration = 4.2
 delay_before = 0.3
 metadata/text_key = "line.he.intro"
-metadata/japanese = "どうも、[チャンネル名]です。今夜は視聴者さんから届いたタレコミを確かめに来ました。"
+metadata/japanese = "どうも、こんばんは。今夜は視聴者さんから届いたタレコミを確かめに来ました。"
 metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
 
 [sub_resource type="Resource" id="L_jp_who"]
@@ -232,11 +241,21 @@ metadata/text_key = "line.he.gone"
 metadata/japanese = "……行った？"
 metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
 
+[sub_resource type="Resource" id="L_jp_third"]
+script = ExtResource("8_line")
+text = "...Third floor?"
+duration = 1.6
+delay_before = 0.6
+metadata/text_key = "line.he.third_floor"
+metadata/japanese = "……3階？"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+
 [sub_resource type="Resource" id="L_jp_maya_stop"]
 script = ExtResource("8_line")
 speaker = "Maya"
+shown_as = "Woman"
 text = "Stop!"
-duration = 1.2
+duration = 2.0
 metadata/text_key = "line.maya.stop"
 metadata/japanese = "止まって！"
 metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_stop.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
@@ -244,6 +263,7 @@ metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (deci
 [sub_resource type="Resource" id="L_jp_maya_out"]
 script = ExtResource("8_line")
 speaker = "Maya"
+shown_as = "Woman"
 text = "Get out!"
 duration = 1.4
 delay_before = 0.1
@@ -254,6 +274,7 @@ metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (deci
 [sub_resource type="Resource" id="L_jp_maya_stay"]
 script = ExtResource("8_line")
 speaker = "Maya"
+shown_as = "Woman"
 text = "You can't stay here."
 duration = 1.6
 delay_before = 0.5
@@ -507,7 +528,7 @@ lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305")]
+[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305", "door_306", "tube_305")]
 script = ExtResource("m2_flats")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
@@ -521,6 +542,11 @@ photo_103 = NodePath("../Building/Flats/Flat103/Photo")
 frosted_203 = NodePath("../Building/Flats/Flat203/BedroomDoor")
 picture_303 = NodePath("../Building/Flats/Flat303/Walls/PortraitPair")
 almirah_305 = NodePath("../Building/Flats/Flat305/Almirah")
+door_306 = NodePath("../Building/Doors/Door_306")
+tube_305 = NodePath("../Building/Flats/Flat305/Ceiling/BedroomTube")
+tube_on_sound = ExtResource("p1_tube_on")
+creak = ExtResource("g7_creak")
+pound = ExtResource("g6_pound")
 maya_stop = ExtResource("g1_maya_stop")
 tape_voice = ExtResource("g4_tape_hello")
 knocks = ExtResource("i13_knocks")
@@ -533,6 +559,19 @@ lines_empty = Array[ExtResource("8_line")]([SubResource("L_jp_empty")])
 lines_gone = Array[ExtResource("8_line")]([SubResource("L_jp_gone")])
 lines_stop = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stop")])
 metadata/_doc = "S3-S7: the flats on the chain to 407 (levels/part1/matsubara/flats_chain.gd)."
+
+[node name="StairsUp" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "lights", "maya", "doors")]
+script = ExtResource("g5_stairs_up")
+player = NodePath("../Player")
+marks = NodePath("../Building/Investigation/Marks")
+lights = NodePath("../Building/Lights")
+maya = NodePath("../MayaGhost")
+doors = NodePath("../Building/Doors")
+knock = ExtResource("i14_knock")
+pound = ExtResource("g6_pound")
+shriek = ExtResource("g8_shriek")
+lines_loop = Array[ExtResource("8_line")]([SubResource("L_jp_third")])
+metadata/_doc = "The way up to 4F (re-planned 18 Dec 2026): the stairs put him back on 3F until he answers the door that knocks (levels/part1/matsubara/stairs_up.gd)."
 
 [node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition")]
 script = ExtResource("m3_room")

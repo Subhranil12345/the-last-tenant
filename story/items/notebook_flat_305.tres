@@ -9,8 +9,8 @@ id = &"notebook_flat_305"
 display_name = "Notebook"
 description = "A notebook in a worn leather binder, left shut on the desk in flat 305. A list before leaving: \"gas cylinder back\", \"milk stop\", \"keys to watchman\" (crossed out, not done).
 Then: \"I watched the footage again. Someone was standing beside the cupboard. I didn't see anyone when I was there.\"
-The last page, over and over: \"Stop recording. Stop recording.\"
-[The list: DRAFT. The entry: the story bible's.]"
+The last page, over and over: \"Stop recording. Stop recording.\""
+placeholder = "[The list: DRAFT. The entry: the story bible's.]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)

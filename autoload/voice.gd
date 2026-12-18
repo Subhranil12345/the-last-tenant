@@ -87,7 +87,7 @@ func _show(line: DialogueLine) -> void:
 	else:
 		_player.stop()              # never let the last line's voice run on under this one
 	if Settings.subtitles_enabled:
-		Events.subtitle_shown.emit(line.speaker, line.text, 0.0)
+		Events.subtitle_shown.emit(line.subtitle_name(), line.text, 0.0)
 
 
 ## Timer that respects the pause menu (process_always = false).

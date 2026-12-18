@@ -12,6 +12,12 @@ extends Node3D
 
 signal reached
 
+## Where the Pounce clip is in its lunge (frame 8 of 30): its first frames come
+## out of the rest pose, arms straight out to the sides, and a cold playtest
+## (18 Dec 2026) caught both figures in that T at the lens. A pounce starts
+## here (build_maya.py / build_occupant.py `lunge`).
+const POUNCE_LUNGE := 8.0 / 30.0
+
 ## Her scream as she comes. [Placeholder sound: tools/audio/gen_scene4_sfx.py.]
 @export var scream: AudioStream
 ## Her laugh: soft, then out of control, breaking into a shriek (owner, 18 Dec
@@ -43,7 +49,7 @@ func pounce(from: Vector3, camera: Camera3D, seconds: float) -> void:
 	global_position = from
 	face(camera.global_position)
 	visible = true
-	play(&"Pounce")
+	play(&"Pounce", 1.0, POUNCE_LUNGE)
 	if scream:
 		_voice.stream = scream
 		_voice.play()
@@ -118,12 +124,13 @@ func cry(words: AudioStream, volume_db: float = 2.0) -> void:
 	_voice.play()
 
 
-## Plays one of the model's animations (Idle, Pounce, Run, Walk) from its start.
-func play(animation: StringName) -> void:
+## Plays one of the model's animations (Idle, Pounce, Run, Walk) from `from`
+## seconds in (its start), at `speed` (slower under 1).
+func play(animation: StringName, speed: float = 1.0, from: float = 0.0) -> void:
 	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):
 		if player.has_animation(animation):
-			player.play(animation)
-			player.seek(0.0, true)
+			player.play(animation, -1, speed)
+			player.seek(from, true)
 
 
 ## Turns her (about the vertical) to face `point`.

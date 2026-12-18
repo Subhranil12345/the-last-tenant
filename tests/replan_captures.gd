@@ -72,6 +72,13 @@ func _tour() -> void:
 	_player.head.rotation = Vector3.ZERO
 	await _seconds(2.0)
 	await _take("almirah_305_inside", "From inside, through the gap: it stands at the doors, head cocked, listening")
+	# It switched the bedroom's tube on at the doorway (a cold playtest, 18 Dec
+	# 2026: from the almirah he saw only slats in the dark).
+	var lit_chain := _level.get_node("FlatsChain") as FlatsChain
+	lit_chain._switch_305(true)
+	await _seconds(2.2)
+	await _take("almirah_305_lit", "The same, with the bedroom's tube on (it switched it on coming in): it stands against the lit room")
+	lit_chain._switch_305(false, true)
 	occupant.vanish()
 
 	# The drips (owner, 18 Dec 2026: "water droplets wherever applicable"):
@@ -84,6 +91,31 @@ func _tour() -> void:
 	await _stand(bucket.global_position + Vector3(-1.2, -bucket.global_position.y + 6.0, -0.6), bucket.global_position + Vector3.UP * 0.9)
 	await _until_falling(bucket)
 	await _take("drip_203_bucket", "203's front room: a drop falling from the stain into the red bucket under it")
+
+
+	# The HUD's lettering (owner, 18 Dec 2026: "the fonts for the tutorial is
+	# very amateurish"): the controls card, a prompt, a subtitle.
+	await _stand(Vector3(9.5, 6.0, -0.8), Vector3(19.5, 7.2, -0.8))
+	Events.tutorial_prompt_shown.emit("{move_forward}{move_left}{move_back}{move_right} Move      Hold {sprint} Run      Mouse  Look\n{interact} Interact      {phone} Phone      {flashlight} Light", 30.0)
+	Events.interaction_prompt_changed.emit("Knock")
+	Events.subtitle_shown.emit("Woman", "Stop!", 30.0)
+	await _seconds(1.0)
+	await _take("hud_lettering", "The HUD: Shippori Mincho, keycaps, soft shadows; the tutorial's band")
+	Events.tutorial_prompt_hidden.emit()
+	Events.interaction_prompt_changed.emit("")
+	Events.subtitles_cleared.emit()
+	# 303's ring: the cushion in the empty place (S6, the eighth place).
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	var place := _level.get_node("Building/Investigation/Marks/EighthPlace303") as Marker3D
+	chain._lay_cushion(place)
+	await _stand(Vector3(13.6, 9.0, 4.2), place.global_position)
+	await _take("eighth_place", "303: a cushion in the ring's empty place, facing the stool and the tape")
+	# Seated in it: his eyes low, the ring round him.
+	await _stand(place.global_position, Vector3(12.1, 9.45, 6.2))
+	_player.head.position.y -= 0.72
+	await _frames(10)
+	await _take("eighth_place_seated", "Seated in the empty place, facing the tape")
+	_player.head.position.y += 0.72
 
 
 ## Waits until `drip`'s drop is on its way down (half way).

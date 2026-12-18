@@ -28,20 +28,28 @@ extends InvestigationBeat
 ##            knocks climb the riser through the ceiling (303 opens).
 ##            (It shrieks as the door bangs open; its head hangs over.)
 ##   S5 stair going up to the 3rd floor, a woman laughs above him, soft, then
-##            out of control. At the head of the flight Maya, head down; the
-##            laugh stops dead, her head comes up, her hand: "Stop!" (torn,
-##            the stairwell ringing). The torch falters; she is gone.
+##            out of control, for as long as he climbs. At the head of the
+##            flight Maya, head down; the laugh stops dead and he cannot move
+##            (her word holds him); her head comes up, slowly; her hand:
+##            "Stop." The torch falters; she is gone. (Then the stairs will
+##            not take him up: StairsUp, the puzzle of the knocking door.)
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
 ##            a television in another room, then his own voice from the
 ##            lobby, played back. Three knocks from the deck, from the wall
 ##            (the picture there jumps on its nail), behind him; in the
 ##            doorway the dark figure, its head hanging over, rattling; it
-##            steps back out of sight. Wet footprints from the door, along
-##            the corridor, into 305 (305 opens).
+##            steps back out of sight. The tape runs on; a cushion lies in the
+##            ring's empty place ("Take the empty place"). He sits: his voice
+##            on the tape, slower; his torch dies; round the ring each seat
+##            creaks as a weight settles in it; the torch comes back on an
+##            empty ring; and then it is at his face. Wet footprints from the
+##            empty place, out of the door, along the corridor, into 305 (305
+##            opens); at 305's door the door behind him is battered.
 ##   S7 305   407's spare key on the desk (407 opens). Footsteps at the head
 ##            of the stairs: "Hide". The steel almirah in the bedroom. It
 ##            comes along the corridor, stops at 305's door and listens; comes
-##            in, to the almirah he is in, and stands at its doors, its head
+##            in, switches the bedroom's light on at the doorway, like the
+##            tenant coming home; to the almirah he is in, and stands at its doors, its head
 ##            cocked, rattling; the doors give a finger's width; it turns
 ##            away, out, back to the stairs, and its steps go down. "...Is it
 ##            gone?" If it sees him, or he is not hidden when it comes in, it
@@ -76,6 +84,35 @@ extends InvestigationBeat
 @export var tape_voice: AudioStream
 ## S7: the steel almirah in 305's bedroom he hides in.
 @export var almirah_305: Almirah
+## S6: a seat taking a weight (the ring, in the dark).
+@export var creak: AudioStream
+## S7: the door behind him at 305 (it reads 406), and a body thrown at it.
+@export var door_306: Door
+@export var pound: AudioStream
+## S7: 305's bedroom tube (Building/Flats/Flat305/Ceiling/BedroomTube), a
+## fitting nobody had switched on since the tenant left. It switches it on as
+## it comes in, like the tenant coming home, and off as it goes (a cold
+## playtest, 18 Dec 2026: from inside the almirah he saw only slats in the
+## dark; now it stands against the lit room).
+@export var tube_305: Node3D
+## The switch, the starter ticking, the tube stuttering on (its first click
+## alone switches it off).
+@export var tube_on_sound: AudioStream
+
+## S6: the seats of 303's ring, round from the east (gen_building.py dress_303).
+const RING_SEATS: Array[StringName] = [&"SeatE", &"SeatSE", &"SeatS", &"SeatSW", &"SeatW", &"SeatNW", &"SeatN"]
+const HELD_BY_MAYA := &"held_by_maya"
+## S6: how far beyond the tape's stool it comes at him from (metres).
+const BEYOND_DECK := 0.6
+const TORCH_REMINDERS := 2
+## S7: in tube_on_sound, when the tube comes on after the click (s), and how
+## long the click alone lasts.
+const TUBE_ON_AT := 0.6
+const SWITCH_CLICK := 0.22
+const TUBE_305_ENERGY := 1.4
+## S7: the bedroom's doorway on its way in (WAY_IN_305), where the switch is.
+const SWITCH_AT_305 := 3
+const SEATED := &"seated_303"
 
 ## S7: its way in 305 from its door, across the front room clear of what
 ## stands there and through the bedroom's doorway, to the almirah (x, z).
@@ -100,11 +137,27 @@ var deck_light: OmniLight3D
 var photo_looked: bool = false
 ## S5: her laugh was heard before she was seen (tests).
 var laughed_unseen: bool = false
+## S6: the empty place's cushion, its "Sit", and whether he sat.
+var cushion: MeshInstance3D
+var seat: Interactable
+var sat: bool = false
+## S6: how low his eyes went, seated (tests).
+var seated_eye: float = INF
 ## S7: how many times it has caught him in 305 (each a restart).
 var deaths_305: int = 0
 ## S7: it stood at the almirah he was in (tests).
 var stood_at_almirah: bool = false
 var _stage_305_done: bool = false
+## How many times he was reminded of his torch, walking into a dark flat with
+## it off (a cold playtest, 18 Dec 2026: the key was named once, on the
+## street, and the flats' scares played in the dark). At most TORCH_REMINDERS.
+var torch_reminders: int = 0
+## S7: the light under 305's bedroom tube; whether it is on; whether it was
+## on while it stood at the almirah (tests).
+var tube_light_305: OmniLight3D
+var tube_305_on: bool = false
+var lit_at_almirah: bool = false
+var _tube_305_glass: Material
 
 
 func _ready() -> void:
@@ -132,10 +185,11 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 # --- S3 ------------------------------------------------------------------------------
 
 func _flat_103() -> void:
+	_remind_torch()
 	await wait(3.0)
 	# Something inside the bedroom's closet throws a panel against its stop.
 	closet_103.rattle(2)
-	caption("[A bang, inside the bedroom's closet]", 2.2)
+	caption("[A bang, from the bedroom closet]", 2.2)
 	flag(StoryFlags.CLOSET_103_SLAMMED)
 	# At the bedroom's doorway, looking at it: it bangs again, in front of him.
 	var doorway := fusuma_103.global_position
@@ -162,6 +216,14 @@ func _flat_103() -> void:
 		fusuma_103.slide(false, 0.5, true)
 	await wait(2.5)
 	_drip_103()
+
+
+## In a dark flat with his torch off: which key lights it.
+func _remind_torch() -> void:
+	if player.flashlight.is_on or torch_reminders >= TORCH_REMINDERS:
+		return
+	torch_reminders += 1
+	hint("{flashlight} Light", 5.0)
 
 
 ## The water starts coming through the kitchen ceiling: a stain, drops, a puddle.
@@ -250,7 +312,7 @@ func _flat_203() -> void:
 	for i in 3:
 		sound(knock, riser + Vector3.UP * (1.0 + 1.0 * i), 0.0, false, 9.0)
 		await wait(0.75)
-	caption("[Three knocks, climbing the pipe through the ceiling]", 3.0)
+	caption("[Three knocks, climbing the pipe]", 3.0)
 	flag(StoryFlags.RISER_KNOCKS_HEARD)
 	objective("Follow the knocks upstairs")
 
@@ -314,42 +376,53 @@ func _maya_on_the_landing() -> void:
 	# of control, the stairwell carrying it down.
 	maya.global_position = at
 	maya.laugh(0.0, 0.0, 2.0)
-	caption("[Above him, a woman laughing]", 2.4)
-	await wait(1.8)
+	caption("[A woman laughing, upstairs]", 3.0)
+	await wait(3.2)
 	laughed_unseen = maya.is_laughing()
 	maya.appear(at, player.global_position)
 	maya.play(&"Idle")
-	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.0)
-	# He sees her: the laugh stops dead. Her hung head comes up to him; her
-	# hand, palm out: "Stop!"
+	# (Not looked at straight, she holds him anyway: never standing still in
+	# his view for over 5.1 s before it, under the stare rule's 5.5.)
+	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.5)
+	await wait(0.6)
+	# He sees her: the laugh stops dead, and he cannot move: her word holds
+	# him (owner, 18 Dec 2026: "the stop and all that is very fast").
 	maya.hush()
-	maya.play(&"HeadRaise")
-	await wait(1.0)
+	player.lock_input(HELD_BY_MAYA)
+	await wait(1.4)
+	# Her hung head comes up to him, slowly.
+	maya.play(&"HeadRaise", 0.55)
+	await wait(2.3)
+	# Her hand, palm out: "Stop."
 	maya.play(&"Warn")
+	await wait(0.7)
 	maya.cry(maya_stop, 4.0)
 	Events.camera_shake_requested.emit(0.25)
 	await say(lines_stop)
+	await wait(0.9)
 	Events.flashlight_flicker_requested.emit(0.7)
 	await wait(0.3)
 	maya.vanish()
+	player.unlock_input(HELD_BY_MAYA)
 	flag(StoryFlags.MAYA_LANDING_SEEN)
 
 
 # --- S6 ------------------------------------------------------------------------------
 
 func _flat_303() -> void:
+	_remind_torch()
 	await wait(2.0)
 	var deck := cassette.global_position
 	_deck_light(true)
 	sound(tv_murmur, deck, -6.0, false, 4.0)
-	caption("[A cassette plays: a kitchen, a television in another room]", 3.5)
+	caption("[On a cassette: a kitchen, a television in another room]", 3.5)
 	await wait(3.6)
 	# Then, on the tape, a voice he knows: his own, in the lobby, an hour ago.
 	var played := sound(tape_voice, deck, -3.0, false, 3.0)
 	if played:
 		played.pitch_scale = 0.93                      # the tape runs slow
 		played.attenuation_filter_cutoff_hz = 3200.0
-	caption("[On the tape, his own voice, from the lobby]", 2.6)
+	caption("[On the tape, a man's voice. Yours]", 2.6)
 	await wait(2.8)
 	sound(knocks, deck, -2.0, false, 5.0)
 	await wait(2.4)
@@ -365,7 +438,7 @@ func _flat_303() -> void:
 			jump.tween_interval(0.45)
 	await wait(2.4)
 	sound(knocks, player.global_position + player.global_basis.z * 1.0 + Vector3.UP * 1.3, 0.0, false, 4.0)
-	caption("[Three knocks. Behind him.]", 2.0)
+	caption("[Three knocks, close behind]", 2.0)
 	await wait(0.7)
 	_deck_light(false)                                 # the tape stops
 	var door := mark(&"Doorway303").global_position
@@ -380,15 +453,150 @@ func _flat_303() -> void:
 	back.tween_property(figure, "global_position", mark(&"PrintsCorridor303").global_position, 0.9)
 	await back.finished
 	figure.vanish()
+	await _the_eighth_place()
 	prints = WetFootprints.new()
 	prints.name = "Footprints303"
 	add_child(prints)
 	var path: Array[Vector3] = []
-	for m: StringName in [&"Prints303", &"PrintsCorridor303", &"PrintsCorridor305", &"Prints305"]:
+	for m: StringName in [&"EighthPlace303", &"Prints303", &"PrintsCorridor303", &"PrintsCorridor305", &"Prints305"]:
 		path.append(mark(m).global_position)
 	prints.lay(path)
 	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
 	objective("Follow the footprints")
+	_door_behind_305()
+
+
+## The tape runs on, and a cushion lies in the ring's empty place. He takes
+## it: his voice on the tape, slower; his torch dies; round the ring, in the
+## dark, each seat creaks as a weight settles into it; the torch comes back
+## on an empty ring, and nothing happens; then it is at his face (owner,
+## 18 Dec 2026: "when the user thinks or works on the puzzle when they least
+## expect they get jumpscared").
+func _the_eighth_place() -> void:
+	var place := mark(&"EighthPlace303")
+	await wait(1.4)
+	_deck_light(true)
+	_lay_cushion(place)
+	caption("[The tape runs on]", 3.0)
+	objective("Take the empty place")
+	var nudge := get_tree().create_timer(30.0, false)
+	nudge.timeout.connect(func() -> void:
+		if not sat:
+			hint("Sit in the empty place in the ring ({interact})", 6.0))
+	await until(func() -> bool: return sat)
+	# Down onto the cushion, facing the stool and the tape.
+	player.lock_input(SEATED)
+	player.velocity = Vector3.ZERO
+	var stand := player.head.position.y
+	player.global_position = place.global_position
+	player.rotation.y = place.global_rotation.y
+	var down := create_tween().set_trans(Tween.TRANS_SINE)
+	down.tween_property(player.head, "position:y", stand - 0.72, 0.9)
+	down.parallel().tween_property(player.head, "rotation:x", -0.14, 0.9)
+	flag(StoryFlags.SAT_IN_THE_RING)
+	await down.finished
+	seated_eye = player.camera.global_position.y - place.global_position.y
+	await wait(0.8)
+	# The tape: his own voice again, slower.
+	var deck := cassette.global_position
+	var voice := sound(tape_voice, deck, -1.0, false, 3.0)
+	if voice:
+		voice.pitch_scale = 0.84
+		voice.attenuation_filter_cutoff_hz = 2600.0
+	await wait(2.4)
+	# His torch dies: only the tape's red light.
+	var torch := player.flashlight.is_on
+	player.flashlight.set_on(false, false)
+	await wait(1.6)
+	# Round the ring in the dark, one seat after another takes a weight.
+	var furniture := cassette.get_parent().get_node("Furniture")
+	for i in RING_SEATS.size():
+		var chair := furniture.get_node_or_null(String(RING_SEATS[i])) as Node3D
+		if chair:
+			var settle := sound(creak, chair.global_position + Vector3.UP * 0.45, -5.0 + i * 0.6, false, 4.0)
+			if settle:
+				settle.pitch_scale = randf_range(0.85, 1.15)
+		await wait(0.78 - i * 0.05)
+	await wait(1.6)
+	# The light comes back on an empty ring. Nothing.
+	player.flashlight.set_on(true, false)
+	player.flashlight.flicker(0.35)
+	await wait(2.4)
+	# Then it is at his face.
+	figure.seen_by(Occupant.Seen.EVERYONE)
+	figure.act(Occupant.State.PURSUE, &"303")
+	figure.shriek()
+	# From the dark beyond the stool the tape is on, not standing over it (a cold
+	# playtest, 18 Dec 2026, saw its legs through the stool).
+	var away := Vector3(deck.x - place.global_position.x, 0.0, deck.z - place.global_position.z).normalized()
+	figure.pounce(Vector3(deck.x, place.global_position.y, deck.z) + away * BEYOND_DECK, player.camera, 0.32)
+	await figure.reached
+	Events.camera_shake_requested.emit(0.8)
+	player.add_trauma(0.6)
+	Events.screen_fade_requested.emit(true, 0.05)
+	await wait(0.7)
+	figure.vanish()
+	_deck_light(false)
+	seat.queue_free()
+	player.head.position.y = stand
+	player.head.rotation.x = 0.0
+	player.flashlight.set_on(torch, false)
+	Events.screen_fade_requested.emit(false, 1.0)
+	player.unlock_input(SEATED)
+	await wait(1.0)
+
+
+## A flat floor cushion (座布団) in the ring's empty place, and its "Sit".
+## It was not there before the tape ran on.
+func _lay_cushion(place: Marker3D) -> void:
+	cushion = MeshInstance3D.new()
+	cushion.name = "Zabuton303"
+	var pad := BoxMesh.new()
+	pad.size = Vector3(0.52, 0.05, 0.56)
+	cushion.mesh = pad
+	cushion.material_override = load("res://assets/materials/kit/futon_cover_indigo.tres") as Material
+	cushion.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cushion.add_to_group(&"visual_only")
+	add_child(cushion)
+	cushion.global_transform = Transform3D(place.global_basis, place.global_position + Vector3.UP * 0.027)
+	seat = Interactable.new()
+	seat.name = "Seat303"
+	seat.prompt = "Sit"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.7, 0.9, 0.7)
+	shape.shape = box
+	seat.add_child(shape)
+	add_child(seat)
+	seat.global_position = place.global_position + Vector3.UP * 0.45
+	seat.interacted.connect(func(_by: Node3D) -> void:
+		if not sat:
+			sat = true
+			seat.enabled = false)
+
+
+## Following the prints, at 305's door: the door behind him (306, it reads
+## 406) is battered from inside, three times, and then nothing.
+func _door_behind_305() -> void:
+	await until(func() -> bool:
+		var at := player.global_position
+		return at.y > 8.5 and at.x > 18.7 and at.x < 20.3 and at.z < -0.3 and at.z > -1.5, 300.0)
+	if door_306 == null:
+		return
+	await wait(0.35)
+	var head := Node3D.new()
+	head.name = "Door306Head"
+	add_child(head)
+	head.global_position = Vector3(door_306.panel.global_position.x, door_306.global_position.y + 2.05,
+		door_306.panel.global_position.z + 0.12)
+	for i in 3:
+		door_306.batter(pound)
+		Events.camera_shake_requested.emit(0.45 - i * 0.1)
+		DustPuff.burst(head, Vector3.ZERO, 0.8, 40 if i == 0 else 20)
+		await wait(0.32 + i * 0.08)
+	flag(StoryFlags.DOOR_306_BATTERED)
+	await wait(6.0)
+	head.queue_free()
 
 
 ## The cassette player's little light: on while its tape plays.
@@ -469,15 +677,23 @@ func _comes_for_him_305(first: bool) -> void:
 	# He is hidden: it comes in, to the almirah.
 	figure.play(&"Walk")
 	var at := door
-	for point in WAY_IN_305:
-		var next := Vector3(point.x, door.y, point.y)
+	for i in WAY_IN_305.size():
+		var next := Vector3(WAY_IN_305[i].x, door.y, WAY_IN_305[i].y)
 		if not await _walk_305(at, next, true):
 			await _caught_305()
 			return
 		at = next
+		if i == SWITCH_AT_305:
+			# At the bedroom's doorway it reaches for the switch, as she would have.
+			figure.play(&"Idle")
+			await wait(0.5)
+			_switch_305(true)
+			await wait(1.3)
+			figure.play(&"Walk")
 	figure.play(&"Idle")
 	figure.face(almirah_305.global_position)
 	stood_at_almirah = true
+	lit_at_almirah = tube_305_on
 	await wait(1.4)
 	# Its hand on the doors: they give a finger's width, and close.
 	almirah_305.jolt()
@@ -498,6 +714,12 @@ func _comes_for_him_305(first: bool) -> void:
 			await _caught_305()
 			return
 		at = next
+		if tube_305_on and point == WAY_IN_305[SWITCH_AT_305]:
+			figure.play(&"Idle")
+			await wait(0.4)
+			_switch_305(false)
+			await wait(0.6)
+			figure.play(&"Walk")
 	await _walk_305(at, head, false)
 	await gone(figure, 0.5)
 	# Its steps go down the stairs, fainter, and stop.
@@ -509,6 +731,62 @@ func _comes_for_him_305(first: bool) -> void:
 	await wait(1.0)
 	await say(lines_gone)
 	objective("Room 407")
+
+
+## 305's bedroom light, on (the click, the starter, the tube stuttering on)
+## or off (the click; `quiet`: not even that).
+func _switch_305(on: bool, quiet: bool = false) -> void:
+	if tube_305 == null or on == tube_305_on:
+		return
+	tube_305_on = on
+	var glass := tube_305.get_node_or_null(^"Tube") as MeshInstance3D
+	if tube_light_305 == null:
+		tube_light_305 = OmniLight3D.new()
+		tube_light_305.name = "BedroomTube305Light"
+		tube_light_305.light_color = Color(0.86, 1.0, 0.88)
+		tube_light_305.omni_range = 5.5
+		tube_light_305.omni_attenuation = 1.1
+		tube_light_305.light_volumetric_fog_energy = 0.6
+		tube_light_305.visible = false
+		add_child(tube_light_305)
+		tube_light_305.global_position = tube_305.global_position + Vector3.DOWN * 0.15
+		if glass:
+			_tube_305_glass = glass.material_override
+	if not on:
+		if not quiet:
+			var click := sound(tube_on_sound, tube_305.global_position, -4.0, false, 5.0)
+			if click:
+				get_tree().create_timer(SWITCH_CLICK, false).timeout.connect(click.queue_free)
+		_tube_305(0.0, glass)
+		return
+	sound(tube_on_sound, tube_305.global_position, -2.0, false, 5.0)
+	await wait(TUBE_ON_AT)
+	# It stutters on: a few flickers, then it holds.
+	for flash: float in [0.06, 0.05, 0.12, 0.04, 0.2]:
+		if not tube_305_on:
+			return
+		_tube_305(randf_range(0.5, 1.0), glass)
+		await wait(flash)
+		_tube_305(0.0, glass)
+		await wait(flash * 0.8)
+	if tube_305_on:
+		_tube_305(1.0, glass)
+
+
+func _tube_305(level: float, glass: MeshInstance3D) -> void:
+	tube_light_305.visible = level > 0.0
+	tube_light_305.light_energy = TUBE_305_ENERGY * level
+	if glass == null:
+		return
+	if level <= 0.0:
+		glass.material_override = _tube_305_glass
+		return
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color(0.9, 0.95, 0.92)
+	lit.emission_enabled = true
+	lit.emission = Color(0.86, 1.0, 0.9)
+	lit.emission_energy_multiplier = 4.0 * level
+	glass.material_override = lit
 
 
 ## Walks it from `from` to `to` at its pace, its steps sounding. With
@@ -591,6 +869,7 @@ func _caught_305() -> void:
 	await wait(1.8)
 	figure.vanish()
 	almirah_305.reset()
+	_switch_305(false, true)
 	var back := mark(&"Checkpoint305")
 	player.global_position = back.global_position
 	player.rotation.y = back.global_rotation.y

@@ -7,7 +7,8 @@
 script = ExtResource("1_item")
 id = &"moving_list_305"
 display_name = "Moving list"
-description = "A list on the desk, half of it ticked off. [DRAFT]"
+description = "A list on the desk, half of it ticked off."
+placeholder = "[DRAFT]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(78, 0, 0)

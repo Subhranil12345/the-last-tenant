@@ -120,8 +120,10 @@ var state: State = State.HIDDEN
 ## The encounter it is in (the plan's table: street, gate, lobby, 203, 303,
 ## 305, 407, basement, way_out).
 var encounter: StringName = &""
-## Every change, in order: {"encounter", "state", "msec"}.
+## Every change, in order: {"encounter", "state", "msec", "order"}; "order"
+## counts across every figure, so changes in the same millisecond still sort.
 var history: Array[Dictionary] = []
+static var _changes: int = 0
 
 
 ## It is now doing `new_state` (in `at_encounter`, if given: the encounter
@@ -132,7 +134,8 @@ func act(new_state: State, at_encounter: StringName = &"") -> void:
 	if new_state == state and (at_encounter == &"" or history.is_empty() or history.back()["encounter"] == encounter):
 		return
 	state = new_state
-	history.append({"encounter": encounter, "state": new_state, "msec": Time.get_ticks_msec()})
+	_changes += 1
+	history.append({"encounter": encounter, "state": new_state, "msec": Time.get_ticks_msec(), "order": _changes})
 	if head:
 		head.target = HEAD[new_state]
 		head.twitching = new_state == State.MANIFEST or new_state == State.SEARCH or new_state == State.OBSERVE
@@ -169,7 +172,7 @@ func rattle() -> void:
 	rattles += 1
 	_until_rattle = randf_range(RATTLE_EVERY.x, RATTLE_EVERY.y)
 	_voice.stream = rattle_sound
-	_voice.volume_db = -2.0
+	_voice.volume_db = 6.0                              # the take is quiet (sfx_script.json occupant_rattle)
 	_voice.pitch_scale = randf_range(0.9, 1.08)
 	_voice.play()
 

@@ -3306,6 +3306,9 @@ INV_MARKS = {
     # S6: 303's doorway (inside), the footprints from its door to 305's.
     "Doorway303": ((13.5, 3 * STOREY, 0.55), math.pi),
     "Prints303": ((13.5, 3 * STOREY, 0.6), 0.0),
+    # The ring's empty eighth place (dress_303: a circle of 1.4 m round
+    # (12.1, 6.2), the place at 315 degrees, toward the door), facing its middle.
+    "EighthPlace303": ((13.09, 3 * STOREY, 5.21), 3 * math.pi / 4),
     "PrintsCorridor303": ((13.6, 3 * STOREY, -0.75), 0.0),
     "PrintsCorridor305": ((19.4, 3 * STOREY, -0.75), 0.0),
     "Prints305": ((19.5, 3 * STOREY, 0.9), 0.0),

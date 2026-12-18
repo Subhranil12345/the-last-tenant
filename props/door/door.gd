@@ -131,6 +131,22 @@ var breach_progress: float = 0.0
 var _has_tried_locked: bool = false
 var _tween: Tween
 
+## He knocked on it (three knocks) while it answers_knocks.
+signal knocked
+
+## While set (by a beat), using this door knocks on it ("Knock") instead of
+## trying it: the stairs that will not go up (levels/part1/matsubara/
+## stairs_up.gd, 18 Dec 2026). A runtime switch, never saved.
+var answers_knocks: bool = false:
+	set(value):
+		answers_knocks = value
+		if is_node_ready():
+			_refresh_prompt()
+## One knock, given by the beat that asks for knocking.
+var knock_sound: AudioStream
+var knock_prompt: String = "Knock"
+var _knocking: bool = false
+
 @onready var hinge: Node3D = $Hinge
 @onready var panel: AnimatableBody3D = $Hinge/Panel
 @onready var interactable: Interactable = $Hinge/Panel/Interactable
@@ -226,6 +242,9 @@ func slam_shut(lock_it: bool = true, seen: bool = true) -> void:
 
 
 func _on_interacted(_by: Node3D) -> void:
+	if answers_knocks and locked:
+		_knock_on()
+		return
 	if not locked:
 		if is_open and not is_ajar:
 			close()
@@ -296,6 +315,25 @@ func _breach() -> void:
 	_refresh_prompt()
 	breached.emit()
 	opened.emit()
+
+
+## Three knocks on it, then `knocked`.
+func _knock_on() -> void:
+	if _knocking:
+		return
+	_knocking = true
+	for i in 3:
+		_play(knock_sound, 0.04)
+		_kick(0.25)
+		await get_tree().create_timer(0.36, false).timeout
+	_knocking = false
+	knocked.emit()
+
+
+## Struck hard from the other side: the blow, the door jumping in its frame.
+func batter(blow: AudioStream) -> void:
+	_play(blow, 0.1)
+	_kick(1.8)
 
 
 func _rattle() -> void:
@@ -428,6 +466,8 @@ func _refresh_prompt() -> void:
 			interactable.prompt = push_prompt
 		else:
 			interactable.prompt = close_prompt if is_open else open_prompt
+	elif answers_knocks:
+		interactable.prompt = knock_prompt
 	elif boarded:
 		interactable.prompt = boarded_prompt  # It can be seen.
 	elif padlocked:

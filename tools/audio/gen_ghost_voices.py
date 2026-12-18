@@ -1,54 +1,77 @@
-"""Synthesize the placeholder voices of the two presences (owner, 18 Dec 2026:
-"the ghost makes no screaming sound or anything whatsoever Maya should have
-a maniac laugh and says stop or get out ... and for the other ghost too there
-should be a scream or something fitting").
+"""Maya's words aloud, from ElevenLabs (owner, 18 Dec 2026: "mayas voice can
+be better"; "yes ofc use elevenlabs for the sounds why else would we pay for
+it"): her three lines in Japanese, spoken by a library voice, then made a
+ghost's here (a breath doubling the words, the words' own echo drawn in
+before them, a room).
 
-    python tools/audio/gen_ghost_voices.py
+    python tools/audio/gen_ghost_voices.py --audition   every line in every
+                                                         candidate voice ->
+                                                         docs/snapshots/voice_audition/maya_ghost/
+    python tools/audio/gen_ghost_voices.py              the picked voice's takes
+                                                         into the game
 
-[PLACEHOLDERS: local synthesis, like gen_m2_sfx.py ("we will polish the
-sounds later for now lets keep the placeholder"). Maya's words are Windows'
-own English text-to-speech voice (Microsoft Zira, System.Speech) made
-ghostly here; her real voice is Japanese and comes with M6 (decision D8),
-never bought without asking. Her laugh is laugh_manic.wav
-(tools/audio/gen_scene6_sfx.py), her scream ghost_scream.wav.]
+The subtitles stay the DialogueLines' (line.maya.*; gen_voices.py lists them
+as waiting for their Japanese voice, M6): these takes are what the game plays
+from her, positioned, through MayaGhost.cry(). A take is paid for once: the
+raw take is kept in art_source/audio/maya_ghost/ (its name carries a hash of
+what was asked), so this script makes the game's files again for free.
+The Occupant's shriek and rattle that this script used to synthesise are
+ElevenLabs sound effects now (tools/audio/sfx_script.json).
 
-Writes assets/audio/sfx/ (mono, 16-bit, 44.1 kHz) and their manifest entries:
-  occupant_shriek.wav   the Occupant's scream when it comes at him: a low
-                        tearing growl that climbs into a shriek of several
-                        voices not quite together, no words
-  occupant_rattle.wav   its breath: a wet, clicking rattle in a throat, slow
-                        clicks speeding up and stopping (it is close)
-  maya_stop.wav         "Stop!" (S5, the stairs), shouted down the stairwell,
-                        a whisper under it, the stairwell's echo
-  maya_cant_stay.wav    "You can't stay here." (S8, 407), close, low, a
-                        whisper doubling it
-  maya_get_out.wav      "Get out!" (S8), screamed: torn, her scream under it
+Writes assets/audio/sfx/maya_stop.wav, maya_cant_stay.wav, maya_get_out.wav
+and their manifest entries.
 """
+import argparse
+import datetime
+import hashlib
+import html
 import json
 import pathlib
-import subprocess
 import sys
-import tempfile
 import wave
 
 import numpy as np
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from gen_voices import FREE_TIERS, client, plan  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "audio" / "sfx"
 MANIFEST = OUT / "sfx_manifest.json"
+TAKES = ROOT / "art_source" / "audio" / "maya_ghost"
+AUDITION = ROOT / "docs" / "snapshots" / "voice_audition" / "maya_ghost"
 RATE = 44100
-DATE = "2026-12-18"
+SOURCE_RATE = 24000
+MODEL = "eleven_v4"
 SOURCE = "tools/audio/gen_ghost_voices.py"
 
+# Japanese library voices that could be Maya's ghost (the shared library,
+# native speakers). PICK is the one the game uses: the owner chooses by ear
+# from the audition page.
+VOICES = {
+    "izayoi": ("cpUQFbEcX3tjJdSSiDPb", "Izayoi - Serene, Soft & Whispery"),
+    "yukina": ("P80ZI7U01i868Sy6UlmZ", "Yukina - Warm & Natural Japanese"),
+    "ayayan": ("m4vnqJZVruXFkaNDSfuK", "Ayayan - Calm, Low & Expressive"),
+}
+PICK = "izayoi"
 
-# --- Helpers (FFT filters: fast enough for a few seconds of sound) ----------------
+# Each line: what is sent (v4 audio tags, then her words), the voice's
+# stability (lower: more range), and how she is made a ghost (breath: the
+# whispered double; swell: the drawn-in echo; room: seconds of room).
+LINES = {
+    "maya_stop": {"spoken": "[whispers] [slowly] 止まって……", "key": "line.maya.stop", "stability": 0.35,
+                  "breath": 0.3, "swell": 0.5, "room": 2.0, "use": "S5, the stairs up to 4F: \"Stop.\""},
+    "maya_cant_stay": {"spoken": "[whispering] [trembling] ここにいちゃ、だめ。", "key": "line.maya.cant_stay",
+                       "stability": 0.35, "breath": 0.3, "swell": 0.4, "room": 1.3,
+                       "use": "S8, 407: \"You can't stay here.\""},
+    "maya_get_out": {"spoken": "[screaming] [desperate] 出ていって！", "key": "line.maya.get_out", "stability": 0.25,
+                     "breath": 0.15, "swell": 0.25, "room": 1.4, "use": "S8, 407: \"Get out!\" screamed"},
+}
 
-def t_axis(seconds: float) -> np.ndarray:
-    return np.arange(int(seconds * RATE)) / RATE
 
+# --- The ghost made of a voice (FFT filters) ---------------------------------------
 
 def band(x: np.ndarray, lo: float, hi: float, soft: float = 0.15) -> np.ndarray:
-    """x between lo and hi Hz (a smooth-edged mask on its spectrum)."""
     spectrum = np.fft.rfft(x)
     f = np.fft.rfftfreq(len(x), 1.0 / RATE)
     edge_lo = np.clip((f - lo * (1 - soft)) / max(lo * soft * 2, 1.0), 0, 1)
@@ -62,27 +85,6 @@ def smooth(x: np.ndarray, seconds: float) -> np.ndarray:
     return np.convolve(x, w / w.sum(), "same")
 
 
-def stretch(x: np.ndarray, ratio: float) -> np.ndarray:
-    """Played at `ratio` of its speed: slower and lower below 1."""
-    at = np.arange(0, len(x) - 1, ratio)
-    return np.interp(at, np.arange(len(x)), x)
-
-
-def reverb(x: np.ndarray, seconds: float, wet: float, decay: float, seed: int) -> np.ndarray:
-    """A concrete room: a noise tail, darker as it dies (its highs go first)."""
-    rng = np.random.default_rng(seed)
-    n = int(seconds * RATE)
-    k = np.arange(n) / RATE
-    bright = band(rng.standard_normal(n), 120, 5000) * np.exp(-k / (decay * 0.35))
-    dark = band(rng.standard_normal(n), 80, 1400) * np.exp(-k / decay)
-    ir = bright + dark
-    ir[: int(0.015 * RATE)] *= np.linspace(0, 1, int(0.015 * RATE))        # pre-delay
-    ir /= np.sqrt((ir ** 2).sum())
-    padded = np.concatenate([x, np.zeros(n)])
-    tail = np.fft.irfft(np.fft.rfft(padded) * np.fft.rfft(ir, len(padded)), len(padded))
-    return padded * (1 - wet) + tail * wet
-
-
 def whisper(x: np.ndarray, seed: int, bands: int = 18) -> np.ndarray:
     """x's words breathed: noise shaped band by band by x's own envelope."""
     rng = np.random.default_rng(seed)
@@ -90,177 +92,146 @@ def whisper(x: np.ndarray, seed: int, bands: int = 18) -> np.ndarray:
     edges = np.geomspace(180, 9000, bands + 1)
     out = np.zeros_like(x)
     for lo, hi in zip(edges[:-1], edges[1:]):
-        env = smooth(np.abs(band(x, lo, hi)), 0.012)
-        out += band(noise, lo, hi) * env
+        out += band(noise, lo, hi) * smooth(np.abs(band(x, lo, hi)), 0.012)
     return out
 
 
-def write(name: str, data: np.ndarray, peak: float = 0.9) -> None:
+def reverb(x: np.ndarray, seconds: float, wet: float, decay: float, seed: int) -> np.ndarray:
+    """A concrete room: a noise tail, darker as it dies."""
+    rng = np.random.default_rng(seed)
+    n = int(seconds * RATE)
+    k = np.arange(n) / RATE
+    ir = band(rng.standard_normal(n), 120, 5000) * np.exp(-k / (decay * 0.35)) \
+        + band(rng.standard_normal(n), 80, 1400) * np.exp(-k / decay)
+    ir[: int(0.015 * RATE)] *= np.linspace(0, 1, int(0.015 * RATE))
+    ir /= np.sqrt((ir ** 2).sum())
+    padded = np.concatenate([x, np.zeros(n)])
+    tail = np.fft.irfft(np.fft.rfft(padded) * np.fft.rfft(ir, len(padded)), len(padded))
+    return padded * (1 - wet) + tail * wet
+
+
+def haunt(x: np.ndarray, seed: int, breath: float, swell: float, room: float) -> np.ndarray:
+    x = band(x, 90, 9500)
+    peak = max(np.abs(x).max(), 1e-9)
+    b = whisper(x, seed)
+    voice = x + breath * b / max(np.abs(b).max(), 1e-9) * peak
+    if swell > 0:
+        back = reverb(voice[::-1], 0.9, 1.0, 0.3, seed + 3)[::-1]
+        pull = back[: int(0.9 * RATE)] * np.linspace(0.0, 1.0, int(0.9 * RATE)) ** 1.5
+        voice = np.concatenate([swell * pull / max(np.abs(pull).max(), 1e-9) * peak, voice])
+    return reverb(voice, room, 0.26, room * 0.3, seed + 2)
+
+
+# --- ElevenLabs --------------------------------------------------------------------
+
+def take_file(name: str, voice: str) -> pathlib.Path:
+    line = LINES[name]
+    ask = json.dumps([MODEL, VOICES[voice][0], line["spoken"], line["stability"]], ensure_ascii=False)
+    return TAKES / f"{name}_{voice}_{hashlib.sha1(ask.encode()).hexdigest()[:8]}.wav"
+
+
+def take(el, name: str, voice: str) -> np.ndarray:
+    """Her line in `voice`, as asked (paid once, then read from art_source)."""
+    path = take_file(name, voice)
+    if not path.exists():
+        from elevenlabs import VoiceSettings
+        line = LINES[name]
+        audio = el.text_to_speech.convert(
+            VOICES[voice][0], text=line["spoken"], model_id=MODEL, output_format=f"pcm_{SOURCE_RATE}",
+            seed=int(hashlib.sha1(name.encode()).hexdigest()[:8], 16),
+            voice_settings=VoiceSettings(stability=line["stability"], similarity_boost=0.8))
+        pcm = b"".join(audio)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(path), "wb") as f:
+            f.setnchannels(1)
+            f.setsampwidth(2)
+            f.setframerate(SOURCE_RATE)
+            f.writeframes(pcm)
+        print(f"  {path.relative_to(ROOT).as_posix()}")
+    with wave.open(str(path), "rb") as f:
+        x = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2").astype(float) / 32768.0
+    return np.interp(np.arange(0, len(x), SOURCE_RATE / RATE), np.arange(len(x)), x)
+
+
+def write(path: pathlib.Path, data: np.ndarray, peak: float = 0.9) -> None:
     data = data - data.mean()
     data = data / max(np.abs(data).max(), 1e-9) * peak
     fade = int(0.01 * RATE)
     data[-fade:] *= np.linspace(1, 0, fade)
-    pcm = (np.clip(data, -1, 1) * 32767).astype("<i2")
-    with wave.open(str(OUT / name), "wb") as f:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(RATE)
-        f.writeframes(pcm.tobytes())
-    print(f"  {name}: {len(data) / RATE:.2f} s")
+        f.writeframes((np.clip(data, -1, 1) * 32767).astype("<i2").tobytes())
 
 
-def read(path: pathlib.Path) -> np.ndarray:
-    with wave.open(str(path), "rb") as f:
-        rate, width, channels = f.getframerate(), f.getsampwidth(), f.getnchannels()
-        raw = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2" if width == 2 else "u1")
-    x = raw.astype(float).reshape(-1, channels).mean(axis=1) / (32768.0 if width == 2 else 128.0)
-    if rate != RATE:
-        x = np.interp(np.arange(0, len(x), rate / RATE), np.arange(len(x)), x)
-    return x
+def ghost(el, name: str, voice: str) -> np.ndarray:
+    line = LINES[name]
+    return haunt(take(el, name, voice), int(hashlib.sha1(name.encode()).hexdigest()[:6], 16),
+                 line["breath"], line["swell"], line["room"])
 
 
-def speak(text: str, rate: int, ssml_pitch: str) -> np.ndarray:
-    """Windows' own text-to-speech (System.Speech, Microsoft Zira), no network."""
-    with tempfile.TemporaryDirectory() as tmp:
-        path = pathlib.Path(tmp) / "line.wav"
-        ssml = ("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>"
-                f"<prosody pitch='{ssml_pitch}' rate='{rate}%'>{text}</prosody></speak>")
-        script = ("Add-Type -AssemblyName System.Speech; "
-                  "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
-                  "$s.SelectVoice('Microsoft Zira Desktop'); "
-                  f"$s.SetOutputToWaveFile('{path}'); "
-                  f"$s.SpeakSsml(\"{ssml}\"); $s.Dispose()")
-        subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True, capture_output=True)
-        x = read(path)
-    # Trim the silence round the words.
-    loud = np.flatnonzero(np.abs(x) > 0.02)
-    return x[max(loud[0] - 400, 0): loud[-1] + 2000] if len(loud) else x
+def paid_client():
+    el = client()
+    p = plan(el)
+    if p["tier"] in FREE_TIERS:
+        sys.exit("This account is on the free plan: its audio can't be used in a commercial game. Nothing made.")
+    print(f"  plan {p['tier']}: {p['used']} of {p['limit']} credits used this month")
+    return el, p
 
 
-# --- Maya ------------------------------------------------------------------------
-
-def maya(text: str, seed: int, slow: float, scream: float, room: float, rate: int = -10,
-         pitch: str = "-10%") -> np.ndarray:
-    """Her words: slowed a little (lower, heavier), a whisper doubling them a
-    hair late, a second copy a few cents off (two of her), torn with
-    `scream`, in a room `room` seconds long."""
-    dry = stretch(speak(text, rate, pitch), slow)
-    dry = band(dry, 140, 7000)
-    breath = whisper(dry, seed)
-    late = np.concatenate([np.zeros(int(0.028 * RATE)), stretch(dry, 1.012)])[: len(dry)]
-    voice = dry + 0.4 * late + 0.35 * breath / max(np.abs(breath).max(), 1e-9) * np.abs(dry).max()
-    if scream > 0:
-        rng = np.random.default_rng(seed + 1)
-        t = np.arange(len(voice)) / RATE
-        env = smooth(np.abs(dry), 0.03)
-        env /= max(env.max(), 1e-9)
-        # Her scream under the words: a high, rough voice riding their loudness.
-        f0 = 760 + 240 * np.sin(2 * np.pi * 0.7 * t) + 40 * rng.standard_normal(len(t)).cumsum() / np.sqrt(len(t))
-        phase = 2 * np.pi * np.cumsum(f0) / RATE
-        shriek = sum(np.sin(h * phase) / h for h in range(1, 14)) + 0.7 * rng.standard_normal(len(t))
-        shriek = band(shriek, 900, 5200) * env
-        voice = np.tanh((voice / max(np.abs(voice).max(), 1e-9) + scream * 0.5 * shriek
-                         / max(np.abs(shriek).max(), 1e-9)) * (1.0 + 4.0 * scream))
-    return reverb(voice, room, 0.3, room * 0.3, seed + 2)
+def audition() -> None:
+    el, _ = paid_client()
+    rows = []
+    for name, line in LINES.items():
+        cells = ""
+        for voice in VOICES:
+            out = AUDITION / voice / f"{name}.wav"
+            write(out, ghost(el, name, voice), 0.95 if "get_out" in name else 0.88)
+            cells += (f'<td><audio controls preload="none" src="{html.escape(out.relative_to(AUDITION).as_posix())}"></audio>'
+                      f'<br><small>{html.escape(VOICES[voice][1])}{" (in the game)" if voice == PICK else ""}</small></td>')
+        rows.append(f"<tr><td><b>{html.escape(name)}</b><br><small>{html.escape(line['spoken'])}</small></td>{cells}</tr>")
+    page = ("<!DOCTYPE html><meta charset='utf-8'><title>Maya's ghost voice</title>"
+            "<style>body{font:14px sans-serif;margin:2em}td{padding:8px;vertical-align:top;border-bottom:1px solid #ddd}"
+            "small{color:#555}</style><h1>Maya's ghost: her three lines in each voice</h1>"
+            "<p>Tell Claude the voice you want (tools/audio/gen_ghost_voices.py <code>PICK</code>).</p><table>"
+            + "".join(rows) + "</table>")
+    AUDITION.mkdir(parents=True, exist_ok=True)
+    (AUDITION / "index.html").write_text(page, encoding="utf-8", newline="\n")
+    print(f"  {(AUDITION / 'index.html').relative_to(ROOT).as_posix()}")
+    paid_client()
 
 
-# --- The Occupant ----------------------------------------------------------------
-
-def occupant_shriek() -> np.ndarray:
-    """A growl low in a chest that tears up into a shriek of three voices,
-    each a little off the others, and is cut off."""
-    rng = np.random.default_rng(7101)
-    seconds = 2.1
-    t = t_axis(seconds)
-    rise = np.clip((t - 0.25) / 0.55, 0, 1) ** 1.6                  # the growl climbs from 0.25 s
-    out = np.zeros_like(t)
-    for detune, gain in ((1.0, 1.0), (1.031, 0.7), (0.962, 0.6)):
-        f0 = (70 + 980 * rise) * detune
-        f0 *= 1 + 0.06 * np.sin(2 * np.pi * (5.5 + 2 * detune) * t) \
-            + 0.05 * rng.standard_normal(len(t)).cumsum() / np.sqrt(len(t))
-        phase = 2 * np.pi * np.cumsum(f0) / RATE
-        voice = sum(np.sin(h * phase) / h ** 0.8 for h in range(1, 20))
-        voice += 0.8 * np.sin(0.5 * phase) * (1 + np.sin(phase))          # a subharmonic: rough, doubled
-        out += gain * voice
-    out += 1.2 * rng.standard_normal(len(t)) * (0.3 + rise)              # breath torn through it
-    # Formants that open as it climbs (a mouth opening too wide).
-    shaped = band(out, 200, 900) * (1.2 - rise) + band(out, 900, 2600) * (0.4 + rise) \
-        + band(out, 2600, 6500) * (0.15 + 0.8 * rise)
-    shaped = np.tanh(shaped / np.abs(shaped).max() * 7.0)                # torn
-    env = np.clip(t / 0.05, 0, 1) * np.clip((seconds - 0.15 - t) / 0.12, 0, 1)
-    # Its clicking under the growl's start.
-    clicks = np.zeros_like(t)
-    for at in np.cumsum(rng.uniform(0.018, 0.05, 30)):
-        if at < 0.4:
-            i = int(at * RATE)
-            clicks[i: i + 60] += np.exp(-np.arange(60) / 9.0) * rng.uniform(0.6, 1.0)
-    shaped += 0.8 * band(clicks, 400, 3000)
-    return reverb(shaped * env, 1.2, 0.3, 0.3, 7102)
-
-
-def occupant_rattle() -> np.ndarray:
-    """A wet rattle in a throat: clicks slow then fast, then nothing; bubbles
-    of spit in it; air drawn in under it."""
-    rng = np.random.default_rng(7201)
-    seconds = 1.9
-    t = t_axis(seconds)
-    x = np.zeros_like(t)
-    at = 0.05
-    while at < 1.55:
-        rate = 9 + 34 * (at / 1.55) ** 1.5                                # 9 to 43 clicks a second
-        i = int(at * RATE)
-        n = int(0.012 * RATE)
-        f = rng.uniform(260, 520)
-        x[i: i + n] += np.sin(2 * np.pi * f * np.arange(n) / RATE) * np.exp(-np.arange(n) / (0.0025 * RATE)) \
-            * rng.uniform(0.5, 1.0)
-        at += 1.0 / rate * rng.uniform(0.7, 1.3)
-    throat = band(x, 180, 1400) * 1.6 + band(x, 1400, 3200) * 0.4
-    bubbles = np.zeros_like(t)
-    for _ in range(26):
-        i = int(rng.uniform(0.05, 1.6) * RATE)
-        n = int(rng.uniform(0.008, 0.025) * RATE)
-        f = rng.uniform(500, 1500)
-        sweep = f * (1 + 0.8 * np.arange(n) / n)
-        bubbles[i: i + n] += np.sin(2 * np.pi * np.cumsum(sweep) / RATE) * np.exp(-np.arange(n) / (n * 0.3)) * 0.5
-    air = band(rng.standard_normal(len(t)), 300, 2400) * 0.18 * np.clip(np.sin(np.pi * t / seconds), 0, 1)
-    out = throat + bubbles + air
-    out *= np.clip((seconds - t) / 0.3, 0, 1)
-    return reverb(out, 0.5, 0.2, 0.12, 7202)
-
-
-SOUNDS = {
-    "occupant_shriek": (occupant_shriek, "the Occupant's scream as it comes at him: a low tearing growl climbing into a "
-                        "shriek of three voices not quite together", "the Occupant: 203's charge, 407's lunge, "
-                        "the 405 catch (props/occupant/occupant.gd shriek)"),
-    "occupant_rattle": (occupant_rattle, "a wet clicking rattle in a throat, slow clicks speeding up and stopping",
-                        "the Occupant's breath when it shows itself or searches (props/occupant/occupant.gd rattle)"),
-    "maya_stop": (lambda: maya("Stop!", 7301, 0.9, 0.55, 1.8, rate=0, pitch="+5%"),
-                  "Maya: \"Stop!\" shouted down a stairwell (Windows TTS, made ghostly)",
-                  "S5, the stairs up to 4F (levels/part1/matsubara/flats_chain.gd)"),
-    "maya_cant_stay": (lambda: maya("You can't stay here.", 7401, 0.9, 0.0, 1.2),
-                       "Maya: \"You can't stay here.\" close and low, a whisper doubling it (Windows TTS, made ghostly)",
-                       "S8, 407 (levels/part1/matsubara/room_407.gd)"),
-    "maya_get_out": (lambda: maya("Get out!", 7501, 0.86, 1.0, 1.4, rate=10, pitch="+15%"),
-                     "Maya: \"Get out!\" screamed, torn, her scream under it (Windows TTS, made ghostly)",
-                     "S8, 407 (levels/part1/matsubara/room_407.gd)"),
-}
+def generate() -> None:
+    el, p = paid_client()
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for name, line in LINES.items():
+        data = ghost(el, name, PICK)
+        write(OUT / f"{name}.wav", data, 0.95 if "get_out" in name else 0.88)
+        raw = take_file(name, PICK)
+        old = manifest.get(f"{name}.wav", {})
+        made = old["date"] if old.get("source") == raw.name and old.get("date") else datetime.date.today().isoformat()
+        manifest[f"{name}.wav"] = {
+            "prompt": line["spoken"], "duration": round(len(data) / RATE, 2), "loop": False,
+            "voice": VOICES[PICK][1], "voice_id": VOICES[PICK][0], "text_key": line["key"],
+            "source": raw.name, "made_by": SOURCE, "model": MODEL,
+            "path": f"res://assets/audio/sfx/{name}.wav", "plan": p["tier"], "date": made, "use": line["use"],
+        }
+        print(f"  assets/audio/sfx/{name}.wav  ({VOICES[PICK][1]})")
+    MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent="\t", ensure_ascii=False) + "\n",
+                        encoding="utf-8", newline="\n")
+    paid_client()
 
 
 def main() -> None:
-    if sys.platform != "win32":
-        sys.exit("Maya's words need Windows' own text-to-speech (System.Speech).")
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    for name, (fn, prompt, use) in SOUNDS.items():
-        data = fn()
-        write(f"{name}.wav", data, 0.95 if "shriek" in name or "get_out" in name else 0.85)
-        manifest[f"{name}.wav"] = {
-            "prompt": f"[PLACEHOLDER] Local synthesis: {prompt}",
-            "duration": round(len(data) / RATE, 2), "loop": False, "source": SOURCE,
-            "model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
-            "path": f"res://assets/audio/sfx/{name}.wav", "plan": "procedural", "date": DATE, "use": use,
-        }
-    MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent="\t", ensure_ascii=False) + "\n",
-                        encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--audition", action="store_true")
+    args = ap.parse_args()
+    if args.audition:
+        audition()
+    else:
+        generate()
 
 
 if __name__ == "__main__":

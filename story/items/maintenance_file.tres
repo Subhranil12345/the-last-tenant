@@ -7,8 +7,8 @@
 script = ExtResource("1_item")
 id = &"maintenance_file"
 display_name = "Maintenance file"
-description = "Generator service, two years of it. \"Will not start. Fault not found.\" Five times. Then: \"Battery replaced. Fault not found.\"
-[DRAFT text]"
+description = "Generator service, two years of it. \"Will not start. Fault not found.\" Five times. Then: \"Battery replaced. Fault not found.\""
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(78, 0, 0)

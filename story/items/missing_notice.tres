@@ -8,8 +8,8 @@ script = ExtResource("1_item")
 id = &"missing_notice"
 display_name = "Missing person"
 description = "MISSING. MAYA SEN. LAST KNOWN RESIDENCE: FLAT 307, SHANTI NIWAS.
-The photograph has had water on it: there is no face left, only hair and the shape of a collar. No word on what happened.
-[DRAFT text]"
+The photograph has had water on it: there is no face left, only hair and the shape of a collar. No word on what happened."
+placeholder = "[DRAFT text]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(78, 0, 0)

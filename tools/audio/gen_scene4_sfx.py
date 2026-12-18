@@ -24,6 +24,11 @@ rng = np.random.default_rng(1103)
 
 
 def write(name: str, data: np.ndarray, peak: float = 0.9) -> None:
+    import json
+    real = json.loads((ROOT / "tools" / "audio" / "sfx_script.json").read_text(encoding="utf-8"))["sounds"]
+    if name.removesuffix(".wav") in real:
+        print(f"  skip {name}: an ElevenLabs take now (sfx_script.json)")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     data = data / max(np.abs(data).max(), 1e-9) * peak
     pcm = (np.clip(data, -1, 1) * 32767).astype("<i2")
