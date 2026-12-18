@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/textiles/futon_floral_albedo.jpg" id="1_albedo"]
+
+[resource]
+resource_name = "futon_cover_floral"
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.95
+uv1_scale = Vector3(2.0, 2.0, 2.0)
+metadata/_doc = "A quilt's cover, cream cotton printed with camellias (tools/textures/make_textiles.py; build_props_kit.py CLOSET_PROPS)."

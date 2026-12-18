@@ -44,9 +44,9 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 	if flag == StoryFlags.POWER_OUT:
 		if _world_environment.environment:
 			_world_environment.environment.ambient_light_energy = BLACKOUT_AMBIENT_ENERGY
-		($Phone as Phone).power_down()
-		player.switch_to_spare_torch()
-		Events.tutorial_prompt_shown.emit(
-			InputHints.format("The phone is dead. {flashlight} toggles your spare torch."), 6.0)
+		# His phone's torch stays his light all night (owner, 18 Dec 2026: the
+		# switch to a spare torch at the power cut was "weird"): it only
+		# stutters as the building goes dark round it.
+		player.flashlight.flicker(0.8)
 	elif flag == StoryFlags.GENERATOR_RUNNING and _world_environment.environment:
 		_world_environment.environment.ambient_light_energy = _normal_ambient_energy

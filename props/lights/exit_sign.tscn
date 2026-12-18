@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/lights/exit_sign.gd" id="1_script"]
+
+[node name="ExitSign" type="Node3D"]
+script = ExtResource("1_script")
+metadata/_doc = "非常口: the hanging green exit light (exit_sign.gd builds it when the game runs). Origin = the middle of its box, faces along +Z and -Z; `hang` = from its middle up to the ceiling. Mains and battery: lit whatever the power does; its light is a faint green spot straight down."

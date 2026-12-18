@@ -26,11 +26,50 @@ enum Seen { EVERYONE, LENS, TAPE }
 ## for a model already in the Occupant's own material.
 @export var darken: bool = true
 
+@export_group("Character")
+## Its scream as it comes at him (203's charge, 407's lunge, a catch). It has
+## no words; this is the only sound it makes with a throat besides its breath.
+## [Placeholder: tools/audio/gen_ghost_voices.py.]
+@export var shriek_sound: AudioStream
+## Its breath: a wet, clicking rattle, heard when it shows itself close or
+## searches, every few seconds. [Placeholder: tools/audio/gen_ghost_voices.py.]
+@export var rattle_sound: AudioStream
+## Water drips off its hands and hem while it is in sight (the water that
+## comes down through the building, and the wet footprints, are its).
+@export var drips: bool = true
+## Its head held over at a wrong angle and jerking (HeadTilt), by state.
+@export var head_lean: bool = true
+
+## How it holds its head in each state (HeadTilt: nod, turn, roll; radians).
+## Shown close it hangs its head right over toward a shoulder; searching it
+## cocks it, listening, and turns it from side to side; coming at him it
+## drops it forward.
+const HEAD := {
+	State.HIDDEN: Vector3.ZERO,
+	State.OBSERVE: Vector3(0.1, 0.0, 0.42),
+	State.MANIFEST: Vector3(0.18, 0.1, 0.8),
+	State.WITHDRAW: Vector3(0.05, 0.0, 0.3),
+	State.PURSUE: Vector3(0.38, 0.0, 0.22),
+	State.STALK: Vector3(0.12, 0.0, 0.34),
+	State.SEARCH: Vector3(0.06, 0.0, 0.55),
+}
+## Seconds between its rattles while it is close or searching.
+const RATTLE_EVERY := Vector2(3.0, 5.5)
+
 var seen: Seen = Seen.EVERYONE
+## The lean on its neck (null without a skeleton or with head_lean off).
+var head: HeadTilt
+## How many times it has screamed and rattled (tests).
+var shrieks: int = 0
+var rattles: int = 0
+var _drip: CPUParticles3D
+var _until_rattle: float = 1.5
+var _search_time: float = 0.0
 
 
 func _ready() -> void:
 	super._ready()
+	_dress_character()
 	if not darken:
 		return
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -94,12 +133,108 @@ func act(new_state: State, at_encounter: StringName = &"") -> void:
 		return
 	state = new_state
 	history.append({"encounter": encounter, "state": new_state, "msec": Time.get_ticks_msec()})
+	if head:
+		head.target = HEAD[new_state]
+		head.twitching = new_state == State.MANIFEST or new_state == State.SEARCH or new_state == State.OBSERVE
+		_search_time = 0.0
+	if new_state == State.MANIFEST or new_state == State.SEARCH:
+		_until_rattle = randf_range(0.6, 1.6)            # soon after it shows itself
 	state_changed.emit(encounter, new_state)
 
 
 func vanish() -> void:
 	super.vanish()
 	act(State.HIDDEN)
+	if _voice and _voice.playing and _voice.stream == rattle_sound:
+		_voice.stop()
+
+
+# --- Its character (owner, 18 Dec 2026: "make its character better") ----------------
+
+## Screams: coming at him.
+func shriek() -> void:
+	if shriek_sound == null:
+		return
+	shrieks += 1
+	_voice.stream = shriek_sound
+	_voice.volume_db = 4.0
+	_voice.pitch_scale = randf_range(0.94, 1.04)
+	_voice.play()
+
+
+## Its breath, once: unless it is screaming.
+func rattle() -> void:
+	if rattle_sound == null or (_voice.playing and _voice.stream == shriek_sound):
+		return
+	rattles += 1
+	_until_rattle = randf_range(RATTLE_EVERY.x, RATTLE_EVERY.y)
+	_voice.stream = rattle_sound
+	_voice.volume_db = -2.0
+	_voice.pitch_scale = randf_range(0.9, 1.08)
+	_voice.play()
+
+
+func _dress_character() -> void:
+	if head_lean:
+		var skeleton := find_children("*", "Skeleton3D", true, false)
+		if not skeleton.is_empty():
+			head = HeadTilt.new()
+			head.name = "HeadTilt"
+			head.frame = self
+			(skeleton[0] as Skeleton3D).add_child(head)
+	if drips:
+		_drip = CPUParticles3D.new()
+		_drip.name = "Drips"
+		_drip.amount = 18
+		_drip.lifetime = 0.55
+		_drip.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		_drip.emission_box_extents = Vector3(0.24, 0.4, 0.09)
+		_drip.position = Vector3(0.0, 0.95, 0.0)
+		_drip.direction = Vector3.DOWN
+		_drip.spread = 3.0
+		_drip.initial_velocity_min = 0.0
+		_drip.initial_velocity_max = 0.25
+		_drip.gravity = Vector3(0.0, -9.8, 0.0)
+		_drip.local_coords = false                      # a drop that has fallen stays where it fell
+		var drop := SphereMesh.new()
+		drop.radius = 0.0028
+		drop.height = 0.011
+		drop.radial_segments = 6
+		drop.rings = 3
+		var wet := StandardMaterial3D.new()
+		wet.albedo_color = Color(0.32, 0.35, 0.37, 0.75)
+		wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wet.roughness = 0.04
+		wet.metallic_specular = 1.0
+		drop.material = wet
+		_drip.mesh = drop
+		_drip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_drip.emitting = false
+		add_child(_drip)
+
+
+func _process(delta: float) -> void:
+	if _drip:
+		var dripping := visible and _on_his_layer()
+		if _drip.emitting != dripping:
+			_drip.emitting = dripping
+	if not visible:
+		return
+	# Searching, it turns its cocked head from side to side, listening.
+	if head and state == State.SEARCH:
+		_search_time += delta
+		head.target.y = 0.45 * sin(_search_time * 0.9)
+	if state == State.MANIFEST or state == State.SEARCH:
+		_until_rattle -= delta
+		if _until_rattle <= 0.0:
+			rattle()
+
+
+## Drawn for his eyes (not only on a screen or a tape).
+func _on_his_layer() -> bool:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		return mesh.layers & 1 != 0
+	return false
 
 
 static func state_name(which: State) -> String:

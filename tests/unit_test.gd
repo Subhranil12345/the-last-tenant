@@ -30,8 +30,10 @@ func _ready() -> void:
 	await _door_flag_tests()
 	await _lift_tests()
 	await _scare_prop_tests()
+	await _openable_tests()
 	await _sight_tests()
 	await _occupant_state_tests()
+	await _ghost_character_tests()
 	await _flag_reveal_tests()
 	await _flood_tests()
 	_zfight_audit_tests()
@@ -59,8 +61,9 @@ func _text_table_tests() -> void:
 		"; ".join(caught))
 	# The glossary of the approved proposal, by kind.
 	# 13 of the proposal's glossary, 32 shop names, the name board's second
-	# line, the street's three closure notices (M5).
-	var expected := {"sign": 49, "document": 8, "graffiti": 7, "line": 8}
+	# line, the street's three closure notices (M5), the intercom's 呼出 (M2
+	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026).
+	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 9}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)
@@ -1165,6 +1168,18 @@ func _scare_prop_tests() -> void:
 	var glass := (frosted.panel.get_node("Infill") as MeshInstance3D).material_override as ShaderMaterial
 	check(frosted.is_shut() and glass != null and glass.shader.resource_path.ends_with("frosted_glass.gdshader"),
 		"a frosted door: glass that blurs what stands behind it")
+	# Detailed (owner, 18 Dec 2026: "add proper detailing for the scares").
+	var paper := (fusuma.panel.get_node("Infill") as MeshInstance3D).material_override as StandardMaterial3D
+	check(paper != null and paper.albedo_texture != null and paper.albedo_texture.resource_path.contains("karakami")
+		and fusuma.panel.has_node("InfillBack") and fusuma.panel.has_node("PullRim") and fusuma.panel.has_node("PullDishBack")
+		and fusuma.panel.get_node("PullRim").is_in_group(&"visual_only"),
+		"the fusuma: printed paper on both faces, a sunk pull in each, in a lacquered frame")
+	var kick := frosted.panel.get_node_or_null("KickPanel") as MeshInstance3D
+	var glass_box := (frosted.panel.get_node("Infill") as MeshInstance3D).get_aabb()
+	check(kick != null and frosted.panel.has_node("Muntin") and frosted.panel.has_node("RailMid")
+		and glass.get_shader_parameter(&"pattern") != null
+		and frosted.panel.get_node("Infill").position.y + glass_box.position.y > kick.position.y,
+		"the glass door: a wooden kick panel below, figured glass above it with a bar across")
 	var t0 := Time.get_ticks_msec()
 	await frosted.bang_open()
 	check(frosted.is_open() and (Time.get_ticks_msec() - t0) * Engine.time_scale < 600.0,
@@ -1187,6 +1202,9 @@ func _scare_prop_tests() -> void:
 	get_tree().physics_frame.disconnect(watch)
 	check(peak[0] > 0.05 and closet.openness == 0.0 and closet.bangs == 2,
 		"knocked from inside, a panel jumps a hand's breadth and bangs shut, twice (%.2f)" % peak[0])
+	var dust := closet.find_children("DustPuff*", "DustPuff", false, false)
+	check(not dust.is_empty() and (dust[0] as DustPuff).emitting and (dust[0] as Node3D).position.y > closet.height - 0.1,
+		"and old dust is shaken out of its top track (%d puffs)" % dust.size())
 	await _place(closet.global_position + Vector3(0.4, 0.02, 1.1), 0.0)
 	await frames(3)
 	check(_player.interactor.current == closet.get_node("Interactable"), "he can aim at it")
@@ -1242,6 +1260,11 @@ func _scare_prop_tests() -> void:
 	await frames(2)
 	report = CollisionAudit.run(intercom)
 	check(not intercom.is_lit() and report.is_empty(), "dark, its collider its housing", "; ".join(report))
+	var call_label := intercom.get_node_or_null("CallLabel") as Label3D
+	check(call_label != null and call_label.text == TextTable.ja("sign.intercom_call")
+		and call_label.font.resource_path.ends_with("sign_bold.tres") and intercom.has_node("CameraRing")
+		and intercom.has_node("Speaker") and intercom.has_node("Hood") and intercom.lamp.name == &"CallLight",
+		"a real door station: camera, speaker holes, a hood, the call button in its light ring, 呼出 under it")
 	var lit_seen := [false]
 	var watch_lit := func() -> void: lit_seen[0] = lit_seen[0] or intercom.is_lit()
 	get_tree().physics_frame.connect(watch_lit)
@@ -1267,6 +1290,143 @@ func _scare_prop_tests() -> void:
 
 ## A beat's sight test (InvestigationBeat.in_sight, M2): facing something
 ## through a wall is not seeing it.
+## A kit piece with OpenableParts on it, as gen_building.py places one.
+func _furniture(path: String, at: Vector3, yaw: float, metal: bool = false, inside: Node3D = null,
+		part: String = "") -> OpenableParts:
+	var piece := (load(path) as PackedScene).instantiate()
+	piece.set_script(OpenableParts)
+	var furniture := piece as OpenableParts
+	furniture.metal = metal
+	furniture.position = at
+	furniture.rotation.y = yaw
+	if inside:
+		inside.set_meta(&"part", part)
+		furniture.add_child(inside)
+	_level.add_child(furniture)
+	return furniture
+
+
+func _aim_at(point: Vector3) -> void:
+	var look := point - _player.head.global_position
+	_player.rotation.y = atan2(-look.x, -look.z)
+	_player.head.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())
+	await frames(4)
+
+
+## Furniture whose drawers and doors open (owner, 18 Dec 2026: "the drawers
+## in the cupboard and all that should be openable"): each part moves with
+## its own collider, opens only as far as it is clear, and carries what is
+## put in it.
+func _openable_tests() -> void:
+	section("Furniture that opens: a nightstand's drawer")
+	await _fresh_level()
+	var letters := Node3D.new()
+	letters.name = "Letters"
+	var stand := _furniture("res://assets/models/interior/Nightstand_Painted.glb", Vector3(0.0, 0.0, -6.0), 0.0,
+		false, letters, "Drawer")
+	await frames(3)
+	var drawer := stand.part_named("Drawer")
+	check(drawer != null and stand.parts.size() == 1 and drawer.drawer and drawer.amount == 0.0,
+		"its one drawer is a part of its own, shut")
+	check(drawer != null and drawer.body.get_parent() == drawer.pivot
+		and stand.get_node_or_null("Nightstand_Painted_Drawer_Collision") == null
+		and stand.get_node_or_null("Nightstand_Painted_Collision") is StaticBody3D,
+		"its collider moves with it; the carcass keeps its own")
+	var report := CollisionAudit.run(stand)
+	check(report.is_empty(), "shut, every collider is where it is drawn", "; ".join(report))
+	check(letters.get_parent() == drawer.pivot, "what was put in the drawer is in it")
+	var shut_front := (drawer.pivot.get_node("Nightstand_Painted_Drawer") as MeshInstance3D).global_transform \
+		* (drawer.pivot.get_node("Nightstand_Painted_Drawer") as MeshInstance3D).get_aabb()
+	var letters_at := letters.global_position
+	await _place(Vector3(0.0, 0.02, -4.9), 0.0)
+	await _aim_at(stand.to_global(drawer.rest + Vector3(0.0, 0.0, drawer.box.end.z)))
+	check(_player.interactor.current == drawer.handle and drawer.handle.prompt == "Open the drawer",
+		"he aims at its front: \"%s\"" % drawer.handle.prompt)
+	_player.interactor.try_interact(_player)
+	await seconds(1.0)
+	var open_box := (drawer.pivot.get_node("Nightstand_Painted_Drawer") as MeshInstance3D).global_transform \
+		* (drawer.pivot.get_node("Nightstand_Painted_Drawer") as MeshInstance3D).get_aabb()
+	var out := open_box.end.z - shut_front.end.z
+	check(is_equal_approx(drawer.amount, 1.0) and absf(out - drawer.travel) < 0.005 and drawer.travel > 0.2,
+		"it comes out of the front, %.2f m" % out)
+	check(absf(open_box.position.x - shut_front.position.x) < 0.001 and absf(open_box.position.y - shut_front.position.y) < 0.001,
+		"straight out: not up, not sideways")
+	report = CollisionAudit.run(stand)
+	check(report.is_empty(), "open, its collider came with it", "; ".join(report))
+	check(_solid_point(stand.to_global(drawer.rest + Vector3(0.0, 0.0, drawer.travel))), "open, it is solid where it is drawn")
+	check((letters.global_position - letters_at).is_equal_approx(Vector3(0.0, 0.0, drawer.travel)),
+		"what is in it came out with it")
+	check(drawer.handle.prompt == "Close the drawer", "and the prompt says \"%s\"" % drawer.handle.prompt)
+	await _aim_at(stand.to_global(drawer.rest + Vector3(0.0, 0.0, drawer.travel - 0.05)))
+	check(_player.interactor.current == drawer.handle, "open, he can look into it and push it shut")
+	_player.interactor.try_interact(_player)
+	await seconds(1.0)
+	check(drawer.amount == 0.0 and drawer.pivot.position.is_equal_approx(drawer.rest), "pushed shut, it is back in")
+	_player.head.rotation.x = 0.0
+
+	section("Furniture that opens: a cupboard's drawer and door")
+	var cupboard := _furniture("res://assets/models/interior/Cabinet_Painted.glb", Vector3(3.0, 0.0, -6.5), 0.0)
+	await frames(3)
+	var door := cupboard.part_named("DoorR")
+	check(cupboard.parts.size() == 2 and door != null and not door.drawer and door.hinge == 1.0
+		and cupboard.part_named("Drawer") != null, "a drawer and a door, hinged on its right")
+	check(cupboard.open_part("DoorR", 0.3), "the door opens")
+	await seconds(0.6)
+	var door_mesh := door.pivot.get_node("Cabinet_Painted_DoorR") as MeshInstance3D
+	var swung := door_mesh.global_transform * door_mesh.get_aabb()
+	check(is_equal_approx(door.amount, 1.0) and swung.end.z > cupboard.global_position.z + 0.6
+		and swung.size.x < 0.15, "it swings out on its hinge until it stands across the front (%.2f m out)"
+		% (swung.end.z - cupboard.global_position.z))
+	report = CollisionAudit.run(cupboard)
+	check(report.is_empty(), "open, its collider swung with it", "; ".join(report))
+	cupboard.close_part("DoorR", 0.3)
+	await seconds(0.6)
+	check(door.amount == 0.0 and door.pivot.transform.basis.is_equal_approx(Basis()), "and shuts")
+
+	section("Furniture that opens: not into a wall, not into him")
+	var wall := StaticBody3D.new()
+	var wall_shape := CollisionShape3D.new()
+	var wall_box := BoxShape3D.new()
+	wall_box.size = Vector3(2.0, 2.0, 0.1)
+	wall_shape.shape = wall_box
+	wall.add_child(wall_shape)
+	_level.add_child(wall)
+	var turned := _furniture("res://assets/models/interior/Cabinet_Painted.glb", Vector3(-3.0, 0.0, -6.5), 0.0)
+	await frames(2)
+	var turned_door := turned.part_named("DoorR")
+	wall.global_position = turned.global_position + Vector3(0.0, 1.0, turned_door.rest.z + turned_door.box.end.z + 0.1 + 0.05)
+	await frames(3)
+	check(not turned.open_part("DoorR") and turned.part_named("DoorR").amount == 0.0,
+		"a cupboard with its face to a wall: the door will not open")
+	var narrow := turned.clear_amount(turned.part_named("Drawer"))
+	check(narrow < 1.0, "and its drawer only comes out as far as the wall lets it (%.2f of the way)" % narrow)
+	wall.queue_free()
+	await _place(stand.global_position + Vector3(0.0, 0.02, 0.65), 0.0)
+	await frames(3)
+	check(stand.clear_amount(stand.part_named("Drawer")) < 1.0, "a drawer does not come out through him either")
+
+	section("Furniture that opens: a steel desk")
+	var desk := _furniture("res://assets/models/household/Desk_Metal.glb", Vector3(0.0, 0.0, -8.6), 0.0, true)
+	await frames(3)
+	var names: Array = desk.parts.keys().map(func(k: StringName) -> String: return String(k).trim_prefix("Desk_Metal_"))
+	names.sort()
+	check(names == ["DrawerL1", "DrawerL2", "DrawerL3", "DrawerR1", "DrawerR2", "DrawerR3", "SlideL", "SlideR"],
+		"six drawers and two writing slides: %s" % [names])
+	var stuck: Array[String] = []
+	for key: StringName in desk.parts:
+		if not desk.open_part(String(key).trim_prefix("Desk_Metal_"), 0.2):
+			stuck.append("%s (%.2f)" % [key, desk.clear_amount(desk.parts[key])])
+	await seconds(0.5)
+	report = CollisionAudit.run(desk)
+	check(stuck.is_empty() and report.is_empty(), "all of them open, each collider with its part",
+		"stuck %s; %s" % [stuck, "; ".join(report)])
+	check(desk.part_named("SlideL").handle.prompt == "Push in", "a slide: \"Pull out\" / \"Push in\"")
+	check(desk._sound(desk.part_named("DrawerR1"), true).resource_path.ends_with("drawer_metal_open.wav")
+		and stand._sound(drawer, true).resource_path.ends_with("drawer_wood_open.wav")
+		and cupboard._sound(door, false).resource_path.ends_with("cupboard_shut.wav"),
+		"steel sounds like steel, wood like wood")
+
+
 func _sight_tests() -> void:
 	section("Scares (M2): facing a thing through a wall is not seeing it")
 	await _fresh_level()
@@ -1310,6 +1470,81 @@ func _occupant_state_tests() -> void:
 	it.act(Occupant.State.OBSERVE, &"street")
 	check(it.story() == PackedStringArray(["lobby:MANIFEST", "lobby:WITHDRAW", "lobby:HIDDEN", "street:OBSERVE"])
 		and PackedStringArray(heard) == it.story(), "each change once, in order, with its encounter (%s)" % [it.story()])
+
+
+## The two presences given a character (owner, 18 Dec 2026: "the ghost makes
+## no screaming sound ... Maya should have a maniac laugh and says stop or get
+## out ... and for the other ghost too there should be a scream ... make its
+## character better"): the Occupant's head held wrong and jerking, its rattle
+## and its shriek, the water dripping off it; Maya's laugh, cut off dead, and
+## her cries; the almirah's doors that give when it tries them.
+func _ghost_character_tests() -> void:
+	section("The Occupant and Maya: their character")
+	await _fresh_level()
+	var it := (load("res://props/occupant/occupant.tscn") as PackedScene).instantiate() as Occupant
+	_level.add_child(it)
+	await frames(2)
+	var skeleton := it.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	check(it.head != null and it.head.get_parent() == skeleton and skeleton.find_bone(&"head") >= 0
+		and it.shriek_sound != null and it.rattle_sound != null,
+		"it has a lean on its neck, a shriek and a rattle")
+	it.appear(Vector3(0, 0, -5), Vector3.ZERO)
+	await frames(3)
+	var level := it.head.bent_degrees
+	it.act(Occupant.State.MANIFEST, &"test")
+	await seconds(3.5)
+	var over := it.head.bent_degrees
+	check(level < 0.5 and it.head.twitching and over > 25.0,
+		"shown close, its head hangs over toward a shoulder (%.0f degrees) and jerks now and then" % over)
+	check(it.rattles >= 1, "close, it rattles by itself every few seconds (%d)" % it.rattles)
+	var drips := it.get_node("Drips") as CPUParticles3D
+	check(drips.emitting, "water drips off it while it is in sight")
+	InvestigationBeat.show_to(it, CameraLayers.bit(CameraLayers.BODY))
+	await frames(2)
+	check(not drips.emitting, "...not while it is only on a screen (407's TV)")
+	InvestigationBeat.show_to(it, 1)
+	it.act(Occupant.State.PURSUE)
+	it.shriek()
+	await frames(2)
+	var rattles := it.rattles
+	it.rattle()
+	check(it.shrieks == 1 and it.rattles == rattles and it.head.target.x > 0.3,
+		"coming at him it screams (no rattle over its scream) and drops its head forward")
+	it.vanish()
+	await frames(2)
+	check(not drips.emitting and it.head.target == Vector3.ZERO, "gone: no drips, its head let go")
+	it.queue_free()
+
+	var maya := (load("res://props/ghost/maya_ghost.tscn") as PackedScene).instantiate() as MayaGhost
+	_level.add_child(maya)
+	await frames(2)
+	maya.global_position = Vector3(0, 0, -4)
+	maya.laugh(0.0, 0.0, 2.0)
+	check(maya.laugh_sound != null and maya.laughs == 1 and maya.is_laughing() and not maya.visible,
+		"Maya laughs before she is seen")
+	maya.appear(Vector3(0, 0, -4), Vector3.ZERO)
+	maya.hush()
+	check(not maya.is_laughing(), "seen, the laugh stops dead")
+	maya.cry(load("res://assets/audio/sfx/maya_get_out.wav") as AudioStream, 5.0)
+	maya.laugh(1.0, 0.3)
+	await seconds(0.6)
+	check(maya.cries == 1 and maya.laughs == 2 and not maya.is_laughing(), "she cries out; a laugh given a length stops after it")
+	maya.queue_free()
+
+	var almirah := (load("res://props/almirah/almirah.tscn") as PackedScene).instantiate() as Almirah
+	_level.add_child(almirah)
+	almirah.global_position = Vector3(3, 0, -6)
+	await frames(2)
+	var hinge := almirah.get_node("HingeR") as Node3D
+	var widest := 0.0
+	almirah.jolt()
+	for i in 12:
+		await frames(1)
+		widest = maxf(widest, absf(hinge.rotation.y))
+	await seconds(0.4)
+	check(widest > deg_to_rad(1.0) and widest < deg_to_rad(6.0) and is_zero_approx(hinge.rotation.y) and not almirah.is_open,
+		"tried from outside, the almirah's doors give a finger's width (%.1f degrees) and clap shut" % rad_to_deg(widest))
+	almirah.queue_free()
 
 
 # --- The z-fight audit itself --------------------------------------------------

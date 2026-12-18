@@ -75,7 +75,7 @@ func _tour() -> void:
 	closet.slide(true)
 	await _stand(Vector3(10.95, 3.0, 5.6), closet.global_position + Vector3(0.0, 0.9, 0.4))
 	await _seconds(1.2)
-	await _take("s3_closet_open", "S3: slid open: two futons on the shelf, nothing else")
+	await _take("s3_closet_open", "S3: slid open: bedding on the shelf, a clothes case under it; no one")
 	await _stand(Vector3(10.8, 3.0, 6.9), fusuma.global_position + Vector3.UP * 1.1)
 	chain.photo_looked = true
 	await _seconds(1.6)

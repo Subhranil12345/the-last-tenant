@@ -113,10 +113,11 @@ func hunt(first: bool) -> void:
 	await _lamps_die()
 	chase.start_marker.global_position = occupant.global_position
 	flag(StoryFlags.SPRINT_UNLOCKED)
+	occupant.shriek()                                  # and it comes
 	chase.start()
 	objective("Hide")
 	if first:
-		hint("Hold {sprint} to run. Hide: an almirah or the drum ({interact}).", 6.0)
+		hint("Run ({sprint}). Hide: an almirah or the drum ({interact}).", 6.0)
 
 
 ## Maya at the turn to the safe almirah, facing it: there for a moment, once
@@ -174,6 +175,7 @@ func _spots() -> Array[HidingSpot]:
 
 func _on_caught() -> void:
 	deaths += 1
+	occupant.shriek()
 	player.add_trauma(0.8)
 	Events.screen_fade_requested.emit(true, 0.15)
 	await wait(restart_black)

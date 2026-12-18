@@ -9,6 +9,14 @@
 			"where": "Building sign, mailbox bank, the tip",
 			"status": "draft"
 		},
+		"sign.intercom_call": {
+			"kind": "sign",
+			"ja": "呼出",
+			"reading": "よびだし",
+			"en": "Call",
+			"where": "The gate intercom's call button (props/intercom/intercom.gd)",
+			"status": "draft"
+		},
 		"sign.caretaker_room": {
 			"kind": "sign",
 			"ja": "管理人室",
@@ -23,6 +31,14 @@
 			"reading": "ひじょうぐち",
 			"en": "Emergency exit",
 			"where": "Stair doors, green pictogram; changes only at the stairwell anomaly",
+			"status": "draft"
+		},
+		"sign.fire_hydrant": {
+			"kind": "sign",
+			"ja": "消火栓",
+			"reading": "しょうかせん",
+			"en": "Fire hydrant",
+			"where": "The indoor fire hydrant cabinets by the stairs, 3F and 4F (props/lights/fire_hydrant.gd)",
 			"status": "draft"
 		},
 		"sign.no_entry": {
@@ -283,12 +299,20 @@
 			"where": "The hiding place on the 405 chase",
 			"status": "draft"
 		},
-		"line.maya.run": {
+		"line.maya.stop": {
 			"kind": "line",
 			"speaker": "Maya",
-			"ja": "逃げて。",
-			"en": "Run.",
-			"where": "407",
+			"ja": "止まって！",
+			"en": "Stop!",
+			"where": "The stairs up to 4F, after her laugh (S5)",
+			"status": "draft"
+		},
+		"line.maya.get_out": {
+			"kind": "line",
+			"speaker": "Maya",
+			"ja": "出ていって！",
+			"en": "Get out!",
+			"where": "407, screamed (S8)",
 			"status": "draft"
 		},
 		"line.maya.cant_stay": {
@@ -296,7 +320,7 @@
 			"speaker": "Maya",
 			"ja": "ここにいちゃだめ。",
 			"en": "You can't stay here.",
-			"where": "407",
+			"where": "407, after her laugh (S8)",
 			"status": "draft"
 		},
 		"sign.shop.01": {

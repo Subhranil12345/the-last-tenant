@@ -2,11 +2,15 @@
 
 [ext_resource type="Script" path="res://props/occupant/occupant.gd" id="1_occupant"]
 [ext_resource type="PackedScene" path="res://assets/models/people/occupant/Occupant.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/occupant_shriek.wav" id="3_shriek"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/occupant_rattle.wav" id="4_rattle"]
 
 [node name="Occupant" type="Node3D"]
 script = ExtResource("1_occupant")
 darken = false
 eye_offset = Vector3(0, 1.7, -0.32)
+shriek_sound = ExtResource("3_shriek")
+rattle_sound = ExtResource("4_rattle")
 metadata/_doc = "The Occupant (props/occupant/occupant.gd): its own faceless figure (tools/blender/build_occupant.py), drawn in assets/shaders/occupant.gdshader. Faces -Z; feet at the origin."
 
 [node name="Figure" parent="." instance=ExtResource("2_model")]

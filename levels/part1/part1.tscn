@@ -10,6 +10,14 @@
 
 [ext_resource type="PackedScene" path="res://player/phone/phone.tscn" id="5_phone"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_stop.wav" id="g1_maya_stop"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_cant_stay.wav" id="g2_maya_stay"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_get_out.wav" id="g3_maya_out"]
+
+[ext_resource type="AudioStream" path="res://assets/audio/voice/him_4028cb3b7c7c_00e90784.mp3" id="g4_tape_hello"]
+
 [ext_resource type="Script" path="res://story/dialogue_line.gd" id="8_line"]
 
 [ext_resource type="Shader" path="res://assets/sky/night_sky.gdshader" id="9_sky"]
@@ -224,15 +232,24 @@ metadata/text_key = "line.he.gone"
 metadata/japanese = "……行った？"
 metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
 
-[sub_resource type="Resource" id="L_jp_maya_run"]
+[sub_resource type="Resource" id="L_jp_maya_stop"]
 script = ExtResource("8_line")
 speaker = "Maya"
-text = "Run."
-duration = 1
-delay_before = 0.2
-metadata/text_key = "line.maya.run"
-metadata/japanese = "逃げて。"
-metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+text = "Stop!"
+duration = 1.2
+metadata/text_key = "line.maya.stop"
+metadata/japanese = "止まって！"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_stop.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
+
+[sub_resource type="Resource" id="L_jp_maya_out"]
+script = ExtResource("8_line")
+speaker = "Maya"
+text = "Get out!"
+duration = 1.4
+delay_before = 0.1
+metadata/text_key = "line.maya.get_out"
+metadata/japanese = "出ていって！"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_get_out.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
 
 [sub_resource type="Resource" id="L_jp_maya_stay"]
 script = ExtResource("8_line")
@@ -242,7 +259,7 @@ duration = 1.6
 delay_before = 0.5
 metadata/text_key = "line.maya.cant_stay"
 metadata/japanese = "ここにいちゃだめ。"
-metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8)"
+metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_cant_stay.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
 
 [node name="Part1" type="Node3D"]
 script = ExtResource("1_director")
@@ -266,6 +283,8 @@ shadow_blur = 2.5
 [node name="Building" parent="." instance=ExtResource("3_building")]
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
+sprint_unlock_flag = &""
+metadata/_sprint = "He can run from the start (owner, 18 Dec 2026: \"the sprint should come in earlier in the game\"); the sandbox keeps the lock its tests use."
 
 [node name="PowerCutAudio" type="AudioStreamPlayer" parent="."]
 bus = &"SFX"
@@ -488,7 +507,7 @@ lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303")]
+[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305")]
 script = ExtResource("m2_flats")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
@@ -501,6 +520,9 @@ fusuma_103 = NodePath("../Building/Flats/Flat103/BedroomDoor")
 photo_103 = NodePath("../Building/Flats/Flat103/Photo")
 frosted_203 = NodePath("../Building/Flats/Flat203/BedroomDoor")
 picture_303 = NodePath("../Building/Flats/Flat303/Walls/PortraitPair")
+almirah_305 = NodePath("../Building/Flats/Flat305/Almirah")
+maya_stop = ExtResource("g1_maya_stop")
+tape_voice = ExtResource("g4_tape_hello")
 knocks = ExtResource("i13_knocks")
 knock = ExtResource("i14_knock")
 drip_sound = ExtResource("m9_drip")
@@ -509,6 +531,7 @@ tv_murmur = ExtResource("i15_tv")
 steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
 lines_empty = Array[ExtResource("8_line")]([SubResource("L_jp_empty")])
 lines_gone = Array[ExtResource("8_line")]([SubResource("L_jp_gone")])
+lines_stop = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stop")])
 metadata/_doc = "S3-S7: the flats on the chain to 407 (levels/part1/matsubara/flats_chain.gd)."
 
 [node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition")]
@@ -521,7 +544,9 @@ occupant = NodePath("../Occupant")
 apparition = NodePath("../Apparition")
 knocks = ExtResource("i13_knocks")
 lunge_sound = ExtResource("m11_heavy")
-lines_maya = Array[ExtResource("8_line")]([SubResource("L_jp_maya_run"), SubResource("L_jp_maya_stay")])
+lines_maya = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stay"), SubResource("L_jp_maya_out")])
+maya_cant_stay = ExtResource("g2_maya_stay")
+maya_get_out = ExtResource("g3_maya_out")
 metadata/_doc = "S8: 407 (the building's 307): the TV, the figure at the window, Maya's warning, the miss, the power cut (levels/part1/matsubara/room_407.gd)."
 
 [node name="Descent" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "chase", "almirahs", "drums", "lights", "emergency")]

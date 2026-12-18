@@ -66,6 +66,28 @@
 		"date": "2026-12-05",
 		"use": "The Investigation, Scene 10: Maya's camcorder wakes on its charger"
 	},
+	"cupboard_open.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a wooden cupboard door: the catch, a dry hinge creak",
+		"duration": 0.9,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/cupboard_open.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: a cupboard's door"
+	},
+	"cupboard_shut.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a wooden cupboard door shut: a knock and the catch",
+		"duration": 0.35,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/cupboard_shut.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: a cupboard's door"
+	},
 	"dog_bark_1.wav": {
 		"prompt": "One single sharp alarmed bark of a medium-sized street dog, outdoors at night in a narrow lane between concrete apartment buildings, a little echo off the walls, nothing else, no people, no traffic",
 		"duration": 1.0,
@@ -205,6 +227,50 @@
 		"plan": "starter",
 		"date": "2026-12-05",
 		"use": "each blow when he forces a door (307; props/door/door.tscn impact_sound)"
+	},
+	"drawer_metal_open.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a steel desk drawer rolling out on its runners",
+		"duration": 0.55,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/drawer_metal_open.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: 305's steel desk"
+	},
+	"drawer_metal_shut.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a steel desk drawer rolled shut with a clank",
+		"duration": 0.4,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/drawer_metal_shut.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: 305's steel desk"
+	},
+	"drawer_wood_open.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a wooden drawer pulled out on dry runners to its stop",
+		"duration": 0.5,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/drawer_wood_open.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: a cupboard's or a nightstand's drawer"
+	},
+	"drawer_wood_shut.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a wooden drawer pushed home, its front knocking the carcass",
+		"duration": 0.4,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/drawer_wood_shut.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: a cupboard's or a nightstand's drawer"
 	},
 	"drum_lid_close.wav": {
 		"prompt": "A round steel lid pulled down onto an old metal barrel from inside it, a hollow metal thunk and a short scrape as it settles, close up, no music, no drums",
@@ -406,6 +472,83 @@
 		"plan": "procedural",
 		"date": "2026-12-07",
 		"use": "Scene 2: the lift begins moving and dies before it reaches the protagonist"
+	},
+	"locker_open.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a thin steel cabinet door unlatched and swung open",
+		"duration": 0.6,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/locker_open.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: the lobby's shoe cabinet and letterboxes"
+	},
+	"locker_shut.wav": {
+		"prompt": "[PLACEHOLDER] Local procedural synthesis: a thin steel cabinet door shut, ringing a little",
+		"duration": 0.6,
+		"loop": false,
+		"source": "tools/audio/gen_m2_sfx.py",
+		"model": "local procedural synthesis",
+		"path": "res://assets/audio/sfx/locker_shut.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "furniture that opens: the lobby's shoe cabinet and letterboxes"
+	},
+	"maya_cant_stay.wav": {
+		"prompt": "[PLACEHOLDER] Local synthesis: Maya: \"You can't stay here.\" close and low, a whisper doubling it (Windows TTS, made ghostly)",
+		"duration": 2.46,
+		"loop": false,
+		"source": "tools/audio/gen_ghost_voices.py",
+		"model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
+		"path": "res://assets/audio/sfx/maya_cant_stay.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S8, 407 (levels/part1/matsubara/room_407.gd)"
+	},
+	"maya_get_out.wav": {
+		"prompt": "[PLACEHOLDER] Local synthesis: Maya: \"Get out!\" screamed, torn, her scream under it (Windows TTS, made ghostly)",
+		"duration": 3.03,
+		"loop": false,
+		"source": "tools/audio/gen_ghost_voices.py",
+		"model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
+		"path": "res://assets/audio/sfx/maya_get_out.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S8, 407 (levels/part1/matsubara/room_407.gd)"
+	},
+	"maya_stop.wav": {
+		"prompt": "[PLACEHOLDER] Local synthesis: Maya: \"Stop!\" shouted down a stairwell (Windows TTS, made ghostly)",
+		"duration": 3.46,
+		"loop": false,
+		"source": "tools/audio/gen_ghost_voices.py",
+		"model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
+		"path": "res://assets/audio/sfx/maya_stop.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "S5, the stairs up to 4F (levels/part1/matsubara/flats_chain.gd)"
+	},
+	"occupant_rattle.wav": {
+		"prompt": "[PLACEHOLDER] Local synthesis: a wet clicking rattle in a throat, slow clicks speeding up and stopping",
+		"duration": 2.4,
+		"loop": false,
+		"source": "tools/audio/gen_ghost_voices.py",
+		"model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
+		"path": "res://assets/audio/sfx/occupant_rattle.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "the Occupant's breath when it shows itself or searches (props/occupant/occupant.gd rattle)"
+	},
+	"occupant_shriek.wav": {
+		"prompt": "[PLACEHOLDER] Local synthesis: the Occupant's scream as it comes at him: a low tearing growl climbing into a shriek of three voices not quite together",
+		"duration": 3.3,
+		"loop": false,
+		"source": "tools/audio/gen_ghost_voices.py",
+		"model": "local synthesis (numpy; Maya's words: Windows System.Speech, Microsoft Zira)",
+		"path": "res://assets/audio/sfx/occupant_shriek.wav",
+		"plan": "procedural",
+		"date": "2026-12-18",
+		"use": "the Occupant: 203's charge, 407's lunge, the 405 catch (props/occupant/occupant.gd shriek)"
 	},
 	"padlock_rattle.wav": {
 		"prompt": "An old wooden door bolted and padlocked from outside is pulled: the iron bolt and a heavy padlock clank and rattle against the metal hasp, indoors, close up, no music",

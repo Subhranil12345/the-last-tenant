@@ -165,8 +165,8 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{k}.tres")
 # The plywood screens in the flats (plywood_screen()): old varnished plywood, dulled,
 # mapped in world space so that a CSG box of any size takes it unstretched.
 MAT["partition"] = ext_id("Material", "res://assets/materials/kit/flat_partition.tres")
-# Folded futons on a closet's shelf (closet()): cotton covers.
-MAT["futon"] = ext_id("Material", "res://assets/materials/kit/cloth_linen.tres")
+# The edge of a closet's middle shelf (中段框, closet_on_west_wall()): varnished wood.
+MAT["closet_edge"] = ext_id("Material", "res://assets/materials/kit/wood_dark_varnished.tres")
 AJAR = 0.12     # share of its full swing that an "ajar" door stands open
 # The physical chain of the Japanese conversion (approved 13 Dec 2026, its
 # screenplay S3-S8): each flat on the way to 307 opens on the beat that sends
@@ -754,12 +754,30 @@ FURNITURE_307 = [
     ("Clock", "Clock_Wall", (26.998, F307_FLOOR + 2.0, 1.98), -math.pi / 2),
     ("FrontRoomFan", "Fan_Ceiling", (24.0, F307_CEILING, 2.2), 0.0),
 ]
+# Furniture whose drawers and doors open (owner, 18 Dec 2026: "the drawers in
+# the cupboard and all that should be openable"): piece -> steel? Its
+# instance gets props/furniture/openable_parts.gd, which moves the parts the
+# kit builds apart (build_interior_kit.py MOVING_PARTS; the props kit's lobby
+# pieces). building_test opens every one of them.
+OPENABLE = {"Cabinet_Painted": False, "Nightstand_Painted": False, "Desk_Metal": True,
+            "Shoe_Cabinet": True, "Mailbox_Bank": True, "Storage_Case": False}
+OPENABLE_SCRIPT = ext_id("Script", "res://props/furniture/openable_parts.gd")
+
+
+def openable(piece):
+    """The lines that make a placed piece's drawers and doors open, if it has any."""
+    if piece not in OPENABLE:
+        return []
+    return [f'script = ExtResource("{OPENABLE_SCRIPT}")'] + (["metal = true"] if OPENABLE[piece] else [])
+
+
 tail.append('[node name="Furniture307" type="Node3D" parent="."]\n')
 for name, piece, (x, y, z), yaw in FURNITURE_307:
     model = ext_id("PackedScene", f"res://assets/models/interior/{piece}.glb")
     tail.append("\n".join([
         f'[node name="{name}" parent="Furniture307" instance=ExtResource("{model}")]',
-        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+        *openable(piece), ""]))
 
 # --- Common-area clutter ------------------------------------------------------------
 # What people leave outside their doors in an old block, and a few things
@@ -1067,7 +1085,8 @@ for name, piece, (x, y, z), yaw in clutter:
     model = ext_id("PackedScene", clutter_model(piece))
     tail.append("\n".join([
         f'[node name="{name}" parent="Clutter" instance=ExtResource("{model}")]',
-        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+        *openable(piece), ""]))
 
 tail.append('[node name="UpperStairDebris" type="Node3D" parent="."]\n')
 for name, piece, (x, y, z), (pitch, yaw, roll) in UPPER_STAIR_DEBRIS:
@@ -1250,10 +1269,11 @@ for i, (tex, s0, s1, strength) in enumerate(BLOOD_MARKS, start=1):
 tex, pos, size, strength = HAND
 blood_decal("HandMark", tex, pos, (0.0, 0.0, -math.pi / 2), (size, 0.07, size), strength, 0.3)
 
-# Framed photographs (props/decor/framed_photo.tscn): old studio portraits,
-# faded, the faces gone. [Placeholder art: generated silhouettes,
-# tools/textures/make_placeholder_photos.py; whose pictures these are is the
-# owner's call.] Hung 2 mm off the wall at eye level; tilt = hanging crooked.
+# Framed photographs (props/decor/framed_photo.tscn): old family and studio
+# portraits, public-domain photographs of ordinary Japanese people, aged
+# (tools/textures/make_photos.py; owner, 18 Dec 2026: "add photos to the
+# photo frames ... appropriately"). No print is hung twice. Hung 2 mm off the
+# wall at eye level; tilt = hanging crooked.
 # name, print, (x, centre y, z), yaw (the way it faces), tilt in degrees
 FRAME = ext_id("PackedScene", "res://props/decor/framed_photo.tscn")
 FRAME_Y = 1.6
@@ -1261,8 +1281,8 @@ frames = [
     ("G_LobbyPortrait", "elder", (9.0 - 0.002, FRAME_Y, 4.2), -math.pi / 2, 0.0),
     ("F1_Family", "family", (10.6, 3.0 + FRAME_Y, -0.002), math.pi, 1.5),
     ("F1_Couple", "couple", (15.4, 3.0 + FRAME_Y, CORR_N + 0.002), 0.0, -1.0),
-    ("F3_Family", "family", (10.3, 9.0 + FRAME_Y, CORR_N + 0.002), 0.0, 6.5),
-    ("F3_Elder", "elder", (16.2, 9.0 + FRAME_Y, -0.002), math.pi, -3.0),
+    ("F3_Family", "household", (10.3, 9.0 + FRAME_Y, CORR_N + 0.002), 0.0, 6.5),
+    ("F3_Elder", "portrait", (16.2, 9.0 + FRAME_Y, -0.002), math.pi, -3.0),
 ]
 tail.append('[node name="Frames" type="Node3D" parent="."]\n')
 for k, (name, picture, (x, y, z), yaw, tilt) in enumerate(frames):        # a corridor's on its lining, if lined
@@ -1627,12 +1647,8 @@ def jp_sign(name, text, at, yaw, plate, material, ink=(0.08, 0.07, 0.06), size=4
 for label, (x, y, z), turn in vacant_plates:
     out = -1.0 if turn == math.pi else 1.0          # off the wall toward the corridor
     jp_sign(f"Vacant_{label}", tt.ja("sign.vacant"), (x, y, z + out * 0.001), turn, (0.16, 0.07), "SignPaper", size=30)
-# 非常口 at every stair head, hung from the ceiling over the way to the flights
-# (the slab runs to z -1.6 at storey + 2.8 m), read from both sides.
-for n in STOREYS:
-    # Its middle 3.5 cm of stem and half its height under the slab: storey + 2.7, which v3()'s 4 digits keep.
-    jp_sign(f"Exit_{'B' if n < 0 else n}", tt.ja("sign.emergency_exit"), (0.8, n * STOREY + 2.8 - 0.035 - 0.065, -1.45),
-            0.0, (0.36, 0.13), "SignExitGreen", ink=(0.95, 0.97, 0.95), size=44, hang=n * STOREY + 2.8)
+# 非常口 at every stair head: since 18 Dec 2026 the lit exit signs of the
+# "Scare detailing" block below (EXIT_SIGNS), under the same names.
 # 管理人室 over the caretaker's desk, on the street wall.
 _, _, (cdx, _, cdz), _ = next(c for c in clutter if c[0] == "G_Desk")
 jp_sign("CaretakerRoom", tt.ja("sign.caretaker_room"), (cdx, 2.45, SOUTH_FACADE - 0.001), math.pi, (0.42, 0.12),
@@ -1660,7 +1676,7 @@ subs.append('[sub_resource type="BoxMesh" id="NoEntryRope"]\nsize = Vector3(1.44
 tail.append("\n".join(['[node name="NoEntryRope" type="MeshInstance3D" parent="JapaneseSigns" groups=["visual_only"]]',
                        f"position = {v3(0.7, *NO_ENTRY_ROPE)}", 'mesh = SubResource("NoEntryRope")', ""]))
 for name, text, (x, y, z), yaw, (pw, ph), material, ink, size, parent, hang in JP_SIGNS:
-    mesh_id = f"Plate_{name}"
+    mesh_id = "Plate_" + name.replace("-", "_")     # a scene unique ID: letters, digits, underscores only
     ink_line = f"modulate = Color({ink[0]:g}, {ink[1]:g}, {ink[2]:g}, 1)"
     words = ["pixel_size = 0.0025", f'text = "{tt.escape(text)}"', f'font = ExtResource("{SIGN_FONT}")',
              f"font_size = {size}", *LABEL_PAINT, ink_line, ""]
@@ -1748,6 +1764,205 @@ for name, tex, (x, y, z), (nx, nz), (w, h), strength in GRAFFITI:
         f"size = Vector3({w:g}, {GRAFFITI_DEPTH:g}, {h:g})", f'texture_albedo = ExtResource("{gid}")',
         f"modulate = Color(1, 1, 1, {strength:g})", "normal_fade = 0.5", "upper_fade = 0.05", "lower_fade = 0.05",
         f'metadata/text_key = &"graffiti.{tex}"', f"metadata/wall_normal = Vector3({nx:g}, 0, {nz:g})", ""]))
+
+# --- Scare detailing (owner, 18 Dec 2026) ----------------------------------------------
+# "more detailing on the textures and lighting can be added to make it
+# scarier": on the upper floors, where the scares are (storeys 2 and 3, which
+# read 3F and 4F: 203, 303, 305, their corridors and the stairwell). Nothing
+# inside 307, nothing on the 4th floor. building_test checks each part
+# (_test_water_stains, _test_exit_signs, _test_fire_hydrants, _test_neighbour_lamp).
+#
+# 1. Water damage. The story is water coming from above (103's drip -> 203's
+#    riser -> 303): its traces, drawn by tools/textures/make_stains.py, as
+#    Decals. The worst in 203's and 303's kitchens round the riser and on
+#    303's ceiling, some in 305, some in the corridors near 307 and on the
+#    stair landings. Each lies on flat bare masonry (the building's own CSG,
+#    15 points across it in its plane), its projection box only STAIN_DEPTH
+#    deep and holding nothing but the building (no furniture, fitting,
+#    picture, pipe or sign in it: it would be painted). A streak's top edge
+#    meets the ceiling; a mould bloom grows out of a room's top corner, on both
+#    walls and the ceiling.
+CLEAR = STOREY - SLAB       # a storey's floor to its ceiling (CEIL, below)
+STAIN_DEPTH = 0.02          # the projection box: 1 cm each side of the surface
+STAIN_EDGE = 0.005          # what meets a ceiling or a corner stops this short of it
+RISER_AT = 10.3             # the x03 flats' water riser (RISER_X, "Inside the optional flats")
+STAINS = []                 # name, texture, centre (x, y, z), surface normal (x, y, z), size (w, h), turn, strength
+
+
+def stain_ceiling(name, tex, n, x, z, size, turn=0.0, strength=0.9):
+    """On storey n's ceiling, its middle at (x, z), the texture turned by `turn`."""
+    STAINS.append((name, tex, (x, n * STOREY + CLEAR, z), (0.0, -1.0, 0.0), size, turn, strength))
+
+
+def stain_wall(name, tex, n, normal, plane, along, size, y=None, strength=0.9):
+    """On a wall of storey n facing `normal` (nx, nz), its face at `plane` (its x
+    if it faces east or west, else its z), the decal's middle at `along` across
+    it; its top edge under the ceiling, or (given y) its middle y above the floor."""
+    w, h = size
+    cy = n * STOREY + (CLEAR - STAIN_EDGE - h / 2 if y is None else y)
+    x, z = (plane, along) if normal[0] else (along, plane)
+    STAINS.append((name, tex, (x, cy, z), (normal[0], 0.0, normal[1]), size, 0.0, strength))
+
+
+def stain_corner(name, n, corner, into, side, strength=0.95):
+    """Mould out of storey n's top corner at corner (x, z), the room toward
+    into (sx, sz): a square of `side` on each wall and on the ceiling. The
+    texture's strong corner (mould_corner_l: top left) goes to the corner."""
+    (cx, cz), (sx, sz), half = corner, into, side / 2 + STAIN_EDGE
+    top = n * STOREY + CLEAR - half
+    for wall, normal, centre in (("X", (0.0, sz), (cx + sx * half, top, cz)), ("Z", (sx, 0.0), (cx, top, cz + sz * half))):
+        yaw = math.atan2(normal[0], normal[1])
+        to_corner = (cx - centre[0]) * math.cos(yaw) - (cz - centre[2]) * math.sin(yaw)   # along the decal's +X
+        STAINS.append((f"{name}_{wall}", "mould_corner_l" if to_corner < 0 else "mould_corner_r", centre,
+                       (normal[0], 0.0, normal[1]), (side, side), 0.0, strength))
+    # On the ceiling (rotation (pi, turn, 0)) the texture's top-left corner lies
+    # half a side along (-cos t + sin t, sin t + cos t): turn it to the corner.
+    turn = {(-1, 1): 0.0, (1, 1): math.pi / 2, (1, -1): math.pi, (-1, -1): -math.pi / 2}[(-sx, -sz)]
+    STAINS.append((f"{name}_Ceiling", "mould_corner_l", (cx + sx * half, n * STOREY + CLEAR, cz + sz * half),
+                   (0.0, -1.0, 0.0), (side, side), turn, strength))
+
+
+NORTH_FACING, SOUTH_FACING, EAST_FACING, WEST_FACING = (0.0, -1.0), (0.0, 1.0), (1.0, 0.0), (-1.0, 0.0)
+# 203 (it reads 303), over 103: where 103's water comes from.
+stain_ceiling("Kitchen203", "ceiling_stain_b", 2, 10.75, 0.85, (1.0, 0.9), 0.0, 0.95)          # over the riser's corner
+stain_wall("Kitchen203Run", "wall_streak_b", 2, SOUTH_FACING, 0.2, 11.17, (0.6, 1.2))          # past the leak sign, the ladder before it
+stain_ceiling("Front203", "ceiling_stain_a", 2, 14.28, 5.0, (1.4, 1.2), 0.0, 0.95)             # over the buckets and pots
+stain_wall("Front203Run", "wall_streak_a", 2, WEST_FACING, 15.0, 5.9, (0.8, 1.6), strength=0.85)
+stain_ceiling("Bedroom203", "ceiling_stain_b", 2, 9.75, 6.0, (1.0, 0.9), math.pi, 0.9)          # where the water comes down
+stain_corner("Bedroom203Mould", 2, (9.2, 4.2), (1, 1), 0.6)
+# 303 (it reads 403), over 203: the worst of it.
+stain_ceiling("Kitchen303", "ceiling_stain_b", 3, 10.75, 0.82, (1.0, 0.9), 0.0, 1.0)
+stain_wall("Kitchen303Run", "wall_streak_a", 3, SOUTH_FACING, 0.2, 10.85, (0.8, 1.6), strength=0.95)   # beside the riser
+stain_ceiling("Hall303", "ceiling_stain_a", 3, 13.35, 7.35, (1.75, 1.5), math.pi, 1.0)          # the biggest, over the ring
+stain_ceiling("Hall303West", "ceiling_stain_a", 3, 10.4, 5.4, (1.4, 1.2), 0.0, 0.95)
+stain_corner("Hall303Mould", 3, (15.0, SOUTH_FACADE), (-1, -1), 0.7)
+stain_ceiling("Entrance303", "ceiling_stain_b", 3, 14.2, 1.6, (1.0, 0.9), math.pi / 2, 0.9)
+stain_wall("Hall303StreetRun", "wall_streak_a", 3, NORTH_FACING, SOUTH_FACADE, 12.0, (0.8, 1.6), strength=0.9)   # between its windows
+# 305 (it reads 405), beside 307: a little.
+stain_ceiling("Front305", "ceiling_stain_b", 3, 20.1, 1.0, (1.0, 0.9), math.pi / 2, 0.8)
+stain_wall("Bedroom305Damp", "damp_patch", 3, WEST_FACING, 20.8, 5.6, (1.0, 0.8), y=1.9, strength=0.8)
+# The corridors: the 3rd floor's (4F) near 307 and outside 303, the 2nd's (3F) between 203 and the far end.
+stain_ceiling("Corridor3By307", "ceiling_stain_a", 3, 21.6, -0.72, (1.4, 1.2), 0.0, 0.95)
+stain_ceiling("Corridor3End", "ceiling_stain_b", 3, 25.95, -0.7, (1.0, 0.9), math.pi, 0.9)
+stain_wall("Corridor3By307Run", "wall_streak_a", 3, NORTH_FACING, 0.0, 22.6, (0.8, 1.6), strength=0.9)
+stain_ceiling("Corridor3By303", "ceiling_stain_b", 3, 8.9, -0.75, (1.0, 0.9), 0.0, 0.85)
+stain_wall("Corridor3Damp", "damp_patch", 3, SOUTH_FACING, CORR_N + LINING, 17.4, (1.0, 0.8), y=1.0, strength=0.75)
+stain_ceiling("Corridor2", "ceiling_stain_a", 2, 15.0, -0.72, (1.4, 1.2), math.pi, 0.85)
+stain_wall("Corridor2Damp", "damp_patch", 2, NORTH_FACING, -LINING, 16.6, (1.0, 0.8), y=0.9, strength=0.8)
+stain_corner("Corridor2EndMould", 2, (END_X, 0.0), (-1, -1), 0.6)
+# The stair landings (3F, 4F) and the half landing between them.
+stain_ceiling("Landing3", "ceiling_stain_b", 3, 2.45, -0.8, (1.0, 0.9), math.pi / 2, 0.85)
+stain_corner("Landing2Mould", 2, (0.0, 0.0), (1, -1), 0.5)                                 # over the lift's side of the landing
+stain_wall("HalfLanding23Run", "wall_streak_b", 2, SOUTH_FACING, MID_Z1, 0.75, (0.6, 1.2), y=1.6 + CLEAR - STAIN_EDGE - 0.6)   # from under the half landing above
+stain_wall("HalfLanding23Damp", "damp_patch", 2, SOUTH_FACING, MID_Z1, 2.1, (1.0, 0.8), y=1.6 + 1.0, strength=0.75)
+for name, tex, (x, y, z), normal, (w, h), turn, strength in STAINS:
+    head = (ROOT / "assets" / "textures" / "stains" / f"{tex}_albedo.png").read_bytes()[16:24]   # the PNG's IHDR
+    tw, th = int.from_bytes(head[:4], "big"), int.from_bytes(head[4:], "big")
+    assert abs(tw / th / (w / h) - 1.0) < 0.02, f"{name}: {tex} is {tw}x{th}, the decal {w} x {h} m"
+    assert not (FLAT_307_X[0] < x < FLAT_307_X[1] and 0.2 < z < SOUTH_FACADE and y > 3 * STOREY), f"{name}: inside 307"
+    assert 2 * STOREY < y <= 3 * STOREY + CLEAR + 1e-6, f"{name}: not on the 3F or 4F (storeys 2, 3)"
+tail.append('[node name="Stains" type="Node3D" parent="."]\n')
+for name, tex, (x, y, z), (nx, ny, nz), (w, h), turn, strength in STAINS:
+    sid = ext_id("Texture2D", f"res://assets/textures/stains/{tex}_albedo.png")
+    # Wall: like the graffiti. Ceiling: turned over to project upward, then by `turn`.
+    rot = (math.pi, turn, 0.0) if ny < -0.5 else (math.pi / 2, math.atan2(nx, nz), 0.0)
+    tail.append("\n".join([
+        f'[node name="{name}" type="Decal" parent="Stains"]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", "rotation = Vector3({:.6f}, {:.6f}, {:.6f})".format(*rot),
+        f"size = Vector3({w:g}, {STAIN_DEPTH:g}, {h:g})", f'texture_albedo = ExtResource("{sid}")',
+        f"modulate = Color(1, 1, 1, {strength:g})", "normal_fade = 0.5",
+        "distance_fade_enabled = true", "distance_fade_begin = 18.0", "distance_fade_length = 6.0",
+        f'metadata/stain = &"{tex}"', f"metadata/surface_normal = Vector3({nx:g}, {ny:g}, {nz:g})", ""]))
+
+# 2. Emergency lighting, Japanese style.
+#  a. 非常口 (props/lights/exit_sign.tscn): the green exit light hung at every
+#     stair head over the way to the flights (the slab's edge, z -1.45, its
+#     middle EXIT_HANG under the ceiling), read from both sides. On the mains
+#     and its own battery: lit whatever the power does, so after the cut the
+#     stairwell is the green pools under them. The 4th floor's has no light of
+#     its own (nobody goes there); the 3rd floor's (4F) is failing.
+EXIT_SIGN = ext_id("PackedScene", "res://props/lights/exit_sign.tscn")
+EXIT_HANG = 0.1
+EXIT_FAILING = 3                    # the storey whose sign stutters and buzzes (PoweredLight.FlickerStyle.STUTTER)
+for n in STOREYS:
+    tail.append("\n".join([
+        f'[node name="Exit_{"B" if n < 0 else n}" parent="JapaneseSigns" instance=ExtResource("{EXIT_SIGN}")]',
+        f"position = {v3(0.8, n * STOREY + CLEAR - EXIT_HANG, -1.45)}", f"hang = {EXIT_HANG:g}",
+        *(["casts_light = false"] if n == 4 else []),
+        *(["flicker = true", "flicker_style = 1",
+           f'buzz_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/tube_buzz_loop.wav")}")']
+          if n == EXIT_FAILING else []), ""]))
+#  b. 屋内消火栓 (props/lights/fire_hydrant.tscn): a red hydrant cabinet by the
+#     stairs on the 3F and 4F, on the corridor's north wall where the lining
+#     runs unbroken behind it (so its back is on one flat face), clear of every
+#     door's recess and far from 307, its red lamp over it. One above the
+#     other, as the standpipe runs. The lamp is on the landlord's meter: dark
+#     from the power cut until the generator runs. By the clutter rules: on
+#     the floor 2 cm off the wall, the corridor still 1 m wide past it.
+FIRE_HYDRANT = ext_id("PackedScene", "res://props/lights/fire_hydrant.tscn")
+HYDRANT_W, HYDRANT_REACH = 0.6, 0.02 + 0.17 + 0.006      # its width; out from the wall (gap, cabinet, door)
+HYDRANTS = [("Hydrant3F", 2, 4.9), ("Hydrant4F", 3, 4.9)]   # name, storey, middle x (north wall)
+tail.append('[node name="Hydrants" type="Node3D" parent="."]\n')
+for name, n, x in HYDRANTS:
+    x0, x1 = x - HYDRANT_W / 2, x + HYDRANT_W / 2
+    assert any(a <= x0 - 0.1 and x1 + 0.1 <= b for a, b in LINING_RUNS[(n, "north")]), f"{name}: not on one run of lining"
+    assert all(x1 < a - DOOR_ALCOVE or x0 > b + DOOR_ALCOVE for a, b in map(flat_door_x, FLATS_X)), f"{name}: by a door"
+    assert n < 4 and (n < 3 or x1 < LINING_STAGE_X), f"{name}: on the 4th floor or on 307's stage"
+    wall = corridor_face(n, "north", x0, x1)
+    assert 1.6 - (wall - CORR_N) - HYDRANT_REACH - LINING >= 0.99, f"{name}: the corridor narrower than 1 m past it"
+    tail.append("\n".join([f'[node name="{name}" parent="Hydrants" instance=ExtResource("{FIRE_HYDRANT}")]',
+                           f"position = Vector3({x:.4f}, {n * STOREY:.4f}, {wall:.4f})", ""]))
+
+# 3. The lighting pass: the neighbours' yard floodlight. A mercury lamp on a
+#    pole in the side yard beyond the end wall (only ever seen from the
+#    windows), aimed through the 4F corridor's end window: a long cold shaft
+#    in the corridor's haze and a stripe down its floor toward 307, the
+#    window's shape cut by the wall's shadow. Not the building's: it burns
+#    through the power cut, when it and the green exit lights are all there
+#    is up there. The one light here that casts shadows (it must: the wall
+#    keeps it out but for the window); a narrow cone, so no other floor's
+#    window is in it. Visual only (out of reach).
+YARD_LAMP = (32.6, 12.2, -0.8)                     # the lamp's face, level with the corridor's middle
+YARD_LAMP_AIM = (END_X + 0.1, 3 * STOREY + SILL + WIN_H / 2, -0.8)          # the 4F end window's middle
+YARD_POLE_X = 32.95                                 # its pole, 5 cm in from the compound's east wall
+_f = [b - a for a, b in zip(YARD_LAMP, YARD_LAMP_AIM)]
+_fl = math.sqrt(sum(c * c for c in _f))
+YARD_LAMP_TURN = (math.asin(_f[1] / _fl), math.atan2(-_f[0], -_f[2]), 0.0)   # its -Z to the window (YXZ)
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="YardLampSteel"]', "albedo_color = Color(0.3, 0.31, 0.3, 1)",
+    "metallic = 0.6", "roughness = 0.6", "",
+    '[sub_resource type="StandardMaterial3D" id="YardLampLens"]', "albedo_color = Color(0.8, 0.88, 0.92, 1)",
+    "emission_enabled = true", "emission = Color(0.78, 0.9, 1, 1)", "emission_energy_multiplier = 6.0", "",
+    '[sub_resource type="CylinderMesh" id="YardLampPole"]', 'material = SubResource("YardLampSteel")',
+    "top_radius = 0.06", "bottom_radius = 0.08", f"height = {YARD_LAMP[1] + 0.25:g}", "radial_segments = 10", "",
+    '[sub_resource type="BoxMesh" id="YardLampArm"]', 'material = SubResource("YardLampSteel")',
+    f"size = Vector3({YARD_POLE_X - YARD_LAMP[0] + 0.05:g}, 0.04, 0.04)", "",
+    '[sub_resource type="BoxMesh" id="YardLampHead"]', 'material = SubResource("YardLampSteel")',
+    "size = Vector3(0.32, 0.22, 0.14)", "",
+    '[sub_resource type="QuadMesh" id="YardLampGlass"]', 'material = SubResource("YardLampLens")',
+    "size = Vector2(0.28, 0.18)", ""]))
+tail.append("\n".join([
+    '[node name="YardLamp" type="Node3D" parent="."]',
+    f'metadata/_doc = "The neighbours\' yard floodlight, aimed through the 4F corridor\'s end window (gen_building.py, Scare detailing 3)."',
+    "",
+    '[node name="Pole" type="MeshInstance3D" parent="YardLamp" groups=["visual_only"]]',
+    f"position = Vector3({YARD_POLE_X:.4f}, {(YARD_LAMP[1] + 0.25) / 2:.4f}, {YARD_LAMP[2]:.4f})", 'mesh = SubResource("YardLampPole")', "",
+    '[node name="Arm" type="MeshInstance3D" parent="YardLamp" groups=["visual_only"]]',
+    f"position = Vector3({(YARD_POLE_X + YARD_LAMP[0]) / 2 + 0.02:.4f}, {YARD_LAMP[1] + 0.13:.4f}, {YARD_LAMP[2]:.4f})",
+    'mesh = SubResource("YardLampArm")', "",
+    '[node name="Head" type="MeshInstance3D" parent="YardLamp" groups=["visual_only"]]',
+    f"position = Vector3({YARD_LAMP[0] + 0.07:.4f}, {YARD_LAMP[1]:.4f}, {YARD_LAMP[2]:.4f})",
+    "rotation = Vector3({:.6f}, {:.6f}, {:.6f})".format(*YARD_LAMP_TURN), 'mesh = SubResource("YardLampHead")', "",
+    '[node name="Glass" type="MeshInstance3D" parent="YardLamp/Head" groups=["visual_only"]]',
+    "position = Vector3(0, 0, -0.0715)", f"rotation = Vector3(0, {math.pi:.6f}, 0)", 'mesh = SubResource("YardLampGlass")',
+    "cast_shadow = 0", "",
+    '[node name="Light" type="SpotLight3D" parent="YardLamp"]',
+    f"position = Vector3({YARD_LAMP[0] - 0.03:.4f}, {YARD_LAMP[1]:.4f}, {YARD_LAMP[2]:.4f})",
+    "rotation = Vector3({:.6f}, {:.6f}, {:.6f})".format(*YARD_LAMP_TURN),
+    "light_color = Color(0.72, 0.86, 1, 1)", "light_energy = 5.0", "light_volumetric_fog_energy = 1.4",
+    "shadow_enabled = true", "shadow_blur = 1.5", "distance_fade_enabled = true", "distance_fade_begin = 40.0",
+    "distance_fade_shadow = 30.0", "distance_fade_length = 8.0",
+    "spot_range = 26.0", "spot_attenuation = 0.9", "spot_angle = 8.5", "spot_angle_attenuation = 0.6", ""]))
 
 # Lights wired to the building power (off after the power cut). Every lamp is
 # a fitting on the ceiling (in Fixtures/). One that works has an omni light of
@@ -1996,6 +2211,19 @@ assert LEAK_SIGN_X - 0.15 > RISER_X + PIPE_R + 0.05, "203's leak sign must clear
 # under it), so what lies there rests on it.
 SEAT_TOPS = {"Bench_Painted": 0.6535}
 
+# Inside the drawers things are kept in (Dressing.keep()): (piece, part) ->
+# the drawer's floor over the piece's base, and the clear box on it (x, z in
+# the piece's own Godot axes, its front +Z), measured on the built kit by a
+# ray down from the drawer's middle and out to its four walls (18 Dec 2026).
+DRAWER_THINGS = {
+    ("Nightstand_Painted", "Drawer"): (0.4701, (-0.1468, 0.1486), (-0.1487, 0.1943)),
+    ("Cabinet_Painted", "Drawer"): (0.9212, (-0.4379, 0.4375), (-0.1653, 0.2777)),
+    ("Desk_Metal", "DrawerR1"): (0.5656, (0.5208, 0.9138), (-0.2944, 0.4185)),
+    ("Desk_Metal", "DrawerR2"): (0.4022, (0.5218, 0.9148), (-0.2961, 0.4169)),
+    ("Desk_Metal", "DrawerL1"): (0.5626, (-0.9149, -0.5219), (-0.2963, 0.4166)),
+}
+THING_LIFT = 0.0015     # a thing in a drawer stands this clear of its floor (no shared plane)
+
 
 def piece_box(piece, yaw=0.0):
     """Extent of a kit piece turned by yaw, measured from its pivot in Godot
@@ -2014,7 +2242,8 @@ def kit_instance(parent, name, piece, position, yaw):
     x, y, z = position
     return "\n".join([
         f'[node name="{name}" parent="{parent}" instance=ExtResource("{model}")]',
-        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""])
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+        *openable(piece), ""])
 
 
 class Dressing:
@@ -2036,6 +2265,9 @@ class Dressing:
         self.ambience = None    # (x, y, z)
         self.closets = []       # (name, (x, y, z), yaw, opening_side, carcass box): props/closet/closet.gd
         self.sliding = []       # (name, look, (x, y, z), yaw, start_open, pocket_side): props/door/sliding_door.gd
+        self.stowed = {}        # a piece kept in a closet -> the closet's name (it stands inside its carcass)
+        self.inside = []        # (name, piece, host, part, (x, y, z), yaw): kept in a drawer (DRAWER_THINGS)
+        self.hideouts = []      # (name, (x, y, z), yaw): steel almirahs he can shut himself in (props/almirah)
 
     def solid(self, name, x0, x1, y0, y1, z0, z1, mat):
         """A box of the room's own masonry, written exactly like the shell."""
@@ -2101,6 +2333,24 @@ class Dressing:
             f"position = Vector3({at[0]:.4f}, {at[1]:.4f}, {at[2]:.4f})",
             f"radius = {radius:.4f}", "radial_segments = 10", "rings = 6", 'material = SubResource("Pipe_galvanised")', ""]))
 
+    def stow(self, closet, name, piece, y, yaw=0.0, *, x, z):
+        """A kit piece kept in the closet named `closet`: standing at height y
+        (its floor, its shelf or the piece under it), inside its carcass."""
+        self.pieces.append((name, piece, (x, y, z), yaw))
+        self.stowed[name] = closet
+
+    def keep(self, name, piece, host, part, dx=0.0, dz=0.0, yaw=0.0):
+        """A small kit piece kept in a drawer of the placed piece `host`
+        (DRAWER_THINGS: the drawer's floor and clear box), `dx` / `dz` from
+        the middle of that floor in the host's own axes, turned `yaw`. It
+        rides with the drawer (props/furniture/openable_parts.gd)."""
+        host_piece = self.find(host)[1]
+        floor, (x0, x1), (z0, z1) = DRAWER_THINGS[(host_piece, part)]
+        (a0, a1), (_, height), (c0, c1) = piece_box(piece, yaw)
+        x, z = (x0 + x1) / 2 + dx, (z0 + z1) / 2 + dz
+        assert x0 <= x + a0 and x + a1 <= x1 and z0 <= z + c0 and z + c1 <= z1, f"{name} does not fit in {host}'s {part}"
+        self.inside.append((name, piece, host, part, (x, floor + THING_LIFT, z), yaw))
+
     def find(self, name):
         return next(entry for entry in self.pieces if entry[0] == name)
 
@@ -2130,13 +2380,19 @@ class Dressing:
             boxes[name] = ((x + x0, x + x1), (y + y0, y + y1), (z + z0, z + z1))
         for name, *_, carcass in self.closets:
             boxes[name] = carcass
+        for name, (x, y, z), yaw in self.hideouts:
+            (x0, x1), (y0, y1), (z0, z1) = turned_box(HIDEOUT_BOX, yaw)
+            boxes[name] = ((x + x0, x + x1), (y + y0, y + y1), (z + z0, z + z1))
+        for name, closet in self.stowed.items():          # kept in a closet: inside its carcass
+            assert all(c0 - 1e-6 <= p0 and p1 <= c1 + 1e-6 for (p0, p1), (c0, c1) in zip(boxes[name], boxes[closet])), \
+                f"{self.number}: {name} sticks out of {closet}"
         names = list(boxes)
         for i, a in enumerate(names):
             ax, ay, az = boxes[a]
             assert fx0 <= ax[0] and ax[1] <= fx1 and 0.2 <= az[0] and az[1] <= SOUTH_FACADE \
                 and self.floor - 1e-9 <= ay[0] and ay[1] <= self.ceiling, f"{self.number}: {a} is outside the flat"
             for b in names[i + 1:]:
-                if self.shelved.get(a) == b or self.shelved.get(b) == a:
+                if self.shelved.get(a) == b or self.shelved.get(b) == a or self.stowed.get(a) == b or self.stowed.get(b) == a:
                     continue
                 assert not all(a0 < b1 - 0.002 and b0 < a1 - 0.002 for (a0, a1), (b0, b1) in zip(boxes[a], boxes[b])), \
                     f"{self.number}: {a} and {b} are inside each other"
@@ -2150,6 +2406,8 @@ class Dressing:
             out += self.built
         out.append(f'[node name="Furniture" type="Node3D" parent="{path}"]\n')
         out += [kit_instance(f"{path}/Furniture", *entry) for entry in self.pieces]
+        for name, piece, host, part, position, yaw in self.inside:
+            out.append(kit_instance(f"{path}/Furniture/{host}", name, piece, position, yaw) + f'metadata/part = "{part}"\n')
         out.append(f'[node name="Walls" type="Node3D" parent="{path}"]\n')
         out += [kit_instance(f"{path}/Walls", *entry) for entry in self.hung]
         for name, picture, (x, y, z), yaw, tilt in self.pictures:
@@ -2172,6 +2430,10 @@ class Dressing:
                 f'[node name="{name}" parent="{path}" instance=ExtResource("{scene}")]',
                 f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
                 f'item = ExtResource("{ext_id("Resource", item)}")', ""]))
+        for name, (x, y, z), yaw in self.hideouts:
+            out.append("\n".join([
+                f'[node name="{name}" parent="{path}" instance=ExtResource("{HIDEOUT}")]',
+                f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", ""]))
         for name, (x, y, z), yaw, side, _ in self.closets:
             out.append("\n".join([
                 f'[node name="{name}" type="Node3D" parent="{path}"]',
@@ -2242,29 +2504,65 @@ SLIDE_SOUND = ext_id("AudioStream", "res://assets/audio/sfx/slide_door.wav")
 SLIDE_BANG = ext_id("AudioStream", "res://assets/audio/sfx/slide_bang.wav")
 
 
-def closet_on_west_wall(d, name, west, north, shelf=True, futons=2):
+# A steel almirah to hide in (props/almirah; tests/specs/almirah.json): its box
+# facing +Z, x, y, z (the handles to the front). 405's bedroom has one (S7,
+# re-planned 18 Dec 2026: "Hide" needs somewhere to hide).
+HIDEOUT = ext_id("PackedScene", "res://props/almirah/almirah.tscn")
+HIDEOUT_BOX = ((-0.46, 0.46), (0.0, 1.98), (-0.28, 0.262))
+
+
+def turned_box(local, yaw):
+    """A box (x, y, z ranges) turned by `yaw` about Y (a multiple of 90
+    degrees), still axis-aligned."""
+    (x0, x1), ys, (z0, z1) = local
+    c, s = round(math.cos(yaw)), round(math.sin(yaw))
+    xs = [x * c + z * s for x in (x0, x1) for z in (z0, z1)]
+    zs = [-x * s + z * c for x in (x0, x1) for z in (z0, z1)]
+    return (min(xs), max(xs)), ys, (min(zs), max(zs))
+
+
+CLOSET_LINING = 0.01                                # the plywood (ベニヤ) inside, on its back and its end
+CLOSET_EDGE = (0.024, 0.02)                         # the wooden edge on the shelf's front (中段框): depth, drop below it
+
+
+def closet_on_west_wall(d, name, west, north, shelf=True, stow=True):
     """A closet (押入れ, the Japanese conversion M2) in a room's north-west
     corner: its back the west wall (face at x = west), its north end the
     north wall (face at z = north), an opening CLOSET_W wide along Z with two
     sliding fusuma (props/closet/closet.gd, the south one opens), a side
     panel at its south end, a plastered soffit over the doors up to the
-    ceiling, and with `shelf` the middle shelf with folded futons on it.
-    The carcass is the flat's own masonry (Built). Returns its node's place."""
+    ceiling, plywood on its back and its end, and with `shelf` the middle
+    shelf with its wooden edge. With `stow`, what is kept in it (the M2
+    scares detailed, 18 Dec 2026): a futon and a quilt folded on the shelf
+    behind the shut half, two buckwheat pillows behind the half that opens,
+    and under them a clothes case whose drawers open. The carcass is the
+    flat's own masonry (Built). Returns its node's place."""
     front = west + CLOSET_D                       # the doors' plane
     face = front + CLOSET_FRONT                   # the carcass's face, ahead of the front track
     south = north + CLOSET_W                      # the side panel's north face
+    back_track = front - CLOSET_FRONT - 0.006     # 6 mm behind the back track's panels
     f = d.floor
     wall = OPTIONAL_FLATS[d.number]["wall"]
     d.solid(f"{name}Side", west, face, f, d.ceiling, south, south + CLOSET_SIDE, "partition")
     d.solid(f"{name}Soffit", west, face, f + CLOSET_H, d.ceiling, north, south + CLOSET_SIDE, wall)
+    # Plywood inside, against the walls like the shelf, and up into the soffit
+    # (one CSG body with it: no seams).
+    d.solid(f"{name}LiningBack", west, west + CLOSET_LINING, f, f + CLOSET_H + 0.01, north, south, "partition")
+    d.solid(f"{name}LiningEnd", west, back_track, f, f + CLOSET_H + 0.01, north, north + CLOSET_LINING, "partition")
     if shelf:
-        back_track = front - CLOSET_FRONT - 0.006     # 6 mm behind the back track's panels
         d.solid(f"{name}Shelf", west, back_track, f + CLOSET_SHELF[0], f + CLOSET_SHELF[1], north, south, "partition")
-        for i in range(futons):                   # folded, one on the other, a little askew
-            d.solid(f"{name}Futon{i}", west + 0.06 + 0.02 * i, west + 0.66 + 0.02 * i, f + CLOSET_SHELF[1] + 0.16 * i,
-                    f + CLOSET_SHELF[1] + 0.16 * (i + 1) - 0.004 * i, north + 0.08, north + 0.98 - 0.04 * i, "futon")
+        d.solid(f"{name}ShelfEdge", back_track - CLOSET_EDGE[0], back_track, f + CLOSET_SHELF[0] - CLOSET_EDGE[1],
+                f + CLOSET_SHELF[1] + 0.004, north, south, "closet_edge")
     middle = (front, f, (north + south) / 2)
     d.closets.append((name, middle, math.pi / 2, -1.0, ((west, face), (f, d.ceiling), (north, south + CLOSET_SIDE))))
+    if shelf and stow:
+        inside, top = west + CLOSET_LINING, f + CLOSET_SHELF[1]
+        d.stow(name, f"{name}Futon", "Futon_Folded_Indigo", top, SIDEWAYS, x=inside + 0.368, z=north + CLOSET_LINING + 0.54)
+        d.stow(name, f"{name}Quilt", "Futon_Folded_Floral", d.top(f"{name}Futon"), SIDEWAYS + 0.03,
+               x=inside + 0.37, z=north + CLOSET_LINING + 0.56)
+        d.stow(name, f"{name}Pillow", "Pillow_Soba", top, SIDEWAYS, x=inside + 0.19, z=south - 0.29)
+        d.stow(name, f"{name}Pillow2", "Pillow_Soba", d.top(f"{name}Pillow"), SIDEWAYS - 0.12, x=inside + 0.2, z=south - 0.3)
+        d.stow(name, f"{name}Case", "Storage_Case", f, SIDEWAYS, x=inside + 0.37, z=south - 0.25)
     return middle
 
 
@@ -2346,6 +2644,8 @@ def dress_103():
     d.put("Daybed", "Daybed_Cane", y, SIDEWAYS, w=west, s=south)                 # back to the wall, pillow at the window end
     d.put("Nightstand", "Nightstand_Painted", y, math.pi, w=d.extent("Daybed")[0][1], s=south)
     d.on("AlarmClock", "Clock_Alarm", "Nightstand", math.pi + 0.3, dx=0.14, dz=-0.07)
+    d.keep("Letters", "Letters_Bundle", "Nightstand", "Drawer", dx=-0.04, dz=-0.06, yaw=0.15)   # in its drawer
+    d.keep("GlassesCase", "Glasses_Case", "Nightstand", "Drawer", dx=0.05, dz=0.1, yaw=-0.3)
     nx, _, nz = d.find("Nightstand")[2]
     d.finds.append(("Photo", STANDING_PHOTO, "res://story/items/photo_flat_103.tres", "Frame_Standing",
                     (nx - 0.1, d.top("Nightstand"), nz + 0.05), math.pi - 0.25))
@@ -2431,6 +2731,8 @@ def dress_203():
     # Bedroom (x 9.2..11.6, z 4.2..8.2; doorway in its east wall, z 5.4..6.4;
     # window x 9.9..11.1 with its sill at 0.9 m).
     d.put("Cupboard", "Cabinet_Painted", y, w=west, n=4.2)
+    d.keep("Candles", "Candles_Matches", "Cupboard", "Drawer", dx=-0.2, yaw=0.3)                # for the power cuts
+    d.keep("Letters", "Letters_Bundle", "Cupboard", "Drawer", dx=0.18, dz=0.02, yaw=-0.4)
     d.put("Daybed", "Daybed_Cane", y, math.pi + 0.2, x=10.45, z=7.2)             # pulled out from the street wall, askew
     # S4 (M2): a frosted glass door in the doorway, shut; the shape stands
     # behind it, and it is banged open from inside.
@@ -2549,6 +2851,9 @@ def dress_305():
     d.put("Desk", "Desk_Metal", y, -SIDEWAYS, e=east, z=2.85)                    # kneehole to the room
     d.on("Lantern", "Lantern_Kerosene", "Desk", 0.7, dx=0.1, dz=-0.72)
     d.on("Thermos", "Thermos_Plastic", "Desk", -0.5, dx=0.22, dz=-0.36)
+    d.keep("Letters", "Letters_Bundle", "Desk", "DrawerR1", dz=0.05, yaw=0.1)                  # in its drawers
+    d.keep("GlassesCase", "Glasses_Case", "Desk", "DrawerR2", dz=0.15, yaw=-0.2)
+    d.keep("Candles", "Candles_Matches", "Desk", "DrawerL1", dz=0.1, yaw=0.4)
     desk_x, _, desk_z = d.find("Desk")[2]
     d.finds.append(("Notebook", NOTEBOOK, "res://story/items/notebook_flat_305.tres", "Notebook_Closed",
                     (desk_x - 0.2, d.top("Desk"), desk_z + 0.08), -SIDEWAYS + 0.25))
@@ -2566,8 +2871,12 @@ def dress_305():
     plywood_screen(d, "z", 18.0, 6.4, south, 6.4)                                # from the street wall, between the two windows
     d.put("BedStool", "Stool_Painted", y, 0.2, e=d.extent("Daybed")[0][0], n=bedroom)
     d.on("AlarmClock", "Clock_Alarm", "BedStool", 0.3)
-    d.put("WaterCan1", "Water_Can", y, SIDEWAYS, w=west, z=5.1)
-    d.put("WaterCan2", "Water_Can", y, SIDEWAYS + 0.2, w=west, z=5.55)
+    # A steel almirah against the west wall, emptied, its doors to the room:
+    # where he shuts himself in when it comes along the corridor (S7,
+    # re-planned 18 Dec 2026). The cans were put by beside it.
+    d.hideouts.append(("Almirah", (west + 0.3, y, 6.1), math.pi / 2))
+    d.put("WaterCan1", "Water_Can", y, SIDEWAYS, w=west, z=4.85)
+    d.put("WaterCan2", "Water_Can", y, SIDEWAYS + 0.2, w=west, z=5.3)
     d.put("Bottle", "Bottle_Gallon", y, 0.8, x=20.55, z=4.65)
     d.fans.append(("BedroomFan", (18.0, 6.3)))
     d.tubes.append(("BedroomTube", (16.3, 6.3), SIDEWAYS))
@@ -2955,10 +3264,13 @@ INV_MARKS = {
     "PrintsCorridor305": ((19.4, 3 * STOREY, -0.75), 0.0),
     "Prints305": ((19.5, 3 * STOREY, 0.9), 0.0),
     # S7: where the Occupant comes onto the 3rd floor, where it searches, where
-    # it goes.
+    # it went before the re-plan (it goes back down the stairs now: 18 Dec
+    # 2026); where he is put back if it catches him (in 305's bedroom, by
+    # the almirah, facing it).
     "StairHead3": ((4.8, 3 * STOREY, -0.8), -math.pi / 2),
     "Search305": ((19.5, 3 * STOREY, -0.8), -math.pi / 2),
     "Withdraw307": ((25.5, 3 * STOREY, -0.35), -math.pi / 2),      # into 307's doorway
+    "Checkpoint305": ((16.9, 3 * STOREY, 5.6), math.pi / 2),
     # S8: 307: the figure at its bedroom window; Maya between him and it; the
     # genkan the Occupant comes through.
     "Window307": ((23.15, F307_FLOOR, 7.8), 0.0),        # by the west window, clear of the chair under it

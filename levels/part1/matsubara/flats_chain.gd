@@ -4,7 +4,13 @@ extends InvestigationBeat
 ## the next with something he sees or hears (the doors open on the flags:
 ## Door.unlock_flag, tools/greybox/gen_building.py CHAIN_DOORS). Node names
 ## keep the building's numbers: 103 reads 203, 303 reads 403, 307 reads 407.
-## Staged in M2 (the direct scares; M3 builds the 305 chase). The Occupant
+## Staged in M2; re-planned from 203 on (owner, 18 Dec 2026: "the scenes does
+## not look well planned starting from the point I get to the 2nd floor"):
+## one thread runs through them now. The Occupant draws him up toward 407,
+## each lure answered by Maya trying to stop him, and she is frightening, not
+## kind (her laugh, her cries); the Occupant shows itself by its sound (a
+## wet rattle, a shriek when it comes), its head held wrong, water dripping
+## off it; and 305's "Hide" has somewhere to hide, and a cost. The Occupant
 ## says what it is doing (Occupant.act: 203 MANIFEST then PURSUE, 303
 ## MANIFEST then WITHDRAW, 305 STALK, SEARCH, WITHDRAW).
 ##
@@ -20,18 +26,27 @@ extends InvestigationBeat
 ##            and it comes at him across the front room, stops short, and is
 ##            gone; out of the flat, the front door slams behind him. Three
 ##            knocks climb the riser through the ceiling (303 opens).
-##   S5 stair on the half-landing up to the 3rd floor, Maya at the head of the
-##            flight, head down; she raises a hand: stop. The torch falters;
-##            she is gone.
+##            (It shrieks as the door bangs open; its head hangs over.)
+##   S5 stair going up to the 3rd floor, a woman laughs above him, soft, then
+##            out of control. At the head of the flight Maya, head down; the
+##            laugh stops dead, her head comes up, her hand: "Stop!" (torn,
+##            the stairwell ringing). The torch falters; she is gone.
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
-##            a television in another room. Three knocks from the deck, from
-##            the wall (the picture there jumps on its nail), behind him; a
-##            dark figure in the doorway steps back out of sight. Wet
-##            footprints from the door, along the corridor, into 305 (305 opens).
+##            a television in another room, then his own voice from the
+##            lobby, played back. Three knocks from the deck, from the wall
+##            (the picture there jumps on its nail), behind him; in the
+##            doorway the dark figure, its head hanging over, rattling; it
+##            steps back out of sight. Wet footprints from the door, along
+##            the corridor, into 305 (305 opens).
 ##   S7 305   407's spare key on the desk (407 opens). Footsteps at the head
-##            of the stairs: the Occupant comes along the corridor; he keeps
-##            out of its way; it stands at 305's door, listens, and goes on into
-##            407. "...Is it gone?"
+##            of the stairs: "Hide". The steel almirah in the bedroom. It
+##            comes along the corridor, stops at 305's door and listens; comes
+##            in, to the almirah he is in, and stands at its doors, its head
+##            cocked, rattling; the doors give a finger's width; it turns
+##            away, out, back to the stairs, and its steps go down. "...Is it
+##            gone?" If it sees him, or he is not hidden when it comes in, it
+##            shrieks and comes at him: black, and he is back in the bedroom
+##            as the steps begin again (M3's 305 kill, its checkpoint).
 
 @export var figure: Occupant
 @export var maya: MayaGhost
@@ -53,6 +68,25 @@ extends InvestigationBeat
 @export var steps: Array[AudioStream] = []
 @export var lines_empty: Array[DialogueLine] = []
 @export var lines_gone: Array[DialogueLine] = []
+## S5: Maya's "Stop!" (the subtitle) and aloud (her placeholder voice).
+@export var lines_stop: Array[DialogueLine] = []
+@export var maya_stop: AudioStream
+## S6: his own voice from the lobby, on the tape. [Placeholder: his old
+## recording of "Hello?" until his Japanese line is voiced, M6.]
+@export var tape_voice: AudioStream
+## S7: the steel almirah in 305's bedroom he hides in.
+@export var almirah_305: Almirah
+
+## S7: its way in 305 from its door, across the front room clear of what
+## stands there and through the bedroom's doorway, to the almirah (x, z).
+const WAY_IN_305: Array[Vector2] = [Vector2(19.5, 1.25), Vector2(18.3, 2.25), Vector2(17.0, 3.4),
+	Vector2(16.9, 4.3), Vector2(16.75, 5.6)]
+## Its pace walking (m/s), and coming at him.
+const WALK_305 := 1.2
+const RUN_305 := 4.0
+## How far it sees him from, in front of it and nothing between.
+const SEES_305 := 9.0
+const CAUGHT_305 := &"caught_305"
 
 var prints: WetFootprints
 ## S3: the drip from 203 through 103's kitchen ceiling (made when it starts).
@@ -64,6 +98,12 @@ var backlight: SpotLight3D
 ## S6: the cassette player's light.
 var deck_light: OmniLight3D
 var photo_looked: bool = false
+## S5: her laugh was heard before she was seen (tests).
+var laughed_unseen: bool = false
+## S7: how many times it has caught him in 305 (each a restart).
+var deaths_305: int = 0
+## S7: it stood at the almirah he was in (tests).
+var stood_at_almirah: bool = false
 var _stage_305_done: bool = false
 
 
@@ -175,6 +215,9 @@ func _flat_203() -> void:
 	await until(func() -> bool:
 		return looking_at(glass) > 0.85 and player.global_position.distance_to(glass) < 7.0 and in_sight(glass, pane), 10.0)
 	await wait(1.0)
+	# The door bangs open and it screams.
+	figure.shriek()
+	Events.camera_shake_requested.emit(0.3)
 	await frosted_203.bang_open()
 	# Out through the doorway and across the front room at him. It cannot
 	# catch him here: it stops short, and is gone.
@@ -197,7 +240,9 @@ func _flat_203() -> void:
 	await wait(0.3)
 	await gone(figure, 0.8)
 	_backlight_203(false)
-	await until(func() -> bool: return player.global_position.z < 0.05 or player.global_position.y > 8.0, 15.0)
+	# Once he is out in the corridor, clear of the door's sweep (a door that
+	# shuts on him is pushed open again: now he can run, he is out sooner).
+	await until(func() -> bool: return player.global_position.z < -0.6 or player.global_position.y > 8.0, 15.0)
 	if door_203:
 		door_203.slam_shut(false)
 	flag(StoryFlags.CHARGE_203_ESCAPED)
@@ -265,16 +310,27 @@ func _backlight_203(on: bool) -> void:
 
 func _maya_on_the_landing() -> void:
 	var at := mark(&"MayaLanding").global_position
+	# Above him, before anything is seen: a woman laughing, soft, then out
+	# of control, the stairwell carrying it down.
+	maya.global_position = at
+	maya.laugh(0.0, 0.0, 2.0)
+	caption("[Above him, a woman laughing]", 2.4)
+	await wait(1.8)
+	laughed_unseen = maya.is_laughing()
 	maya.appear(at, player.global_position)
 	maya.play(&"Idle")
 	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.0)
-	# Her hung head comes up to him; then her hand, palm out: stop.
+	# He sees her: the laugh stops dead. Her hung head comes up to him; her
+	# hand, palm out: "Stop!"
+	maya.hush()
 	maya.play(&"HeadRaise")
-	await wait(1.3)
+	await wait(1.0)
 	maya.play(&"Warn")
-	await wait(1.6)
+	maya.cry(maya_stop, 4.0)
+	Events.camera_shake_requested.emit(0.25)
+	await say(lines_stop)
 	Events.flashlight_flicker_requested.emit(0.7)
-	await wait(0.35)
+	await wait(0.3)
 	maya.vanish()
 	flag(StoryFlags.MAYA_LANDING_SEEN)
 
@@ -287,7 +343,14 @@ func _flat_303() -> void:
 	_deck_light(true)
 	sound(tv_murmur, deck, -6.0, false, 4.0)
 	caption("[A cassette plays: a kitchen, a television in another room]", 3.5)
-	await wait(4.0)
+	await wait(3.6)
+	# Then, on the tape, a voice he knows: his own, in the lobby, an hour ago.
+	var played := sound(tape_voice, deck, -3.0, false, 3.0)
+	if played:
+		played.pitch_scale = 0.93                      # the tape runs slow
+		played.attenuation_filter_cutoff_hz = 3200.0
+	caption("[On the tape, his own voice, from the lobby]", 2.6)
+	await wait(2.8)
 	sound(knocks, deck, -2.0, false, 5.0)
 	await wait(2.4)
 	# From the wall by the kitchen: the picture there jumps on its nail.
@@ -372,39 +435,167 @@ func _pursuit_305() -> void:
 	_stage_305_done = true
 	objective("Room 407")
 	await wait(2.5)
+	await _comes_for_him_305(true)
+
+
+## Footsteps at the stairs; it comes along the corridor; at 305's door it
+## listens. He hidden, it comes in to the almirah he is in, stands at its
+## doors, tries them, and goes back down the stairs. Seen, or not hidden
+## when it comes in, it comes at him (_caught_305).
+func _comes_for_him_305(first: bool) -> void:
 	var head := mark(&"StairHead3").global_position
 	var door := mark(&"Search305").global_position
 	sound(steps[0] if not steps.is_empty() else null, head, 0.0, false, 10.0)
 	caption("[Footsteps at the head of the stairs]", 2.2)
 	await wait(1.2)
 	objective("Hide")
+	if first:
+		hint("Hide: the almirah in the bedroom ({interact})", 6.0)
 	figure.seen_by(Occupant.Seen.EVERYONE)
 	figure.appear(head, door)
 	figure.act(Occupant.State.STALK, &"305")
 	figure.play(&"Walk")
-	var walk := create_tween()
-	walk.tween_property(figure, "global_position", door, head.distance_to(door) / 1.3)
-	var t := 0.0
-	while walk.is_running():
-		await get_tree().process_frame
-		t += get_process_delta_time()
-		if t > 0.6 and not steps.is_empty():
-			t = 0.0
-			sound(steps[randi() % steps.size()], figure.global_position, -3.0, false, 6.0)
-	# It stands at 305's door and listens, turning its head; then on to 307.
+	if not await _walk_305(head, door, true):
+		await _caught_305()
+		return
+	# At 305's door it stops, turns its head in to the flat, and listens.
 	figure.act(Occupant.State.SEARCH)
 	figure.play(&"Idle")
-	figure.face(door + Vector3(0, 0, 2.0))
-	await wait(3.0)
-	figure.face(door + Vector3(4.0, 0, 0))
+	figure.face(door + Vector3(0.0, 0.0, 2.0))
+	await wait(2.2)
+	if not _hidden_305():
+		await _caught_305()
+		return
+	# He is hidden: it comes in, to the almirah.
+	figure.play(&"Walk")
+	var at := door
+	for point in WAY_IN_305:
+		var next := Vector3(point.x, door.y, point.y)
+		if not await _walk_305(at, next, true):
+			await _caught_305()
+			return
+		at = next
+	figure.play(&"Idle")
+	figure.face(almirah_305.global_position)
+	stood_at_almirah = true
+	await wait(1.4)
+	# Its hand on the doors: they give a finger's width, and close.
+	almirah_305.jolt()
+	figure.rattle()
+	await wait(2.2)
+	if not _hidden_305():
+		await _caught_305()
+		return
+	# It turns away: out of the flat, back along the corridor to the stairs.
 	figure.act(Occupant.State.WITHDRAW)
 	figure.play(&"Walk")
-	var away := mark(&"Withdraw307").global_position
-	var go := create_tween()
-	go.tween_property(figure, "global_position", away, door.distance_to(away) / 1.3)
-	await go.finished
-	await gone(figure, 0.5)                         # into 307
+	var out: Array[Vector2] = WAY_IN_305.duplicate()
+	out.reverse()
+	out.append(Vector2(door.x, door.z))
+	for point in out.slice(1):
+		var next := Vector3(point.x, door.y, point.y)
+		if not await _walk_305(at, next, true):
+			await _caught_305()
+			return
+		at = next
+	await _walk_305(at, head, false)
+	await gone(figure, 0.5)
+	# Its steps go down the stairs, fainter, and stop.
+	for i in 3:
+		sound(steps[i % steps.size()] if not steps.is_empty() else null,
+			head + Vector3(-2.5, -1.0 - 0.7 * i, -2.5), -5.0 - 3.0 * i, false, 6.0)
+		await wait(0.7)
 	flag(StoryFlags.CHASE_305_SURVIVED)
 	await wait(1.0)
 	await say(lines_gone)
 	objective("Room 407")
+
+
+## Walks it from `from` to `to` at its pace, its steps sounding. With
+## `watching`, stops and answers false the moment it sees him.
+func _walk_305(from: Vector3, to: Vector3, watching: bool) -> bool:
+	figure.face(to)
+	var length := from.distance_to(to)
+	var t := 0.0
+	var step := 0.0
+	while t * WALK_305 < length:
+		await get_tree().physics_frame
+		var delta := get_physics_process_delta_time()
+		t += delta
+		figure.global_position = from.lerp(to, minf(t * WALK_305 / maxf(length, 0.001), 1.0))
+		step += delta
+		if step > 0.6 and not steps.is_empty():
+			step = 0.0
+			sound(steps[randi() % steps.size()], figure.global_position, -3.0, false, 6.0)
+		if watching and _sees_him():
+			return false
+	return true
+
+
+## He is shut in 305's almirah.
+func _hidden_305() -> bool:
+	return almirah_305 != null and almirah_305.occupant == player
+
+
+## It sees him: not hidden, in front of it, near enough, nothing solid between.
+func _sees_him() -> bool:
+	if _hidden_305():
+		return false
+	var eye := figure.global_position + Vector3.UP * 1.6
+	var his := player.camera.global_position
+	var to := his - eye
+	if to.length() > SEES_305:
+		return false
+	var ahead := -figure.global_basis.z
+	if Vector2(ahead.x, ahead.z).normalized().dot(Vector2(to.x, to.z).normalized()) < 0.2:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(eye, his, 1)
+	query.exclude = [player.get_rid()]
+	return player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## It has him: it shrieks and comes at him (through 305's rooms the way it
+## walks them), and the screen goes black; he is back in the bedroom, the
+## almirah shut, and the steps begin again.
+func _caught_305() -> void:
+	figure.act(Occupant.State.PURSUE)
+	figure.play(&"Run")
+	figure.shriek()
+	Events.camera_shake_requested.emit(0.45)
+	var way: Array[Vector3] = []
+	var his := player.global_position
+	if his.z > 0.2 and his.x > 15.2 and his.x < 20.8 and figure.global_position.z < 0.2:
+		way.append(mark(&"Search305").global_position)            # in by its door
+	if his.z > 4.4 and his.x > 15.2 and his.x < 20.8 and figure.global_position.z < 4.3:
+		for point in WAY_IN_305.slice(0, 4):                       # through to the bedroom
+			way.append(Vector3(point.x, his.y, point.y))
+	var left := 7.0
+	while left > 0.0:
+		await get_tree().physics_frame
+		var delta := get_physics_process_delta_time()
+		left -= delta
+		var goal := way[0] if not way.is_empty() else player.global_position
+		var to := goal - figure.global_position
+		to.y = 0.0
+		if way.is_empty() and to.length() < 0.9:
+			break
+		if not way.is_empty() and to.length() < 0.2:
+			way.pop_front()
+			continue
+		figure.face(goal)
+		figure.global_position += to.normalized() * minf(RUN_305 * delta, to.length())
+	deaths_305 += 1
+	player.lock_input(CAUGHT_305)
+	player.add_trauma(0.8)
+	Events.screen_fade_requested.emit(true, 0.12)
+	await wait(1.8)
+	figure.vanish()
+	almirah_305.reset()
+	var back := mark(&"Checkpoint305")
+	player.global_position = back.global_position
+	player.rotation.y = back.global_rotation.y
+	player.velocity = Vector3.ZERO
+	Events.screen_fade_requested.emit(false, 1.0)
+	player.unlock_input(CAUGHT_305)
+	await wait(2.0)
+	await _comes_for_him_305(false)

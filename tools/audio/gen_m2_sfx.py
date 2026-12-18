@@ -15,6 +15,18 @@ bought without asking.]
   intercom_buzz.wav     the gate intercom's call light blinking, a dead buzz (S1)
   bicycle_crash.wav     a parked bicycle going over: the stand, the frame,
                         the bell, the wheel ticking round (S1)
+
+And the furniture that opens (props/furniture/openable_parts.gd; owner,
+18 Dec 2026: "the drawers in the cupboard and all that should be openable"):
+
+  drawer_wood_open.wav  a wooden drawer pulled out, dry runners, its stop
+  drawer_wood_shut.wav  pushed home, the front knocking the carcass
+  drawer_metal_open.wav a steel desk drawer rolling out on its runners
+  drawer_metal_shut.wav rolled shut, a steel clank
+  cupboard_open.wav     a cupboard door: the catch, a dry hinge creak
+  cupboard_shut.wav     shut: a wooden knock and the catch
+  locker_open.wav       a thin steel door (the lobby's shoe cabinet, a letterbox)
+  locker_shut.wav       shut, the steel ringing a little
 """
 import json
 import math
@@ -135,6 +147,87 @@ def crash(t, rng):
     return out
 
 
+def _rumble(t, rng, state, duration, rough, pitch, metal):
+    """Something running on runners: filtered noise with grain, rising and falling."""
+    env = math.sin(math.pi * min(t / duration, 1.0)) ** 0.5
+    state["lp"] += rough * (rng.uniform(-1.0, 1.0) - state["lp"])
+    grain = 0.0
+    if rng.random() < (0.02 if metal else 0.01):
+        state["clicks"].append(t)
+    for c in state["clicks"]:
+        age = t - c
+        if age < 0.012:
+            grain += (0.18 if metal else 0.22) * rng.uniform(-1.0, 1.0) * math.exp(-age * 500.0)
+    state["clicks"] = [c for c in state["clicks"] if t - c < 0.012]
+    ring = 0.05 * math.sin(2.0 * math.pi * pitch * t) if metal else 0.06 * math.sin(2.0 * math.pi * pitch * t)
+    return env * (0.8 * state["lp"] + grain + ring)
+
+
+def _knock(age, f, amp, decay, metal):
+    """A hit at `age` seconds: wood thuds, steel rings."""
+    if age < 0.0:
+        return 0.0
+    tone = math.sin(2.0 * math.pi * f * age)
+    if metal:
+        tone += 0.6 * math.sin(2.0 * math.pi * f * 2.76 * age) + 0.35 * math.sin(2.0 * math.pi * f * 5.4 * age)
+    return amp * tone * math.exp(-age * decay)
+
+
+def drawer(t, rng, state, duration, metal=False, shut=False):
+    stop = duration - (0.12 if not shut else 0.1)
+    out = _rumble(t, rng, state, stop, 0.08 if metal else 0.05, 310.0 if metal else 120.0, metal) if t < stop else 0.0
+    out += _knock(t - stop, 420.0 if metal else 170.0, 0.5 if shut else 0.3, 26.0 if metal else 40.0, metal)
+    out += 0.25 * rng.uniform(-1.0, 1.0) * math.exp(-max(t - stop, 0.0) * 300.0) * (t >= stop)
+    return out
+
+
+def drawer_wood_open(t, rng, state, duration):
+    return drawer(t, rng, state, duration)
+
+
+def drawer_wood_shut(t, rng, state, duration):
+    return drawer(t, rng, state, duration, shut=True)
+
+
+def drawer_metal_open(t, rng, state, duration):
+    return drawer(t, rng, state, duration, metal=True)
+
+
+def drawer_metal_shut(t, rng, state, duration):
+    return drawer(t, rng, state, duration, metal=True, shut=True)
+
+
+def creak(t, duration):
+    """A dry hinge: a squeak whose pitch wanders, in bursts."""
+    f = 520.0 + 180.0 * math.sin(2.0 * math.pi * 1.3 * t) + 60.0 * math.sin(2.0 * math.pi * 7.0 * t)
+    burst = max(0.0, math.sin(2.0 * math.pi * 3.2 * t)) ** 2
+    saw = sum(math.sin(2.0 * math.pi * f * h * t) / h for h in range(1, 6))
+    return 0.16 * burst * saw * math.sin(math.pi * min(t / duration, 1.0))
+
+
+def cupboard_open(t, rng, state, duration):
+    catch = 0.35 * rng.uniform(-1.0, 1.0) * math.exp(-t * 350.0)
+    return catch + (creak(t - 0.06, duration - 0.06) if t > 0.06 else 0.0)
+
+
+def cupboard_shut(t, rng, state, duration):
+    return _knock(t, 150.0, 0.7, 32.0, False) + 0.3 * rng.uniform(-1.0, 1.0) * math.exp(-t * 220.0) \
+        + 0.3 * rng.uniform(-1.0, 1.0) * math.exp(-max(t - 0.05, 0.0) * 600.0) * (t >= 0.05)
+
+
+def locker_open(t, rng, state, duration):
+    catch = 0.3 * rng.uniform(-1.0, 1.0) * math.exp(-t * 500.0)
+    return catch + _knock(t - 0.02, 680.0, 0.12, 9.0, True)
+
+
+def locker_shut(t, rng, state, duration):
+    return _knock(t, 340.0, 0.55, 14.0, True) + 0.35 * rng.uniform(-1.0, 1.0) * math.exp(-t * 260.0)
+
+
+TAKES_STATE = {drawer_wood_open, drawer_wood_shut, drawer_metal_open, drawer_metal_shut, cupboard_open,
+               cupboard_shut, locker_open, locker_shut}
+
+
 def render(fn, duration, seed, loop=False, fade=0.004):
     rng = random.Random(seed)
     state = {"lp": 0.0, "bubbles": [], "clicks": []}
@@ -144,8 +237,8 @@ def render(fn, duration, seed, loop=False, fade=0.004):
         t = i / RATE
         if fn is trickle:
             v = trickle(t, rng, state)
-        elif fn is slide:
-            v = slide(t, rng, state, duration)
+        elif fn is slide or fn in TAKES_STATE:
+            v = fn(t, rng, state, duration)
         else:
             v = fn(t, rng)
         edge = min(t / fade, (duration - t) / fade, 1.0)
@@ -170,6 +263,22 @@ SOUNDS = {
                       "S1: the intercom's call light blinks once"),
     "bicycle_crash": (crash, 2.6, 17, False, "a parked bicycle falling over on concrete, the bell, the wheel ticking",
                       "S1: a bicycle crashes over behind the gate"),
+    "drawer_wood_open": (drawer_wood_open, 0.5, 18, False, "a wooden drawer pulled out on dry runners to its stop",
+                         "furniture that opens: a cupboard's or a nightstand's drawer"),
+    "drawer_wood_shut": (drawer_wood_shut, 0.4, 19, False, "a wooden drawer pushed home, its front knocking the carcass",
+                         "furniture that opens: a cupboard's or a nightstand's drawer"),
+    "drawer_metal_open": (drawer_metal_open, 0.55, 20, False, "a steel desk drawer rolling out on its runners",
+                          "furniture that opens: 305's steel desk"),
+    "drawer_metal_shut": (drawer_metal_shut, 0.4, 21, False, "a steel desk drawer rolled shut with a clank",
+                          "furniture that opens: 305's steel desk"),
+    "cupboard_open": (cupboard_open, 0.9, 22, False, "a wooden cupboard door: the catch, a dry hinge creak",
+                      "furniture that opens: a cupboard's door"),
+    "cupboard_shut": (cupboard_shut, 0.35, 23, False, "a wooden cupboard door shut: a knock and the catch",
+                      "furniture that opens: a cupboard's door"),
+    "locker_open": (locker_open, 0.6, 24, False, "a thin steel cabinet door unlatched and swung open",
+                    "furniture that opens: the lobby's shoe cabinet and letterboxes"),
+    "locker_shut": (locker_shut, 0.6, 25, False, "a thin steel cabinet door shut, ringing a little",
+                    "furniture that opens: the lobby's shoe cabinet and letterboxes"),
 }
 
 

@@ -1,0 +1,75 @@
+extends "res://tests/room_captures.gd"
+## The re-planned scares of 18 Dec 2026 (owner: "the scenes does not look
+## well planned starting from the point I get to the 2nd floor ... the ghost
+## makes no screaming sound ... make its character better") as he sees them,
+## by his phone's torch: the Occupant's head hung over and the water off it,
+## Maya at the head of the stairs, 305's almirah and the view out of it with
+## the Occupant at its doors. For checking by eye. It renders, so it needs a
+## window:
+##
+##   Godot_console.exe --path . res://tests/replan_captures.tscn [-- --stage=replan]
+##
+## Writes docs/snapshots/replan/<stage>/ (1600 x 900).
+
+var _replan_stage := "replan"
+
+
+func _default_out() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--stage="):
+			_replan_stage = arg.trim_prefix("--stage=")
+	return "res://docs/snapshots/replan/%s/" % _replan_stage
+
+
+func _index_heading() -> String:
+	return ("# Matsubara Heights: the scares re-planned, 18 Dec 2026: %s (%s)\n\n" % [_replan_stage, Time.get_date_string_from_system()]
+		+ "Taken by tests/replan_captures.tscn through the player's own camera, by his phone's torch.")
+
+
+func _tour() -> void:
+	_player.set_physics_process(false)
+	_player.collision_layer = 0                     # no story trigger sees him
+	_player.camera.current = true
+	_player.flashlight.set_on(true, false)
+	var occupant := _level.get_node("Occupant") as Occupant
+	var maya := _level.get_node("MayaGhost") as MayaGhost
+
+	# The Occupant, close, in a lit corridor (3rd floor): its head hanging over.
+	occupant.appear(Vector3(9.0, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))
+	occupant.act(Occupant.State.MANIFEST, &"captures")
+	await _stand(Vector3(6.6, 9.0, -0.8), occupant.global_position + Vector3.UP * 1.3)
+	await _seconds(3.0)
+	await _take("occupant_manifest", "Shown close (MANIFEST): its head hung right over toward a shoulder, jerking; water dripping off it")
+	occupant.act(Occupant.State.SEARCH)
+	await _seconds(2.5)
+	await _take("occupant_search", "Searching: its cocked head turned, listening")
+	occupant.act(Occupant.State.PURSUE)
+	occupant.play(&"Run")
+	await _seconds(1.5)
+	await _take("occupant_pursue", "Coming at him: its head dropped forward")
+	occupant.vanish()
+
+	# Maya at the head of flight B, looking down it (S5), her hand up.
+	var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
+	await _stand(Vector3(2.3, 7.6, -4.2), landing + Vector3.UP * 1.4)
+	maya.appear(landing, _player.global_position)
+	maya.play(&"Idle")
+	await _seconds(0.6)
+	await _take("maya_landing_head_down", "S5: at the head of the flight, head down, before the laugh stops")
+	maya.play(&"Warn")
+	await _seconds(1.2)
+	await _take("maya_landing_stop", "S5: \"Stop!\": her hand up")
+	maya.vanish()
+
+	# 305: the almirah in the bedroom, and the view out of it.
+	var almirah := _level.get_node("Building/Flats/Flat305/Almirah") as Almirah
+	await _stand(Vector3(17.6, 9.0, 5.2), almirah.global_position + Vector3.UP * 1.0)
+	await _take("almirah_305", "305's bedroom: the steel almirah he hides in when the steps come")
+	occupant.appear(Vector3(16.75, 9.0, 5.6), almirah.global_position)
+	occupant.act(Occupant.State.SEARCH, &"captures")
+	_player.global_position = (almirah.get_node("Model") as Node3D).find_child("HideSocket", true, false).global_position
+	_player.rotation.y = almirah.global_rotation.y + PI
+	_player.head.rotation = Vector3.ZERO
+	await _seconds(2.0)
+	await _take("almirah_305_inside", "From inside, through the gap: it stands at the doors, head cocked, listening")
+	occupant.vanish()

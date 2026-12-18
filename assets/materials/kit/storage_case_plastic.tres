@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "storage_case_plastic"
+albedo_color = Color(0.84, 0.86, 0.85, 1)
+roughness = 0.38
+metadata/_doc = "A clothes storage case's milky polypropylene (build_props_kit.py storage_case)."

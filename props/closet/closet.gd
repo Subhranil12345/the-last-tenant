@@ -55,8 +55,8 @@ func _ready() -> void:
 	add_to_group(&"closets")
 	var size := Vector3(panel_length(), height - 2.0 * gap, thickness)
 	# Each panel's pull at its edge in the middle of the closet.
-	left = SlidingPanel.make(size, SlidingPanel.Look.FUSUMA, "PanelLeft", opening_side)
-	right = SlidingPanel.make(size, SlidingPanel.Look.FUSUMA, "PanelRight", -opening_side)
+	left = SlidingPanel.make(size, SlidingPanel.Look.FUSUMA, "PanelLeft", opening_side, &"shippo")
+	right = SlidingPanel.make(size, SlidingPanel.Look.FUSUMA, "PanelRight", -opening_side, &"shippo")
 	add_child(left)
 	add_child(right)
 	left.position = Vector3(-opening_side * ((width - size.x) * 0.5 - gap), height * 0.5, -track_offset())
@@ -145,6 +145,8 @@ func rattle(times: int = 2) -> void:
 		await jolt.finished
 		bangs += 1
 		_play(bang_sound, 3.0)
+		# Old dust shaken out of the top track, into the room.
+		DustPuff.burst(self, Vector3(0.0, height - 0.02, 0.04), width * 0.9, 64 if i == 0 else 32)
 		await get_tree().create_timer(0.32, false).timeout
 	is_open = false
 	_busy = false

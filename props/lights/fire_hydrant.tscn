@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/lights/fire_hydrant.gd" id="1_script"]
+
+[node name="FireHydrant" type="StaticBody3D"]
+script = ExtResource("1_script")
+metadata/_doc = "屋内消火栓: a red hydrant cabinet on the floor, 2 cm off the wall, with its red lamp over it (fire_hydrant.gd builds it when the game runs). Origin = the wall face at floor level under its middle; +Z out of the wall. The lamp is on the mains (PoweredLight): dark from the power cut until the generator runs."

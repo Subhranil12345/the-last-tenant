@@ -494,7 +494,23 @@
   "Desk_Metal": {
    "objects": [
     "Desk_Metal",
-    "Desk_Metal_Collision_COLONLY"
+    "Desk_Metal_Collision_COLONLY",
+    "Desk_Metal_DrawerR1",
+    "Desk_Metal_DrawerR1_Collision_COLONLY",
+    "Desk_Metal_DrawerR2",
+    "Desk_Metal_DrawerR2_Collision_COLONLY",
+    "Desk_Metal_DrawerR3",
+    "Desk_Metal_DrawerR3_Collision_COLONLY",
+    "Desk_Metal_DrawerL1",
+    "Desk_Metal_DrawerL1_Collision_COLONLY",
+    "Desk_Metal_DrawerL2",
+    "Desk_Metal_DrawerL2_Collision_COLONLY",
+    "Desk_Metal_DrawerL3",
+    "Desk_Metal_DrawerL3_Collision_COLONLY",
+    "Desk_Metal_SlideL",
+    "Desk_Metal_SlideL_Collision_COLONLY",
+    "Desk_Metal_SlideR",
+    "Desk_Metal_SlideR_Collision_COLONLY"
    ],
    "bounds": [
     [

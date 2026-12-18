@@ -32,7 +32,9 @@
     "Nightstand_Painted": {
       "objects": [
         "Nightstand_Painted",
-        "Nightstand_Painted_Collision_COLONLY"
+        "Nightstand_Painted_Collision_COLONLY",
+        "Nightstand_Painted_Drawer",
+        "Nightstand_Painted_Drawer_Collision_COLONLY"
       ],
       "bounds": [
         [
@@ -51,12 +53,16 @@
         "painted_wooden_nightstand"
       ],
       "max_tris": 500,
-      "winding_allow": {"Nightstand_Painted": 8}
+      "winding_allow": {"Nightstand_Painted_Drawer": 8}
     },
     "Cabinet_Painted": {
       "objects": [
         "Cabinet_Painted",
-        "Cabinet_Painted_Collision_COLONLY"
+        "Cabinet_Painted_Collision_COLONLY",
+        "Cabinet_Painted_Drawer",
+        "Cabinet_Painted_Drawer_Collision_COLONLY",
+        "Cabinet_Painted_DoorR",
+        "Cabinet_Painted_DoorR_Collision_COLONLY"
       ],
       "bounds": [
         [

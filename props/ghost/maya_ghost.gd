@@ -14,11 +14,21 @@ signal reached
 
 ## Her scream as she comes. [Placeholder sound: tools/audio/gen_scene4_sfx.py.]
 @export var scream: AudioStream
+## Her laugh: soft, then out of control, breaking into a shriek (owner, 18 Dec
+## 2026: "Maya should have a maniac laugh"). Heard before she is seen, and
+## cut off dead when she looks at him. [Placeholder: laugh_manic.wav,
+## tools/audio/gen_scene6_sfx.py.]
+@export var laugh_sound: AudioStream
 ## How far in front of his eyes her eyes stop (metres).
 @export var stop_short: float = 0.22
 ## Her eyes in this node's frame while she lunges (build_maya.py prints it):
 ## up from her feet and forward (-Z) of them.
 @export var eye_offset: Vector3 = Vector3(0.0, 1.431, -0.326)
+
+## How many times she has laughed and cried out (tests).
+var laughs: int = 0
+var cries: int = 0
+var _laugh_id: int = 0
 
 @onready var _voice: AudioStreamPlayer3D = $Voice
 
@@ -63,6 +73,49 @@ func vanish() -> void:
 	visible = false
 	for player: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):
 		player.stop()
+
+
+## Laughs from where she stands, seen or not: from `from` seconds into her
+## laugh, for `seconds` (0: to its end).
+func laugh(from: float = 0.0, seconds: float = 0.0, volume_db: float = 0.0) -> void:
+	if laugh_sound == null:
+		return
+	laughs += 1
+	_laugh_id += 1
+	var this_laugh := _laugh_id
+	_voice.stream = laugh_sound
+	_voice.volume_db = volume_db
+	_voice.pitch_scale = 1.0
+	_voice.play(from)
+	if seconds > 0.0:
+		await get_tree().create_timer(seconds, false).timeout
+		if this_laugh == _laugh_id:
+			hush()
+
+
+## Her laugh stops dead.
+func hush() -> void:
+	if _voice.playing and _voice.stream == laugh_sound:
+		_voice.stop()
+
+
+## Is she laughing now.
+func is_laughing() -> bool:
+	return _voice.playing and _voice.stream == laugh_sound
+
+
+## Cries out `words` (her line, aloud: the subtitle is the dialogue's). It
+## goes on after she is gone. [Her placeholder voice:
+## tools/audio/gen_ghost_voices.py; her real one is Japanese, M6.]
+func cry(words: AudioStream, volume_db: float = 2.0) -> void:
+	if words == null:
+		return
+	cries += 1
+	_laugh_id += 1
+	_voice.stream = words
+	_voice.volume_db = volume_db
+	_voice.pitch_scale = 1.0
+	_voice.play()
 
 
 ## Plays one of the model's animations (Idle, Pounce, Run, Walk) from its start.

@@ -196,6 +196,24 @@ class Builder:
         self._tag({f for v in verts for f in v.link_faces}, mat)
         return self
 
+    def soft(self, centre, size, radius: float, mat: str, segments: int = 3) -> "Builder":
+        """A soft box (a cushion, a folded futon, folded clothes, a shoe's
+        upper): `size` round `centre`, every edge rounded by `radius`
+        (bevelled inward, so its bounds stay `size`), shaded smooth."""
+        verts = bmesh.ops.create_cube(self.bm, size=1.0)["verts"]
+        for v in verts:
+            v.co = Vector(centre[i] + v.co[i] * size[i] for i in range(3))
+        sides = {f for v in verts for f in v.link_faces}
+        edges = list({e for v in verts for e in v.link_edges})
+        r = min(radius, *(x * 0.49 for x in size))
+        result = bmesh.ops.bevel(self.bm, geom=list(verts) + edges, offset=r, offset_type="OFFSET",
+                                 segments=segments, profile=0.5, affect="EDGES", clamp_overlap=True)
+        faces = {f for f in sides if f.is_valid} | set(result["faces"])
+        for f in faces:
+            f.smooth = True
+        self._tag(faces, mat)
+        return self
+
     def torus(self, centre, major: float, minor: float, axis: str, mat: str, seg: int = 24,
               ring: int = 8) -> "Builder":
         """Ring round `axis` through `centre` (tyres, rims, cable coils). With
@@ -1585,61 +1603,145 @@ def mailbox_size() -> tuple[float, float, float]:
     return w, MAILBOX_DEPTH, MAILBOX_BASE + h
 
 
+MAILBOX_DOOR_GAP = 0.0015                       # the doors' backs, clear of the rails' fronts
+# The flats whose box is full of old post (row * MAILBOX_COLS + col; row 0 is
+# the top floor, 5F): 407's (taped over, the post kept coming).
+MAILBOX_STUFFED = (14,)
+MAILBOX_POST = (3, 11, 20, 26, 35)               # an occupied box with a flyer or two in it
+
+
+def mailbox_cell(col: int, row: int) -> tuple[float, float, float, float]:
+    """A box's opening: x0, x1, z0, z1."""
+    w, _, _ = mailbox_size()
+    x0 = -w / 2 + MAILBOX_RAIL + col * (MAILBOX_CELL[0] + MAILBOX_RAIL)
+    z0 = MAILBOX_BASE + MAILBOX_RAIL + (MAILBOX_ROWS - 1 - row) * (MAILBOX_CELL[1] + MAILBOX_RAIL)
+    return x0, x0 + MAILBOX_CELL[0], z0, z0 + MAILBOX_CELL[1]
+
+
 def mailbox_bank():
     """集合ポスト: the tenants' letterboxes, 5 rows of 8, in painted steel on
-    a closed base. Each door has its slot (a black flap), a white name strip
+    a closed base. Each box is hollow and has its own door (a part that
+    opens, hinged on its left: <Piece>_DoorL01..40, props/furniture/
+    openable_parts.gd), with its slot (a black flap), a white name strip
     (blank: whose names, TBD) and a dial lock; vacant flats' slots are taped
-    over. Bounds: the carcass (X +-0.636, Y to +0.16, Z 0..1.458); in front,
-    the base's pull (Y -0.172). Collides as its bounding box."""
+    over. Some boxes hold a flyer; 407's, taped, is full of old post.
+    Bounds: the carcass (X +-0.636, Y to +0.16, Z 0..1.458); in front, the
+    dial locks (Y -0.1735). The carcass and every door collide as their
+    bounding boxes."""
     name = "Mailbox_Bank"
     coll = kit.collection("Props/Lobby")
-    b = Builder()
     w, d, h = mailbox_size()
     steel, black, white, chrome = "lobby_steel", "vehicle_black_matte", "lamp_enamel_white", "chrome"
+    b = Builder()
+    front, back = -d / 2 + 0.002, d / 2 - 0.008
     b.box((-w / 2, -d / 2, 0.0), (w / 2, d / 2, MAILBOX_BASE + 0.005), steel)           # the base, into the boxes
     b.box((-w / 2 + 0.02, -d / 2 - 0.003, 0.03), (w / 2 - 0.02, -d / 2 + 0.01, MAILBOX_BASE - 0.03), steel)  # its door
-    b.box((-0.06, -d / 2 - 0.012, MAILBOX_BASE - 0.12), (0.06, -d / 2 - 0.002, MAILBOX_BASE - 0.105), chrome)  # its pull
-    b.box((-w / 2, -d / 2 + 0.002, MAILBOX_BASE), (w / 2, d / 2, h), steel)             # the boxes' carcass
+    b.box((-0.06, -d / 2 - 0.012, MAILBOX_BASE - 0.12), (0.06, -d / 2 + 0.001, MAILBOX_BASE - 0.105), chrome)  # its pull
+    b.box((-w / 2, back, MAILBOX_BASE), (w / 2, d / 2, h), steel)                       # the boxes' back
+    for col in range(MAILBOX_COLS + 1):                                                 # uprights, the ends too
+        x = -w / 2 + col * (MAILBOX_CELL[0] + MAILBOX_RAIL)
+        b.box((x, front, MAILBOX_BASE), (x + MAILBOX_RAIL, back + 0.002, h), steel)
+    for row in range(MAILBOX_ROWS + 1):                                                 # shelves, set back 1.5 mm
+        z = MAILBOX_BASE + row * (MAILBOX_CELL[1] + MAILBOX_RAIL)
+        b.box((-w / 2 + 0.002, front + MAILBOX_DOOR_GAP, z), (w / 2 - 0.002, back + 0.002, z + MAILBOX_RAIL), steel)
+    rng = random.Random(407)
     for row in range(MAILBOX_ROWS):
         for col in range(MAILBOX_COLS):
-            x0 = -w / 2 + MAILBOX_RAIL + col * (MAILBOX_CELL[0] + MAILBOX_RAIL)
-            z0 = MAILBOX_BASE + MAILBOX_RAIL + (MAILBOX_ROWS - 1 - row) * (MAILBOX_CELL[1] + MAILBOX_RAIL)
-            x1, z1 = x0 + MAILBOX_CELL[0], z0 + MAILBOX_CELL[1]
-            front = -d / 2 - 0.004
-            b.box((x0, front, z0), (x1, -d / 2 + 0.004, z1), steel)                     # the door
-            b.box((x0 + 0.025, front - 0.003, z1 - 0.035), (x1 - 0.025, front + 0.001, z1 - 0.018), black)   # slot flap
-            b.box((x0 + 0.012, front - 0.0015, z0 + 0.012), (x0 + 0.072, front + 0.001, z0 + 0.026), white)  # name strip
-            b.cyl((x1 - 0.022, front - 0.003, z0 + 0.028), 0.011, 0.006, "y", chrome, segments=10)          # dial lock
-            if row * MAILBOX_COLS + col in MAILBOX_TAPED:
-                b.rbox(((x0 + x1) / 2, front - 0.0045, z1 - 0.027), (0.13, 0.0012, 0.022), "cardboard_box_01",
-                       pitch=8.0 if col % 2 else -6.0)
-    return name, boxed(name, [b.build(name, coll)], coll)
+            x0, x1, z0, _ = mailbox_cell(col, row)
+            k = row * MAILBOX_COLS + col
+            if k in MAILBOX_STUFFED:                 # leaning in rows, front to back, up to the slot
+                for i in range(9):
+                    y = front + 0.03 + i * 0.028
+                    b.rbox(((x0 + x1) / 2 + rng.uniform(-0.01, 0.01), y, z0 + 0.052), (0.118, 0.004, 0.1),
+                           "paper_flyer" if i % 3 else "cardboard_box_01", pitch=rng.uniform(-6, 6))
+            elif k in MAILBOX_POST:                  # one flyer leaning on the box's side
+                b.rbox((x0 + 0.03, front + 0.12, z0 + 0.045), (0.004, 0.16, 0.098), "paper_flyer_pink", pitch=-14.0)
+    objects = boxed(name, [b.build(name, coll)], coll)
+    for row in range(MAILBOX_ROWS):
+        for col in range(MAILBOX_COLS):
+            k = row * MAILBOX_COLS + col
+            x0, x1, z0, z1 = mailbox_cell(col, row)
+            face = front - MAILBOX_DOOR_GAP - 0.008                                     # the door's front
+            door = Builder()
+            door.box((x0 - 0.003, face, z0 - 0.003), (x1 + 0.003, front - MAILBOX_DOOR_GAP, z1 + 0.003), steel)
+            door.box((x0 + 0.025, face - 0.003, z1 - 0.035), (x1 - 0.025, face + 0.001, z1 - 0.018), black)   # slot flap
+            door.box((x0 + 0.012, face - 0.0015, z0 + 0.012), (x0 + 0.072, face + 0.001, z0 + 0.026), white)  # name strip
+            door.cyl((x1 - 0.022, face - 0.003, z0 + 0.028), 0.011, 0.006, "y", chrome, segments=10)          # dial lock
+            if k in MAILBOX_TAPED:
+                door.rbox(((x0 + x1) / 2, face - 0.0045, z1 - 0.027), (0.13, 0.0012, 0.022), "cardboard_box_01",
+                          pitch=8.0 if col % 2 else -6.0)
+            part = f"{name}_DoorL{k + 1:02d}"
+            objects += boxed(part, [door.build(part, coll)], coll)
+    return name, objects
 
 
 SHOE_CABINET = (0.9, 0.36, 1.05)                 # 下駄箱: width, depth, height
+SHOE_SHELVES = (0.33, 0.57, 0.81)                # its shelves' tops
+SHOE_PANEL = 0.015                               # its steel's thickness
+
+
+def shoe(b: Builder, x: float, y: float, z: float, length: float, upper: str, sole: str,
+         height: float | None = None) -> None:
+    """One shoe standing on z, toe to the front (-Y): a sole, the upper over
+    the heel and instep, a rounded toe."""
+    width = length * 0.36
+    tall = height if height is not None else length * 0.28
+    b.soft((x, y, z + 0.009), (width, length, 0.018), 0.008, sole)
+    b.soft((x, y + length * 0.14, z + 0.016 + tall * 0.5), (width * 0.94, length * 0.68, tall), min(width, tall) * 0.3, upper)
+    b.soft((x, y - length * 0.32, z + 0.016 + 0.024), (width * 0.9, length * 0.34, 0.048), width * 0.4, upper)
 
 
 def shoe_cabinet():
-    """下駄箱: a steel shoe cabinet by the entrance, two doors with ventilation
-    louvres and pulls, on a plinth. Bounds: X +-0.45, Y to +0.18, Z 0..1.05;
-    in front, the pulls (Y -0.195). Collides as its bounding box."""
+    """下駄箱: a steel shoe cabinet by the entrance on a plinth, hollow, with
+    three shelves; two doors with ventilation louvres and pulls that open
+    (<Piece>_DoorL / _DoorR, hinged at the outer edges). What was left in it:
+    a man's black shoes and short rain boots on the floor, a woman's pumps
+    and white trainers above, a child's small red shoes alone on the next
+    shelf, a folded cloth on the top one. Bounds: X +-0.45, Y to +0.18,
+    Z 0..1.05; in front, the pulls (Y -0.2). The carcass and each door
+    collide as their bounding boxes."""
     name = "Shoe_Cabinet"
     coll = kit.collection("Props/Lobby")
-    b = Builder()
     w, d, h = SHOE_CABINET
+    t = SHOE_PANEL
     steel, black, chrome = "lobby_steel", "vehicle_black_matte", "chrome"
+    front = -d / 2 + 0.002                                                                 # the carcass's front edge
+    b = Builder()
     b.box((-w / 2 + 0.02, -d / 2 + 0.03, 0.0), (w / 2 - 0.02, d / 2 - 0.02, 0.07), black)   # plinth, set back
-    b.box((-w / 2, -d / 2 + 0.002, 0.07), (w / 2, d / 2, h), steel)                       # carcass
-    for side in (-1, 1):
-        x0, x1 = sorted((side * 0.006, side * (w / 2 - 0.012)))
-        front = -d / 2 - 0.003
-        b.box((x0, front, 0.085), (x1, -d / 2 + 0.006, h - 0.015), steel)                   # door
+    b.box((-w / 2, front, 0.07), (-w / 2 + t, d / 2, h), steel)                             # sides
+    b.box((w / 2 - t, front, 0.07), (w / 2, d / 2, h), steel)
+    inner = (-w / 2 + t - 0.002, w / 2 - t + 0.002)                                         # into the sides
+    b.box((inner[0], front + 0.0015, h - t), (inner[1], d / 2, h), steel)                   # top
+    b.box((inner[0], front + 0.0015, 0.07), (inner[1], d / 2, 0.07 + t), steel)             # bottom
+    b.box((inner[0], d / 2 - 0.01, 0.07 + t - 0.002), (inner[1], d / 2, h - t + 0.002), steel)  # back
+    for top in SHOE_SHELVES:
+        b.box((inner[0], front + 0.02, top - 0.012), (inner[1], d / 2 - 0.008, top), steel)
+    floor, y = 0.07 + t, 0.01
+    leather, rubber, white, red = "shoe_leather_black", "tyre_rubber", "lamp_enamel_white", "vehicle_paint_red"
+    for dx in (-0.055, 0.055):                    # a man's black shoes, on the floor
+        shoe(b, -0.26 + dx, y, floor, 0.27, leather, rubber, 0.075)
+    for dx in (-0.06, 0.06):                      # short rain boots
+        shoe(b, 0.2 + dx, y + 0.005, floor, 0.26, rubber, rubber, 0.2)
+    for dx in (-0.05, 0.05):                      # a woman's pumps
+        shoe(b, -0.24 + dx, y, SHOE_SHELVES[0], 0.24, leather, leather, 0.05)
+    for dx in (-0.055, 0.055):                    # white trainers
+        shoe(b, 0.18 + dx, y, SHOE_SHELVES[0], 0.27, white, white, 0.08)
+    for dx in (-0.035, 0.035):                    # a child's red shoes, alone
+        shoe(b, 0.02 + dx, y + 0.03, SHOE_SHELVES[1], 0.16, red, rubber, 0.05)
+    b.soft((-0.2, 0.02, SHOE_SHELVES[2] + 0.02), (0.26, 0.2, 0.04), 0.012, "cloth_linen")   # a folded cloth
+    objects = boxed(name, [b.build(name, coll)], coll)
+    for side, part in ((-1, "DoorL"), (1, "DoorR")):
+        door = Builder()
+        x0, x1 = sorted((side * 0.006, side * w / 2))
+        face = -d / 2 - 0.008                                                              # the door's front
+        door.box((x0, face, 0.075), (x1, front - 0.0015, h - 0.004), steel)                 # overlays the carcass
         for i in range(6):                                                                  # louvres
             z = h - 0.12 - i * 0.03
-            b.box((x0 + 0.06, front - 0.002, z), (x1 - 0.06, front + 0.001, z + 0.012), black)
+            door.box((x0 + 0.06, face - 0.002, z), (x1 - 0.06, face + 0.001, z + 0.012), black)
         px = side * 0.04
-        b.box((px - 0.012, front - 0.012, 0.55), (px + 0.012, front - 0.002, 0.68), chrome)  # pull
-    return name, boxed(name, [b.build(name, coll)], coll)
+        door.box((px - 0.012, face - 0.012, 0.55), (px + 0.012, face + 0.001, 0.68), chrome)  # pull
+        objects += boxed(f"{name}_{part}", [door.build(f"{name}_{part}", coll)], coll)
+    return name, objects
 
 
 UMBRELLA_STAND = (0.48, 0.24, 0.5)
@@ -1806,9 +1908,167 @@ def bicycle_city():
 YARD_PROPS = [bicycle_city]
 
 
+# --- What is kept in a closet (押入れ; the M2 scares detailed, 18 Dec 2026) -----
+# Bedding folded on its middle shelf and a clothes case under it. Soft boxes,
+# their covers printed by tools/textures/make_textiles.py. Fronts face -Y
+# (Godot +Z); each stands centred on its footprint.
+FUTON = (1.0, 0.68, 0.075)                       # 敷布団 folded in three: a third of its length, its width, its thickness
+QUILT = (0.98, 0.7, 0.1)                         # 掛布団, thicker, folded the same way
+FOLD_SINK = 0.008                                # each fold pressed into the one under it
+FOLD_SHIFT = ((0.0, 0.0), (0.01, -0.008), (-0.01, 0.008))     # the folds a little askew
+
+
+def folded(name: str, size, mat: str):
+    """Bedding folded in three: three soft layers, each a little askew.
+    Bounds: X +-(size.x/2 + 0.01), Y +-(size.y/2 + 0.008), Z 0..3 x size.z
+    less 2 x FOLD_SINK. Collides as its hull."""
+    coll = kit.collection("Props/Closet")
+    b = Builder()
+    for i, (dx, dy) in enumerate(FOLD_SHIFT):
+        z0 = i * (size[2] - FOLD_SINK)
+        b.soft((dx, dy, z0 + size[2] / 2), size, 0.03, mat)
+    return name, hulled(name, [b.build(name, coll)], coll)
+
+
+def futon_folded_indigo():
+    return folded("Futon_Folded_Indigo", FUTON, "futon_cover_indigo")
+
+
+def futon_folded_floral():
+    return folded("Futon_Folded_Floral", QUILT, "futon_cover_floral")
+
+
+PILLOW = (0.5, 0.32, 0.11)
+
+
+def pillow_soba():
+    """そば殻枕: a buckwheat pillow in a striped cover. Bounds: X +-0.25,
+    Y +-0.16, Z 0..0.11. Collides as its hull."""
+    name = "Pillow_Soba"
+    coll = kit.collection("Props/Closet")
+    b = Builder().soft((0.0, 0.0, PILLOW[2] / 2), PILLOW, 0.045, "pillow_ticking", segments=4)
+    return name, hulled(name, [b.build(name, coll)], coll)
+
+
+STORAGE_CASE = (0.44, 0.7, 0.69)                 # 衣装ケース: width, depth, height
+CASE_WALL = 0.012                                # its shell
+CASE_SHELF = 0.008                               # between two drawers
+CASE_FOOT = 0.02                                 # its base
+
+
+def case_bay(k: int) -> tuple[float, float]:
+    """The k-th drawer's bay (0 the top): its bottom and top."""
+    _, _, h = STORAGE_CASE
+    bay = (h - CASE_WALL - CASE_FOOT - 2 * CASE_SHELF) / 3
+    top = h - CASE_WALL - k * (bay + CASE_SHELF)
+    return top - bay, top
+
+
+def storage_case():
+    """衣装ケース: a milky plastic clothes case of three drawers (parts that
+    open: <Piece>_Drawer1..3, props/furniture/openable_parts.gd), each with
+    a moulded lip to pull it by and clothes folded in it: summer things on
+    top, trousers and a towel in the middle, a yukata and a small box at
+    the bottom. Bounds: X +-0.22, Y from -0.374 (the lips) to +0.35,
+    Z 0..0.69. The shell and each drawer collide as their bounding boxes."""
+    name = "Storage_Case"
+    coll = kit.collection("Props/Closet")
+    w, d, h = STORAGE_CASE
+    plastic = "storage_case_plastic"
+    b = Builder()
+    front = -d / 2
+    b.box((-w / 2, front, 0.0), (w / 2, d / 2, CASE_FOOT), plastic)                     # base
+    b.box((-w / 2, front, CASE_FOOT - 0.002), (-w / 2 + CASE_WALL, d / 2, h), plastic)   # sides
+    b.box((w / 2 - CASE_WALL, front, CASE_FOOT - 0.002), (w / 2, d / 2, h), plastic)
+    inner = (-w / 2 + CASE_WALL - 0.002, w / 2 - CASE_WALL + 0.002)
+    b.box((inner[0], front + 0.0015, h - CASE_WALL), (inner[1], d / 2, h), plastic)     # top
+    b.box((inner[0], d / 2 - CASE_WALL, CASE_FOOT - 0.002), (inner[1], d / 2, h - CASE_WALL + 0.002), plastic)   # back
+    for k in (0, 1):                                                                     # between the drawers
+        bottom, _ = case_bay(k)
+        b.box((inner[0], front + 0.0015, bottom - CASE_SHELF), (inner[1], d / 2 - CASE_WALL + 0.002, bottom), plastic)
+    objects = boxed(name, [b.build(name, coll)], coll)
+    clothes = (
+        [("cloth_linen", (-0.08, 0.0), (0.16, 0.28, 0.06)), ("futon_cover_floral", (0.09, 0.05), (0.15, 0.26, 0.05))],
+        [("cloth_denim", (-0.07, -0.02), (0.18, 0.3, 0.07)), ("pillow_ticking", (0.1, 0.06), (0.14, 0.22, 0.05))],
+        [("futon_cover_indigo", (-0.06, 0.02), (0.2, 0.36, 0.07)), ("cardboard_box_01", (0.1, -0.12), (0.12, 0.16, 0.08))],
+    )
+    for k in range(3):
+        bottom, top = case_bay(k)
+        dr = Builder()
+        tray = (-w / 2 + CASE_WALL + 0.006, w / 2 - CASE_WALL - 0.006)                  # clear of the shell's sides
+        dr.box((-w / 2 + CASE_WALL - 0.004, front - 0.004, bottom + 0.002), (w / 2 - CASE_WALL + 0.004, front + 0.012, top - 0.002), plastic)   # its front
+        dr.box((-0.08, front - 0.024, top - 0.022), (0.08, front - 0.0035, top - 0.01), plastic)   # the lip
+        floor = bottom + 0.008
+        dr.box((tray[0], front + 0.01, bottom + 0.004), (tray[1], d / 2 - CASE_WALL - 0.006, floor), plastic)   # its floor
+        for x0, x1 in ((tray[0], tray[0] + 0.005), (tray[1] - 0.005, tray[1])):                               # its sides
+            dr.box((x0, front + 0.01, floor - 0.002), (x1, d / 2 - CASE_WALL - 0.006, top - 0.03), plastic)
+        dr.box((tray[0] + 0.004, d / 2 - CASE_WALL - 0.011, floor - 0.002), (tray[1] - 0.004, d / 2 - CASE_WALL - 0.006, top - 0.03), plastic)   # its back
+        for mat, (cx, cy), size in clothes[k]:
+            dr.soft((cx, cy, floor - 0.003 + size[2] / 2), size, 0.015, mat)
+        part = f"{name}_Drawer{k + 1}"
+        objects += boxed(part, [dr.build(part, coll)], coll)
+    return name, objects
+
+
+CLOSET_PROPS = [futon_folded_indigo, futon_folded_floral, pillow_soba, storage_case]
+
+
+# --- Small things kept in a drawer (owner, 18 Dec 2026: "the drawers ... should
+# be openable, add those details as well"). They ride in the drawer
+# (gen_building.py DRAWER_THINGS); seen, never touched: no collider. Each
+# stands centred on its footprint, its underside on Z 0.
+ENVELOPE = (0.162, 0.114, 0.003)                 # a C6 envelope; 1.5 mm of air between two
+ENVELOPES = ((0.0, 0.0, "paper_flyer"), (0.006, -0.004, "cardboard_box_01"), (-0.005, 0.003, "paper_flyer"),
+             (0.004, 0.005, "paper_flyer_pink"), (-0.003, -0.003, "paper_flyer"))
+
+
+def letters_bundle():
+    """Five envelopes, a little askew, tied across with string. Bounds: the
+    envelopes' corners (X -0.086..0.087, Y -0.061..0.062) and the string's
+    loop (Z 0..0.0255). Visual only."""
+    name = "Letters_Bundle"
+    coll = kit.collection("Props/Drawer")
+    b = Builder()
+    ex, ey, et = ENVELOPE
+    for i, (dx, dy, mat) in enumerate(ENVELOPES):
+        z = 0.0015 + i * (et + 0.0015)
+        b.box((dx - ex / 2, dy - ey / 2, z), (dx + ex / 2, dy + ey / 2, z + et), mat)
+    top = 0.0015 + len(ENVELOPES) * (et + 0.0015) + 0.0015
+    b.box((-0.003, -ey / 2 - 0.004, 0.0), (0.003, ey / 2 + 0.004, top), "cloth_linen")      # string, both ways
+    b.box((-ex / 2 + 0.03, -0.003, 0.0), (-ex / 2 + 0.036, 0.003, top), "cloth_linen")
+    return name, [b.build(name, coll)]
+
+
+def glasses_case():
+    """A hard glasses case in worn black leatherette. Bounds: X +-0.08,
+    Y +-0.03, Z 0..0.035. Visual only."""
+    name = "Glasses_Case"
+    coll = kit.collection("Props/Drawer")
+    b = Builder().soft((0.0, 0.0, 0.0175), (0.16, 0.06, 0.035), 0.015, "shoe_leather_black", segments=4)
+    return name, [b.build(name, coll)]
+
+
+def candles_matches():
+    """For the power cuts: a box of matches and three white candle stubs lying
+    by it. Bounds: X -0.07 (the stubs)..0.075 (the box), Y -0.0425 (the
+    third stub)..0.0375 (the box), Z 0..0.019 (the long stubs). Visual only."""
+    name = "Candles_Matches"
+    coll = kit.collection("Props/Drawer")
+    b = Builder()
+    b.box((0.02, 0.0025, 0.0), (0.075, 0.0375, 0.018), "cardboard_box_01")                 # the matchbox
+    b.box((0.0235, 0.0, 0.0025), (0.0715, 0.003, 0.0155), "vehicle_paint_red")             # its striker, 2.5 mm proud
+    for i, (length, x) in enumerate(((0.09, -0.025), (0.07, -0.02), (0.055, -0.0425))):
+        b.cyl((x, -0.012 - i * 0.011, 0.0095 if i < 2 else 0.0085), 0.0095 if i < 2 else 0.0085, length, "x",
+              "lamp_enamel_white", segments=12)
+    return name, [b.build(name, coll)]
+
+
+DRAWER_PROPS = [letters_bundle, glasses_case, candles_matches]
+
+
 def main() -> None:
     kit.reset_scene()
-    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS + LOBBY_PROPS + YARD_PROPS]
+    pieces = [phone()] + [make() for make in STREET_PROPS + ROOM_PROPS + BUILDING_PROPS + LOBBY_PROPS + YARD_PROPS + CLOSET_PROPS + DRAWER_PROPS]
     x = 0.0
     for name, objects in pieces:
         kit.export_glb(objects, OUT / f"{name}.glb")

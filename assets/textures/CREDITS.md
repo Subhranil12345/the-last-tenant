@@ -2,6 +2,11 @@
 
 All textures are CC0 from [Poly Haven](https://polyhaven.com).
 
+Except: the photographs in the frames (`photos/`), public-domain photographs
+from Wikimedia Commons, each listed with its source in
+[photos/CREDITS.md](photos/CREDITS.md); and what is drawn procedurally by our
+own scripts (`fusuma/`, `textiles/`, `graffiti/`, `stains/`, `signs/`).
+
 | Material | Poly Haven asset |
 |---|---|
 | `plaster_painted` | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) |

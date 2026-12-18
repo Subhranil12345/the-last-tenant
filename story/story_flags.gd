@@ -138,12 +138,14 @@ const MAYA_LANDING_SEEN := &"maya_landing_seen"
 const ENTERED_303 := &"entered_303"
 const FOOTPRINTS_FOLLOWED := &"footprints_followed"
 ## S7: in 305 (trigger Enter305): 307's spare key on the desk (307 opens);
-## the Occupant comes along the corridor, he hides, it goes.
+## the Occupant comes along the corridor, he hides in the bedroom's almirah,
+## it comes to its doors and goes back down the stairs (re-planned 18 Dec 2026).
 const ENTERED_305 := &"entered_305"
 const HAS_KEY_307 := &"has_key_307"
 const CHASE_305_SURVIVED := &"chase_305_survived"
-## S8: the TV comes on by itself; a figure at the window; Maya: "Run."; the
-## Occupant in the genkan lunges and misses; on the stairs the power dies.
+## S8: the TV comes on by itself; a figure at the window; Maya, laughing, then
+## "You can't stay here." and "Get out!"; the Occupant in the genkan lunges,
+## shrieking, and misses; on the stairs the power dies.
 const TV_307_SEEN := &"tv_307_seen"
 const MAYA_WARNING_HEARD := &"maya_warning_heard"
 const ESCAPED_307 := &"escaped_307"

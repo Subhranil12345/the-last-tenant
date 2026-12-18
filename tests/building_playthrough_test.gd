@@ -26,9 +26,10 @@ const EXPECTED_LINES: Array[String] = [
 	"Excuse me... is anyone here?",
 	"...What was that?",
 	"It's empty.",
+	"Stop!",
 	"...Is it gone?",
-	"Run.",
 	"You can't stay here.",
+	"Get out!",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
 	"Investigate Matsubara Heights", "Find room 407", "Find where the water comes from", "Follow the knocks upstairs",
@@ -200,7 +201,16 @@ func _build_route() -> void:
 		["along the footprints to 305", Vector3(19.5, 9.0, -0.8)],
 		["through 305's door, open now", Vector3(19.5, 9.0, 1.6)],
 		["to the desk", Vector3(19.45, 9.0, 2.2)],
-		["S7: 407's spare key; the Occupant along the corridor; he keeps out of its way", _the_key_and_the_corridor],
+		["S7: 407's spare key on the desk", _the_key],
+		["S7, the steps begin: back from the desk", Vector3(19.3, 9.0, 1.6)],
+		["past the cartons", Vector3(16.5, 9.0, 2.3)],
+		["to the bedroom doorway", Vector3(16.9, 9.0, 3.6)],
+		["into the bedroom", Vector3(16.9, 9.0, 5.2)],
+		["to the almirah", Vector3(16.45, 9.0, 6.1)],
+		["S7: he hides in the almirah; it comes in, stands at its doors, and goes", _hide_from_it],
+		["back to the bedroom doorway", Vector3(16.9, 9.0, 5.2)],
+		["out of the bedroom", Vector3(16.9, 9.0, 3.6)],
+		["across the front room", Vector3(18.2, 9.0, 1.9)],
 		["back to 305's door", Vector3(19.5, 9.0, 1.5)],
 		["out of 305", Vector3(19.5, 9.0, -0.8)],
 		["the corridor to 407", Vector3(25.5, 9.0, -0.8)],
@@ -344,6 +354,8 @@ func _arrives() -> void:
 	# Owner, 13 Dec 2026: no camcorder in the opening, nor anywhere in this story.
 	check(not _cam.available and not _cam.is_raised and not _cam.is_recording and way_in.window_lit,
 		"no camcorder, nothing filming; 407's window is lit from the street")
+	# Owner, 18 Dec 2026: "the sprint should come in earlier in the game".
+	check(_player.sprint_unlock_flag.is_empty() and _player._can_sprint(), "he can run from the start")
 
 
 func _the_tip() -> void:
@@ -455,9 +467,12 @@ func _the_closet_is_empty() -> void:
 	await _until(func() -> bool: return closet.openness > 0.99, 3.0)
 	await _until(func() -> bool: return Voice.is_playing, 3.0)
 	await _wait_voice()
-	var futons := _level.get_node("Building/Flats/Flat103/Built").find_children("ClosetFuton*", "", false, false)
-	check(closet.openness > 0.99 and _lines.has("It's empty.") and futons.size() == 2,
-		"he slides it open: two futons on the shelf, nothing else (\"It's empty.\")")
+	# What is kept in it (the scares detailed, 18 Dec 2026): bedding on the
+	# shelf, a clothes case under it; no one.
+	var kept := _level.get_node("Building/Flats/Flat103/Furniture").find_children("Closet*", "", false, false)
+	check(closet.openness > 0.99 and _lines.has("It's empty.") and kept.size() == 5,
+		"he slides it open: bedding on the shelf, a clothes case under it, no one (\"It's empty.\")",
+		"kept %s" % [kept.map(func(n: Node) -> String: return String(n.name))])
 
 
 func _the_fusuma() -> void:
@@ -509,8 +524,9 @@ func _the_charge() -> void:
 	await _until(func() -> bool: return occupant.visible, 6.0)
 	var backlight := (_level.get_node("FlatsChain") as FlatsChain).backlight
 	var behind := occupant.visible and frosted.is_shut() and occupant.global_position.x < 11.6 \
-			and backlight != null and backlight.light_energy > 0.0
-	check(behind, "behind the bedroom's frosted door a shape stands, the window's light behind it",
+			and backlight != null and backlight.light_energy > 0.0 and occupant.head != null \
+			and occupant.head.target.z > 0.5
+	check(behind, "behind the bedroom's frosted door a shape stands, the window's light behind it, its head hanging over",
 		"visible %s, door openness %.2f, figure at %s, backlight %s, he is at %s" % [occupant.visible, frosted.openness,
 			_round(occupant.global_position), backlight.light_energy if backlight else -1.0, _round(_player.global_position)])
 	var glass := frosted.global_position + Vector3.UP * 1.3
@@ -525,6 +541,8 @@ func _the_charge() -> void:
 		await get_tree().physics_frame
 		furthest_out = maxf(furthest_out, occupant.global_position.x)
 		nearest = minf(nearest, occupant.global_position.distance_to(_player.global_position))
+	check(occupant.shrieks >= 1 and occupant.rattles >= 1,
+		"behind the glass it rattles; as the door bangs open it screams (%d rattles, %d shrieks)" % [occupant.rattles, occupant.shrieks])
 	check(frosted.is_open() and furthest_out > 12.0 and start - nearest > 1.0 and nearest > 1.0 and not occupant.visible,
 		"the door bangs open; it comes out at him across the front room (%.1f m closer), stops short of him (%.1f m), and is gone"
 			% [start - nearest, nearest],
@@ -538,20 +556,26 @@ func _the_riser_knocks() -> void:
 	var door_303 := _level.get_node("Building/Doors/Door_303") as Door
 	check(GameState.has_flag(StoryFlags.CHARGE_203_ESCAPED) and not door_203.is_open
 		and not (_level.get_node("Occupant") as Node3D).visible,
-		"out of the door: it shuts on the shape")
+		"out of the door: it shuts on the shape",
+		"escaped %s, door open %s (hinge %.0f degrees), shape visible %s, he is at %s" % [
+			GameState.has_flag(StoryFlags.CHARGE_203_ESCAPED), door_203.is_open, rad_to_deg(door_203.hinge.rotation.y),
+			(_level.get_node("Occupant") as Node3D).visible, _round(_player.global_position)])
 	check(GameState.has_flag(StoryFlags.RISER_KNOCKS_HEARD) and not door_303.locked
 		and GameState.objective == "Follow the knocks upstairs", "three knocks climb the riser: 303 opens")
 
 
 func _maya_on_the_landing() -> void:
 	var maya := _level.get_node("MayaGhost") as MayaGhost
-	await _until(func() -> bool: return maya.visible, 4.0)
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	await _until(func() -> bool: return maya.visible, 6.0)
 	var look := maya.global_position + Vector3.UP * 1.4 - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
 	var above := maya.visible and maya.global_position.y > 8.5
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 10.0)
-	check(above and GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible,
-		"a pale woman at the head of the flight, her hand up: stop; the torch falters and she is gone")
+	check(chain.laughed_unseen and maya.laughs >= 1, "above him, before she is seen, a woman laughing")
+	check(above and GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible and maya.cries >= 1
+		and not maya.is_laughing(),
+		"a pale woman at the head of the flight; the laugh stops dead; her hand up: \"Stop!\" aloud; the torch falters and she is gone")
 
 
 func _the_knocks_in_303() -> void:
@@ -580,7 +604,7 @@ func _the_knocks_in_303() -> void:
 		% (chain.prints.prints.size() if chain.prints else 0))
 
 
-func _the_key_and_the_corridor() -> void:
+func _the_key() -> void:
 	var key := _level.get_node("Building/Investigation/SpareKey307") as Node3D
 	await _aim_and_use(key.global_position)
 	await frames(3)
@@ -589,15 +613,36 @@ func _the_key_and_the_corridor() -> void:
 	await frames(3)
 	check(GameState.has_flag(StoryFlags.HAS_KEY_307) and not (_level.get_node("Building/Doors/Door_307") as Door).locked,
 		"407's spare key, tagged \"407 黒田\": 407 opens")
+
+
+func _hide_from_it() -> void:
+	var almirah := _level.get_node("Building/Flats/Flat305/Almirah") as Almirah
+	var chain := _level.get_node("FlatsChain") as FlatsChain
 	var occupant := _level.get_node("Occupant") as Occupant
+	await _until(func() -> bool: return GameState.objective == "Hide", 8.0)
+	await _aim_and_use(almirah.global_position + Vector3.UP * 1.1)
+	await _until(func() -> bool: return almirah.occupant == _player and not almirah.is_open, 5.0)
+	check(almirah.occupant == _player, "\"Hide\": he shuts himself in the bedroom's almirah")
 	var walked := false
-	var deadline := Time.get_ticks_msec() + int(40000 / Engine.time_scale)
+	var came_in := false
+	var nearest := INF
+	var deadline := Time.get_ticks_msec() + int(60000 / Engine.time_scale)
 	while not GameState.has_flag(StoryFlags.CHASE_305_SURVIVED) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		walked = walked or (occupant.visible and occupant.global_position.y > 8.5 and occupant.global_position.z < -0.2)
-	check(walked and GameState.has_flag(StoryFlags.CHASE_305_SURVIVED),
-		"footsteps at the stairs; the Occupant comes along the corridor, stops at 305's door, and goes on")
+		if occupant.visible:
+			walked = walked or (occupant.global_position.y > 8.5 and occupant.global_position.z < -0.2)
+			came_in = came_in or occupant.global_position.z > 4.4
+			nearest = minf(nearest, occupant.global_position.distance_to(almirah.global_position))
+	check(walked and came_in and chain.stood_at_almirah and nearest < 1.4 and chain.deaths_305 == 0
+		and GameState.has_flag(StoryFlags.CHASE_305_SURVIVED) and occupant.rattles > 0,
+		"it comes along the corridor, in through 305 to the almirah (%.1f m from it), rattling, tries its doors, and goes" % nearest,
+		"walked %s, came into the bedroom %s, stood at it %s, caught him %d times" % [walked, came_in, chain.stood_at_almirah, chain.deaths_305])
+	check(not occupant.visible, "it is gone back down the stairs")
 	await _wait_voice()
+	almirah.let_out()
+	await _until(func() -> bool: return almirah.occupant == null and not _player.is_input_locked(), 5.0)
+	await _until(func() -> bool: return GameState.objective == "Room 407", 6.0)
+	check(GameState.objective == "Room 407", "he steps out: room 407", "objective %s" % GameState.objective)
 
 
 func _room_407() -> void:
@@ -618,8 +663,11 @@ func _room_407() -> void:
 	look = window + Vector3.UP * 1.2 - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
 	check(apparition.visible and apparition.seen == Occupant.Seen.EVERYONE, "he turns: at the window, a figure, really there")
+	var cries := maya.cries
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD), 15.0)
-	check(GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD), "Maya, close: \"Run. You can't stay here.\"")
+	check(GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD) and maya.laughs >= 2 and maya.cries - cries == 2,
+		"Maya, close, laughing; then aloud: \"You can't stay here.\" and, screaming, \"Get out!\"")
+	var shrieks := (_level.get_node("Occupant") as Occupant).shrieks
 	var occupant := _level.get_node("Occupant") as Occupant
 	var came := false
 	var nearest := INF
@@ -629,8 +677,8 @@ func _room_407() -> void:
 		if occupant.visible:
 			came = true
 			nearest = minf(nearest, occupant.global_position.distance_to(_player.global_position))
-	check(came and nearest > 0.9 and not occupant.visible and not maya.visible,
-		"the Occupant comes through the genkan, lunges, misses him (%.1f m), and is gone; Maya too" % nearest)
+	check(came and nearest > 0.9 and not occupant.visible and not maya.visible and occupant.shrieks > shrieks,
+		"the Occupant comes through the genkan, lunges shrieking, misses him (%.1f m), and is gone; Maya too" % nearest)
 
 
 func _the_power_dies() -> void:
@@ -640,11 +688,9 @@ func _the_power_dies() -> void:
 	check(GameState.has_flag(StoryFlags.ESCAPED_307) and GameState.has_flag(StoryFlags.POWER_OUT)
 		and not (_level.get_node("Building/Lights/Landing0") as PoweredLight).is_powered
 		and doors.is_locked and not (_level.get_node("Building/Doors/Door_Basement") as Door).locked
-		and not _phone.powered and not _phone.can_open()
-		and not _player.held_phone.powered and not _player.held_phone.visible
-		and _player.held_torch.visible and _player.flashlight.mount == _player.held_torch.led
-		and _player.flashlight.is_on,
-		"at the stairs the power dies: the phone shuts off; his spare torch lights the stairs; the entrance locks and the basement opens")
+		and _phone.powered and _phone.can_open() and _player.held_phone.powered
+		and not _player.held_torch.visible and _player.flashlight.mount != _player.held_torch.led,
+		"at the stairs the power dies: his phone and its torch stay with him (no spare torch); the entrance locks and the basement opens")
 
 
 # --- S9 to S11 ------------------------------------------------------------------------

@@ -89,6 +89,30 @@ func search_open() -> Player:
 	return occupant
 
 
+## Its doors pulled from outside and let go: they give a finger's width and
+## clap shut again (the Occupant's hand on them, in 405; S7). Nothing opens.
+func jolt() -> void:
+	if _busy or is_open:
+		return
+	_busy = true
+	var sound := close_sound if close_sound else door_sound
+	if sound:
+		var was := _audio.volume_db
+		_audio.stream = sound
+		_audio.volume_db = was - 8.0
+		_audio.pitch_scale = 1.12
+		_audio.play()
+		_audio.finished.connect(func() -> void: _audio.volume_db = was, CONNECT_ONE_SHOT)
+	var give := deg_to_rad(3.5)
+	var tween := create_tween().set_parallel()
+	tween.tween_property(_hinge_l, "rotation:y", -give, 0.1)
+	tween.tween_property(_hinge_r, "rotation:y", give, 0.1)
+	tween.chain().tween_property(_hinge_l, "rotation:y", 0.0, 0.08)
+	tween.parallel().tween_property(_hinge_r, "rotation:y", 0.0, 0.08)
+	await tween.finished
+	_busy = false
+
+
 ## Shut, empty, as it stands at the start (a checkpoint restart).
 func reset() -> void:
 	if occupant:

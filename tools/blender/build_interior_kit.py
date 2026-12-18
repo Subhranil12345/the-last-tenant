@@ -225,6 +225,24 @@ LIFTS = {
 SCREENS = {
     "TV_CRT": (-0.142, 0.142, 0.153, 0.364, 0.003, 24, 18),
 }
+# Parts that open (drawers, cupboard doors, a desk's writing slides): glTF
+# node -> the part's name after the piece's. Each is built as a mesh of its
+# own beside the piece, in the piece's space (transforms applied, so the
+# validator measures it with the rest), with its own hull collider
+# (<Piece>_<Part>_Collision_COLONLY); props/furniture/openable_parts.gd moves
+# them in the game. The name says how a part moves: Drawer and Slide pull
+# straight out of the front (Blender -Y, Godot +Z); DoorL / DoorR swing on a
+# hinge at their left / right edge, seen from the front. The spec writer
+# reads this table too.
+MOVING_PARTS = {
+    "Cabinet_Painted": {"painted_wooden_cabinet_02_drawer": "Drawer",
+                        "painted_wooden_cabinet_02_door": "DoorR"},          # knob on its left
+    "Nightstand_Painted": {"painted_wooden_nightstand_drawer": "Drawer"},
+    "Desk_Metal": {"metal_office_desk_drawer_01": "DrawerR1", "metal_office_desk_drawer_02": "DrawerR2",
+                   "metal_office_desk_drawer_03": "DrawerR3", "metal_office_desk_drawer_04": "DrawerL1",
+                   "metal_office_desk_drawer_05": "DrawerL2", "metal_office_desk_drawer_06": "DrawerL3",
+                   "metal_office_desk_tray_01": "SlideL", "metal_office_desk_tray_02": "SlideR"},
+}
 WELD_M = 1e-5          # the validator's duplicate-vertex distance
 SPACING_M = 3.0        # display spacing in the .blend
 
@@ -299,8 +317,9 @@ def clean(obj: bpy.types.Object) -> None:
         obj.data.color_attributes.remove(attr)
 
 
-def repivot(obj: bpy.types.Object, pivot: str) -> None:
-    lo, hi = bounds([obj])
+def repivot(obj: bpy.types.Object, pivot: str, parts: list[bpy.types.Object] = ()) -> None:
+    """Moves the piece (and its parts that open, measured with it) onto its pivot."""
+    lo, hi = bounds([obj, *parts])
     centre = (lo + hi) / 2
     if pivot == "floor":
         shift = Vector((-centre.x, -centre.y, -lo.z))
@@ -310,7 +329,8 @@ def repivot(obj: bpy.types.Object, pivot: str) -> None:
         shift = Vector((-centre.x, -hi.y, -centre.z))
     else:
         raise ValueError(pivot)
-    obj.data.transform(Matrix.Translation(shift))
+    for o in (obj, *parts):
+        o.data.transform(Matrix.Translation(shift))
 
 
 def rename_materials(obj: bpy.types.Object, asset_id: str, material_count: int) -> None:
@@ -501,20 +521,28 @@ def main() -> None:
         # Library names count the whole model's materials (as the fetch script does).
         material_count = len(json.loads((SOURCES / asset_id / f"{asset_id}.gltf").read_text(encoding="utf-8"))
                              .get("materials", []))
-        obj = join(piece, imported, coll)
-        rename_materials(obj, asset_id, material_count)
-        if piece in SCALES:   # before cleaning: the weld distance is in metres
-            obj.data.transform(Matrix.Scale(SCALES[piece], 4))
-        clean(obj)
-        if piece in ROLLS:
-            obj.data.transform(Matrix.Rotation(math.radians(ROLLS[piece]), 4, "Y"))
-        if piece in TILTS:
-            obj.data.transform(Matrix.Rotation(math.radians(TILTS[piece]), 4, "X"))
-        if piece in TURNS:
-            obj.data.transform(Matrix.Rotation(math.radians(TURNS[piece]), 4, "Z"))
-        repivot(obj, pivot)
+        moving = MOVING_PARTS.get(piece, {})
+        found = {o.name: o for o in imported if o.name in moving}
+        if len(found) != len(moving):
+            raise SystemExit(f"{piece}: parts {sorted(set(moving) - set(found))} not found")
+        body = [o for o in imported if o.name not in moving]      # before the parts are renamed
+        parts = [join(f"{piece}_{part}", [found[node]], coll) for node, part in moving.items()]
+        obj = join(piece, body, coll)
+        for o in (obj, *parts):
+            rename_materials(o, asset_id, material_count)
+            if piece in SCALES:   # before cleaning: the weld distance is in metres
+                o.data.transform(Matrix.Scale(SCALES[piece], 4))
+            clean(o)
+            if piece in ROLLS:
+                o.data.transform(Matrix.Rotation(math.radians(ROLLS[piece]), 4, "Y"))
+            if piece in TILTS:
+                o.data.transform(Matrix.Rotation(math.radians(TILTS[piece]), 4, "X"))
+            if piece in TURNS:
+                o.data.transform(Matrix.Rotation(math.radians(TURNS[piece]), 4, "Z"))
+        repivot(obj, pivot, parts)
         if piece in LIFTS:
-            obj.data.transform(Matrix.Translation((0.0, 0.0, LIFTS[piece])))
+            for o in (obj, *parts):
+                o.data.transform(Matrix.Translation((0.0, 0.0, LIFTS[piece])))
         objects = [obj]
         if collider in ("hulls", "hull"):
             objects.append(hull_collider(piece, obj, coll, whole=collider == "hull"))
@@ -522,6 +550,8 @@ def main() -> None:
             objects.append(bed_collider(piece, obj, coll))
         elif collider == "box":
             objects.append(kit.collision_box(f"{piece}_Collision_COLONLY", *bounds([obj]), coll))
+        for part in parts:         # one hull round each part that opens: it moves as one
+            objects += [part, hull_collider(part.name, part, coll, whole=True)]
         if piece in SCREENS:
             objects.append(screen_overlay(piece, obj, coll, SCREENS[piece]))
         kit.export_glb(objects, GLB_DIR / f"{piece}.glb")

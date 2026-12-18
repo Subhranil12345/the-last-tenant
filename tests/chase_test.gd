@@ -1,5 +1,7 @@
 extends TestSuite
-## The Occupant's hunt in the basement (Matsubara Heights S10:
+## 305's "Hide" (S7, re-planned 18 Dec 2026: it comes along the corridor, in
+## to the almirah, and goes; seen, or not hidden, it catches him and he is
+## back in the bedroom) and the Occupant's hunt in the basement (Matsubara Heights S10:
 ## levels/part1/matsubara/descent.gd driving levels/part1/chase.gd; seen by his
 ## eyes from the start, nothing through the camcorder):
 ## dying and the restart, and the hiding places. building_playthrough_test
@@ -29,6 +31,7 @@ func _ready() -> void:
 	_hunt = _level.get_node("Descent") as Descent
 	_occupant = _level.get_node("Occupant") as Occupant
 	await frames(5)
+	await _hide_in_305()
 	# Where the story stands when he comes down into the basement hall: the
 	# power out after 407 (the stage is set by hand: no stairs to walk here).
 	GameState.set_flag(StoryFlags.POWER_OUT)
@@ -92,6 +95,37 @@ func _ready() -> void:
 	await _until(func() -> bool: return GameState.objective == "Start the generator", 10.0)
 	check(GameState.objective == "Start the generator", "then: start the generator")
 	finish()
+
+
+## 305 (S7): with the key taken the steps begin; standing in the bedroom he
+## is caught and put back by the almirah; hidden in it, it comes to its doors
+## and goes.
+func _hide_in_305() -> void:
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	var almirah := _level.get_node("Building/Flats/Flat305/Almirah") as Almirah
+	var back := _level.get_node("Building/Investigation/Marks/Checkpoint305") as Node3D
+	section("305: caught in the open")
+	teleport(_player, back.global_position + Vector3.UP * 0.02, back.global_rotation.y)
+	await frames(3)
+	GameState.set_flag(StoryFlags.HAS_KEY_307)
+	await _until(func() -> bool: return GameState.objective == "Hide", 10.0)
+	var shrieks := _occupant.shrieks
+	await _until(func() -> bool: return chain.deaths_305 == 1, 40.0)
+	check(chain.deaths_305 == 1 and _occupant.shrieks > shrieks,
+		"not hidden when it comes in at 305's door: it shrieks and has him")
+	await _until(func() -> bool: return not _player.is_input_locked() and _occupant.visible, 15.0)
+	check(_player.global_position.distance_to(back.global_position) < 0.6 and almirah.occupant == null and not almirah.is_open,
+		"he is back in the bedroom by the almirah, the steps begin again", "at %s" % _player.global_position)
+	section("305: hidden in the almirah")
+	await _hide_in(almirah, almirah.global_position + almirah.global_basis.z * 0.8)
+	check(almirah.occupant == _player, "he shuts himself in the almirah")
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CHASE_305_SURVIVED), 60.0)
+	check(GameState.has_flag(StoryFlags.CHASE_305_SURVIVED) and chain.deaths_305 == 1 and chain.stood_at_almirah
+		and not _occupant.visible, "it comes to the almirah's doors, tries them, and goes back down the stairs: he lives")
+	almirah.let_out()
+	await _until(func() -> bool: return almirah.occupant == null and not _player.is_input_locked(), 5.0)
+	await _until(func() -> bool: return GameState.objective == "Room 407", 6.0)
+	check(GameState.objective == "Room 407", "out of it: room 407")
 
 
 ## Walks up to `spot`'s front and uses it before the hunt comes (it searches

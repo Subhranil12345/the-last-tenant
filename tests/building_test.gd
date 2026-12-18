@@ -50,6 +50,10 @@ func _ready() -> void:
 	_test_signs_are_paint()
 	await _test_japanese_signs()
 	_test_graffiti()
+	_test_water_stains()
+	_test_exit_signs()
+	_test_fire_hydrants()
+	_test_neighbour_lamp()
 	_test_lobby_of_a_japanese_block()
 	_test_every_sign_is_placed()
 	_test_street_windows()
@@ -75,6 +79,7 @@ func _ready() -> void:
 	await _test_optional_flat_walks()
 	await _test_optional_flat_finds()
 	_test_closets_and_sliding_doors()
+	await _test_furniture_that_opens()
 
 	finish()
 
@@ -1549,11 +1554,14 @@ const OPTIONAL_FLATS := {
 			"Daybed": "household/Daybed_Cane", "Nightstand": "interior/Nightstand_Painted", "AlarmClock": "household/Clock_Alarm",
 			"Suitcase": "household/Suitcase_Plain", "BedroomCarton": "clutter/Carton",
 			"Basket": "household/Basket_Wicker",
+			# What is kept in the closet (the M2 scares detailed, 18 Dec 2026).
+			"ClosetFuton": "props/Futon_Folded_Indigo", "ClosetQuilt": "props/Futon_Folded_Floral",
+			"ClosetPillow": "props/Pillow_Soba", "ClosetPillow2": "props/Pillow_Soba", "ClosetCase": "props/Storage_Case",
 		},
 		# M2 (S3): the closet (押入れ) where something bangs, and the fusuma in
 		# the bedroom's doorway that slides shut behind him.
 		"closet": {"room": "bedroom", "node": "Closet", "opening": Vector2(4.2, 5.9), "face_x": 10.036,
-			"pieces": ["ClosetSide", "ClosetSoffit", "ClosetShelf", "ClosetFuton0", "ClosetFuton1"]},
+			"pieces": ["ClosetSide", "ClosetSoffit", "ClosetLiningBack", "ClosetLiningEnd", "ClosetShelf", "ClosetShelfEdge"]},
 		"sliding": {"BedroomDoor": {"look": SlidingPanel.Look.FUSUMA, "open": true, "doorway": Vector3(11.7, 3.0, 5.9)}},
 		"hung": {"Clock": "interior/Clock_Wall"},
 		"pictures": {"PortraitGroup": "group", "PortraitSitter": "sitter"},
@@ -1724,6 +1732,8 @@ const OPTIONAL_FLATS := {
 		"built": {"room": "front room", "masonry": COOKING_PLATFORM, "pipes": []},
 		"screen": {"room": "bedroom", "hides": "Cupboard", "from": Vector3(19.3, 10.6, 6.9)},
 		"blocked": {"Cupboard": Vector2(15.9, 17.1), "Sofa": Vector2(18.9, 20.1)},
+		# S7 re-planned (18 Dec 2026): where he hides when it comes along the corridor.
+		"hideout": {"node": "Almirah", "room": "bedroom", "faces": Vector3.RIGHT},
 	},
 }
 
@@ -2381,11 +2391,155 @@ func _shows_its_print(photo: FramedPhoto) -> bool:
 ## tracks filling the opening behind the carcass's face; sliding doors that
 ## stand in their doorways and run into the wall, open or shut at the start
 ## as the story needs (103's fusuma open, 203's frosted door shut).
+## Furniture that opens (owner, 18 Dec 2026: "the drawers in the cupboard and
+## all that should be openable"; gen_building.py OPENABLE): which pieces, and
+## their parts (props/furniture/openable_parts.gd).
+const OPENABLE_PIECES := {
+	"Building/Furniture307/Nightstand": ["Drawer"],
+	"Building/Furniture307/Cabinet": ["Drawer", "DoorR"],
+	"Building/Flats/Flat103/Furniture/Nightstand": ["Drawer"],
+	"Building/Flats/Flat103/Furniture/ClosetCase": ["Drawer1", "Drawer2", "Drawer3"],
+	"Building/Flats/Flat203/Furniture/Cupboard": ["Drawer", "DoorR"],
+	"Building/Flats/Flat303/Furniture/Cupboard": ["Drawer", "DoorR"],
+	"Building/Flats/Flat305/Furniture/Cupboard": ["Drawer", "DoorR"],
+	"Building/Flats/Flat305/Furniture/Desk": ["DrawerL1", "DrawerL2", "DrawerL3", "DrawerR1", "DrawerR2", "DrawerR3",
+		"SlideL", "SlideR"],
+	"Building/Clutter/G_ShoeCabinet": ["DoorL", "DoorR"],
+	"Building/Clutter/G_Mailboxes": 40,
+}
+## Parts meant not to open where they stand, and why.
+## Parts that cannot open all the way where they stand: they open only until
+## they meet what is in their way (under half way).
+const OPENABLE_STUCK := {
+	"Building/Flats/Flat303/Furniture/Cupboard": {"DoorR": "turned to face the wall a foot off it, its door swings only until it meets the wall"},
+}
+## What is kept in a drawer (gen_building.py DRAWER_THINGS): node -> its drawer.
+const DRAWER_THINGS := {
+	"Building/Flats/Flat103/Furniture/Nightstand/Letters": "Drawer",
+	"Building/Flats/Flat103/Furniture/Nightstand/GlassesCase": "Drawer",
+	"Building/Flats/Flat203/Furniture/Cupboard/Candles": "Drawer",
+	"Building/Flats/Flat203/Furniture/Cupboard/Letters": "Drawer",
+	"Building/Flats/Flat305/Furniture/Desk/Letters": "DrawerR1",
+	"Building/Flats/Flat305/Furniture/Desk/GlassesCase": "DrawerR2",
+	"Building/Flats/Flat305/Furniture/Desk/Candles": "DrawerL1",
+}
+
+
+## Every piece that opens, in the building as placed: each part opens all the
+## way (but where it is meant not to), its collider with it, what is kept in
+## it riding along, inside it; and shuts again. The closet's clothes case
+## only once the closet is open.
+func _test_furniture_that_opens() -> void:
+	var found: Array[String] = []
+	for node in _level.find_children("*", "Node3D", true, false):
+		if node is OpenableParts:
+			found.append(str(_level.get_path_to(node)))
+	found.sort()
+	var expected: Array = OPENABLE_PIECES.keys()
+	expected.sort()
+	check(found == expected, "%d pieces have drawers or doors that open, the ones listed" % found.size(),
+		"found %s" % [found])
+	var player_layer := _player.collision_layer          # he stands wherever the last test left him
+	_player.collision_layer = 0
+	var case := _level.get_node_or_null("Building/Flats/Flat103/Furniture/ClosetCase") as OpenableParts
+	var closet := _level.get_node_or_null("Building/Flats/Flat103/Closet") as Closet
+	if case and closet:
+		check(case.clear_amount(case.part_named("Drawer1")) < OpenableParts.MIN_OPEN,
+			"103: the clothes case in the closet stays shut while the closet's fusuma are shut")
+		closet.slide(true, 0.1)
+		await seconds(0.4)
+	for path: String in OPENABLE_PIECES:
+		var piece := _level.get_node_or_null(path) as OpenableParts
+		if piece == null:
+			continue
+		var want: Variant = OPENABLE_PIECES[path]
+		var names: Array = []
+		for key: StringName in piece.parts:
+			names.append(String(key).get_slice("_", String(key).get_slice_count("_") - 1))
+		names.sort()
+		var sorted_want: Array = [] if want is int else (want as Array).duplicate()
+		sorted_want.sort()
+		var parts_ok: bool = names.size() == want if want is int else names == sorted_want
+		var problems: PackedStringArray = []
+		var meant: Dictionary = OPENABLE_STUCK.get(path, {})
+		for suffix: String in names:
+			var reach := piece.clear_amount(piece.part_named(suffix))
+			if meant.has(suffix) and reach >= 0.5:
+				problems.append("%s opens %.2f of the way, but is meant to stop short (%s)" % [suffix, reach, meant[suffix]])
+			elif not meant.has(suffix) and reach < 0.99:
+				problems.append("%s blocked at %.2f" % [suffix, reach])
+		for suffix: String in names:
+			if not meant.has(suffix):
+				piece.open_part(suffix, 0.05)
+		await seconds(0.3)
+		var report := CollisionAudit.run(piece)
+		if not report.is_empty():
+			problems.append("open: " + "; ".join(report))
+		for suffix: String in names:
+			if not meant.has(suffix) and piece.part_named(suffix).amount < 0.99:
+				problems.append("%s did not open" % suffix)
+		var what := "%d parts" % names.size() if want is int else ", ".join(names)
+		var stuck_note := "" if meant.is_empty() else " (%s)" % ", ".join(meant.values())
+		check(parts_ok and problems.is_empty(), "%s: %s, each opens with its collider%s" % [path.get_file(), what, stuck_note],
+			"parts %s; %s" % [names, "; ".join(problems)])
+	# What is kept in a drawer is in it, open (all are, now).
+	var misplaced: PackedStringArray = []
+	for path: String in DRAWER_THINGS:
+		var host := _level.get_node_or_null(path.get_base_dir()) as OpenableParts
+		var thing := host.find_child(path.get_file(), true, false) as Node3D if host else null
+		var part: OpenableParts.Part = host.part_named(DRAWER_THINGS[path]) if host else null
+		if thing == null or part == null or thing.get_parent() != part.pivot:
+			misplaced.append("%s: not in its drawer" % path.get_file())
+			continue
+		var drawer := part.pivot.get_node(String(part.name)) as MeshInstance3D
+		var room := (drawer.global_transform * drawer.get_aabb()).grow(0.002)
+		for mesh: MeshInstance3D in thing.find_children("*", "MeshInstance3D", true, false):
+			var box := mesh.global_transform * mesh.get_aabb()
+			if not room.encloses(box):
+				misplaced.append("%s sticks out of %s" % [path.get_file(), part.name])
+		if part.amount < 0.99:
+			misplaced.append("%s: its drawer is not open" % path.get_file())
+	check(misplaced.is_empty(), "%d small things are kept in drawers, inside them, and came out with them" % DRAWER_THINGS.size(),
+		"; ".join(misplaced))
+	for path: String in OPENABLE_PIECES:
+		var piece := _level.get_node_or_null(path) as OpenableParts
+		if piece:
+			for key: StringName in piece.parts:
+				piece.close_part(String(key).get_slice("_", String(key).get_slice_count("_") - 1), 0.05)
+	await seconds(0.3)
+	if closet:
+		closet.slide(false, 0.1)
+		await seconds(0.4)
+	_player.collision_layer = player_layer
+
+
 func _test_closets_and_sliding_doors() -> void:
 	for number: String in OPTIONAL_FLATS:
 		var flat: Dictionary = OPTIONAL_FLATS[number]
 		var root := _level.get_node("Building/Flats/Flat%s" % number)
 		var floor_y: float = flat.floor
+		var hideout: Dictionary = flat.get("hideout", {})
+		if not hideout.is_empty():
+			var almirah := root.get_node_or_null(String(hideout.node)) as Almirah
+			var bad: PackedStringArray = []
+			if almirah == null:
+				bad.append("no Almirah node")
+			else:
+				var room: Rect2 = flat.rooms[hideout.room]
+				var at := almirah.global_position
+				if not room.has_point(Vector2(at.x, at.z)) or absf(at.y - floor_y) > 0.001:
+					bad.append("not on the %s's floor (%s)" % [hideout.room, at])
+				var faces: Vector3 = hideout.faces
+				if almirah.global_basis.z.dot(faces) < 0.99:
+					bad.append("faces %s, not %s" % [almirah.global_basis.z, faces])
+				# Where he steps out, and where it stands to open it: clear.
+				for ahead: float in [0.75, 1.1]:
+					var query := PhysicsPointQueryParameters3D.new()
+					query.position = at + almirah.global_basis.z * ahead + Vector3.UP * 1.0
+					if not _space.intersect_point(query, 4).is_empty():
+						bad.append("something stands %.2f m in front of it" % ahead)
+			check(bad.is_empty(), "%s: a steel almirah in its %s to hide in, its doors to the room" % [number, hideout.get("room", "")],
+				"; ".join(bad))
 		var closet_data: Dictionary = flat.get("closet", {})
 		if not closet_data.is_empty():
 			var problems: PackedStringArray = []
@@ -2957,6 +3111,343 @@ func _test_graffiti() -> void:
 	check(decals.size() == 8 and faults.is_empty(),
 		"the graffiti: %d decals on bare wall, in the text table's words, Maya's small and the Occupant's big" % decals.size(),
 		"; ".join(faults.slice(0, 6)))
+
+
+# --- Scare detailing (owner, 18 Dec 2026) ---------------------------------------------
+# "more detailing on the textures and lighting can be added to make it
+# scarier": tools/greybox/gen_building.py "Scare detailing". On the 3F and 4F
+# (storeys 2 and 3), never inside 307, nothing new on the 4th floor.
+
+## Water damage (STAINS; tools/textures/make_stains.py). Every stain is a
+## decal of a stain texture, its texture the decal's shape, projecting into
+## its surface; it lies on flat bare masonry (15 points across it lie on the
+## building's own surface, in its plane); its box is thin (2 cm at most) and
+## holds nothing but the building: no collider, and nothing drawn (a fitting,
+## a picture, a pipe, a sign would be painted with it). Where the water comes
+## from: 203's and 303's kitchens each have a stain on the ceiling and one
+## running down the riser's wall, within a metre of the riser; 303 has the
+## most of the flats, 305 some; the corridor by 307 some.
+func _test_water_stains() -> void:
+	var shell := _level.get_node("Building/Geometry/Building")
+	var stains := _level.get_node("Building/Stains").get_children()
+	var drawn := _drawn_boxes()
+	var faults: PackedStringArray = []
+	var zones := {}
+	var by_riser := {}
+	for d: Decal in stains:
+		var n: Vector3 = d.get_meta(&"surface_normal", Vector3.ZERO)
+		var at := d.global_position
+		var tex := d.texture_albedo
+		if tex == null or not tex.resource_path.begins_with("res://assets/textures/stains/"):
+			faults.append("%s: not a stain texture" % d.name)
+			continue
+		if absf(float(tex.get_width()) / tex.get_height() / (d.size.x / d.size.z) - 1.0) > 0.03:
+			faults.append("%s: texture %.2f vs decal %.2f" % [d.name, float(tex.get_width()) / tex.get_height(), d.size.x / d.size.z])
+		if (-d.global_transform.basis.y.normalized()).dot(-n) < 0.999:
+			faults.append("%s: does not project into its surface" % d.name)
+		if d.size.y > 0.0201:
+			faults.append("%s: its box is %.3f m deep" % [d.name, d.size.y])
+		if at.y < 6.0 or at.y > 9.0 + 2.8 + 0.001 or (at.y > 9.0 and at.x > 21.0 and at.x < 27.0 and at.z > 0.2 and at.z < 8.2):
+			faults.append("%s: not on the 3F or 4F, or inside 307 (%s)" % [d.name, _round(at)])
+		# Flat bare masonry under all of it.
+		var across := d.global_transform.basis.x.normalized()
+		var down := d.global_transform.basis.z.normalized()
+		var off_surface := 0
+		for i in 5:
+			for j in 3:
+				var p := at + across * d.size.x * (i / 4.0 - 0.5) * 0.92 + down * d.size.z * (j / 2.0 - 0.5) * 0.9
+				var query := PhysicsRayQueryParameters3D.create(p + n * 0.05, p - n * 0.05, 1)
+				query.exclude = [_player.get_rid()]
+				var hit := _space.intersect_ray(query)
+				if hit.is_empty() or hit.collider != shell or absf(((hit.position as Vector3) - at).dot(n)) > 0.005:
+					off_surface += 1
+		if off_surface > 0:
+			faults.append("%s: %d of 15 points off bare masonry" % [d.name, off_surface])
+		# Nothing in its box but the building: no collider...
+		var box := BoxShape3D.new()
+		box.size = d.size
+		var shape_query := PhysicsShapeQueryParameters3D.new()
+		shape_query.shape = box
+		shape_query.transform = d.global_transform.orthonormalized()
+		shape_query.collision_mask = 1
+		for touch: Dictionary in _space.intersect_shape(shape_query, 16):
+			if touch.collider != shell:
+				faults.append("%s: its box holds %s" % [d.name, (touch.collider as Node).name])
+		# ...and nothing drawn.
+		for thing: Node in _drawn_in(d, drawn):
+			faults.append("%s: would paint %s" % [d.name, _level.get_path_to(thing)])
+		var zone := _stain_zone(at)
+		zones[zone] = int(zones.get(zone, 0)) + 1
+		# By the riser: on the kitchen ceiling, or down its wall (the corridor wall, facing south).
+		for flat: String in ["203", "303"]:
+			var riser := _level.get_node_or_null("Building/Flats/Flat%s/Built/PipeRiser" % flat) as Node3D
+			if riser == null or absf(at.y - riser.global_position.y) > 1.5 or absf(at.x - riser.global_position.x) > 1.0:
+				continue
+			if n.y < -0.5 and at.z < riser.global_position.z + 1.2:
+				by_riser[flat + " ceiling"] = true
+			elif n.z > 0.5 and absf(at.z - 0.2) < 0.01:
+				by_riser[flat + " wall"] = true
+	check(faults.is_empty() and stains.size() >= 20,
+		"%d water stains, each on flat bare masonry, its box 2 cm deep and holding nothing but the building, on the 3F and 4F only"
+		% stains.size(), "; ".join(faults.slice(0, 6)))
+	check(by_riser.size() == 4, "203's and 303's kitchens: a stain on the ceiling and one down the wall, by the riser (%s)"
+		% ", ".join(by_riser.keys()))
+	var in_303 := int(zones.get("303", 0))
+	var in_305 := int(zones.get("305", 0))
+	check(in_303 >= int(zones.get("203", 0)) and in_303 > in_305 and in_305 >= 1 and int(zones.get("corridor by 307", 0)) >= 2,
+		"the worst in 303, some in 203 and 305, some in the corridor by 307 (%s)" % str(zones))
+
+
+## Where a stain is, for the counts above.
+func _stain_zone(at: Vector3) -> String:
+	var storey := floori(at.y / 3.0)
+	if at.z > 0.19 and at.x > 9.19 and at.x < 15.01:
+		return "%d03" % storey
+	if at.z > 0.19 and at.x > 15.19 and at.x < 20.81:
+		return "%d05" % storey
+	if at.x < 3.01:
+		return "stairs"
+	return "corridor by 307" if storey == 3 and at.x > 20.0 else "corridor"
+
+
+## Every drawn thing in the level but the building's shell: [its world box, it].
+## A CSG solid is taken by its parts (a flat's Built body is a platform, a
+## pipe, a screen: its whole box would cover the room).
+func _drawn_boxes() -> Array:
+	var shell := _level.get_node("Building/Geometry/Building")
+	var out := []
+	for node: Node in _level.find_children("*", "GeometryInstance3D", true, false):
+		var g := node as GeometryInstance3D
+		if not g.is_visible_in_tree() or g == shell or shell.is_ancestor_of(g) or g is GPUParticles3D or g is CPUParticles3D:
+			continue
+		if g is CSGShape3D and (g is CSGCombiner3D or (g as CSGShape3D).operation != CSGShape3D.OPERATION_UNION):
+			continue
+		out.append([g.global_transform * g.get_aabb(), g])
+	return out
+
+
+## What of `drawn` reaches into the decal's box: a mesh by its triangles (a
+## fan's blades hang well under the ceiling its canopy is on), anything else
+## by its box, turned into the decal's frame.
+func _drawn_in(d: Decal, drawn: Array) -> Array[Node]:
+	var half := d.size / 2.0 - Vector3.ONE * 0.001
+	var inside := AABB(-half, half * 2.0)
+	var frame := d.global_transform.orthonormalized()
+	var world := frame * AABB(-d.size / 2.0, d.size)
+	var found: Array[Node] = []
+	for entry: Array in drawn:
+		var box: AABB = entry[0]
+		if not box.intersects(world):
+			continue
+		var thing: GeometryInstance3D = entry[1]
+		if thing is MeshInstance3D and (thing as MeshInstance3D).mesh != null:
+			var to_local := frame.affine_inverse() * thing.global_transform
+			var faces := (thing as MeshInstance3D).mesh.get_faces()
+			for t in range(0, faces.size(), 3):
+				var tri := AABB(to_local * faces[t], Vector3.ZERO).expand(to_local * faces[t + 1]).expand(to_local * faces[t + 2])
+				if tri.intersects(inside):
+					found.append(thing)
+					break
+			continue
+		var local := AABB()
+		for k in 8:
+			var p := frame.affine_inverse() * box.get_endpoint(k)
+			local = AABB(p, Vector3.ZERO) if k == 0 else local.expand(p)
+		if local.intersects(inside):
+			found.append(thing)
+	return found
+
+
+## The 非常口 exit lights (EXIT_SIGNS; props/lights/exit_sign.gd), one at every
+## stair head over the way to the flights: each hangs on a stem that reaches
+## the ceiling, reads from both sides in the text table's words, and glows.
+## On the mains and its own battery: lit, and still lit when the power is
+## cut or the generator runs, each (but the 4th floor's) with a faint green
+## pool under it (a spot straight down, no shadows, short, reaching the
+## floor), none of them among the lamps the story switches (Lights,
+## Emergency); one, the 4F's, failing and buzzing.
+func _test_exit_signs() -> void:
+	var faults: PackedStringArray = []
+	var pools := 0
+	var failing: PackedStringArray = []
+	for n in range(-1, 5):
+		var sign := _level.get_node_or_null("Building/JapaneseSigns/Exit_%s" % ("B" if n < 0 else str(n))) as ExitSign
+		if sign == null:
+			faults.append("storey %d: no exit sign" % n)
+			continue
+		var floor_y := n * 3.0
+		if sign.global_position.distance_to(Vector3(0.8, floor_y + 2.7, -1.45)) > 0.01:
+			faults.append("%s: at %s, not over the stair head" % [sign.name, _round(sign.global_position)])
+		var stem := sign.get_node("Stem") as MeshInstance3D
+		var top := stem.global_position + Vector3.UP * (stem.mesh as BoxMesh).size.y / 2.0
+		var up := _space.intersect_ray(PhysicsRayQueryParameters3D.create(stem.global_position, top + Vector3.UP * 0.05, 1))
+		if up.is_empty() or absf((up.position as Vector3).y - top.y) > 0.006:
+			faults.append("%s: its stem does not reach the ceiling" % sign.name)
+		for face: String in ["Face", "FaceBack"]:
+			var words := sign.get_node_or_null(face + "/Text") as Label3D
+			var mesh := sign.get_node(face) as MeshInstance3D
+			var glass := mesh.material_override as StandardMaterial3D
+			if words == null or words.text != TextTable.ja("sign.emergency_exit") or not words.shaded:
+				faults.append("%s: %s does not read 非常口" % [sign.name, face])
+			if glass == null or not glass.emission_enabled or glass.emission_energy_multiplier <= 0.0 or glass != sign.face_material:
+				faults.append("%s: %s does not glow with the other face" % [sign.name, face])
+		if (sign.get_node("Face") as Node3D).global_basis.z.dot((sign.get_node("FaceBack") as Node3D).global_basis.z) > -0.99:
+			faults.append("%s: its faces do not look both ways" % sign.name)
+		var light := sign.light as PoweredLight
+		if n == 4:
+			if light != null or not sign.find_children("*", "Light3D", true, false).is_empty():
+				faults.append("Exit_4: a light on the 4th floor")
+			continue
+		var spot := sign.light as SpotLight3D
+		if light == null or spot == null:
+			faults.append("%s: no light" % sign.name)
+			continue
+		var below := spot.global_position.y - floor_y
+		if spot.global_basis.z.dot(Vector3.UP) < 0.99 or spot.shadow_enabled or spot.spot_range > 3.5 or spot.spot_range < below + 0.2 \
+				or spot.light_color.g < 0.9 or spot.light_color.r > 0.5:
+			faults.append("%s: its light is not a short green pool straight down (range %.1f, %.2f m over the floor)"
+				% [sign.name, spot.spot_range, below])
+		# Mains and battery: the power cut does not put it out (a failing one
+		# may be in a dark blink: it is its power that is checked).
+		var lit := light.is_powered and light.should_be_lit()
+		_power_cut_for([light], true)
+		lit = lit and light.is_powered and light.should_be_lit()
+		_power_cut_for([light], false)
+		if not lit or not light.power_out_flag.is_empty() or light.battery or light.dead or light.on_generator:
+			faults.append("%s: goes out with the power" % sign.name)
+		if _level.get_node("Building/Lights").is_ancestor_of(light) or _level.get_node("Building/Emergency").is_ancestor_of(light):
+			faults.append("%s: among the lamps the story switches" % sign.name)
+		pools += 1
+		if light.flicker:
+			failing.append(String(sign.name))
+			if light.buzz_sound == null:
+				faults.append("%s: flickers without a buzz" % sign.name)
+	check(faults.is_empty() and pools == 5,
+		"the 非常口 exit lights hang at every stair head, read from both sides, glow, and stay lit through the power cut, a green pool under each but the 4th floor's (%d)"
+		% pools, "; ".join(faults.slice(0, 6)))
+	check(failing == PackedStringArray(["Exit_3"]), "one exit light is failing: the 4F's (%s)" % ", ".join(failing))
+
+
+## The 屋内消火栓 hydrant cabinets (HYDRANTS; props/lights/fire_hydrant.gd) on
+## the 3F and 4F, one over the other by the stairs: each stands on the floor
+## 2 cm off the corridor's wall, its collider its cabinet, not in a door's
+## recess nor in front of a door, far from 307, the corridor at least 0.9 m
+## wide past it (rays across, among the linings and the clutter); 消火栓 on
+## it in the text table's words; its red lamp over it at 1.6 to 2.45 m, on
+## the mains: the lens goes dark with its light when the power is cut, and
+## comes back with the generator.
+func _test_fire_hydrants() -> void:
+	var hydrants := _level.get_node("Building/Hydrants").get_children()
+	var faults: PackedStringArray = []
+	var storeys: Array[int] = []
+	var door_307 := (_level.get_node("Building/Doors/Door_307") as Node3D).global_position
+	for h: FireHydrant in hydrants:
+		var floor_y := roundf(h.global_position.y / 3.0) * 3.0
+		storeys.append(roundi(floor_y / 3.0))
+		var cabinet := h.get_node("Cabinet") as MeshInstance3D
+		var box := cabinet.global_transform * cabinet.get_aabb()
+		var out := h.global_basis.z
+		var behind := _hit(cabinet.global_position, -out)
+		var gap := (cabinet.global_position - behind).dot(out) - (cabinet.mesh as BoxMesh).size.z / 2.0
+		if absf(gap - 0.02) > 0.003 or absf(box.position.y - floor_y) > 0.003:
+			faults.append("%s: %.3f m off the wall, its foot %.3f m over the floor" % [h.name, gap, box.position.y - floor_y])
+		var x0 := box.position.x
+		var x1 := box.end.x
+		for door_x in DOOR_XS:
+			if x1 > door_x - LINING_ALCOVE and x0 < door_x + 1.0 + LINING_ALCOVE:
+				faults.append("%s: in the recess of the door at x %.0f" % [h.name, door_x])
+		if h.global_position.distance_to(door_307) < 5.0 or (floor_y > 8.0 and x1 > 20.5):
+			faults.append("%s: by 307" % h.name)
+		# The way past it.
+		var front := box.end.z if out.z > 0.0 else box.position.z
+		var narrowest := INF
+		for i in 5:
+			for height: float in [0.1, 0.5, 0.9, 1.3]:
+				var from := Vector3(lerpf(x0 + 0.02, x1 - 0.02, i / 4.0), floor_y + height, front + out.z * 0.005)
+				var query := PhysicsRayQueryParameters3D.create(from, from + out * 1.6, 1)
+				query.exclude = [_player.get_rid()]
+				var hit := _space.intersect_ray(query)
+				narrowest = minf(narrowest, 1.6 if hit.is_empty() else from.distance_to(hit.position))
+		if narrowest < 0.9:
+			faults.append("%s: the corridor %.2f m wide past it" % [h.name, narrowest])
+		var words := h.get_node("Text") as Label3D
+		if words.text != TextTable.ja("sign.fire_hydrant") or not words.shaded:
+			faults.append("%s: does not read 消火栓" % h.name)
+		var light := h.light as PoweredLight
+		var glass := h.lamp.material_override as StandardMaterial3D
+		var lamp_up := h.lamp.global_position.y - floor_y
+		if light == null or light.lit_mesh != h.lamp or light.battery or light.dead or not light.on_generator \
+				or light.power_out_flag != StoryFlags.POWER_OUT or light.light_color.r < 0.9 or light.light_color.g > 0.2:
+			faults.append("%s: its lamp is not a red mains lamp wired to its lens" % h.name)
+			continue
+		if lamp_up < 1.6 or lamp_up > 2.45 or light.global_position.distance_to(h.lamp.global_position) > 0.12:
+			faults.append("%s: its lamp %.2f m up, its light %.2f m from it" % [h.name, lamp_up,
+				light.global_position.distance_to(h.lamp.global_position)])
+		if (h.light as OmniLight3D).omni_range > floor_y + 2.8 - light.global_position.y + 0.15:
+			faults.append("%s: its light reaches through the ceiling" % h.name)
+		var lit := light.visible and glass.emission_energy_multiplier > 0.0
+		_power_cut_for([light], true)
+		var dark := not light.visible and glass.emission_energy_multiplier == 0.0
+		_power_cut_for([light], false)
+		var back := light.visible and glass.emission_energy_multiplier > 0.0
+		if not (lit and dark and back):
+			faults.append("%s: lit %s, dark in the power cut %s, lit again %s" % [h.name, lit, dark, back])
+	storeys.sort()
+	check(storeys == [2, 3] and faults.is_empty(),
+		"a red 消火栓 cabinet by the stairs on the 3F and 4F, 2 cm off the wall, clear of the doors and of 307, the corridor 0.9 m or more past it, its red lamp dark in the power cut",
+		"; ".join(faults.slice(0, 6)))
+
+
+## The lighting pass (YARD_LAMP): the neighbours' floodlight on its pole in
+## the side yard, outside the building, aimed through the 4F corridor's end
+## window, its cone narrow enough that no other floor's end window is in it,
+## its shadows on (the wall keeps it out but for the window); its light falls
+## on the corridor's floor inside; its glass glows. Not the building's: no
+## power cut puts it out. Out of reach: visual only, nothing to collide with.
+func _test_neighbour_lamp() -> void:
+	var lamp := _level.get_node("Building/YardLamp")
+	var light := lamp.get_node("Light") as SpotLight3D
+	var faults: PackedStringArray = []
+	var at := light.global_position
+	var ahead := -light.global_basis.z
+	if at.x < 27.2 + 1.0 or light.get_script() != null or not light.shadow_enabled:
+		faults.append("not a shadowed lamp outside the building, of its own power")
+	# Its axis through the 4F window (x 27.1, y 9.9..11.1, z -1.4..-0.2), and no other floor's in its cone.
+	var through := at + ahead * ((27.1 - at.x) / ahead.x)
+	if through.y < 9.9 or through.y > 11.1 or through.z < -1.4 or through.z > -0.2:
+		faults.append("its axis meets the end wall at %s, not the 4F window" % _round(through))
+	for storey in [2, 4]:
+		var other := Vector3(27.1, storey * 3.0 + 1.5, -0.8)
+		if rad_to_deg(ahead.angle_to(other - at)) < light.spot_angle + 2.0:
+			faults.append("the %dF end window is in its cone" % (storey + 1))
+	var inside := through + ahead * 0.3                 # past the glass
+	var query := PhysicsRayQueryParameters3D.create(inside, at + ahead * light.spot_range, 1)
+	query.exclude = [_player.get_rid()]
+	var hit := _space.intersect_ray(query)
+	if hit.is_empty() or (hit.position as Vector3).x > 27.0 or absf((hit.position as Vector3).y - 9.0) > 0.01 \
+			or at.distance_to(hit.position) > light.spot_range * 0.8:
+		faults.append("its light does not fall on the 4F corridor's floor (%s)" % ("nothing" if hit.is_empty() else _round(hit.position)))
+	var glass := lamp.get_node("Head/Glass") as MeshInstance3D
+	var lens := glass.mesh.surface_get_material(0) as StandardMaterial3D
+	if lens == null or not lens.emission_enabled:
+		faults.append("its glass does not glow")
+	for mesh: MeshInstance3D in lamp.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.is_in_group(&"visual_only"):
+			faults.append("%s: not visual only" % mesh.name)
+	check(faults.is_empty() and lamp.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"the neighbours' floodlight shines through the 4F corridor's end window only, a cold shaft down its floor, burning through the power cut",
+		"; ".join(faults))
+
+
+## The power cut for these lamps only (the story's flag is not set: doors
+## that open on it would stay open for the tests after this one).
+func _power_cut_for(lights: Array, cut: bool) -> void:
+	if cut:
+		GameState._flags[StoryFlags.POWER_OUT] = true
+	else:
+		GameState._flags.erase(StoryFlags.POWER_OUT)
+	for light: PoweredLight in lights:
+		light._on_flag_changed(StoryFlags.POWER_OUT, cut)
 
 
 ## The lobby of a Japanese block (M5): the letterboxes, the shoe cabinet and

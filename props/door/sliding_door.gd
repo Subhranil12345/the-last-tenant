@@ -95,6 +95,9 @@ func slide(open: bool, seconds: float = -1.0, bang: bool = false) -> void:
 	await _tween.finished
 	if bang:
 		_play(bang_sound, 2.0)
+		# Dust shaken off the head of the doorway, both sides of it.
+		for side: float in [1.0, -1.0]:
+			DustPuff.burst(self, Vector3(0.0, height - 0.03, side * 0.05), width * 0.8, 24).rotation.y = 0.0 if side > 0.0 else PI
 	moved.emit(open)
 
 

@@ -5,9 +5,11 @@ extends Node3D
 ## The origin is the centre of the frame's back, on the wall plane; the frame
 ## stands out along +Z. Hang it crooked with the node's Z rotation.
 ##
-## [Placeholder art: the prints in assets/textures/photos/ are generated,
-## faceless studio portraits (tools/textures/make_placeholder_photos.py).
-## Whose photographs hang in Shanti Niwas is the owner's decision.]
+## The prints in assets/textures/photos/ are public-domain photographs of
+## ordinary Japanese people, about 1890-1945 (Wikimedia Commons), cropped,
+## toned and aged by tools/textures/make_photos.py; their sources are in
+## assets/textures/photos/CREDITS.md (owner, 18 Dec 2026: "add photos to
+## the photo frames ... appropriately").
 
 ## Library material of the print behind the glass (kit_import names surfaces
 ## after their Blender materials).

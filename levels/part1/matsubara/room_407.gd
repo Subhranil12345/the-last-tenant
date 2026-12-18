@@ -9,10 +9,14 @@ extends InvestigationBeat
 ##              corner where nothing stands: him at the TV, and someone right
 ##              behind him. He turns: nobody behind him, but at the bedroom's
 ##              window a figure is really there.
-##   Maya       close, between him and the window, facing the door: "Run.
-##              You can't stay here." Gone.
-##   the miss   the Occupant comes in through the genkan, lunges, misses, and
-##              is gone; out in the corridor its steps come after him. On the
+##   Maya       behind him, close, a woman laughing (the figure at the window
+##              is gone); she is there, between him and the window; the laugh
+##              stops: "You can't stay here." She turns on him, her hand up,
+##              and screams "Get out!" (re-planned 18 Dec 2026: the owner
+##              wants her frightening). Gone.
+##   the miss   the Occupant comes in through the genkan, shrieking, lunges,
+##              misses, and is gone; out in the corridor its steps come after
+##              him. On the
 ##              stairs the power dies (power_out: the entrance's auto-lock shuts, the
 ##              basement opens).
 
@@ -24,7 +28,11 @@ extends InvestigationBeat
 @export var apparition: Occupant
 @export var knocks: AudioStream
 @export var lunge_sound: AudioStream
+## "You can't stay here." and "Get out!" (subtitles), and aloud (her
+## placeholder voice, tools/audio/gen_ghost_voices.py).
 @export var lines_maya: Array[DialogueLine] = []
+@export var maya_cant_stay: AudioStream
+@export var maya_get_out: AudioStream
 @export var tv_near: float = 2.4
 @export var tv_wait: float = 8.0
 
@@ -69,13 +77,30 @@ func _room() -> void:
 	apparition.act(Occupant.State.MANIFEST, &"407")
 	await until(func() -> bool: return looking_at(window + Vector3.UP * 1.2) > 0.75, 6.0)
 	await wait(1.2)
-	# Maya, close, between him and the window: the figure there is gone.
-	maya.appear(mark(&"Maya307").global_position, mark(&"Genkan307").global_position)
-	maya.play(&"Idle")
+	# Close by him, a woman laughing: the figure at the window is gone.
+	var near := mark(&"Maya307").global_position
+	maya.global_position = near
+	maya.laugh(2.2, 0.0, 3.0)
 	apparition.vanish()
-	await wait(0.6)
-	await say(lines_maya)
+	await wait(1.2)
+	# Maya, between him and the window. The laugh stops.
+	maya.appear(near, mark(&"Genkan307").global_position)
+	maya.play(&"Idle")
+	await wait(0.5)
+	maya.hush()
+	maya.play(&"Talk")
+	maya.cry(maya_cant_stay, 0.0)
+	var stay: Array[DialogueLine] = [lines_maya[0]]
+	await say(stay)
+	# She turns on him: "Get out!"
+	maya.face(player.global_position)
+	maya.play(&"Warn")
+	maya.cry(maya_get_out, 5.0)
+	Events.camera_shake_requested.emit(0.35)
+	var out: Array[DialogueLine] = [lines_maya[1]]
+	await say(out)
 	flag(StoryFlags.MAYA_WARNING_HEARD)
+	Events.flashlight_flicker_requested.emit(0.5)
 	await gone(maya, 0.4)
 	await _the_miss()
 
@@ -97,6 +122,7 @@ func _the_miss() -> void:
 	occupant.face(player.global_position)
 	occupant.act(Occupant.State.PURSUE)
 	occupant.play(&"Run")
+	occupant.shriek()
 	sound(lunge_sound, genkan + Vector3.UP * 1.2, 2.0, false, 5.0)
 	Events.camera_shake_requested.emit(0.4)
 	var lunge := create_tween()

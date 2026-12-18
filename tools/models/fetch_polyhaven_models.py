@@ -22,7 +22,7 @@ For every model of a kit:
        - a roughness-only map is rebuilt as ORM, so it is not read as metal
        - art_source/texture_overrides/<material>_albedo.png, if there is one,
          replaces the model's own albedo (the photo frame ships a blank card;
-         ours comes from tools/textures/make_placeholder_photos.py)
+         ours comes from tools/textures/make_photos.py)
   3. A library material assets/materials/kit/<material>.tres is written. The
      kit import plugin swaps it in for any imported surface whose Blender
      material has the same name, so the model textures live in one place and

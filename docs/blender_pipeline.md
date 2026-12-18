@@ -193,8 +193,9 @@ export loses them:
   is rebuilt as ORM, or its grey would be read as metal.
 - **Our own picture in a model.** `art_source/texture_overrides/<material>_albedo.png`
   replaces the model's albedo. The photo frame ships a blank card; its print
-  comes from `tools/textures/make_placeholder_photos.py` (generated, faceless
-  studio portraits: placeholder art). `props/decor/framed_photo.tscn` shows a
+  comes from `tools/textures/make_photos.py` (public-domain photographs,
+  Wikimedia Commons, cropped, toned and aged; credits in
+  `assets/textures/photos/CREDITS.md`). `props/decor/framed_photo.tscn` shows a
   different print per frame.
 
 Where clutter goes is decided in `tools/greybox/gen_building.py` (the

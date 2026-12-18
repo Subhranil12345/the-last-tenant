@@ -14,6 +14,8 @@ Per piece:
   materials  the library names the fetch script gives the glTF's materials
   max_tris   the source triangle count, rounded up to the next 100
   collision  COLONLY (hulls/box colliders) or NONE, from the build script's table
+  objects    the piece and its collider, and each part that opens (the build
+             script's MOVING_PARTS) with its own
 
 A piece cut from a set (the build script's SUBSETS: one suitcase of a pair)
 is measured over its own glTF nodes only, and lists only the materials those
@@ -146,7 +148,7 @@ def main() -> int:
     kit = sys.argv[1]
     subsets, turns = build_table("SUBSETS"), build_table("TURNS")
     scales, tilts, lifts = build_table("SCALES"), build_table("TILTS"), build_table("LIFTS")
-    rolls = build_table("ROLLS")
+    rolls, moving = build_table("ROLLS"), build_table("MOVING_PARTS")
     pieces = {}
     for piece, (pivot, collider) in build_table(f"{kit.upper()}_PIECES").items():
         source, keep = subsets.get(piece, (piece, None))
@@ -158,6 +160,8 @@ def main() -> int:
                  "wall": (-cx, -hi[1], -(lo[2] + hi[2]) / 2)}[pivot]
         shift = (shift[0], shift[1], shift[2] + lifts.get(piece, 0.0))
         objects = [piece] + ([f"{piece}_Collision_COLONLY"] if collider else [])
+        for part in moving.get(piece, {}).values():      # drawers and doors: a mesh and a hull each
+            objects += [f"{piece}_{part}", f"{piece}_{part}_Collision_COLONLY"]
         pieces[piece] = {
             "objects": objects,
             "bounds": [[round(lo[i] + shift[i], 5) for i in range(3)], [round(hi[i] + shift[i], 5) for i in range(3)]],
