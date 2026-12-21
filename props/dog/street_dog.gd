@@ -106,7 +106,7 @@ func _ready() -> void:
 			barked.connect((dog as StreetDog)._on_other_barked)
 			(dog as StreetDog).howled.connect(_on_other_howled)
 			howled.connect((dog as StreetDog)._on_other_howled)
-	_rest(_rng.randf_range(2.0, 6.0))
+	_wander()
 
 
 func _physics_process(delta: float) -> void:

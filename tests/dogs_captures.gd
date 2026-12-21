@@ -25,9 +25,9 @@ func _tour() -> void:
 	var b := _level.get_node("Street/Dogs/DogMainB") as Node3D
 	var lone := _level.get_node("Street/Dogs/DogBack") as Node3D
 	await get_tree().create_timer(3.0).timeout
-	await _dog_shot(a, "d_main_pair", "The pair on the main road, in front of Shanti Niwas", 4.5, 1.6)
+	await _dog_shot(a, "d_main_pair", "The pair on the main road, in front of Matsubara Heights", 4.5, 1.6)
 	await _dog_shot(b, "d_main_close", "One of the pair, close", 2.4, 1.2)
-	await _dog_shot(lone, "d_back_road", "The dog on the back road, behind where the stroll starts", 3.5, 1.5)
+	await _dog_shot(lone, "d_back_road", "The stray ahead on the back road", 3.5, 1.5)
 	await get_tree().create_timer(8.0).timeout
 	await _dog_shot(a, "d_main_pair_later", "The pair a few seconds later", 5.0, 1.6)
 	await _dog_shot(lone, "d_back_road_later", "The back-road dog a few seconds later", 3.0, 1.4)

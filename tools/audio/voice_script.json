@@ -3,6 +3,13 @@
 	"model": "eleven_v4",
 	"output_format": "mp3_44100_128",
 	"cast": {
+		"Japanese investigator": {
+			"role": "Matsubara Heights: a young investigator, conversational at first, then trying not to be heard.",
+			"voice_id": "ldiWkpx68S9AFFFV1p0p",
+			"voice_name": "Ryoma - Warm, Natural and Friendly",
+			"stability": 0.4,
+			"similarity_boost": 0.8
+		},
 		"": {
 			"role": "The protagonist (The Investigation, approved 5 Dec 2026): a small YouTube paranormal investigator, Indian, late twenties, natural and conversational, a little performative to the camera at first, then restrained and frightened. [Voice kept from the Puja story as a placeholder until the owner's audition, D18]",
 			"voice_id": "gzqn8LXDDRSbWvn19pDo",
@@ -44,6 +51,13 @@
 		]
 	},
 	"lines": {
+		"Hi, everyone. Tonight I'm checking out a tip a viewer sent in.": {"key": "line.he.intro", "tags": "[friendly] [conversational]"},
+		"...Who's there?": {"key": "line.he.who", "tags": "[startled] [quietly]"},
+		"Excuse me... is anyone here?": {"key": "line.he.anyone_here", "tags": "[calling out] [hesitant]"},
+		"...What was that?": {"key": "line.he.what_was_that", "tags": "[nervous] [under his breath]"},
+		"It's empty.": {"key": "line.he.empty", "tags": "[quietly] [confused]"},
+		"...Is it gone?": {"key": "line.he.gone", "tags": "[whispers] [out of breath]"},
+		"...Third floor?": {"key": "line.he.third_floor", "tags": "[bewildered] [quietly]"},
 		"Another night walking around because I can't sleep.": {
 			"tags": "[tired] [sighs]",
 			"scene": "Scene 0, the stroll"
@@ -73,6 +87,7 @@
 			"scene": "The lobby, nobody at the desk"
 		},
 		"Still no power...": {
+			"key": "line.he.no_power",
 			"tags": "[frustrated] [mutters]",
 			"scene": "The lift, after the power cut"
 		},

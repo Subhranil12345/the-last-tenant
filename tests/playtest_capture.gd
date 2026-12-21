@@ -53,7 +53,7 @@ func _process(delta: float) -> void:
 	if _clock >= _next_periodic:
 		_next_periodic += PERIOD
 		_shot("periodic")
-	for figure_name: String in ["Occupant", "Apparition", "MayaGhost", "TallFigure"]:
+	for figure_name: String in ["Occupant", "Apparition", "MayaGhost"]:
 		var figure := _level.get_node_or_null(figure_name) as Node3D
 		if figure == null:
 			continue

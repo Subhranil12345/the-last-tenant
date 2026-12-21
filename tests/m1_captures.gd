@@ -72,12 +72,13 @@ func _tour() -> void:
 	await _take("s4_charge_203", "S4: its charge, stopped short of him")
 
 	# S5: Maya at the head of the flight.
-	await _stand(Vector3(2.3, 7.6, -4.7), at.call("MayaLanding") + Vector3.UP * 1.4)    # the flight B side
+	await _stand(Vector3(2.3, 8.31, -2.9), at.call("MayaLanding") + Vector3.UP * 1.33)
 	GameState.set_flag(StoryFlags.RISER_KNOCKS_HEARD)
 	GameState.set_flag(StoryFlags.MAYA_LANDING)
-	await _seconds(0.6)
-	await _take("s5_maya_landing", "S5: a pale woman at the head of the flight, head down")
-	await _seconds(4.0)
+	await _seconds(5.6)
+	await _take("s5_maya_landing", "S5: Maya grinning round the corner at the head of the flight")
+	while not GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN):
+		await GameState.flag_changed
 
 	# S6: the figure in 303's doorway; the footprints to 305.
 	await _stand(Vector3(12.2, 9.0, 2.2), at.call("Doorway303") + Vector3.UP * 1.2)
@@ -118,9 +119,9 @@ func _tour() -> void:
 	await _take("s9_doors_dead", "S9: the power out, the auto-lock doors shut and dead")
 
 	# S11: the generator runs (the lamps back), the 3rd floor's corridor again,
-	# the tall figure at its end.
+	# the Occupant coming towards him.
 	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
 	await _seconds(0.5)
 	(_level.get_node("WayOut") as WayOut).call(&"_stand_the_figure")
 	await _stand(at.call("ThirdFloorArrive"), at.call("CorridorEnd3") + Vector3.UP * 1.4)
-	await _take("s11_tall_figure", "S11: out of the doors, the 3rd floor's corridor; at its end, the tall figure")
+	await _take("s11_occupant", "S11: back on 4F, the Occupant limps towards him")

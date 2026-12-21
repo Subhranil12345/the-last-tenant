@@ -1,23 +1,15 @@
 class_name WayOut
 extends InvestigationBeat
-## S11 of Matsubara Heights, the way out. The tall figure says what it is
-## doing (Occupant.act: way_out OBSERVE, never closer).
-##
-##   the doors  the generator runs: the entrance's auto-lock doors open. He
-##              goes out through them, and is on the 3rd floor's corridor
-##              (it reads 4F). At its far end the tall figure stands; once
-##              seen, it is gone when he looks away, or if he comes near
-##              (never close: decision D11). Down the
-##              stairs: the same corridor again. Every flat door he goes to
-##              lets him into 407's genkan.
-##   407        the tenant register lies open by the TV, his name in 407's row
-##              (his name: TBD). Three knocks at the door; a pause; a fourth.
-##              Black. The title.
+## S11: in the yard the window from his first night outside lights again.
+## One blink later he is back on 4F. The Occupant comes towards him.
+## Every door leads to 407; the register has followed him there.
 
 const LOCK := &"way_out"
 
 @export var register: ExamineItem
-@export var tall_figure: Occupant
+@export var occupant: Occupant
+@export var window_glow: Node3D
+@export var tv: HauntedTV
 @export var end_card: CanvasLayer
 @export var knocks: AudioStream
 @export var knock: AudioStream
@@ -27,15 +19,13 @@ const LOCK := &"way_out"
 ## Closer than this to a doorway's middle: walking the corridor's middle line
 ## stays 0.9 m from every door; stepping into a door's recess comes within 0.4.
 @export var door_reach: float = 0.6
-@export var figure_too_close: float = 7.0
-@export_multiline var register_line: String = "The last line is new, in a hand like his own: his own name, and 407. No date."
+@export_multiline var register_line: String = "The last line is new. My own name, in my handwriting.\nRoom 407. No move-out date."
 ## What his name in the row will be (not shown).
 @export var register_placeholder: String = "[His name in 407's row: TBD]"
 
-enum Stage { WAITING, ENTRANCE, CORRIDOR, ROOM, DONE }
+enum Stage { WAITING, ENTRANCE, YARD, CORRIDOR, ROOM, DONE }
 var stage: Stage = Stage.WAITING
 var _jumping: bool = false
-var _figure_seen: bool = false
 
 
 func _ready() -> void:
@@ -53,27 +43,59 @@ func _physics_process(_delta: float) -> void:
 	var at := player.global_position
 	match stage:
 		Stage.ENTRANCE:
-			# Out through the entrance's doorway (x 3..5 in the street facade).
-			if at.z > 8.45 and at.x > 2.8 and at.x < 5.2 and absf(at.y) < 0.6:
-				stage = Stage.CORRIDOR
-				_jump(&"ThirdFloorArrive")
-				flag(StoryFlags.LOOPED_TO_THIRD)
-				_stand_the_figure()
+			if at.z > 12.1 and absf(at.y) < 0.6:
+				stage = Stage.YARD
+				_return_from_yard()
 		Stage.CORRIDOR:
-			# Seen, and he looks away: it is gone (never close; never waits to
-			# be stared at).
-			if tall_figure.visible:
-				var head := tall_figure.global_position + Vector3.UP * 2.0
-				_figure_seen = _figure_seen or looking_at(head) > 0.9
-				if at.distance_to(tall_figure.global_position) < figure_too_close or (_figure_seen and looking_at(head) < 0.4):
-					tall_figure.vanish()
 			if at.y < 7.6:
 				_jump(&"ThirdFloorArrive")             # down the stairs: the same corridor
+			elif at.x > 21.0 and at.z > 1.3:
+				stage = Stage.ROOM
+				_enter_room()
 			elif _at_a_door(at):
 				stage = Stage.ROOM
-				tall_figure.vanish()
-				_jump(&"Genkan307Arrive")
-				_lay_register()
+				_enter_room(true)
+
+
+func _return_from_yard() -> void:
+	player.lock_input(LOCK)
+	var window := mark(&"WindowFigure").global_position + Vector3.UP * 1.5
+	await wait(1.0)
+	window_glow.visible = true
+	# Up against the building the reveals hide the glass. Let the light spill
+	# across its bars and the underside of the sunshade.
+	var spill := OmniLight3D.new()
+	spill.light_color = Color(1.0, 0.55, 0.27)
+	spill.light_energy = 4.0
+	spill.omni_range = 2.4
+	spill.shadow_enabled = true
+	window_glow.add_child(spill)
+	spill.global_position = window + Vector3.BACK * 1.1
+	sound(knock, window, 1.0, false, 21.0)
+	await player.look_toward(window, 1.6)
+	await wait(0.8)
+	var voice := VoiceIndex.lookup("", TextTable.en("line.he.anyone_here"))
+	sound(voice, window, -2.0, false, 22.0)
+	caption("[Your voice, from upstairs]", voice.get_length())
+	await wait(voice.get_length() + 0.5)
+	window_glow.visible = false
+	await _jump(&"ThirdFloorArrive")
+	stage = Stage.CORRIDOR
+	flag(StoryFlags.LOOPED_TO_THIRD)
+	_stand_the_figure()
+	(doors.get_node("Door_307") as Door).open()
+	hint("The light was in 407.", 5.0)
+
+
+func _enter_room(through_other_door: bool = false) -> void:
+	if occupant.visible:
+		occupant.vanish()
+	if through_other_door:
+		await _jump(&"Genkan307Arrive")
+	(doors.get_node("Door_307") as Door).slam_shut()
+	_lay_register()
+	tv.set_on(true, false)
+	hint("The caretaker's register. Here?", 4.0)
 
 
 func _at_a_door(at: Vector3) -> bool:
@@ -81,7 +103,7 @@ func _at_a_door(at: Vector3) -> bool:
 		return false
 	for door: Node in doors.get_children():
 		var d := door as Node3D
-		if d == null or absf(d.global_position.y - 9.0) > 0.1 or not d.name.begins_with("Door_"):
+		if d == null or d.name == &"Door_307" or absf(d.global_position.y - 9.0) > 0.1 or not d.name.begins_with("Door_"):
 			continue
 		# The hinge is at one jamb; the doorway's middle is half a metre along X.
 		var middle := d.global_position + Vector3(0.5, 0.0, 0.0)
@@ -91,33 +113,27 @@ func _at_a_door(at: Vector3) -> bool:
 
 
 func _stand_the_figure() -> void:
-	var end := mark(&"CorridorEnd3")
-	tall_figure.seen_by(Occupant.Seen.EVERYONE)
-	tall_figure.appear(end.global_position, player.global_position)
-	tall_figure.act(Occupant.State.OBSERVE, &"way_out")
-	tall_figure.play(&"Idle")
-	_figure_leaves()
-
-
-## Seen, it stays a moment and is gone.
-func _figure_leaves() -> void:
-	var head := tall_figure.global_position + Vector3.UP * 2.0
-	await until(func() -> bool: return not tall_figure.visible or looking_at(head) > 0.9, 8.0)
-	await wait(2.0)
-	await gone(tall_figure, 1.0)
+	var end := mark(&"ThirdFloorArrive").global_position + Vector3.RIGHT * 11.0
+	occupant.seen_by(Occupant.Seen.EVERYONE)
+	occupant.appear(end, player.global_position)
+	occupant.act(Occupant.State.OBSERVE, &"way_out")
+	await occupant.limp_to(end - Vector3.RIGHT * 1.45)
+	await gone(occupant, 0.6)
 
 
 func _jump(where: StringName) -> void:
 	_jumping = true
 	player.lock_input(LOCK)
-	Events.screen_fade_requested.emit(true, 0.18)
-	await wait(0.22)
+	Events.screen_fade_requested.emit(true, 0.85)
+	await wait(1.05)
 	var m := mark(where)
 	player.global_position = m.global_position + Vector3.UP * 0.02
 	player.rotation.y = m.global_rotation.y
+	player.head.rotation.x = 0.0
 	player.velocity = Vector3.ZERO
-	Events.screen_fade_requested.emit(false, 0.24)
-	await wait(0.5)
+	await wait(0.45)
+	Events.screen_fade_requested.emit(false, 1.0)
+	await wait(1.05)
 	player.unlock_input(LOCK)
 	_jumping = false
 
@@ -142,14 +158,21 @@ func _end() -> void:
 		return
 	stage = Stage.DONE
 	flag(StoryFlags.HIS_NAME_IN_REGISTER)
-	await wait(1.5)
+	(register.get_node("Interactable") as Interactable).enabled = false
+	await wait(2.0)
+	tv.set_on(false, false)
+	caption("[The television cuts out]", 1.8)
+	await wait(2.8)
 	var door := mark(&"Genkan307Arrive").global_position + Vector3(0.0, 1.3, -0.9)
-	sound(knocks, door, 0.0, false, 6.0)
-	await wait(5.0)
-	sound(knock, door, 0.0, false, 6.0)
-	await wait(1.4)
 	player.lock_input(LOCK)
-	Events.screen_fade_requested.emit(true, 0.6)
-	await wait(1.5)
+	await player.look_toward(door, 1.25)
+	sound(knocks, door, 0.0, false, 6.0)
+	caption("[Three knocks at the door]", 3.0)
+	await wait(5.0)
+	sound(knock, player.camera.global_position + player.camera.global_basis.z * 0.5, 0.0, false, 6.0)
+	caption("[One more. Behind you.]", 2.0)
+	await wait(2.2)
+	Events.screen_fade_requested.emit(true, 1.5)
+	await wait(3.0)
 	flag(StoryFlags.TRAPPED_IN_307)
 	end_card.visible = true

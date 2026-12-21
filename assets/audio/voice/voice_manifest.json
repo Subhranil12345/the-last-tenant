@@ -227,6 +227,25 @@
 			"levels/building/building_greybox.tscn::Line_lobby_0"
 		]
 	},
+	"him_419f75a77187_072f44ec.mp3": {
+		"speaker": "",
+		"text": "...Is it gone?",
+		"tags": "[whispers] [out of breath]",
+		"spoken": "[whispers] [out of breath] ……行った？",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 3259440826,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 33,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_gone"
+		]
+	},
 	"him_46863023c50b_9f4e05cb.mp3": {
 		"speaker": "",
 		"text": "Uncle...?",
@@ -493,6 +512,82 @@
 			"levels/part1/part1.tscn::L_help"
 		]
 	},
+	"him_a7376c70949d_0849b292.mp3": {
+		"speaker": "",
+		"text": "...Third floor?",
+		"tags": "[bewildered] [quietly]",
+		"spoken": "[bewildered] [quietly] ……3階？",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 2607161729,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 28,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_third"
+		]
+	},
+	"him_ada87014d457_59aba395.mp3": {
+		"speaker": "",
+		"text": "...What was that?",
+		"tags": "[nervous] [under his breath]",
+		"spoken": "[nervous] [under his breath] ……今の、何だよ。",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 3727829258,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 38,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_what"
+		]
+	},
+	"him_be73ef05d831_afa9f8ba.mp3": {
+		"speaker": "",
+		"text": "...Who's there?",
+		"tags": "[startled] [quietly]",
+		"spoken": "[startled] [quietly] ……誰？",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 1208475572,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 25,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_who"
+		]
+	},
+	"him_bfb80d2a1374_2fbface5.mp3": {
+		"speaker": "",
+		"text": "Still no power...",
+		"tags": "[frustrated] [mutters]",
+		"spoken": "[frustrated] [mutters] まだ電気がつかない……",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 3328501027,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 34,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_lift3_0"
+		]
+	},
 	"him_bfb80d2a1374_ede18793.mp3": {
 		"speaker": "",
 		"text": "Still no power...",
@@ -510,6 +605,25 @@
 		"characters": 40,
 		"used_in": [
 			"levels/building/building_greybox.tscn::Line_lift3_0"
+		]
+	},
+	"him_c6fa32ab154a_8db041f4.mp3": {
+		"speaker": "",
+		"text": "Excuse me... is anyone here?",
+		"tags": "[calling out] [hesitant]",
+		"spoken": "[calling out] [hesitant] すみません……誰かいますか？",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 104949263,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 39,
+		"used_in": [
+			"levels/building/building_greybox.tscn::Line_lobby_0"
 		]
 	},
 	"him_c98592b89cd2_a39da95c.mp3": {
@@ -567,6 +681,25 @@
 		"characters": 53,
 		"used_in": [
 			"levels/part1/part1.tscn::Line_s6_escape_0 (DRAFT)"
+		]
+	},
+	"him_d642a0e80b71_42ddb0f9.mp3": {
+		"speaker": "",
+		"text": "It's empty.",
+		"tags": "[quietly] [confused]",
+		"spoken": "[quietly] [confused] 空っぽだ。",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 278173089,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 26,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_empty"
 		]
 	},
 	"him_d7bd714b11e9_9ab9c47e.mp3": {
@@ -719,6 +852,25 @@
 		"characters": 32,
 		"used_in": [
 			"levels/part1/part1.tscn::Line_s4_wake_0"
+		]
+	},
+	"him_fe05b1ad873a_7d068dd9.mp3": {
+		"speaker": "",
+		"text": "Hi, everyone. Tonight I'm checking out a tip a viewer sent in.",
+		"tags": "[friendly] [conversational]",
+		"spoken": "[friendly] [conversational] どうも、こんばんは。今夜は視聴者さんから届いたタレコミを確かめに来ました。",
+		"voice_id": "ldiWkpx68S9AFFFV1p0p",
+		"voice_name": "Ryoma - Warm, Natural and Friendly",
+		"model": "eleven_v4",
+		"stability": 0.4,
+		"similarity_boost": 0.8,
+		"seed": 2167125528,
+		"take": 1,
+		"plan": "starter",
+		"date": "2026-12-22",
+		"characters": 65,
+		"used_in": [
+			"levels/part1/part1.tscn::L_jp_intro"
 		]
 	},
 	"maya_recording_15368e6d22aa_892c9e10.mp3": {

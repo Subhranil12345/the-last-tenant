@@ -129,6 +129,7 @@ const LIFT_FIGURE_SEEN := &"lift_figure_seen"
 ## S3: in 103 (trigger Enter103): the closet slams, it is empty, the fusuma
 ## slides shut behind him; then water drips from the ceiling (203 opens).
 const ENTERED_103 := &"entered_103"
+const SCREENS_OPENED := &"screens_opened"
 const CLOSET_103_SLAMMED := &"closet_103_slammed"
 const WATER_FROM_ABOVE := &"water_from_above"
 ## S4: 203's riser (trigger Riser203): the water climbs it; the shape in the
@@ -136,8 +137,7 @@ const WATER_FROM_ABOVE := &"water_from_above"
 const AT_RISER_203 := &"at_riser_203"
 const CHARGE_203_ESCAPED := &"charge_203_escaped"
 const RISER_KNOCKS_HEARD := &"riser_knocks_heard"
-## S5: on the half-landing up to the 3rd floor (trigger MayaLanding): Maya at
-## the top of the flight, her hand raised; gone.
+## S5: laughing on the half-landing, then Maya peeks round the corner above.
 const MAYA_LANDING := &"maya_landing"
 const MAYA_LANDING_SEEN := &"maya_landing_seen"
 ## S6: in 303 (trigger Enter303): the deck plays, knocks travel, a figure in
@@ -153,6 +153,7 @@ const SAT_IN_THE_RING := &"sat_in_the_ring"
 ## S7: at 305's door, the door behind him (306) is battered from inside.
 const DOOR_306_BATTERED := &"door_306_battered"
 const ENTERED_303 := &"entered_303"
+const PORTRAITS_MATCHED := &"portraits_matched"
 const FOOTPRINTS_FOLLOWED := &"footprints_followed"
 ## S7: in 305 (trigger Enter305): 307's spare key on the desk (307 opens);
 ## the Occupant comes along the corridor, he hides in the bedroom's almirah,

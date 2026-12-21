@@ -3,6 +3,16 @@
 	"model": "eleven_text_to_sound_v2",
 	"output_format": "wav_44100",
 	"sounds": {
+		"moth_flutter": {
+			"prompt": "Macro nature recording, two large moths fluttering against a paper lamp, close delicate dry papery wing flaps, a few tiny taps, short erratic bursts with pauses, quiet isolated foley, no hum or music",
+			"duration": 3.5, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"use": "Moths orbiting a lit stairwell lamp"
+		},
+		"roach_scatter": {
+			"prompt": "Foley close up of a little group of cockroaches suddenly skittering away across gritty wooden floorboards. Rapid tiny irregular clicks and scratchy rustling insect feet, scurry then stop. No music, no voices, no room tone.",
+			"duration": 1.6, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"use": "Cockroaches scattering under furniture when approached"
+		},
 		"breath_heavy_loop": {
 			"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
 			"duration": 8.0,

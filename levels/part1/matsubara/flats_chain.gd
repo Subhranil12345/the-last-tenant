@@ -30,12 +30,9 @@ extends InvestigationBeat
 ##            jump on us"). Out of the flat, the front door slams behind him.
 ##            Three knocks climb the riser through the ceiling (303 opens).
 ##   S5 stair going up to the 3rd floor, a woman laughs above him, soft, then
-##            out of control, for as long as he climbs. At the head of the
-##            flight Maya, head down; the laugh stops dead and he cannot move
-##            (her word holds him); her head comes up, slowly; her hand:
-##            "Stop." The lamps and his torch stutter out, and each time
-##            they come back she is nearer, down the flight, laughing under
-##            her breath, the last time reaching for him; the dark holds, her
+##            out of control. The lamp stutters. Only her head comes round
+##            the corner, hair hanging loose. The laugh stops. Her mouth
+##            widens into a grin. "Stop." The lights die once, her
 ##            laugh at his ear; the light comes back on empty stairs. (Then
 ##            the stairs will not take him up: StairsUp, the knocking door.)
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
@@ -67,7 +64,7 @@ extends InvestigationBeat
 
 @export var figure: Occupant
 @export var maya: MayaGhost
-## S5: the building's lamps (Building/Lights): out with his torch as she comes nearer.
+## S5: the building's lamps (Building/Lights).
 @export var lights: Node3D
 @export var cassette: ExamineItem
 @export var door_203: Door
@@ -90,9 +87,9 @@ extends InvestigationBeat
 ## S5: Maya's "Stop!" (the subtitle) and aloud (her placeholder voice).
 @export var lines_stop: Array[DialogueLine] = []
 @export var maya_stop: AudioStream
-## S6: his own voice from the lobby, on the tape. [Placeholder: his old
-## recording of "Hello?" until his Japanese line is voiced, M6.]
-@export var tape_voice: AudioStream
+## S6: the very same recording he heard in the lobby.
+@onready var tape_voice := VoiceIndex.lookup("", TextTable.en("line.he.anyone_here"))
+@onready var puzzles := FlatPuzzles.new()
 ## S7: the steel almirah in 305's bedroom he hides in.
 @export var almirah_305: Almirah
 ## S6: a seat taking a weight (the ring, in the dark).
@@ -135,11 +132,6 @@ const SEATED := &"seated_303"
 ## stands there and through the bedroom's doorway, to the almirah (x, z).
 const WAY_IN_305: Array[Vector2] = [Vector2(19.5, 1.25), Vector2(18.3, 2.25), Vector2(17.0, 3.4),
 	Vector2(16.9, 4.3), Vector2(16.75, 5.6)]
-## S5: after her "Stop.", each time the dark lifts she is this far down the
-## flight toward him (of the way from where she stood), and never nearer
-## than NEAREST_S5 (m).
-const NEARER_S5: Array[float] = [0.3, 0.55, 0.8]
-const NEAREST_S5 := 1.1
 ## S4: how long it stands in the opened doorway before it leaps (s; under
 ## the stare rule's 5.5 with the second before the door opens), and how long
 ## the leap takes to reach his face.
@@ -159,10 +151,6 @@ var prints: WetFootprints
 var drip: CeilingDrip
 ## S4: the water that runs to 203's riser and climbs it.
 var creep: WaterCreep
-## S5: how many times the dark lifted on her nearer, how near she came (m,
-## flat), and her laugh at his ear in the last dark (tests).
-var maya_steps_s5: int = 0
-var maya_nearest_s5: float = INF
 var laughed_at_his_ear: bool = false
 ## S6: drops fallen before it, and it hung from the ceiling over him (tests).
 var drips_303: int = 0
@@ -200,6 +188,7 @@ var _tube_305_glass: Material
 
 
 func _ready() -> void:
+	add_child(puzzles)
 	GameState.flag_changed.connect(_on_flag_changed)
 	if photo_103:
 		photo_103.examined.connect(func(_item: ItemData) -> void: photo_looked = true)
@@ -225,11 +214,14 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 
 func _flat_103() -> void:
 	_remind_torch()
+	objective("Open the screens with no shadow")
 	await wait(3.0)
 	# Something inside the bedroom's closet throws a panel against its stop.
 	closet_103.rattle(2)
 	caption("[A bang, from the bedroom closet]", 2.2)
 	flag(StoryFlags.CLOSET_103_SLAMMED)
+	await until_flag(StoryFlags.SCREENS_OPENED)
+	objective("Check the bedroom closet")
 	# At the bedroom's doorway, looking at it: it bangs again, in front of him.
 	var doorway := fusuma_103.global_position
 	# (The half that opens, toward the doorway: the one seen through it.)
@@ -408,67 +400,59 @@ func _maya_on_the_landing() -> void:
 	var at := mark(&"MayaLanding").global_position
 	# Above him, before anything is seen: a woman laughing, soft, then out
 	# of control, the stairwell carrying it down.
-	maya.global_position = at
+	var start := at + Vector3.RIGHT * 0.55 + Vector3.BACK * 0.3
+	maya.global_position = start
 	maya.laugh(0.0, 0.0, 2.0)
 	caption("[A woman laughing, upstairs]", 3.0)
-	await wait(3.2)
-	laughed_unseen = maya.is_laughing()
-	maya.appear(at, player.global_position)
-	maya.play(&"Idle")
-	# (Not looked at straight, she holds him anyway: never standing still in
-	# his view for over 5.1 s before it, under the stare rule's 5.5.)
-	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.5)
-	await wait(0.6)
-	# He sees her: the laugh stops dead, and he cannot move: her word holds
-	# him (owner, 18 Dec 2026: "the stop and all that is very fast").
-	maya.hush()
+	# From the first flight the dividing wall hides her. Let him round it
+	# himself, but catch a sprint before the next stair loop.
+	await until(func() -> bool:
+		var feet := player.global_position
+		return (feet.x > 1.8 and feet.x < 3.0 and feet.y > 8.0 and feet.y < 9.2
+			and feet.z > -2.95 and feet.z < -1.6))
 	player.lock_input(HELD_BY_MAYA)
-	await wait(1.4)
-	# Her hung head comes up to him, slowly.
-	maya.play(&"HeadRaise", 0.55)
-	await wait(2.3)
-	# Her hand, palm out: "Stop."
-	maya.play(&"Warn")
+	player.velocity = Vector3.ZERO
+	if not maya.is_laughing():
+		maya.laugh(1.0, 0.0, 2.0)
+	await player.look_toward(at + Vector3.UP * 1.33, 1.1)
+	laughed_unseen = not maya.visible and maya.is_laughing()
+	for lamp in _lamps_near(at, 6.0):
+		lamp.burst(0.7)
+	Events.flashlight_flicker_requested.emit(0.6)
+	var fov := player.camera.fov
+	var focus := create_tween().set_trans(Tween.TRANS_SINE)
+	focus.tween_property(player.camera, "fov", fov * 0.65, 3.3)
+	# A little of the landing tube's spill reaches her face even with the phone off.
+	var spill := OmniLight3D.new()
+	spill.light_color = Color(0.78, 0.89, 0.93)
+	spill.light_energy = 0.23
+	spill.omni_range = 1.1
+	spill.shadow_enabled = true
+	add_child(spill)
+	spill.global_position = at + Vector3(-0.37, 1.45, -0.38)
+	await maya.peek(at, player.camera.global_position)
+	maya.hush()
+	await wait(0.65)
+	await maya.grin()
 	await wait(0.7)
 	maya.cry(maya_stop, 4.0)
 	Events.camera_shake_requested.emit(0.25)
 	await say(lines_stop)
-	await _nearer_in_the_dark(at)
+	await _empty_landing(at, spill, fov)
 	player.unlock_input(HELD_BY_MAYA)
 	flag(StoryFlags.MAYA_LANDING_SEEN)
 
 
-## She does not just go (owner, 21 Dec 2026: "she just stands over there,
-## then suddenly vanishes, which is very weird. There should be some build
-## up"): the lamps and his torch stutter out, and each time they come back she
-## is nearer, down the flight toward him, her laugh starting again under her
-## breath, the last time reaching for him; then the dark holds, her laugh is
-## at his ear, and the light comes back on the empty stairs.
-func _nearer_in_the_dark(from: Vector3) -> void:
+## Only her voice gets closer. Her feet never jump down the stairs.
+func _empty_landing(from: Vector3, spill: OmniLight3D, fov: float) -> void:
 	var lamps := _lamps_near(player.global_position, 12.0)
 	var torch := player.flashlight.is_on
 	await wait(1.2)
-	maya.play(&"Idle")
-	for i in NEARER_S5.size():
-		_dark(lamps, true, torch)
-		var flat := Vector3(player.global_position.x - from.x, 0.0, player.global_position.z - from.z)
-		var along := minf(flat.length() * NEARER_S5[i], flat.length() - NEAREST_S5)
-		var p := from + flat.normalized() * maxf(along, 0.0)
-		p.y = _ground_under(p, lerpf(from.y, player.global_position.y, NEARER_S5[i]))
-		maya.global_position = p
-		maya.face(player.global_position)
-		if i == NEARER_S5.size() - 1:
-			maya.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE + 0.1)     # held, reaching for him
-		maya_nearest_s5 = minf(maya_nearest_s5, Vector2(flat.x, flat.z).length() - maxf(along, 0.0))
-		await wait(0.2 + 0.08 * i)
-		_dark(lamps, false, torch)
-		maya_steps_s5 += 1
-		maya.laugh(randf_range(0.6, 2.4), 0.4 + 0.15 * i, -12.0 + 4.0 * i)
-		Events.camera_shake_requested.emit(0.08 + 0.08 * i)
-		await wait(1.15 - 0.25 * i)
-	# The dark holds. Her laugh, at his ear. The light, on empty stairs.
 	_dark(lamps, true, torch)
+	spill.queue_free()
+	await wait(0.3)
 	maya.vanish()
+	player.camera.fov = fov
 	var ear := player.camera.global_position + player.camera.global_basis.x * 0.35 + player.camera.global_basis.z * 0.2
 	maya.global_position = ear - Vector3.UP * 1.5                     # her voice rides 1.5 m up on her
 	maya.laugh(1.2, 0.9, 6.0)
@@ -497,15 +481,6 @@ func _dark(lamps: Array[PoweredLight], out: bool, torch: bool) -> void:
 		lamp.set_powered(false if out else lamp.should_be_lit())
 	if torch:
 		player.flashlight.set_on(not out, false)
-
-
-## The floor's height under `p` (the stairs: their ramp along the nosings),
-## looked for from about `near_y`.
-func _ground_under(p: Vector3, near_y: float) -> float:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, near_y + 1.2, p.z), Vector3(p.x, near_y - 2.0, p.z), 1)
-	query.exclude = [player.get_rid()]
-	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
-	return (hit.position as Vector3).y if not hit.is_empty() else near_y
 
 
 # --- S6 ------------------------------------------------------------------------------
@@ -552,6 +527,10 @@ func _flat_303() -> void:
 	figure.act(Occupant.State.WITHDRAW)
 	await figure.limp_to(mark(&"PrintsCorridor303").global_position)
 	figure.vanish()
+	puzzles.show_prints(picture_303.get_parent() as Node3D)
+	objective("Match the portraits to the glowing prints")
+	hint("Turn the upside-down photographs in the order shown on the screen.", 7.0)
+	await until_flag(StoryFlags.PORTRAITS_MATCHED)
 	await _the_eighth_place()
 	prints = WetFootprints.new()
 	prints.name = "Footprints303"

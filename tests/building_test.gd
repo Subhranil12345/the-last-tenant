@@ -684,6 +684,16 @@ func _test_dimensions() -> void:
 
 func _test_door_layout() -> void:
 	var doors := _level.get_node("Building/Doors")
+	var leaks: PackedStringArray = []
+	for door: Door in doors.get_children():
+		if not door.name.begins_with("Door_G-"):
+			continue
+		var toward := Vector3.BACK if door.global_position.z > -0.8 else Vector3.FORWARD
+		for offset: Vector3 in [Vector3(0.005, 1.6, 0), Vector3(0.995, 1.6, 0), Vector3(0.5, 2.09, 0)]:
+			var seam := door.global_position + offset
+			if _space.intersect_ray(PhysicsRayQueryParameters3D.create(seam - toward * 0.5, seam + toward * 0.2, 1)).is_empty():
+				leaks.append("%s at %s" % [door.name, offset])
+	check(leaks.is_empty(), "no sightline past either jamb or the head of a closed 1F door", "; ".join(leaks))
 	var third := doors.get_children().filter(func(d: Node) -> bool: return String(d.name).begins_with("Door_3"))
 	check(third.size() == 8, "8 flat doors on the 3rd floor (%d)" % third.size())
 	var door_307 := doors.get_node("Door_307") as Door
@@ -2751,8 +2761,9 @@ func _test_lift() -> void:
 	var lines_elsewhere := 0
 	for gate: LiftGate in gates.get_children():
 		lines_elsewhere += gate.tried_lines.size() if gate != floor3 else 0
-	check(floor3.tried_lines.size() == 1 and floor3.tried_lines[0].text.begins_with("Still no power") and lines_elsewhere == 0,
-		"the 3rd-floor gate, tried, gives the script's line (Scene 4: 'Still no power...'); the others say nothing")
+	check(floor3.tried_lines.size() == 1 and floor3.tried_lines[0].text == TextTable.en("line.he.no_power")
+		and floor3.tried_lines[0].get_audio() != null and lines_elsewhere == 0,
+		"the 4F lift gate plays the voiced power-cut line; the others say nothing")
 
 	# The shaft is closed: from inside, every way out ends on its walls (the
 	# gate's back in a doorway), the pit floor or the roof.
@@ -3691,12 +3702,19 @@ func _test_flooded_generator_room() -> void:
 
 	# Columns: two rows of four, floor to ceiling, solid.
 	var standing := 0
+	var rounded := 0
 	for c in FLOODED_COLUMNS:
 		var faces := 0
 		for y: float in [floor_y + 0.05, -2.0, ceiling_y - 0.05]:
 			faces += 1 if absf(_hit(Vector3(c.x - 1.0, y, c.y), Vector3.RIGHT).x - (c.x - 0.225)) < 0.005 else 0
 		standing += 1 if faces == 3 else 0
+		var diagonal := Vector3(1, 0, 1).normalized()
+		var centre := Vector3(c.x, -2.0, c.y)
+		var edge := _hit(centre - diagonal, diagonal)
+		if absf(edge.distance_to(centre) - 0.30) < 0.005:
+			rounded += 1
 	check(standing == FLOODED_COLUMNS.size(), "two rows of four columns, floor to ceiling (%d/%d found)" % [standing, FLOODED_COLUMNS.size()])
+	check(rounded == FLOODED_COLUMNS.size(), "all eight column corners are relieved, not knife edges (%d found)" % rounded)
 
 	# Overhead: pipes on brackets along the north wall, a cable tray on rods;
 	# out of reach (over 3 m above the floor), so drawn only, and inside the room.

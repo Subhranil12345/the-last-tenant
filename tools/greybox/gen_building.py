@@ -268,7 +268,7 @@ def line_array(*keys):
 line("lobby_0", "Excuse me... is anyone here?", duration=2.0)
 # Scene 4 of the script: "The lift is waiting on the third floor, but the power
 # is still out." Said the first time the 3rd floor's lift gate is tried.
-line("lift3_0", "Still no power...")
+line("lift3_0", tt.en("line.he.no_power"))
 # Scene 6 of the script: the generator-room door in the basement is locked.
 line("gen_locked_1", "Where the hell is the key?", delay=0.3)
 # Scene 7 of the script: the main gate, locked from inside. Owner, 3 Dec 2026:
@@ -412,14 +412,15 @@ GENERATOR_AT = (42.8, GEN_PLINTH_TOP, -2.0)   # its middle; long along the room,
 # The fittings down its middle (x): one burns steady, one is spent, one
 # stutters, one hangs from one end with a spent tube.
 GEN_LAMPS = ((25.0, "steady"), (30.0, "dead"), (35.0, "stutter"), (40.0, "hanging_dead"))
+MAT["flood"] = ext_id("Material", "res://assets/materials/kit/flood_concrete.tres")
 
 
 def flooded_generator_room(g):
     """Its shell, steps, plinth and columns, in the basement's solid (g)."""
     box(g, "GenRoomFloor", GEN_X0, GEN_X1 + T, GEN_FLOOR - SLAB, GEN_FLOOR, GEN_Z0 - T, GEN_Z1 + T, "basement_floor")
-    box(g, "GenRoomNorthWall", GEN_X0, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z0 - T, GEN_Z0, "basement_wall")
-    box(g, "GenRoomSouthWall", GEN_X0, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z1, GEN_Z1 + T, "basement_wall")
-    box(g, "GenRoomEastWall", GEN_X1, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z0 - T, GEN_Z1 + T, "basement_wall")
+    box(g, "GenRoomNorthWall", GEN_X0, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z0 - T, GEN_Z0, "flood")
+    box(g, "GenRoomSouthWall", GEN_X0, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z1, GEN_Z1 + T, "flood")
+    box(g, "GenRoomEastWall", GEN_X1, GEN_X1 + T, GEN_FLOOR - SLAB, 0.0, GEN_Z0 - T, GEN_Z1 + T, "flood")
     # Its ceiling where the ground floor's slabs are not (they reach x 27.2
     # and, north of the corridor, z -6.2).
     # Its top is the ground outside (the side yard east of the building and
@@ -434,17 +435,28 @@ def flooded_generator_room(g):
     for i in range(1, 5):
         box(g, "GenStep", GEN_STEP_X - i * GEN_RUN, GEN_STEP_X - (i - 1) * GEN_RUN, GEN_FLOOR, GEN_FLOOR + RISE * i,
             *GEN_STAIR_Z, "basement_floor")
-    box(g, "GenStairWallNorth", GEN_X0, GEN_STEP_X, GEN_FLOOR, GEN_CEIL, GEN_STAIR_Z[0] - T, GEN_STAIR_Z[0], "basement_wall")
-    box(g, "GenStairWallSouth", GEN_X0, GEN_STEP_X, GEN_FLOOR, GEN_CEIL, GEN_STAIR_Z[1], GEN_STAIR_Z[1] + T, "basement_wall")
+    box(g, "GenStairWallNorth", GEN_X0, GEN_STEP_X, GEN_FLOOR, GEN_CEIL, GEN_STAIR_Z[0] - T, GEN_STAIR_Z[0], "flood")
+    box(g, "GenStairWallSouth", GEN_X0, GEN_STEP_X, GEN_FLOOR, GEN_CEIL, GEN_STAIR_Z[1], GEN_STAIR_Z[1] + T, "flood")
     ramps.append(("Ramp_GenRoomSteps", GEN_STAIR_Z, GEN_STEP_X, -1, GEN_FLOOR, 5, {"axis": "x", "run": GEN_RUN}))
     # The plinth, and one step up onto it along its west side.
     px0, px1, pz0, pz1 = GEN_PLINTH
     box(g, "GenPlinth", px0, px1, GEN_FLOOR, GEN_PLINTH_TOP, pz0, pz1, "basement_floor")
     box(g, "GenPlinthStep", px0 - GEN_RUN, px0, GEN_FLOOR, GEN_FLOOR + RISE, pz0, pz1, "basement_floor")
     ramps.append(("Ramp_GenPlinth", (pz0, pz1), px0 - GEN_RUN, 1, GEN_FLOOR, 2, {"axis": "x", "run": GEN_RUN}))
+    # Extrude one rounded-square profile: 45 mm eased corners, with the
+    # same 450 mm flats and real curved collision on all eight columns.
+    radius = 0.045
+    inset = GEN_COLUMN / 2 - radius
+    profile = []
+    for quadrant, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for i in range(5):
+            angle = (quadrant + i / 4) * math.pi / 2
+            profile.extend((sx * inset + radius * math.cos(angle), sz * inset + radius * math.sin(angle)))
     for cx, cz in GEN_COLUMNS:
-        h = GEN_COLUMN / 2
-        box(g, "GenColumn", cx - h, cx + h, GEN_FLOOR, GEN_CEIL, cz - h, cz + h, "basement_wall")
+        node(uniq(g, "GenColumn"), "CSGPolygon3D", g, [
+            f"position = {v3(cx, GEN_FLOOR, cz)}", f"rotation = Vector3({math.pi / 2:.9f}, 0, 0)",
+            "polygon = PackedVector2Array(" + ", ".join(f"{p:.7g}" for p in profile) + ")",
+            f"depth = {GEN_CEIL - GEN_FLOOR:g}", f'material = ExtResource("{MAT["flood"]}")'])
 
 
 for n in STOREYS:
@@ -559,6 +571,15 @@ for n in STOREYS:
         assert placed + len(rest) == len(south_openings), f"storey {n}: a door straddles a room's edge"
         wall_x(g, "CorridorNorthWall", CORE_X1 + T, END_X + T, y, top, CORR_N, CORR_N - T,
                [(a, b, y, y + DOOR_H) for a, b, _ in north_doors if a > CORE_X1 + T], corr)
+        if n == 0:
+            # The fixed 1F leaves are 980 x 2080 in a 1000 x 2100 opening.
+            # A rebated stop just behind the leaf closes the sightline at an angle too.
+            for row, face, sign in ((north_doors, CORR_N, -1), (south_doors, 0, 1)):
+                for a, b, _ in row:
+                    z0, z1 = face + sign * 0.127, face + sign * 0.17
+                    for jamb in (a, b):
+                        box(g, "DoorStop", jamb - 0.035, jamb + 0.035, y, y + DOOR_H, z0, z1, "closet_edge")
+                    box(g, "DoorStopHead", a, b, y + 2.05, y + DOOR_H, z0, z1, "closet_edge")
         wall_z(g, "CorridorEndWall", 0.2, CORR_N - T, y, top, END_X, END_X + T,
                [(-0.2, -1.4, y + SILL, y + SILL + WIN_H)], corr)
         box(g, "EndWindowGlass", END_X + 0.08, END_X + 0.12, y + SILL, y + SILL + WIN_H, -0.2, -1.4, "glass")
@@ -661,7 +682,7 @@ for n in STOREYS:
         # Its east wall is also the flooded generator room's west wall: it runs
         # the room's width and down to the room's floor slab (see below).
         wall_z(g, "HallEastWall", GEN_Z1 + T, GEN_Z0 - T, GEN_FLOOR - SLAB, top, 21.0, GEN_X0,
-               [(-1.5, -2.5, y, y + DOOR_H)], "basement_wall")
+               [(-1.5, -2.5, y, y + DOOR_H)], "flood")
         for px in (9.0, 15.0):
             box(g, "Pillar", px - 0.2, px + 0.2, y, top, -1.8, -2.2, "basement_wall")
         doors.append(("Door_GeneratorRoom", "ELECTRICAL / GENERATOR ROOM", (21.1, y, -1.5), 0.0, -100.0, "generator"))
@@ -1041,6 +1062,10 @@ DOOR_ALCOVE = 0.5
 LINING_X0 = 4.4
 NICHE_GAP = 0.15
 LINING_STAGE_X = 20.5
+# Floor, x, z, yaw, head angle, whole-body turn. Leave a recess in the lining.
+CORRIDOR_MANNEQUINS = [(1, 11.7, -0.25, -math.pi / 2, 0.25, True),
+                       (2, 16.1, -1.35, 0.2, -0.35, False),
+                       (3, 22.7, -1.35, -math.pi / 2, 0.1, True)]
 
 
 def lining_runs(n, side):
@@ -1048,6 +1073,8 @@ def lining_runs(n, side):
     start = 9.0 if (n == 0 and side == "south") else LINING_X0      # ground floor: the lobby is open
     end = LINING_STAGE_X if n == 3 else END_X
     cuts = [(a - DOOR_ALCOVE, b + DOOR_ALCOVE) for a, b in map(flat_door_x, FLATS_X)]
+    cuts.extend((x - 0.5, x + 0.5) for floor, x, z, *_ in CORRIDOR_MANNEQUINS
+                if floor == n and (z > -0.8) == (side == "south"))
     y = n * STOREY
     for _, piece, (x, py, z), yaw in clutter:
         if y - 0.1 <= py < y + 2.0 and -1.7 < z < 0.1 and x > CORE_X1 and (z > -0.8) == (side == "south"):
@@ -3241,14 +3268,12 @@ inv_item("MovingList305", EXAMINE_SHEET, "moving_list_305", (20.36, 3 * STOREY +
 # and in some of the corridors"): a closed shop's stock stored in the
 # basement, standing in the flooded room among the columns, clear of the
 # stairs' width from the steps to the plinth (z -3.2..-0.8) and 1.5 m off any
-# column; one in each of the 1st and 2nd floors' corridor end bays, in the
-# south corner (watching: its head comes round toward him between glances).
+# column. Corridor figures use the wall recesses specified at lining_runs.
 # x, z, facing (yaw), head turned (radians). levels/part1/matsubara/mannequin_hunt.gd
 MANNEQUIN = ext_id("PackedScene", "res://props/mannequin/mannequin.tscn")
 MANNEQUINS = [(25.6, -4.4, -0.6, 0.2), (26.3, 2.4, 2.6, -0.3), (28.9, -6.3, 0.3, 0.0), (29.4, 0.5, -2.2, 0.4),
               (32.6, -4.6, -1.2, -0.2), (33.3, 2.8, 3.0, 0.0), (36.8, -6.4, 0.9, 0.3), (37.4, 0.4, -1.9, -0.4),
               (42.8, 2.4, 2.4, 0.0), (30.6, 3.1, -2.9, 0.2)]
-CORRIDOR_MANNEQUINS = [(1, 26.7, -0.3, math.pi / 2, 0.4), (2, 25.95, -0.3, math.pi / 2, -0.3)]   # 2F: clear of the ladder at the end wall
 for _x, _z, _, _ in MANNEQUINS:
     assert all(math.hypot(_x - cx, _z - cz) >= 1.5 for cx, cz in GEN_COLUMNS), (_x, _z)
     assert not (24.0 <= _x <= 40.4 and -3.2 - 0.5 < _z < -0.8 + 0.5), (_x, _z)
@@ -3258,10 +3283,10 @@ for i, (x, z, yaw, turn) in enumerate(MANNEQUINS):
                             f"position = {v3(x, GEN_FLOOR, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
                             f"water_level = {GEN_FLOOR + GEN_WATER:g}", f"head_turn = {turn:g}", ""]))
 tail.append(f'[node name="CorridorMannequins" type="Node3D" parent="{INV}"]\n')
-for n, x, z, yaw, turn in CORRIDOR_MANNEQUINS:
+for n, x, z, yaw, turn, pivot in CORRIDOR_MANNEQUINS:
     tail.append("\n".join([f'[node name="Corridor{n}" parent="{INV}/CorridorMannequins" instance=ExtResource("{MANNEQUIN}")]',
                             f"position = {v3(x, n * STOREY, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-                            f"head_turn = {turn:g}", "watching = true", ""]))
+                            f"head_turn = {turn:g}", "watching = true", f"pivot = {str(pivot).lower()}", ""]))
 # S1 (M2): the gate's intercom on the compound wall's street face, left of
 # the opening (x 3..4), its call light dark; the bicycles parked nose to the
 # wall's yard face west of the gate (自転車置場), the one nearest the gate
@@ -3332,7 +3357,7 @@ INV_MARKS = {
     "Shape203": ((11.0, 2 * STOREY, 5.9), -math.pi / 2),
     "Charge203": ((13.3, 2 * STOREY, 3.9), 0.0),
     # S5: Maya at the head of flight B, looking down it at him.
-    "MayaLanding": ((2.3, 3 * STOREY, -0.9), math.pi),
+    "MayaLanding": ((CORE_X1, 3 * STOREY, LANDING_Z), math.pi),  # inside edge of the corridor return
     # S6: 303's doorway (inside), the footprints from its door to 305's.
     "Doorway303": ((13.5, 3 * STOREY, 0.55), math.pi),
     "Prints303": ((13.5, 3 * STOREY, 0.6), 0.0),

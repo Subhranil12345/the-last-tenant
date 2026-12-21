@@ -9,8 +9,10 @@ extends InvestigationBeat
 ##              corner where nothing stands: him at the TV, and someone right
 ##              behind him. He turns: nobody behind him, but at the bedroom's
 ##              window a figure is really there.
-##   Maya       behind him, close, a woman laughing (the figure at the window
-##              is gone); she is there, between him and the window; the laugh
+##   Maya       the figure at the window is gone in a stutter of his torch;
+##              the TV clicks back on to snow by itself; a woman's laugh far
+##              off by the window, nearer, nearer; she walks through the
+##              bedroom door as the picture dies; the laugh
 ##              stops: "You can't stay here." She turns on him, her hand up,
 ##              and screams "Get out!" (re-planned 18 Dec 2026: the owner
 ##              wants her frightening). Gone.
@@ -77,16 +79,29 @@ func _room() -> void:
 	apparition.act(Occupant.State.MANIFEST, &"407")
 	await until(func() -> bool: return looking_at(window + Vector3.UP * 1.2) > 0.75, 6.0)
 	await wait(1.2)
-	# Close by him, a woman laughing: the figure at the window is gone.
-	var near := mark(&"Maya307").global_position
-	maya.global_position = near
-	maya.laugh(2.2, 0.0, 3.0)
+	# Not out of nowhere (owner, 21 Dec 2026: "she just pops out of nowhere
+	# ... more build up"): his torch stutters and the figure at the window is
+	# gone. Behind him the TV clicks back on by itself: snow, hissing. A
+	# woman's laugh, far off by the bedroom's window; nearer; nearer, the snow
+	# swelling; his torch falters; the TV dies, and she is there.
+	Events.flashlight_flicker_requested.emit(0.4)
+	await wait(0.2)
 	apparition.vanish()
+	await wait(1.0)
+	tv.set_on(true, false)
+	var near := mark(&"Maya307").global_position
+	maya.global_position = window
+	maya.laugh(0.4, 0.0, -6.0)
 	await wait(1.2)
-	# Maya, between him and the window. The laugh stops.
-	maya.appear(near, mark(&"Genkan307").global_position)
-	maya.play(&"Idle")
-	await wait(0.5)
+	var behind_door := Vector3(22.5, near.y, 5.65)
+	var approach := create_tween()
+	approach.tween_property(maya, "global_position", behind_door, 2.1)
+	await approach.finished
+	maya.laugh(1.6, 0.0, 0.0)
+	Events.flashlight_flicker_requested.emit(0.6)
+	await maya.walk_in(behind_door, near, 2.6)
+	tv.set_on(false, false)
+	await maya.turn_to(mark(&"Genkan307").global_position, 0.65)
 	maya.hush()
 	maya.play(&"Talk")
 	maya.cry(maya_cant_stay, 0.0)

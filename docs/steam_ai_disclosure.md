@@ -11,12 +11,13 @@ during development and shipped with the game (**pre-generated**) from content
 the game makes while it is played (**live-generated**).
 
 - **Pre-generated: yes.**
-  - Character voices: every spoken line (26 lines, two voices: the
-    protagonist and Puja). Made with ElevenLabs text-to-speech, model
-    `eleven_v4`.
-  - Sound effects: 9 sounds (the protagonist's breathing and panting; the
-    wooden doors' creak, close, pound and burst-open; the steel gate's creak
-    and clang; the heavy rain layer). Made with ElevenLabs text-to-sound,
+  - Character voices: the investigator and Maya speak Japanese in Matsubara
+    Heights. The investigator's recordings play by English subtitle key;
+    Maya's three takes play spatially from her character. Made with
+    ElevenLabs text-to-speech, model `eleven_v4`.
+  - Sound effects include breathing, doors, the Occupant, voices without
+    words, heavy rain, moth wings and insects scattering under furniture.
+    Made with ElevenLabs text-to-sound,
     model `eleven_text_to_sound_v2`.
   - All of it was made on the owner's paid ElevenLabs plan (Starter,
     commercial licence) and ships as ordinary audio files.
@@ -54,6 +55,7 @@ The repository already keeps, for every generated file:
 |---|---|
 | The text of each line, its emotion tags, speaker and scene | tools/audio/voice_script.json |
 | Character to voice mapping (voice id and name) | voice_script.json `cast` |
+| Japanese dialogue and Maya's spatial takes | story/text/text_table.json, tools/audio/gen_ghost_voices.py |
 | Per recording: model, voice, settings, take, seed, plan, date | assets/audio/voice/voice_manifest.json |
 | Each sound's prompt, length, loop, take | tools/audio/sfx_script.json |
 | Per sound: prompt, model, take, source file, plan, date | assets/audio/sfx/sfx_manifest.json |

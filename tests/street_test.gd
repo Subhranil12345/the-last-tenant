@@ -78,6 +78,14 @@ func _ready() -> void:
 ## on it, never past it. The blocks' open corners are rounded and their floor
 ## levels banded (tools/greybox/gen_street.py soften_blocks; PROPOSED).
 func _test_thresholds_and_edges() -> void:
+	var joins: PackedStringArray = []
+	for x: float in [-30, -18, -6, 4, 16, 28, 40, 52]:
+		for offset: float in [-0.88, 0.0, 0.88]:
+			var gap := Vector3(x + offset, 4.4, 67)
+			var ray := PhysicsRayQueryParameters3D.create(gap - Vector3.BACK * 4, gap, 1)
+			if not _space.intersect_ray(ray).is_empty():
+				joins.append(str(x + offset))
+	check(joins.is_empty(), "at least 1.76 m clear between back-road buildings above the boundary", ", ".join(joins))
 	var checked := 0
 	var open := []
 	for bay: Node in _level.find_children("*", "Node3D", true, false):
@@ -190,14 +198,24 @@ func _lens_material(head: Node3D) -> Material:
 	return null
 
 
-## Street dogs: retired with the Japanese conversion (approved 13 Dec 2026):
-## none in a Japanese commuter town, and no dog howls in the night (crows and a
-## passing train instead, M5 audio). The dog (props/dog/) stays in Git.
+## A few strays walk the roads again, without bringing back ambient howls.
 func _test_street_dogs() -> void:
 	var dogs := get_tree().get_nodes_in_group(StreetDog.GROUP)
 	var ambience := _level.get_node("NightAmbience")
-	check(dogs.is_empty() and (ambience.get(&"howls") as Array).is_empty(),
-		"no street dogs and no dog howling (%d dogs)" % dogs.size())
+	check(dogs.size() == 3 and (ambience.get(&"howls") as Array).is_empty(),
+		"three street dogs and no ambient howls (%d dogs)" % dogs.size())
+	var starts := {}
+	var moved := {}
+	var grounded := true
+	for dog: StreetDog in dogs:
+		starts[dog] = dog.global_position
+	for step in 60:
+		await seconds(0.25)
+		for dog: StreetDog in dogs:
+			if dog.global_position.distance_to(starts[dog]) > 0.8:
+				moved[dog] = true
+			grounded = grounded and absf(dog.global_position.y - ROAD_Y) < 0.03
+	check(moved.size() == 3 and grounded, "the dogs move across the road surface (%d moved)" % moved.size())
 
 
 func _test_signs_are_paint() -> void:
@@ -582,7 +600,7 @@ func _test_night_sounds() -> void:
 	check(wind_high - wind_low > 8.0, "the wind swells with the trees' gusts (%.0f to %.0f dB)" % [wind_low, wind_high])
 	var gusts := ambience.gusts_played - gusts_before
 	check(gusts >= 8 and gusts <= 30, "a gust whooshes down the street now and then (%d in 10 min)" % gusts)
-	# No dogs howl (retired with the Japanese conversion, 13 Dec 2026).
+	# Strays react to the player; they do not start ambient howls.
 	var howls := ambience.howl_events - howls_before
 	check(howls == 0, "no dog howls in ten minutes of the night (%d)" % howls)
 	# A cricket the player walks up to falls silent; it sings again after he's gone.

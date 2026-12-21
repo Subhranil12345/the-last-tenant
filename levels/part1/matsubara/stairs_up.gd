@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 		if not lunged and at.y > 5.5 and at.y < 6.6 and at.x > 8.5 and (_searched > 7.0 or wrong_knocks > 0) \
 				and looking_at(at + Vector3(6.0, 1.4, 0.0)) > 0.8:
 			_lunge()
-	if armed and not solved:
+	if armed and not solved and has(StoryFlags.MAYA_LANDING_SEEN):
 		# The top of flight B, from the 2nd floor up to the 3rd (it reads 4F).
 		if at.y > 8.55 and at.y < 9.4 and at.x > 1.5 and at.x < 3.1 and at.z > -2.5 and at.z < -0.9:
 			_loop()

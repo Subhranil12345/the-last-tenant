@@ -16,7 +16,6 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_get_out.wav" id="g3_maya_out"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/voice/him_4028cb3b7c7c_00e90784.mp3" id="g4_tape_hello"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/stairs_up.gd" id="g5_stairs_up"]
 
@@ -77,7 +76,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/ambience/rain_heavy_loop.wav" id="50_rain_heavy"]
 
 [ext_resource type="PackedScene" path="res://props/occupant/occupant.tscn" id="i1_occupant"]
-[ext_resource type="PackedScene" path="res://props/occupant/tall_figure.tscn" id="i1_tall_figure"]
 [ext_resource type="Script" path="res://props/people/stand_in_man.gd" id="i2_standin"]
 
 [ext_resource type="Script" path="res://levels/part1/investigation/arrival.gd" id="i3_arrival"]
@@ -100,6 +98,7 @@
 [ext_resource type="Script" path="res://levels/part1/matsubara/mannequin_hunt.gd" id="m5_mannequins"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/way_out.gd" id="m5_way_out"]
+[ext_resource type="Script" path="res://props/fx/house_insects.gd" id="house_insects"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_burst_open.wav" id="m6_crash"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/bicycle_bell.wav" id="m9_bell"]
@@ -494,8 +493,6 @@ material_override = SubResource("CurtainGlow")
 [node name="Occupant" parent="." instance=ExtResource("i1_occupant")]
 metadata/_doc = "The Occupant (props/occupant/occupant.gd): the 5 Dec silhouette on the stairs and the Scene 9 hunt."
 
-[node name="TallFigure" parent="." instance=ExtResource("i1_tall_figure")]
-metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird looking separate ghost ... that would make things more mysterious'; 6 Dec: a CC0 tall slender figure): props/occupant/tall_figure.tscn, 2.34 m, faceless, near black. Back inside after the gate, it walks slowly up the stairs ahead of him (Scene2, levels/part1/stairs_sighting.gd)."
 
 [node name="Apparition" parent="." instance=ExtResource("i1_occupant")]
 metadata/_doc = "The Occupant for the direct scares: the shadow on the 2nd floor, the figure in 307's bedroom doorway and window, and the 203 charge."
@@ -516,6 +513,30 @@ knocks = ExtResource("i13_knocks")
 gate = NodePath("../Building/Doors/Gate_Compound")
 lines_in_view = Array[ExtResource("8_line")]([SubResource("L_jp_intro")])
 lit_window = NodePath("../Building/Investigation/Marks/WindowFigure")
+
+[node name="LobbyMoths" type="Node3D" parent="." node_paths=PackedStringArray("player", "lamp")]
+script = ExtResource("house_insects")
+position = Vector3(4.5, 2.62, 4.5)
+player = NodePath("../Player")
+lamp = NodePath("../Building/Lights/LobbyLight")
+
+[node name="StairMoths" type="Node3D" parent="." node_paths=PackedStringArray("player", "lamp")]
+script = ExtResource("house_insects")
+position = Vector3(1.5, 5.62, -0.8)
+player = NodePath("../Player")
+lamp = NodePath("../Building/Lights/Landing1")
+
+[node name="DeskRoaches" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(5.85, 0, 5.47)
+player = NodePath("../Player")
+escape = Vector3(0.19, 0, 1.57)
+
+[node name="SofaRoaches" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(13.62, 3, 3.86)
+player = NodePath("../Player")
+escape = Vector3(0.98, 0, -0.26)
 
 [node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "compound_gate", "caretaker_log", "intercom", "bicycle", "shaft", "landing_gate", "lift_dial", "lobby_lamps")]
 script = ExtResource("m1_way_in")
@@ -562,7 +583,6 @@ tube_on_sound = ExtResource("p1_tube_on")
 creak = ExtResource("g7_creak")
 pound = ExtResource("g6_pound")
 maya_stop = ExtResource("g1_maya_stop")
-tape_voice = ExtResource("g4_tape_hello")
 knocks = ExtResource("i13_knocks")
 knock = ExtResource("i14_knock")
 drip_sound = ExtResource("m9_drip")
@@ -623,12 +643,14 @@ flood_room = NodePath("../Building/FloodRoom")
 mannequins = NodePath("../Building/Investigation/Mannequins")
 metadata/_doc = "S10: the flooded room's mannequins: noise wakes one into the Occupant, quiet stops it dead; it kills (levels/part1/matsubara/mannequin_hunt.gd; owner, 21 Dec 2026)."
 
-[node name="WayOut" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "tall_figure", "end_card", "doors")]
+[node name="WayOut" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "occupant", "window_glow", "tv", "end_card", "doors")]
 script = ExtResource("m5_way_out")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 register = NodePath("../Building/Investigation/TenantRegister")
-tall_figure = NodePath("../TallFigure")
+occupant = NodePath("../Occupant")
+window_glow = NodePath("../Flat307LensGlow")
+tv = NodePath("../Building/Props/TV")
 end_card = NodePath("../EndCard")
 knocks = ExtResource("i13_knocks")
 knock = ExtResource("i14_knock")

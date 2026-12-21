@@ -30,6 +30,8 @@ const TORCH: Array[Array] = [
 	["flat407_torch", "407's front room and the TV, by torch", Vector3(24.6, 9.0, 3.6), Vector3(21.25, 9.65, 1.65)],
 	["basement_torch", "The basement hall, by torch", Vector3(4.0, -3.0, -0.8), Vector3(21.0, -2.0, -1.0)],
 	["flood_room_torch", "The flooded generator room from its landing, by torch", Vector3(22.0, -3.0, -2.0), Vector3(44.0, -3.6, -2.0)],
+	["flood_column", "The rounded concrete column and water mark", Vector3(25.7, -4.0, -0.6), Vector3(27, -2.7, 1)],
+	["flood_wall", "Old formwork and seepage above the flood", Vector3(29.0, -4.0, -5.8), Vector3(31.4, -2.8, -8.0)],
 	["flood_water_close", "The flooded room's water by torch, close: silt, scum, oil, specks, floating rubbish", Vector3(26.4, -4.0, -2.4), Vector3(28.6, -3.75, -4.4)],
 ]
 
@@ -80,16 +82,21 @@ func _tour() -> void:
 		await _take("occupant_lit", "The Occupant close, under a corridor lamp (MANIFEST)")
 		occupant.vanish()
 	_player.flashlight.set_on(true, false)
-	if _wanted("maya_landing"):
+	if _wanted("maya_landing") or _wanted("maya_approach"):
 		var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
-		await _stand(Vector3(2.3, 7.6, -4.2), landing + Vector3.UP * 1.4)
-		maya.appear(landing, _player.global_position)
-		maya.play(&"Warn")
-		await _seconds(1.2)
-		await _take("maya_landing", "Maya at the head of the flight, her hand up, by torch")
-		maya.vanish()
+		await _stand(Vector3(2.3, 8.31, -2.9), landing + Vector3.UP * 1.33)
+		GameState.set_flag(StoryFlags.MAYA_LANDING)
+		await maya.visibility_changed
+		await _seconds(1.65)
+		if _wanted("maya_approach"):
+			_save("maya_approach", "S5: hair and one eye round the stair wall")
+		await _seconds(2.9)
+		if _wanted("maya_landing"):
+			_save("maya_landing", "Maya's grin, only her head visible")
+		while not GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN):
+			await GameState.flag_changed
 
-	await _reworked_scares(occupant, maya)
+	await _reworked_scares(occupant)
 	await _hud_words()
 
 	GameState.set_flag(StoryFlags.POWER_OUT)
@@ -151,9 +158,8 @@ func _limp_shots(occupant: Occupant) -> void:
 
 
 ## The scares reworked on 21 Dec 2026: 203's figure standing in the opened
-## frosted door before it leaps; Maya come nearer down the flight in the dark,
-## reaching; 407's spare key lying on 305's desk.
-func _reworked_scares(occupant: Occupant, maya: MayaGhost) -> void:
+## frosted door before it leaps; 407's spare key on 305's desk.
+func _reworked_scares(occupant: Occupant) -> void:
 	if _wanted("occupant_203_doorway"):
 		var frosted := _level.get_node("Building/Flats/Flat203/BedroomDoor") as SlidingDoor
 		frosted.slide(true, 0.05)
@@ -168,21 +174,6 @@ func _reworked_scares(occupant: Occupant, maya: MayaGhost) -> void:
 		await _take("occupant_203_doorway", "203: the frosted door banged open, it stands there on its good leg, head hung over, before it leaps")
 		occupant.vanish()
 		frosted.slide(false, 0.05)
-	if _wanted("maya_nearer"):
-		var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
-		var feet := Vector3(2.3, 7.6, -4.2)
-		var flat := Vector3(feet.x - landing.x, 0.0, feet.z - landing.z)
-		var p := landing + flat.normalized() * minf(flat.length() * 0.8, flat.length() - 1.1)
-		var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 9.0, p.z), Vector3(p.x, 6.5, p.z), 1)
-		query.exclude = [_player.get_rid()]
-		var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
-		p.y = (hit.position as Vector3).y if not hit.is_empty() else 8.2
-		await _stand(feet, p + Vector3.UP * 1.4)
-		maya.appear(p, _player.global_position)
-		maya.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE + 0.1)
-		await _seconds(1.0)
-		await _take("maya_nearer", "S5: after \"Stop.\", the last time the dark lifts: she is down the flight, reaching for him")
-		maya.vanish()
 	if _wanted("occupant_303_ceiling"):
 		var chain := _level.get_node("FlatsChain") as FlatsChain
 		var place := (_level.get_node("Building/Investigation/Marks/EighthPlace303") as Node3D)

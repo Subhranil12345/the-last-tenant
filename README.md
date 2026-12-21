@@ -8,20 +8,23 @@ Mood references: [`art_source/reference/`](art_source/reference/).
 
 ## Running
 
-Open the folder in Godot 4.7 and press **F5**. The main scene is the Phase 1
-building greybox (`levels/building/building_greybox.tscn`): you start on the
-street outside the compound gate. The Phase 0 test room is still at
+Open the folder in Godot 4.7 and press **F5**. Part I (`levels/part1/part1.tscn`)
+starts on the street outside Matsubara Heights. The Phase 0 test room is still at
 `levels/sandbox/phase0_sandbox.tscn` (open it and press F6).
 
 | Action | Key |
 |---|---|
 | Move | WASD / arrows |
 | Look | Mouse |
-| Interact / open doors | E or left mouse |
+| Interact / open doors / slide screens / turn portraits | E or left mouse |
 | Phone messages | Tab |
-| Phone light; spare torch after the blackout | F |
-| Sprint (unlocked by the scream) | Shift |
+| Phone light | F |
+| Sprint | Shift |
 | Pause / settings | Esc |
+
+The paper screens in 203 and the portrait sequence in 403 use light and
+shadow as clues. Neither requires the camcorder. Dialogue is in Japanese
+with English subtitles.
 
 **Tests:** one command runs everything (Blender asset audit, GLB import,
 collision, gameplay unit tests, story regression) and prints the report:

@@ -10,8 +10,8 @@ before them, a room).
     python tools/audio/gen_ghost_voices.py              the picked voice's takes
                                                          into the game
 
-The subtitles stay the DialogueLines' (line.maya.*; gen_voices.py lists them
-as waiting for their Japanese voice, M6): these takes are what the game plays
+The subtitles stay the DialogueLines' (line.maya.*; gen_voices.py checks the
+spatial takes separately): these takes are what the game plays
 from her, positioned, through MayaGhost.cry(). A take is paid for once: the
 raw take is kept in art_source/audio/maya_ghost/ (its name carries a hash of
 what was asked), so this script makes the game's files again for free.

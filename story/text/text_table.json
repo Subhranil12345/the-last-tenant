@@ -299,6 +299,14 @@
 			"where": "The hiding place on the 405 chase",
 			"status": "draft"
 		},
+		"line.he.no_power": {
+			"kind": "line",
+			"speaker": "He",
+			"ja": "まだ電気がつかない……",
+			"en": "Still no power...",
+			"where": "Trying the lift gate on 4F",
+			"status": "draft"
+		},
 		"line.he.third_floor": {
 			"kind": "line",
 			"speaker": "He",

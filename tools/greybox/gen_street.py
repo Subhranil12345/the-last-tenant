@@ -422,9 +422,42 @@ def window_variant(node, storey, centre):
 
 def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     """A building block on a street frontage, faced with the facade kit."""
-    MAP_BLOCKS.append((x0, x1, z0, z1))
     colour = colour_of(name)
     m = combiner(name, f"{SOLID}/Blocks")
+    # Leave a service alley inside each lot, never set back the pavement face.
+    # A short capped boundary wall closes each alley mouth, not the skyline.
+    setback = (0.95, 1.12, 1.45)[zlib.crc32(name.encode()) % 3]
+    for face in faces:
+        along_x = face in ("n", "s")
+        plane = {"n": z0, "s": z1, "w": x0, "e": x1}[face]
+        inward = 1 if face in ("n", "w") else -1
+        ends = (("w", x0), ("e", x1)) if along_x else (("n", z0), ("s", z1))
+        for side, edge in ends:
+            if side in faces or (along_x and edge in (XW, XE)):
+                continue
+            end = edge + (setback + 0.015) * (1 if side in ("w", "n") else -1)
+            # The original pavement stops at the lot line. Carry the ground
+            # into the gap, so looking over the low wall never shows the void.
+            ground = (plane, plane + inward * 5.0)
+            apron = (edge, edge + (setback if side in ("w", "n") else -setback))
+            xs, zs = (apron, ground) if along_x else (ground, apron)
+            # The east neighbour's southern alley already stands on the flood-room roof.
+            if not (name == "EastNeighbour" and side == "s"):
+                box(m, "AlleyFloor", *xs, BASE, 0.0, *zs, "pavers")
+            for part, bottom, top, depth, thick in (("Boundary", 0, 1.14, 0.02, 0.16),
+                                                     ("BoundaryCap", 1.14, 1.21, -0.005, 0.21)):
+                across = (plane + inward * depth, plane + inward * (depth + thick))
+                xs, zs = ((edge, end), across) if along_x else (across, (edge, end))
+                box(m, part, *xs, bottom, top, *zs, "wall")
+    if "w" not in faces and x0 != XW:
+        x0 += setback
+    if "e" not in faces and x1 != XE:
+        x1 -= setback
+    if "n" not in faces:
+        z0 += setback
+    if "s" not in faces:
+        z1 -= setback
+    MAP_BLOCKS.append((x0, x1, z0, z1))
     box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
     BLOCKS.append({"name": name, "m": m, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "h": height, "faces": faces,
                    "mat": f"plaster_{colour.lower()}"})
@@ -762,10 +795,11 @@ for side, (x0, x1) in (("W", (FAR_W, XW)), ("E", (XE, FAR_E))):
     xs = [x0 + (x1 - x0) * k / 5 for k in range(6)]
     for k in range(5):
         st = (3, 5, 2, 4, 6)[(k + (side == "E")) % 5]
-        facade_mass(DISTANT, f"North{side}{k}", xs[k], xs[k + 1], 2.0, 12.0, ht(st, 0.6), ["s"], recess=False)
-        facade_mass(DISTANT, f"Middle{side}{k}", xs[k], xs[k + 1], MAIN[3], BACK[0], ht((st + 2) % 5 + 2),
+        left, right = xs[k] + 1.35, xs[k + 1] - 1.35
+        facade_mass(DISTANT, f"North{side}{k}", left, right, 2.0, 12.0, ht(st, 0.6), ["s"], recess=False)
+        facade_mass(DISTANT, f"Middle{side}{k}", left, right, MAIN[3], BACK[0], ht((st + 2) % 5 + 2),
                     ["n", "s"], "n" if k % 2 else None, recess=False)
-        facade_mass(DISTANT, f"South{side}{k}", xs[k], xs[k + 1], BACK[3], 72.0, ht((st + 3) % 5 + 2, 1.2), ["n"],
+        facade_mass(DISTANT, f"South{side}{k}", left, right, BACK[3], 72.0, ht((st + 3) % 5 + 2, 1.2), ["n"],
                     recess=False)
 facade_mass(DISTANT, "TJunctionWest", FAR_W - 16.0, FAR_W - 8.0, 0.0, 80.0, 12.0, ["e"], recess=False)
 facade_mass(DISTANT, "TJunctionEast", FAR_E + 8.0, FAR_E + 16.0, 0.0, 80.0, 10.5, ["w"], recess=False)
@@ -970,21 +1004,16 @@ for name, text, pos, yaw in SIGNS:
 
 # --- Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in the
 # streets and barking"; props/dog/street_dog.tscn) --------------------------------------
-# A pair that plays together on the main road east of Maya's gate, and one that
-# mostly sits on the back road behind where the stroll starts. Each keeps to its
+# A pair on the main road east of the gate and one in view at the start. Each keeps to its
 # patch of road (clear of the parked car, the scooter and the toto) and to the
 # player's distance; no collision, so they never block the way.
 DOG = ext_id("PackedScene", "res://props/dog/street_dog.tscn")
 node("Dogs", "Node3D", ".")
-# [Retired with the Japanese conversion (approved 13 Dec 2026): no street dogs
-# in a Japanese commuter town; crows and a passing train instead (M5 audio).
-# The dog, its sounds and this placement stay in Git; DOGS is empty.]
-RETIRED_DOGS = [  # name, start (x, z), yaw, patch (x0, z0, x1, z1), buddy, rests by, seed
-    ("DogMainA", (18.0, 19.4), 1.2, (12.0, 17.0, 34.0, 22.2), "DogMainB", "Sit", 11),
-    ("DogMainB", (20.5, 20.6), -2.0, (12.0, 17.0, 34.0, 22.2), "DogMainA", "Idle", 23),
-    ("DogBack", (22.0, 61.0), 0.5, (14.0, 59.6, 28.0, 62.6), None, "Sit", 37),
+DOGS = [  # name, start (x, z), yaw, patch (x0, z0, x1, z1), buddy, rests by, seed
+    ("DogMainA", (16.0, 19.4), 1.2, (9.0, 17.2, 25.0, 22.1), "DogMainB", "Sit", 11),
+    ("DogMainB", (19.5, 20.6), -2.0, (9.0, 17.2, 25.0, 22.1), "DogMainA", "Idle", 23),
+    ("DogBack", (-12.5, 60.4), 0.5, (-22.5, 59.9, -6.0, 61.1), None, "Idle", 37),
 ]
-DOGS = []
 for name, (x, z), yaw, (x0, z0, x1, z1), buddy, rest, seed in DOGS:
     head = (f'[node name="{name}" parent="Dogs"'
             + (' node_paths=PackedStringArray("buddy")' if buddy else "")

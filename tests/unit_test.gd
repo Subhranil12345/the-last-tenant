@@ -36,6 +36,7 @@ func _ready() -> void:
 	await _ghost_character_tests()
 	await _limp_tests()
 	await _mannequin_tests()
+	await _insect_tests()
 	await _old_leak_tests()
 	await _knocking_door_tests()
 	await _flag_reveal_tests()
@@ -69,8 +70,8 @@ func _text_table_tests() -> void:
 	# 13 of the proposal's glossary, 32 shop names, the name board's second
 	# line, the street's three closure notices (M5), the intercom's 呼出 (M2
 	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026),
-	# his "...Third floor?" (the cold playtest, 18 Dec 2026).
-	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 10}
+	# his "...Third floor?" and the lift gate's "Still no power...".
+	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 11}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)
@@ -1558,6 +1559,19 @@ func _ghost_character_tests() -> void:
 	maya.laugh(1.0, 0.3)
 	await seconds(0.6)
 	check(maya.cries == 1 and maya.laughs == 2 and not maya.is_laughing(), "she cries out; a laugh given a length stops after it")
+	maya.vanish()
+	var figure := maya.get_node("Figure") as Node3D
+	var upright := figure.transform
+	var face := figure.find_child("Maya_Head", true, false) as MeshInstance3D
+	var hair := figure.find_child("Maya_Hair", true, false) as MeshInstance3D
+	await maya.peek(Vector3(1, 0, -3), _player.camera.global_position)
+	await maya.grin()
+	check(face.get("blend_shapes/Grin") == 1.0 and hair.get("blend_shapes/Tangled") == 1.0,
+		"the stair peek opens a grin and tangles her hair")
+	maya.vanish()
+	maya.appear(Vector3.ZERO, Vector3.FORWARD)
+	check(figure.transform.is_equal_approx(upright) and face.get("blend_shapes/Grin") == 0.0
+		and hair.get("blend_shapes/Tangled") == 0.0, "Maya stands upright again, without the grin or tangled hair, for later scenes")
 	maya.queue_free()
 
 	var almirah := (load("res://props/almirah/almirah.tscn") as PackedScene).instantiate() as Almirah
@@ -1683,15 +1697,16 @@ func _mannequin_tests() -> void:
 	m.reset()
 	check(m.figure.position.length() < 0.01 and not shape.disabled, "reset: back on its stand")
 	m.queue_free()
-	# In a corridor: behind him, out of sight, its head comes round.
+	# In a corridor: first see it, then turn away.
 	var w := (load("res://props/mannequin/mannequin.tscn") as PackedScene).instantiate() as Mannequin
 	w.watching = true
+	await _place(Vector3(0, 0.02, 0), PI)
 	_level.add_child(w)
-	await _place(Vector3(0, 0.02, 0), 0.0)
-	w.global_position = _player.global_position + Vector3(0, 0, 3.0)        # behind him (he faces -Z)
+	w.global_position = _player.global_position + Vector3(0, 0, 3.0)
 	w.rotation.y = PI / 2.0
 	await frames(3)
 	var before := w.figure.head.target.y
+	_player.rotation.y = 0.0
 	await seconds(1.2)
 	check(w.turns >= 1 and absf(w.figure.head.target.y - before) > 0.1,
 		"a corridor mannequin: out of his sight, its head has come round toward him (%.0f degrees)"
@@ -1705,6 +1720,27 @@ func _mannequin_tests() -> void:
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	await seconds(0.8)
 	check(showing and meter._alpha < 0.05, "the HUD's noise meter shows how near he is to waking one and how cold he is, then goes")
+
+
+func _insect_tests() -> void:
+	section("House insects")
+	await _fresh_level()
+	await _place(Vector3(0, 0.02, 0), 0.0)
+	var bugs := preload("res://props/fx/house_insects.gd").new()
+	bugs.player = _player
+	bugs.position = Vector3(0, 3, -1)
+	bugs.escape = Vector3(0.2, 0, -1.2)
+	_level.add_child(bugs)
+	await frames(3)
+	check(not bugs.scattered and not bugs._sound.playing, "a nearby floor above cannot trigger the insects")
+	bugs.position.y = 0.0
+	await frames(4)
+	check(bugs.scattered and bugs._sound.playing, "the skitter starts with the escape")
+	# Audio playback runs on the mixer clock, not the accelerated physics clock.
+	await get_tree().create_timer(2.0, false, false, true).timeout
+	check(bugs._bugs.all(func(bug: Node3D) -> bool: return not bug.visible and bug.position.z < -1.0)
+		and not bugs._sound.playing, "under cover, no lingering bodies or looping footsteps",
+		"audio playing %s; first insect %s, visible %s" % [bugs._sound.playing, bugs._bugs[0].position, bugs._bugs[0].visible])
 
 
 ## An old leak (CeilingDrip with autostart): dripping from the start, already

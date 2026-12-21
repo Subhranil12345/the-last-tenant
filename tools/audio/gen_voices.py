@@ -22,7 +22,9 @@ from the environment, or from the project's .env (git-ignored; written by
 Lines: every DialogueLine (.tscn/.tres under levels/, props/, story/,
 interaction/, player/, ui/; not the Phase 0 sandbox's copies) that is spoken,
 i.e. not a [sound caption]. One recording per (speaker, text), so a line used
-in two scenes is voiced once.
+in two scenes is voiced once. A keyed line uses the Japanese text table for
+speech and its English subtitle for lookup. Maya's three positioned takes
+are supplied separately by gen_ghost_voices.py, not played twice.
 Cast and delivery: tools/audio/voice_script.json. Who plays each speaker; per
 line, the ElevenLabs v4 audio tags that set its emotion (sent in front of the
 text, never shown in the subtitle), an optional stability, and an optional
@@ -57,6 +59,11 @@ INDEX = OUT / "voice_index.tres"
 MANIFEST = OUT / "voice_manifest.json"
 AUDITION = ROOT / "docs" / "snapshots" / "voice_audition"
 SEARCH = ("levels", "props", "story", "interaction", "player", "ui")
+TEXT_TABLE = ROOT / "story" / "text" / "text_table.json"
+JAPANESE = json.loads(TEXT_TABLE.read_text(encoding="utf-8"))["strings"]
+# These play spatially through MayaGhost.cry(), never again on the narration bus.
+GHOST_TAKES = {"line.maya.stop": "maya_stop", "line.maya.get_out": "maya_get_out",
+               "line.maya.cant_stay": "maya_cant_stay"}
 STR = r'"((?:[^"\\]|\\.)*)"'
 FREE_TIERS = ("free",)
 
@@ -113,6 +120,8 @@ def collect_lines() -> dict:
                     continue                                  # a sound caption, never spoken
                 draft = re.search(r"^metadata/draft = ", body, re.M) is not None
                 key = (unescape(sp.group(1)) if sp else "", text)
+                if key[0] == "Maya" and any(JAPANESE[k]["en"] == text for k in GHOST_TAKES):
+                    continue
                 found.setdefault(key, []).append(f"{f.relative_to(ROOT).as_posix()}::{m.group(1)}" + (" (DRAFT)" if draft else ""))
     return found
 
@@ -130,6 +139,13 @@ def request(script: dict, speaker: str, text: str) -> dict:
     the file that recording is kept in."""
     cast = script["cast"].get(speaker) or script["cast"][""]
     direction = script["lines"].get(text, {})
+    spoken = text
+    if not speaker and "key" in direction:
+        entry = JAPANESE[direction["key"]]
+        if entry["en"] != text or not entry["ja"].strip():
+            raise ValueError(f"Check the Japanese script for {text}")
+        cast = script["cast"]["Japanese investigator"]
+        spoken = entry["ja"]
     tags = direction.get("tags", "")
     take = int(direction.get("take", 1))
     key = line_key(speaker, text)
@@ -138,7 +154,7 @@ def request(script: dict, speaker: str, text: str) -> dict:
         "voice_name": cast.get("voice_name"),
         "model": script["model"],
         "tags": tags,
-        "spoken": f"{tags} {text}".strip(),
+        "spoken": f"{tags} {spoken}".strip(),
         "stability": direction.get("stability", cast.get("stability", 0.4)),
         "similarity_boost": cast.get("similarity_boost", 0.8),
         "seed": int(hashlib.sha1(f"{key}:{take}".encode("utf-8")).hexdigest()[:8], 16),
@@ -355,22 +371,6 @@ def generate(script: dict, dry_run: bool) -> None:
     write_index(script, lines, manifest)
 
 
-TEXT_TABLE = ROOT / "story" / "text" / "text_table.json"
-
-
-def awaiting_japanese(lines: dict, have: dict) -> set:
-    """Lines of the Japanese conversion (approved 13 Dec 2026) still without a
-    recording: their text is the English subtitle of a text-table line
-    (story/text/text_table.json, kind "line"), whose Japanese voice comes with
-    milestone M6 (decision D8: placeholder voices first, native actors before
-    release). Reported by name, never passed as voiced."""
-    if not TEXT_TABLE.exists():
-        return set()
-    table = json.loads(TEXT_TABLE.read_text(encoding="utf-8"))["strings"]
-    english = {e["en"] for e in table.values() if e.get("kind") == "line"}
-    return {(s, t) for (s, t) in lines if t in english and (s, t) not in have}
-
-
 def check(script: dict) -> int:
     """Offline (no key, no network): what tools/run_tests.py runs."""
     fails = 0
@@ -390,12 +390,11 @@ def check(script: dict) -> int:
         print("  SKIP  every spoken line has its recording (no part is cast yet in tools/audio/voice_script.json)")
         return 0
     have = current(script, lines, manifest)
-    pending = awaiting_japanese(lines, have)
-    if pending:
-        print(f"  SKIP  {len(pending)} line(s) of the Japanese conversion wait for their Japanese voice (M6, decision D8): "
-              + "; ".join(f"[{s or 'him'}] {t}" for (s, t) in sorted(pending)))
-    missing = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if (s, t) not in have and (s, t) not in pending]
-    report(not missing, f"every other spoken line ({len(lines) - len(pending)}) has a recording of its current text and direction",
+    ghost = OUT.parent / "sfx"
+    report(all((ghost / f"{take}.wav").is_file() and (ghost / f"{take}.wav.import").is_file()
+               for take in GHOST_TAKES.values()), "Maya's spatial Japanese takes are present and imported")
+    missing = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if (s, t) not in have]
+    report(not missing, f"every other spoken line ({len(lines)}) has a recording of its current text and direction",
            missing)
     index = read_index()
     expected = {f"{s}|{t}": f for (s, t), f in have.items()}
@@ -410,7 +409,7 @@ def check(script: dict) -> int:
     report(not vague, "every recording says how it was made (voice, model, plan, date)", vague)
     free = [f for f, m in zip(index.values(), used) if m.get("plan") in FREE_TIERS]
     report(not free, "every recording was made on a paid plan (commercial use)", free)
-    undirected = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if t not in script["lines"] and (s, t) not in pending]
+    undirected = [f"[{s or 'him'}] {t}" for (s, t) in sorted(lines) if t not in script["lines"]]
     report(not undirected, "every spoken line has a delivery direction in voice_script.json", undirected)
     print(f"{'PASS' if fails == 0 else 'FAIL'} - {fails} failure(s)")
     return fails

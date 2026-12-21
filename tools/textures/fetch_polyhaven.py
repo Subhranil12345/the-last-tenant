@@ -201,6 +201,13 @@ WEATHERED = {
     # Basement: bare grey cement, soaked; worn concrete floor.
     "basement_wall": {**MAYA, "plaster": "plaster_cement_raw", "interior_color": (0.74, 0.74, 0.72),
                       "dado_enabled": False, "interior_damp": 1.0, "seepage": 0.9, "interior_peel": 0.0},
+    # The flood floor is at -4, not the hall's -3: no false storey seam above the water.
+    # Lift the dark brown scan to the cool, pale cement of the stair approach.
+    "flood_concrete": {"plaster": "concrete_stained", "storey_height": 4.0, "normal_strength": 1.3,
+                       "interior_color": (1.36, 1.44, 1.51), "dado_enabled": False, "interior_damp": 1.0,
+                       "interior_peel": 0.2, "under_mix": 0.58, "under_relief": 0.72, "interior_grime": 0.46,
+                       "interior_streaks": 1.0, "streak_length": 3.2, "mould": 0.58, "seepage": 0.92,
+                       "flood_depth": 0.30},
     "basement_floor": {**FLOOR, "top": "concrete_floor_worn", "top_color": (0.85, 0.85, 0.83)},
     "yard_concrete": {"all_exterior": True, "top": "concrete_rough", "top_color": (0.85, 0.83, 0.8)},
     # Compound walls (building yard, neighbours' walls, gate pillars): 2 m

@@ -123,6 +123,8 @@ uniform float puddles : hint_range(0.0, 1.0) = 0.0;
 // Grime on inside faces. Below 0 = the same as grime_strength. A zone sets
 // this, not grime_strength, so the outside of its walls stays as it was.
 uniform float interior_grime : hint_range(-1.0, 1.0) = -1.0;
+// Positive only on the generator room's cast concrete.
+uniform float flood_depth = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
@@ -533,6 +535,22 @@ void fragment() {
 			float tide = (smoothstep(top_y * 0.8, top_y * 0.93, dh) - smoothstep(top_y * 0.93, top_y * 1.04, dh)) * wet;
 			albedo = mix(albedo, albedo * vec3(0.74, 0.66, 0.52), damp);
 			albedo = mix(albedo, albedo * vec3(0.62, 0.52, 0.38), tide * 0.5);
+			if (flood_depth > 0.0) {
+				// Wicking above the water and a fine deposit from an older high water mark.
+				float grain = vnoise(vec2(u * 34.0, h * 15.0));
+				float shore = h - flood_depth - 0.025 * grain - 0.08 * fbm(vec2(u * 2.0, 8.0));
+				float soaked = 1.0 - smoothstep(0.02, 0.17, shore);
+				float salt = 1.0 - smoothstep(0.004, 0.019, abs(shore - 0.13));
+				albedo *= mix(vec3(1.0), vec3(0.28, 0.36, 0.29), soaked);
+				albedo += vec3(0.1, 0.085, 0.06) * salt * grain;
+				orm.g = mix(orm.g, 0.18 + grain * 0.1, soaked);
+				// Formwork joints between pours. The tie holes are in the scan.
+				vec2 bay = vec2(1.8, 0.9);
+				vec2 q = abs(mod(vec2(uv.x, h) + 0.002 * grain, bay) - 0.5 * bay);
+				vec2 edge = 0.5 * bay - q;
+				float seam = 1.0 - smoothstep(0.001, 0.007, min(edge.x, edge.y));
+				albedo *= 1.0 - 0.32 * seam * (0.6 + 0.4 * grain);
+			}
 			if (interior_streaks > 0.0) {
 				// Leaks from the ceiling line: the same uneven washes and broken
 				// runs as the rain marks outside, in a dirty brown, still wet.

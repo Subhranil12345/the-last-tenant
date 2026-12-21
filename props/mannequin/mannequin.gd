@@ -27,6 +27,8 @@ signal woke
 @export var head_turn: float = 0.0
 ## Corridor mannequins: its head turns toward him while he is not looking.
 @export var watching: bool = false
+## Once, turn on the stand as the player approaches, rather than only between glances.
+@export var pivot: bool = false
 
 const PLASTIC := preload("res://assets/shaders/mannequin_plastic.gdshader")
 const CLOTHES: Array[String] = ["Occupant_Cardigan", "Occupant_Shirt", "Occupant_Slacks"]
@@ -50,6 +52,7 @@ var _home: Transform3D
 var _waking: Tween
 var _unseen_for: float = 0.0
 var _turned_since: bool = true
+var _pivoted: bool = false
 
 @onready var _body: StaticBody3D = $Body
 
@@ -165,7 +168,20 @@ func _process(delta: float) -> void:
 		return
 	var eye := figure.global_position + Vector3.UP * 1.6
 	var to := eye - camera.global_position
+	if absf(to.y) > 1.25:
+		return
 	if (-camera.global_basis.z).dot(to.normalized()) > 0.55 and to.length() < 14.0:
+		if pivot and not _pivoted and to.length() < 4.2:
+			var sight := PhysicsRayQueryParameters3D.create(camera.global_position, eye, 1, [_body.get_rid()])
+			if not get_world_3d().direct_space_state.intersect_ray(sight).is_empty():
+				return
+			_pivoted = true
+			var yaw := atan2(to.x, to.z)
+			var turn := create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
+			turn.tween_property(figure, "global_rotation:y", figure.global_rotation.y
+				+ angle_difference(figure.global_rotation.y, yaw), 0.65)
+			figure.rattle()
+			figure.head.target.y = 0.0
 		_unseen_for = 0.0
 		_turned_since = false
 		return

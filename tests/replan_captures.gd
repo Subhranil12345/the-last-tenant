@@ -49,17 +49,17 @@ func _tour() -> void:
 	await _take("occupant_pursue", "Coming at him: its head dropped forward")
 	occupant.vanish()
 
-	# Maya at the head of flight B, looking down it (S5), her hand up.
+	# Maya at the head of flight B, peeking round the corner.
 	var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
-	await _stand(Vector3(2.3, 7.6, -4.2), landing + Vector3.UP * 1.4)
-	maya.appear(landing, _player.global_position)
-	maya.play(&"Idle")
-	await _seconds(0.6)
-	await _take("maya_landing_head_down", "S5: at the head of the flight, head down, before the laugh stops")
-	maya.play(&"Warn")
-	await _seconds(1.2)
-	await _take("maya_landing_stop", "S5: \"Stop!\": her hand up")
-	maya.vanish()
+	await _stand(Vector3(2.3, 8.31, -2.9), landing + Vector3.UP * 1.33)
+	GameState.set_flag(StoryFlags.MAYA_LANDING)
+	await maya.visibility_changed
+	await _seconds(1.65)
+	_save("maya_landing_peek", "S5: hair and one eye, before the laugh stops")
+	await _seconds(2.9)
+	_save("maya_landing_stop", "S5: \"Stop!\": the grin")
+	while not GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN):
+		await GameState.flag_changed
 
 	# 305: the almirah in the bedroom, and the view out of it.
 	var almirah := _level.get_node("Building/Flats/Flat305/Almirah") as Almirah

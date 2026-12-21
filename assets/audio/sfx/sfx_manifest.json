@@ -629,6 +629,20 @@
 		"date": "2026-12-18",
 		"use": "S5, the stairs up to 4F: \"Stop.\""
 	},
+	"moth_flutter.wav": {
+		"prompt": "Macro nature recording, two large moths fluttering against a paper lamp, close delicate dry papery wing flaps, a few tiny taps, short erratic bursts with pauses, quiet isolated foley, no hum or music",
+		"duration": 3.5,
+		"loop": false,
+		"prompt_influence": 0.55,
+		"take": 1,
+		"variant": 1,
+		"source": "moth_flutter_1_c0a889e2.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/moth_flutter.wav",
+		"plan": "starter",
+		"date": "2026-12-22",
+		"use": "Moths orbiting a lit stairwell lamp"
+	},
 	"occupant_drag.wav": {
 		"prompt": "A bare foot dragged along a gritty concrete floor on its toes, a slow wet rasping scrape of skin and grit in two short pulls, close, quiet empty corridor, horror, no music",
 		"duration": 0.8,
@@ -726,6 +740,20 @@
 		"plan": "starter",
 		"date": "2026-12-05",
 		"use": "the heavy rain over the drizzle outdoors (levels/part1/night_ambience.gd RainHeavy), layered on drizzle_loop.wav (CC0, light rain), whose patter is what carries indoors. Owner, 5 Dec 2026: yes to a heavier rain recording"
+	},
+	"roach_scatter.wav": {
+		"prompt": "Foley close up of a little group of cockroaches suddenly skittering away across gritty wooden floorboards. Rapid tiny irregular clicks and scratchy rustling insect feet, scurry then stop. No music, no voices, no room tone.",
+		"duration": 1.6,
+		"loop": false,
+		"prompt_influence": 0.55,
+		"take": 1,
+		"variant": 1,
+		"source": "roach_scatter_1_2bfe3323.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/roach_scatter.wav",
+		"plan": "starter",
+		"date": "2026-12-22",
+		"use": "Cockroaches scattering under furniture when approached"
 	},
 	"shiver_breath.wav": {
 		"prompt": "A young man standing in freezing water up to his shins, one sharp shaky gasp of breath in through clenched teeth and a trembling breath out, involuntary, close, no words, no music",
