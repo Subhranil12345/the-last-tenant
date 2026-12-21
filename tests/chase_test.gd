@@ -94,7 +94,39 @@ func _ready() -> void:
 	check(drum.occupant == null and not _player.is_input_locked(), "he climbs out")
 	await _until(func() -> bool: return GameState.objective == "Start the generator", 10.0)
 	check(GameState.objective == "Start the generator", "then: start the generator")
+	await _caught_by_a_mannequin()
+	await _the_cold()
 	finish()
+
+
+## The flooded room's mannequins (owner, 21 Dec 2026: it kills; a restart at
+## the room's door): walking at the one that wakes, heard all the way, it has
+## him: black, and he is on the landing, every mannequin on its stand again.
+func _caught_by_a_mannequin() -> void:
+	section("Caught by a mannequin in the flooded room")
+	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
+	_player.global_position = Vector3(26.8, -3.98, -2.0)
+	_player.rotation.y = -PI / 2.0                             # down the room, toward the generator
+	_player.velocity = Vector3.ZERO
+	await frames(3)
+	Input.action_press(&"move_forward")
+	var steer := func() -> void:
+		if hunt.awake and not _player.is_input_locked():
+			var to := hunt.awake.figure.global_position - _player.global_position
+			_player.rotation.y = atan2(-to.x, -to.z)
+	get_tree().physics_frame.connect(steer)
+	await _until(func() -> bool: return hunt.deaths == 1, 40.0)
+	get_tree().physics_frame.disconnect(steer)
+	Input.action_release(&"move_forward")
+	check(hunt.deaths == 1 and hunt.woken >= 1, "walking (heard) at the one that woke, it reaches him")
+	var back := (_level.get_node("Building/Investigation/Marks/FloodCheckpoint") as Node3D).global_position
+	await _until(func() -> bool: return not _player.is_input_locked() and _player.global_position.distance_to(back) < 0.6, 10.0)
+	var all_back := true
+	for node in hunt.mannequins.get_children():
+		var m := node as Mannequin
+		all_back = all_back and not m.awake and m.blackened == 0.0 and m.figure.position.length() < 0.01
+	check(_player.global_position.distance_to(back) < 0.6 and not _player.is_input_locked() and all_back and hunt.awake == null,
+		"black; he is on the landing at the room's door, every mannequin on its stand again")
 
 
 ## 305 (S7): with the key taken the steps begin; standing in the bedroom he
@@ -119,7 +151,7 @@ func _hide_in_305() -> void:
 	section("305: hidden in the almirah")
 	await _hide_in(almirah, almirah.global_position + almirah.global_basis.z * 0.8)
 	check(almirah.occupant == _player, "he shuts himself in the almirah")
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CHASE_305_SURVIVED), 60.0)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CHASE_305_SURVIVED), 100.0)   # its limp is slow (21 Dec 2026)
 	check(GameState.has_flag(StoryFlags.CHASE_305_SURVIVED) and chain.deaths_305 == 1 and chain.stood_at_almirah
 		and not _occupant.visible, "it comes to the almirah's doors, tries them, and goes back down the stairs: he lives")
 	almirah.let_out()
@@ -176,3 +208,19 @@ func _until(test: Callable, game_seconds: float) -> bool:
 	while not test.call() and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 	return test.call()
+
+
+## The cold (owner, 21 Dec 2026: "a limited time, but not exactly a timer"):
+## standing still in the water he gets colder until he shivers, and the
+## shivers are heard: one wakes.
+func _the_cold() -> void:
+	section("The cold water: standing still, he starts to shiver, and is heard")
+	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
+	_player.global_position = Vector3(26.8, -3.98, -2.0)
+	_player.rotation.y = -PI / 2.0
+	_player.velocity = Vector3.ZERO
+	await frames(3)
+	var woken := hunt.woken
+	await _until(func() -> bool: return hunt.woken > woken, 130.0)
+	check(hunt.woken > woken and hunt.shivers >= 1 and hunt.cold > MannequinHunt.SHIVER_FROM,
+		"standing still in the cold water he shivers (%d times, %.0f%% cold), and a shiver wakes one" % [hunt.shivers, hunt.cold * 100.0])

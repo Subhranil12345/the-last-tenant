@@ -650,14 +650,30 @@ func _test_storm() -> void:
 		and fall.collision_mode == ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT,
 		"a steady rain falls (%d drops, %.1f-%.1f m/s), each drop gone where it lands"
 		% [drizzle.amount, fall.initial_velocity_min if fall else 0.0, fall.initial_velocity_max if fall else 0.0])
-	var drop := (drizzle.draw_pass_1 as QuadMesh).material as StandardMaterial3D if drizzle.draw_pass_1 is QuadMesh else null
-	check(drop != null and drop.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and not drop.emission_enabled
-		and drop.albedo_color.a <= 0.3,
-		"the drops are faint and lit by the lights round them (seen against a lamp, white in a flash), never glowing")
+	var streak := drizzle.draw_pass_1 as QuadMesh
+	var drop := streak.material as ShaderMaterial if streak else null
+	# Owner, 21 Dec 2026: "I did not see the rain particles", then "they do not
+	# look real ... just plain white ... no texture": a drop's own shader
+	# (a clear streak, a thin core, a tail, the background bent through it).
+	check(drop != null and drop.shader != null and drop.shader.resource_path == "res://assets/shaders/rain_drop.gdshader"
+		and streak.size.x >= 0.012 and streak.size.y >= 0.25,
+		"each drop is a clear streak drawn by its own shader (rain_drop.gdshader), %.0f mm x %.0f cm"
+			% [streak.size.x * 1000.0 if streak else 0.0, streak.size.y * 100.0 if streak else 0.0])
+	var splashes := drizzle.get_node_or_null("Splashes") as GPUParticles3D
+	check(splashes != null and splashes.emitting and not splashes.local_coords and splashes.amount >= 1000,
+		"drops landing round him throw up flecks off the ground (%d)" % (splashes.amount if splashes else 0))
+	# Owner, 21 Dec 2026: "why can I see rain inside the building?"
+	var lobby := Vector3(8.0, 1.5, 3.0)
+	check(drop != null and drizzle.indoors.size() >= 2 and drizzle.is_indoors(lobby)
+		and not drizzle.is_indoors(Vector3(-5.0, 1.5, 61.2)) and int(drop.get_shader_parameter(&"indoor_count")) == drizzle.indoors.size(),
+		"no drop is drawn indoors (the building's and the basement's boxes), the street keeps its rain")
 	teleport(_player, Vector3(-5.0, 0.02, 61.2), 1.5708)              # the back road
 	await frames(4)
 	var camera := get_viewport().get_camera_3d()
 	var box := drizzle.emission_box()
+	check(splashes != null and absf(splashes.global_position.y - _player.global_position.y) < 0.15
+		and Vector2(splashes.global_position.x - camera.global_position.x, splashes.global_position.z - camera.global_position.z).length() < 0.01,
+		"the flecks are thrown up off the ground under him (%.2f m off his feet)" % (splashes.global_position.y - _player.global_position.y if splashes else 99.0))
 	check(camera != null and box.has_point(camera.global_position) and box.size.x >= 30.0 and box.end.y >= camera.global_position.y + 8.0,
 		"the drizzle falls all round him and follows him (%.0f x %.0f m, up to %.0f m over his head)"
 		% [box.size.x, box.size.z, box.end.y - camera.global_position.y])
@@ -666,6 +682,11 @@ func _test_storm() -> void:
 		"a drop from the top of the rain lives long enough to reach the ground (%.1f m in %.1f s at %.1f m/s)"
 		% [drop_from, drizzle.lifetime, fall.initial_velocity_min if fall else 0.0])
 	var cover_box := AABB(roofs.global_position - roofs.size / 2.0, roofs.size) if roofs else AABB()
+	# Owner, 21 Dec 2026: no rain reached the street. The roofs' map counted
+	# his own body (drawn only for 407's TV) as a roof over every drop.
+	check(roofs != null and roofs.heightfield_mask == 1,
+		"only what his eyes see is a roof to the rain (render layer 1; his body for the TV is not)",
+		"heightfield_mask %d" % (roofs.heightfield_mask if roofs else -1))
 	check(roofs != null and cover_box.encloses(box) and cover_box.end.y > 25.0 and cover_box.position.y < -3.0,
 		"roofs, balconies and sunshades keep the rain off what is under them, inside the building too (a height map of %.0f x %.0f m round him)"
 		% [cover_box.size.x, cover_box.size.z])

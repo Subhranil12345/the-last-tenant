@@ -45,6 +45,12 @@ enum Seen { EVERYONE, LENS, TAPE }
 ## Wet through (its clothes soaked dark and slick) and smoke rising off its
 ## outline (a second pass on every surface: SMOKE).
 @export var menace: bool = true
+## Its Walk is the limp (its own model's; the tall figure walks upright).
+@export var limps: bool = true
+## Its good foot coming down, once a step of its limp (Walk).
+@export var footfall_sound: AudioStream = preload("res://assets/audio/sfx/occupant_footfall.wav")
+## Its stiff leg dragged up after it, scraping, once a step.
+@export var drag_sound: AudioStream = preload("res://assets/audio/sfx/occupant_drag.wav")
 
 ## How it holds its head in each state (HeadTilt: nod, turn, roll; radians).
 ## Shown close it hangs its head right over toward a shoulder; searching it
@@ -62,6 +68,17 @@ const HEAD := {
 ## Seconds between its rattles while it is close or searching.
 const RATTLE_EVERY := Vector2(3.0, 5.5)
 
+## It limps (owner, 21 Dec 2026: "it should walk sluggishly ... drag one of
+## its legs ... walk in a creepy manner"): its Walk is a lurching step of the
+## good leg and the stiff right one hauled up after it on its toes
+## (tools/blender/mh_gait.py). Moved at this pace (m/s) while Walk plays, its
+## planted foot stays put on the floor: mh_gait.LIMP_SPEED, change both.
+const WALK_SPEED := 0.636
+## Where in a Walk cycle (0..1) its good foot comes down, and its bad one
+## starts to drag (mh_gait.py STEP[1], DRAG[0]).
+const LIMP_FOOTFALL := 0.3
+const LIMP_DRAG := 0.45
+
 const SMOKE := preload("res://assets/shaders/occupant_smoke.gdshader")
 ## Its clothes' wetness and sheen (people_cloth.gdshader) when menace is on.
 const SOAKED := 0.6
@@ -77,6 +94,13 @@ var head: HeadTilt
 ## How many times it has screamed and rattled (tests).
 var shrieks: int = 0
 var rattles: int = 0
+## Its limp's footfalls and drags heard (tests).
+var footfalls: int = 0
+var drags: int = 0
+## Its feet (the limp's sounds), apart from its throat (_voice).
+var _feet: AudioStreamPlayer3D
+var _walk_phase: float = -1.0
+var _anim: AnimationPlayer
 var _drip: CPUParticles3D
 var _until_rattle: float = 1.5
 var _search_time: float = 0.0
@@ -84,6 +108,9 @@ var _search_time: float = 0.0
 
 func _ready() -> void:
 	super._ready()
+	for anim: AnimationPlayer in find_children("*", "AnimationPlayer", true, false):
+		_anim = anim
+		break
 	_dress_character()
 	if darken:
 		_darken()
@@ -230,6 +257,13 @@ func _dress_character() -> void:
 			head.name = "HeadTilt"
 			head.frame = self
 			(skeleton[0] as Skeleton3D).add_child(head)
+	_feet = AudioStreamPlayer3D.new()
+	_feet.name = "Feet"
+	_feet.bus = &"SFX"
+	_feet.unit_size = 5.0
+	_feet.max_polyphony = 2
+	_feet.position = Vector3(0.0, 0.1, 0.0)
+	add_child(_feet)
 	if drips:
 		_drip = CPUParticles3D.new()
 		_drip.name = "Drips"
@@ -267,7 +301,10 @@ func _process(delta: float) -> void:
 		if _drip.emitting != dripping:
 			_drip.emitting = dripping
 	if not visible:
+		_walk_phase = -1.0
 		return
+	if limps:
+		_limp_sounds()
 	# Searching, it turns its cocked head from side to side, listening.
 	if head and state == State.SEARCH:
 		_search_time += delta
@@ -276,6 +313,55 @@ func _process(delta: float) -> void:
 		_until_rattle -= delta
 		if _until_rattle <= 0.0:
 			rattle()
+
+
+## Walks it straight to `to` at its limp's pace, facing the way it goes
+## (the floor's height is `to`'s). Returns when it is there.
+func limp_to(to: Vector3) -> void:
+	var from := global_position
+	face(Vector3(to.x, from.y, to.z))
+	play(&"Walk")
+	var length := from.distance_to(to)
+	var t := 0.0
+	while t * WALK_SPEED < length:
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		global_position = from.lerp(to, minf(t * WALK_SPEED / maxf(length, 0.001), 1.0))
+
+
+## While it limps: its good foot falls, then the bad one drags, each cycle,
+## heard where it is (not while only a lens or a tape sees it).
+func _limp_sounds() -> void:
+	var anim := _anim
+	if anim == null or anim.current_animation != &"Walk" or not anim.is_playing():
+		_walk_phase = -1.0
+		return
+	var phase := fmod(anim.current_animation_position / maxf(anim.current_animation_length, 0.001), 1.0)
+	if _walk_phase >= 0.0 and seen == Seen.EVERYONE:
+		if _crossed(_walk_phase, phase, LIMP_FOOTFALL):
+			footfalls += 1
+			_step(footfall_sound, -4.0)
+		if _crossed(_walk_phase, phase, LIMP_DRAG):
+			drags += 1
+			_step(drag_sound, 2.0)
+	_walk_phase = phase
+
+
+func _step(sound: AudioStream, volume_db: float) -> void:
+	if sound == null:
+		return
+	_feet.stream = sound
+	_feet.volume_db = volume_db
+	_feet.pitch_scale = randf_range(0.92, 1.05)
+	_feet.play()
+
+
+## Did the cycle pass `mark` going from `was` to `now` (it wraps at 1).
+static func _crossed(was: float, now: float, mark: float) -> bool:
+	if now >= was:
+		return was < mark and mark <= now
+	return was < mark or mark <= now
+
 
 
 ## Drawn for his eyes (not only on a screen or a tape).

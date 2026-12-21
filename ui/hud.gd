@@ -53,6 +53,16 @@ const LENS := preload("res://ui/lens.gdshader")
 
 
 func _ready() -> void:
+	# The flooded room's noise meter, low on the left (ui/noise_meter.gd).
+	var meter := NoiseMeter.new()
+	meter.name = "NoiseMeter"
+	add_child(meter)
+	meter.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	meter.offset_left = 48.0
+	meter.offset_top = -96.0
+	meter.offset_right = 48.0 + meter.custom_minimum_size.x
+	meter.offset_bottom = -96.0 + meter.custom_minimum_size.y
+	meter.z_index = 1                          # over the lens's vignette
 	for node: CanvasItem in [_interaction_prompt, _subtitles, _tutorial, _objective, _inspect_info]:
 		node.modulate.a = 0.0
 	_blackout.modulate.a = 0.0

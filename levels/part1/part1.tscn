@@ -97,10 +97,12 @@
 [ext_resource type="Script" path="res://levels/part1/matsubara/room_407.gd" id="m3_room"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/descent.gd" id="m4_descent"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/mannequin_hunt.gd" id="m5_mannequins"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/way_out.gd" id="m5_way_out"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_burst_open.wav" id="m6_crash"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bicycle_bell.wav" id="m9_bell"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/lift_motor.wav" id="m7_lift"]
 
@@ -398,7 +400,8 @@ sky_mode = 1
 [node name="Thunder" type="AudioStreamPlayer" parent="Storm"]
 bus = &"Ambience"
 
-[node name="Drizzle" parent="." instance=ExtResource("44_drizzle")]
+[node name="Drizzle" parent="." node_paths=PackedStringArray("indoors") instance=ExtResource("44_drizzle")]
+indoors = [NodePath("../BuildingFogClear"), NodePath("../BasementFogClear")]
 
 [node name="BuildingFogClear" type="FogVolume" parent="."]
 position = Vector3(12.6, 7.5, 1.12)
@@ -529,6 +532,8 @@ landing_gate = NodePath("../Building/Lift/Gates/Gate_Ground")
 lift_dial = NodePath("../Building/Lift/Dials/Dial_Ground")
 lobby_lamps = [NodePath("../Building/Lights/LobbyLight"), NodePath("../Building/Lights/Landing0")]
 crash = ExtResource("m6_crash")
+bell = ExtResource("m9_bell")
+knocks = ExtResource("i13_knocks")
 run_steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
 lift_motor = ExtResource("m7_lift")
 chime = ExtResource("m8_chime")
@@ -536,10 +541,11 @@ lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305", "door_306", "tube_305")]
+[node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "lights", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305", "door_306", "tube_305")]
 script = ExtResource("m2_flats")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
+lights = NodePath("../Building/Lights")
 figure = NodePath("../Occupant")
 maya = NodePath("../MayaGhost")
 cassette = NodePath("../Building/Flats/Flat303/CassettePlayer")
@@ -608,6 +614,14 @@ drums = NodePath("../Building/Drums")
 lights = NodePath("../Building/Lights")
 emergency = NodePath("../Building/Emergency")
 metadata/_doc = "S9-S10: the stairs that run on, the basement hunt, the generator (levels/part1/matsubara/descent.gd)."
+
+[node name="MannequinHunt" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "flood_room", "mannequins")]
+script = ExtResource("m5_mannequins")
+player = NodePath("../Player")
+marks = NodePath("../Building/Investigation/Marks")
+flood_room = NodePath("../Building/FloodRoom")
+mannequins = NodePath("../Building/Investigation/Mannequins")
+metadata/_doc = "S10: the flooded room's mannequins: noise wakes one into the Occupant, quiet stops it dead; it kills (levels/part1/matsubara/mannequin_hunt.gd; owner, 21 Dec 2026)."
 
 [node name="WayOut" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "tall_figure", "end_card", "doors")]
 script = ExtResource("m5_way_out")

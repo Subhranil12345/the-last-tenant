@@ -227,13 +227,14 @@
 [ext_resource type="Resource" path="res://story/items/tenant_register.tres" id="225_tenant_register"]
 [ext_resource type="PackedScene" path="res://props/decor/drawer_cabinet.tscn" id="226_drawer_cabinet"]
 [ext_resource type="PackedScene" path="res://props/generator/generator_set.tscn" id="227_generator_set"]
-[ext_resource type="PackedScene" path="res://props/keys/key_ring_pickup.tscn" id="228_key_ring_pickup"]
+[ext_resource type="PackedScene" path="res://props/keys/key_lying_pickup.tscn" id="228_key_lying_pickup"]
 [ext_resource type="Resource" path="res://story/items/key_307.tres" id="229_key_307"]
 [ext_resource type="Resource" path="res://story/items/moving_list_305.tres" id="230_moving_list_305"]
-[ext_resource type="Script" path="res://props/intercom/intercom.gd" id="231_intercom"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/intercom_buzz.wav" id="232_intercom_buzz"]
-[ext_resource type="PackedScene" path="res://props/bicycle/bicycle.tscn" id="233_bicycle"]
-[ext_resource type="Script" path="res://props/door/auto_lock_door.gd" id="234_auto_lock_door"]
+[ext_resource type="PackedScene" path="res://props/mannequin/mannequin.tscn" id="231_mannequin"]
+[ext_resource type="Script" path="res://props/intercom/intercom.gd" id="232_intercom"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/intercom_buzz.wav" id="233_intercom_buzz"]
+[ext_resource type="PackedScene" path="res://props/bicycle/bicycle.tscn" id="234_bicycle"]
+[ext_resource type="Script" path="res://props/door/auto_lock_door.gd" id="235_auto_lock_door"]
 
 [sub_resource type="BoxShape3D" id="Shape_UpperStairBlock"]
 size = Vector3(1.4, 2.6, 0.1)
@@ -572,9 +573,6 @@ size = Vector3(3, 2.4, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_Trigger_EnterLobby"]
 size = Vector3(2.4, 2.4, 1)
-
-[sub_resource type="BoxShape3D" id="Shape_Trigger_LiftLanding"]
-size = Vector3(1, 2.4, 1.6)
 
 [sub_resource type="BoxShape3D" id="Shape_Trigger_Enter103"]
 size = Vector3(1.2, 2.4, 1)
@@ -5010,6 +5008,7 @@ wade_steps = Array[AudioStream]([ExtResource("112_wade_step_1"), ExtResource("11
 ambience = ExtResource("115_flooded_room_loop")
 dry = Array[Rect2]([Rect2(21.2, -3.4, 2.6, 2.8), Rect2(40.1, -4, 5.1, 4)])
 posts = PackedVector2Array(27, -5, 27, 1, 31, -5, 31, 1, 35, -5, 35, 1, 39, -5, 39, 1)
+lantern_at = Vector3(40.6, -3.6, -3.75)
 
 [node name="GenRoomOverhead" type="Node3D" parent="."]
 
@@ -9301,7 +9300,7 @@ rotation = Vector3(0, 3.141593, 0)
 position = Vector3(42.8, -3.6, -2)
 ceiling_above = 3.4
 
-[node name="SpareKey307" parent="Investigation" instance=ExtResource("228_key_ring_pickup")]
+[node name="SpareKey307" parent="Investigation" instance=ExtResource("228_key_lying_pickup")]
 position = Vector3(20.15, 9.787, 2.62)
 rotation = Vector3(0, 0.4, 0)
 item = ExtResource("229_key_307")
@@ -9312,28 +9311,104 @@ position = Vector3(20.36, 9.787, 3.25)
 rotation = Vector3(0, -0.200000, 0)
 item = ExtResource("230_moving_list_305")
 
+[node name="Mannequins" type="Node3D" parent="Investigation"]
+
+[node name="Flood0" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(25.6, -4, -4.4)
+rotation = Vector3(0, -0.600000, 0)
+water_level = -3.7
+head_turn = 0.2
+
+[node name="Flood1" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(26.3, -4, 2.4)
+rotation = Vector3(0, 2.600000, 0)
+water_level = -3.7
+head_turn = -0.3
+
+[node name="Flood2" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(28.9, -4, -6.3)
+rotation = Vector3(0, 0.300000, 0)
+water_level = -3.7
+head_turn = 0
+
+[node name="Flood3" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(29.4, -4, 0.5)
+rotation = Vector3(0, -2.200000, 0)
+water_level = -3.7
+head_turn = 0.4
+
+[node name="Flood4" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(32.6, -4, -4.6)
+rotation = Vector3(0, -1.200000, 0)
+water_level = -3.7
+head_turn = -0.2
+
+[node name="Flood5" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(33.3, -4, 2.8)
+rotation = Vector3(0, 3.000000, 0)
+water_level = -3.7
+head_turn = 0
+
+[node name="Flood6" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(36.8, -4, -6.4)
+rotation = Vector3(0, 0.900000, 0)
+water_level = -3.7
+head_turn = 0.3
+
+[node name="Flood7" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(37.4, -4, 0.4)
+rotation = Vector3(0, -1.900000, 0)
+water_level = -3.7
+head_turn = -0.4
+
+[node name="Flood8" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(42.8, -4, 2.4)
+rotation = Vector3(0, 2.400000, 0)
+water_level = -3.7
+head_turn = 0
+
+[node name="Flood9" parent="Investigation/Mannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(30.6, -4, 3.1)
+rotation = Vector3(0, -2.900000, 0)
+water_level = -3.7
+head_turn = 0.2
+
+[node name="CorridorMannequins" type="Node3D" parent="Investigation"]
+
+[node name="Corridor1" parent="Investigation/CorridorMannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(26.7, 3, -0.3)
+rotation = Vector3(0, 1.570796, 0)
+head_turn = 0.4
+watching = true
+
+[node name="Corridor2" parent="Investigation/CorridorMannequins" instance=ExtResource("231_mannequin")]
+position = Vector3(25.95, 6, -0.3)
+rotation = Vector3(0, 1.570796, 0)
+head_turn = -0.3
+watching = true
+
 [node name="Intercom" type="StaticBody3D" parent="Investigation"]
 position = Vector3(2.6, 1.3, 14.2)
-script = ExtResource("231_intercom")
-buzz_sound = ExtResource("232_intercom_buzz")
+script = ExtResource("232_intercom")
+buzz_sound = ExtResource("233_intercom_buzz")
 
 [node name="Bicycles" type="Node3D" parent="Investigation"]
 
-[node name="Bicycle0" parent="Investigation/Bicycles" instance=ExtResource("233_bicycle")]
+[node name="Bicycle0" parent="Investigation/Bicycles" instance=ExtResource("234_bicycle")]
 position = Vector3(0.25, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Bicycle1" parent="Investigation/Bicycles" instance=ExtResource("233_bicycle")]
+[node name="Bicycle1" parent="Investigation/Bicycles" instance=ExtResource("234_bicycle")]
 position = Vector3(0.9, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Bicycle2" parent="Investigation/Bicycles" instance=ExtResource("233_bicycle")]
+[node name="Bicycle2" parent="Investigation/Bicycles" instance=ExtResource("234_bicycle")]
 position = Vector3(1.55, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="EntranceDoors" type="Node3D" parent="Investigation"]
 position = Vector3(4, 0, 8.3)
-script = ExtResource("234_auto_lock_door")
+script = ExtResource("235_auto_lock_door")
 width = 2.0
 height = 2.4
 
@@ -9352,15 +9427,6 @@ set_flags = Array[StringName]([&"lobby_entered"])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/EnterLobby"]
 shape = SubResource("Shape_Trigger_EnterLobby")
-
-[node name="LiftLanding" type="Area3D" parent="Triggers"]
-position = Vector3(2.5, 1.2, -0.8)
-script = ExtResource("37_story_trigger")
-required_flags = Array[StringName]([&"caretaker_log_read"])
-set_flags = Array[StringName]([&"lift_called"])
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Triggers/LiftLanding"]
-shape = SubResource("Shape_Trigger_LiftLanding")
 
 [node name="Enter103" type="Area3D" parent="Triggers"]
 position = Vector3(13.5, 4.2, 1)
@@ -9440,6 +9506,10 @@ rotation = Vector3(0, 0.000000, 0)
 
 [node name="YardTo" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(4, 0, 8.9)
+rotation = Vector3(0, 0.000000, 0)
+
+[node name="KnocksG8" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(24.5, 1.3, -2.1)
 rotation = Vector3(0, 0.000000, 0)
 
 [node name="LiftWait" type="Marker3D" parent="Investigation/Marks"]
@@ -9533,6 +9603,10 @@ rotation = Vector3(0, -1.570796, 0)
 [node name="Checkpoint" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(12, -3, -0.6)
 rotation = Vector3(0, 1.570796, 0)
+
+[node name="FloodCheckpoint" type="Marker3D" parent="Investigation/Marks"]
+position = Vector3(22, -3, -2)
+rotation = Vector3(0, -1.570796, 0)
 
 [node name="MayaJunction" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(13.8, -3, 0.1)

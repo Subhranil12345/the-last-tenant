@@ -1264,7 +1264,7 @@ func _round(v: Vector3) -> String:
 
 
 func _test_story_chain() -> void:
-	# "Investigate Matsubara Heights" is set on arrival in the street (street/prologue tests).
+	# "Check the caretaker's log in the lobby" is set on arrival in the street (street/prologue tests).
 	await seconds(1.2)
 	var button := _level.get_node("Building/Props/LiftCallButton") as LiftCallButton
 	var lobby_light := _level.get_node("Building/Lights/LobbyLight") as PoweredLight
@@ -3974,3 +3974,13 @@ func _test_key_pickup_size() -> void:
 	check(visual.scale.is_equal_approx(Vector3(2.5, 2.5, 2.5)) and largest_side > 0.19 and largest_side < 0.24
 		and box.size.is_equal_approx(Vector3(0.3, 0.26, 0.3)),
 		"the key ring is clearly visible at about 20 cm, with no giant stray mesh and the original pickup reach")
+	# Owner, 21 Dec 2026: it was sunk in 305's desk (the ring hung from its
+	# origin, under the desk top). It lies flat on the top.
+	var query := PhysicsRayQueryParameters3D.create(pickup.global_position + Vector3.UP * 0.4,
+		pickup.global_position + Vector3.DOWN * 0.4, 1)
+	var hit := pickup.get_world_3d().direct_space_state.intersect_ray(query)
+	var top := (hit.position as Vector3).y if not hit.is_empty() else -INF
+	check(not hit.is_empty() and visible_bounds.position.y > top - 0.001 and visible_bounds.position.y < top + 0.004
+		and visible_bounds.size.y < 0.03,
+		"407's spare key lies flat on 305's desk, on its top, not in it (%.1f mm up, %.1f cm thick)"
+			% [(visible_bounds.position.y - top) * 1000.0, visible_bounds.size.y * 100.0])

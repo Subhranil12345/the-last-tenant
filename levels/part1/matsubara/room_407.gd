@@ -111,10 +111,7 @@ func _the_miss() -> void:
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(corridor, player.global_position)
 	occupant.act(Occupant.State.MANIFEST, &"407")
-	occupant.play(&"Walk")
-	var come := create_tween()
-	come.tween_property(occupant, "global_position", genkan, 0.9)
-	await come.finished
+	await occupant.limp_to(genkan)                     # its limp, the stiff leg dragging
 	# It lunges for him, and misses: stops a metre short.
 	var to := player.global_position - genkan
 	to.y = 0.0

@@ -15,6 +15,7 @@ extends "res://tests/room_captures.gd"
 const LIT: Array[Array] = [
 	["street_back_road", "The back road at night, where the walk begins", Vector3(-5.0, -0.12, 61.2), Vector3(-30.0, 2.0, 61.0)],
 	["street_gate", "The compound gate and Matsubara Heights' facade", Vector3(5.0, -0.1, 21.5), Vector3(4.0, 3.2, 8.4)],
+	["street_puddles", "Rain on the back road's puddles, looking down at them", Vector3(-6.0, -0.12, 61.2), Vector3(-9.0, -0.4, 61.0)],
 	["lobby_lit", "The lobby by its lamps, from the entrance", Vector3(4.0, 0.0, 7.4), Vector3(8.0, 1.0, 1.0)],
 	["corridor_2_lit", "2nd-floor corridor by its lamps", Vector3(4.6, 6.0, -0.8), Vector3(27.0, 7.2, -0.8)],
 ]
@@ -29,6 +30,7 @@ const TORCH: Array[Array] = [
 	["flat407_torch", "407's front room and the TV, by torch", Vector3(24.6, 9.0, 3.6), Vector3(21.25, 9.65, 1.65)],
 	["basement_torch", "The basement hall, by torch", Vector3(4.0, -3.0, -0.8), Vector3(21.0, -2.0, -1.0)],
 	["flood_room_torch", "The flooded generator room from its landing, by torch", Vector3(22.0, -3.0, -2.0), Vector3(44.0, -3.6, -2.0)],
+	["flood_water_close", "The flooded room's water by torch, close: silt, scum, oil, specks, floating rubbish", Vector3(26.4, -4.0, -2.4), Vector3(28.6, -3.75, -4.4)],
 ]
 
 var _look_stage := "before"
@@ -66,6 +68,8 @@ func _tour() -> void:
 			await _stand(shot[2], shot[3])
 			await _take(shot[0], shot[1])
 
+	await _limp_shots(occupant)
+
 	# The Occupant, close, in the lit 3rd-floor corridor, then by torch in 203.
 	if _wanted("occupant_lit"):
 		occupant.seen_by(Occupant.Seen.EVERYONE)
@@ -85,6 +89,7 @@ func _tour() -> void:
 		await _take("maya_landing", "Maya at the head of the flight, her hand up, by torch")
 		maya.vanish()
 
+	await _reworked_scares(occupant, maya)
 	await _hud_words()
 
 	GameState.set_flag(StoryFlags.POWER_OUT)
@@ -110,6 +115,109 @@ func _tour() -> void:
 		if _wanted(shot[0]):
 			await _stand(shot[2], shot[3])
 			await _take(shot[0], shot[1])
+	if _wanted("mannequin_waking"):
+		var m := _level.get_node("Building/Investigation/Mannequins/Flood3") as Mannequin
+		var plastic := (m.figure.find_child("Occupant_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+		plastic.set_shader_parameter(&"blacken", 0.55)
+		m.figure.stretch.amount = 0.5
+		await _stand(Vector3(26.2, -4.0, -1.6), m.global_position + Vector3.UP * 1.3)
+		await _seconds(0.8)
+		await _take("mannequin_waking", "A mannequin in the flooded room waking: black down it from the head, its arms drawing out")
+		m.reset()
+
+
+## Its limp (owner, 21 Dec 2026: "it should walk sluggishly ... drag one of
+## its legs"), seen side on in the street's lamplight, held at three moments of
+## a step: the good leg striding out, the body fallen onto it with the bad leg
+## left behind on its toes, and the bad leg hauled up after it.
+func _limp_shots(occupant: Occupant) -> void:
+	var anim := occupant.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	for moment: Array in [["occupant_limp_stride", 0.16, "its good leg strides out"],
+			["occupant_limp_fallen", 0.45, "fallen onto the good leg, the stiff one left behind on its toes"],
+			["occupant_limp_drag", 0.8, "the stiff leg hauled up after it, scraping"]]:
+		if not _wanted(moment[0]):
+			continue
+		occupant.seen_by(Occupant.Seen.EVERYONE)
+		occupant.appear(Vector3(-9.0, -0.12, 61.2), Vector3(-9.0, -0.12, 70.0))     # walking across his view
+		occupant.act(Occupant.State.STALK, &"captures")
+		await _stand(Vector3(-5.0, -0.12, 61.2), Vector3(-9.0, 0.9, 61.2))
+		anim.play(&"Walk")
+		anim.seek(float(moment[1]), true)
+		anim.pause()
+		await _seconds(0.6)
+		await _take(moment[0], "Its limp, side on under the street lamps: %s" % moment[2])
+		anim.play()
+		occupant.vanish()
+
+
+## The scares reworked on 21 Dec 2026: 203's figure standing in the opened
+## frosted door before it leaps; Maya come nearer down the flight in the dark,
+## reaching; 407's spare key lying on 305's desk.
+func _reworked_scares(occupant: Occupant, maya: MayaGhost) -> void:
+	if _wanted("occupant_203_doorway"):
+		var frosted := _level.get_node("Building/Flats/Flat203/BedroomDoor") as SlidingDoor
+		frosted.slide(true, 0.05)
+		var shape := (_level.get_node("Building/Investigation/Marks/Shape203") as Node3D).global_position
+		var feet := Vector3(13.6, 6.0, 4.8)
+		occupant.seen_by(Occupant.Seen.EVERYONE)
+		occupant.appear(shape, feet)
+		occupant.act(Occupant.State.MANIFEST, &"captures")
+		occupant.play(&"Idle")
+		await _stand(feet, shape + Vector3.UP * 1.3)
+		await _seconds(1.5)
+		await _take("occupant_203_doorway", "203: the frosted door banged open, it stands there on its good leg, head hung over, before it leaps")
+		occupant.vanish()
+		frosted.slide(false, 0.05)
+	if _wanted("maya_nearer"):
+		var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
+		var feet := Vector3(2.3, 7.6, -4.2)
+		var flat := Vector3(feet.x - landing.x, 0.0, feet.z - landing.z)
+		var p := landing + flat.normalized() * minf(flat.length() * 0.8, flat.length() - 1.1)
+		var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 9.0, p.z), Vector3(p.x, 6.5, p.z), 1)
+		query.exclude = [_player.get_rid()]
+		var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
+		p.y = (hit.position as Vector3).y if not hit.is_empty() else 8.2
+		await _stand(feet, p + Vector3.UP * 1.4)
+		maya.appear(p, _player.global_position)
+		maya.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE + 0.1)
+		await _seconds(1.0)
+		await _take("maya_nearer", "S5: after \"Stop.\", the last time the dark lifts: she is down the flight, reaching for him")
+		maya.vanish()
+	if _wanted("occupant_303_ceiling"):
+		var chain := _level.get_node("FlatsChain") as FlatsChain
+		var place := (_level.get_node("Building/Investigation/Marks/EighthPlace303") as Node3D)
+		var seat := place.global_position
+		_player.global_position = seat
+		_player.rotation.y = place.global_rotation.y
+		_player.head.position.y -= 0.72
+		await _frames(5)
+		var cam := _player.camera.global_position
+		var eyes := FlatsChain.hang_eyes_303(cam, _player.global_basis, seat.y + 2.6)
+		chain._hang_303(eyes, cam)
+		_player.look_toward(eyes, 0.0)
+		await _seconds(1.2)
+		await _take("occupant_303_ceiling", "303, sat in the empty place: it hangs head down out of the stained ceiling, reaching for him")
+		occupant.vanish()
+		occupant.rotation = Vector3.ZERO
+		_player.head.position.y += 0.72
+		_player.head.rotation.x = 0.0
+	if _wanted("tracks_303"):
+		var tracks := WetFootprints.new()
+		_level.add_child(tracks)
+		var marks := _level.get_node("Building/Investigation/Marks")
+		var path: Array[Vector3] = []
+		for m: String in ["Prints303", "PrintsCorridor303", "PrintsCorridor305", "Prints305"]:
+			path.append((marks.get_node(m) as Node3D).global_position)
+		tracks.lay(path, 303, true)
+		await _stand(Vector3(12.6, 9.0, -0.8), Vector3(16.0, 9.0, -0.8))
+		await _seconds(0.6)
+		await _take("tracks_303", "Its tracks along the 3rd-floor corridor, by torch: a bare left print, the drag of its stiff right foot")
+		tracks.queue_free()
+	if _wanted("key_on_desk"):
+		var key := (_level.get_node("Building/Investigation/SpareKey307") as Node3D).global_position
+		await _stand(Vector3(19.3, 9.0, 2.2), key)
+		await _seconds(0.6)
+		await _take("key_on_desk", "407's spare key lying on 305's desk, by torch")
 
 
 ## The HUD's words over the lit lobby wall and in the dark: the controls card,

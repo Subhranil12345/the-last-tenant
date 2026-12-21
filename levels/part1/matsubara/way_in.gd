@@ -10,16 +10,22 @@ extends InvestigationBeat
 ##                   behind its curtain; as he comes in at the gate, the light
 ##                   goes out. Walking up to the gate, the intercom's call
 ##                   light blinks once, by itself.
-##   S1 the yard     just inside the gate: a bicycle by the wall goes over,
-##                   and something low and dark runs to the lobby's doorway
-##                   (its shadow across the entrance). "...Who's there?"
+##   S1 the yard     just inside the gate: a bicycle by the wall goes over;
+##                   when it lies still its bell rings once, by itself
+##                   (owner, 21 Dec 2026: no runner, "a small subtitle and a
+##                   better scare with the cycle dropping"). "...Who's there?"
+##                   Turning back, the compound gate slams.
 ##   S2 the lobby    the caretaker's log on the desk (the first clue: Ms Kuroda
 ##                   of 407); his "Excuse me... is anyone here?" (LobbyHello).
-##                   At the stairs, the lift comes down by itself, chimes and
-##                   folds its gates open: lit inside, a figure stands facing
-##                   the car's back wall. The lamps drop out for half a second:
-##                   it is gone, the gates drawn, and the car climbs away to
-##                   407's floor, its dial with it. "...What was that?"
+##                   Three knocks at the ground floor corridor's far end: he
+##                   goes to the door (G-8, padlocked), silence. Walking back,
+##                   the lift's motor starts somewhere above; the dial over its
+##                   gate comes down floor by floor, the lobby lamps dipping
+##                   as it passes each (owner: "it just comes up ... very
+##                   abrupt"); it chimes and folds its gates open: lit inside,
+##                   a figure stands facing the car's back wall. The lamps drop
+##                   out for half a second: it is gone, the gates drawn, and
+##                   the car climbs away to 407's floor. "...What was that?"
 
 ## 307's lit window from the street (two glowing panes; part1.tscn).
 @export var window_glow: Node3D
@@ -38,6 +44,10 @@ extends InvestigationBeat
 ## The lamps that drop out at the lift (the lobby's and the landing's).
 @export var lobby_lamps: Array[PoweredLight] = []
 @export var crash: AudioStream
+## S1: the fallen bicycle's bell, once, by itself.
+@export var bell: AudioStream
+## S2: three knocks behind the ground floor's far door.
+@export var knocks: AudioStream
 @export var run_steps: Array[AudioStream] = []
 @export var lift_motor: AudioStream
 @export var chime: AudioStream
@@ -49,6 +59,14 @@ extends InvestigationBeat
 @export var intercom_distance: float = 2.6
 
 var window_lit: bool = true
+## S1: the fallen bicycle's bell rang (tests).
+var bell_rang: bool = false
+## S2: how many floors the lift came down past, the lamps dipping (tests).
+var lift_floors_passed: int = 0
+## S2: walking back from the knocks past this x, the lift comes.
+const LIFT_COMES_X := 15.0
+## S2: how long the car takes to come down from 407's floor.
+const LIFT_DOWN_SECONDS := 6.0
 var intercom_blinked: bool = false
 ## S2, for tests: the car's light came on, the gates folded open.
 var lift_opened: bool = false
@@ -68,8 +86,6 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 		StoryFlags.GATE_ENTERED:
 			_window_out()
 			_yard()
-		&"lift_called":
-			_lift()
 
 
 func _physics_process(_delta: float) -> void:
@@ -165,44 +181,19 @@ static func _figure_texture() -> ImageTexture:
 func _yard() -> void:
 	await wait(0.9)
 	var from := mark(&"YardFrom").global_position
-	var to := mark(&"YardTo").global_position
-	# A bicycle by the wall goes over (its own crash), and something low and
-	# dark is away from it toward the lobby.
+	# A bicycle by the wall goes over (its own crash). Nobody is there.
 	if bicycle:
 		bicycle.knock_over()
 	else:
 		sound(crash, from + Vector3.UP * 0.4, 2.0, false, 6.0)
 	caption("[A bicycle crashes over]", 2.0)
-	await wait(0.35)
-	figure.seen_by(Occupant.Seen.EVERYONE)
-	figure.appear(from, to)
-	figure.act(Occupant.State.OBSERVE, &"gate")
-	# He sees only the runner's shadow cross the entrance wall. The hidden mesh
-	# still casts a real moving shadow from a brief light placed out in the yard.
-	var shadow_light := SpotLight3D.new()
-	shadow_light.name = "YardRunnerShadowLight"
-	shadow_light.light_color = Color(0.64, 0.72, 0.78)
-	shadow_light.light_energy = 2.2
-	shadow_light.shadow_enabled = true
-	shadow_light.spot_range = 14.0
-	shadow_light.spot_angle = 68.0
-	shadow_light.spot_angle_attenuation = 1.5
-	add_child(shadow_light)
-	shadow_light.global_position = Vector3(3.2, 4.0, 13.5)
-	shadow_light.look_at(Vector3(4.0, 1.2, 8.4))
-	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	figure.play(&"Run")
-	var run := create_tween()
-	run.tween_property(figure, "global_position", to, 2.4)
-	for i in 6:
-		if not run_steps.is_empty():
-			sound(run_steps[i % run_steps.size()], figure.global_position, -2.0, false, 5.0)
-		await wait(0.4)
-	if run.is_running():
-		await run.finished
-	figure.vanish()
-	shadow_light.queue_free()
+	await wait(2.6)
+	# Lying still, its bell rings once, by itself.
+	var at := bicycle.global_position if bicycle else from
+	sound(bell, at + Vector3.UP * 0.5, -1.0, false, 6.0)
+	caption("[Its bell rings, once]", 2.5)
+	bell_rang = true
+	await wait(1.4)
 	flag(StoryFlags.YARD_RUNNER_SEEN)
 	await say(lines_who)
 	# Let the player turn back toward the yard. The gate slams when he sees it;
@@ -219,12 +210,43 @@ func _yard() -> void:
 func _on_log(_item: ItemData) -> void:
 	flag(StoryFlags.CARETAKER_LOG_READ)
 	objective("Find room 407")
+	_knocks_down_the_corridor()
+
+
+## Three knocks at the far end of the ground floor's corridor (owner, 21 Dec
+## 2026: "lead the user somehow to the corridor on the ground floor, and then
+## while coming back from there, the elevator ... comes"): he goes to the
+## door, padlocked, and nothing; walking back, the lift comes.
+func _knocks_down_the_corridor() -> void:
+	await wait(2.4)
+	var door := mark(&"KnocksG8").global_position
+	sound(knocks, door, 2.0, false, 14.0)
+	caption("[Three knocks, down the corridor]", 3.0)
+	objective("Find the knocking")
+	await until(func() -> bool:
+		return Vector2(player.global_position.x - door.x, player.global_position.z - door.z).length() < 1.8)
+	flag(StoryFlags.KNOCKS_GROUND_FOUND)
+	await until(func() -> bool: return player.global_position.x < LIFT_COMES_X)
+	flag(&"lift_called")
+	_lift()
 
 
 func _lift() -> void:
 	await until_flag(StoryFlags.YARD_RUNNER_SEEN)
-	# The car comes down by itself, dark; the dial over the gate unwinds.
-	await shaft.move_car(0, 3.6)
+	# Its motor starts somewhere above; the car comes down by itself, dark,
+	# the dial over the gate unwinding floor by floor, the lobby lamps dipping
+	# each time it passes one.
+	if shaft.car_y < 1.0:
+		shaft.set_car_y(3 * shaft.storey_height)        # it was up at 407's floor
+	caption("[A lift motor, starting up somewhere above]", 3.0)
+	await wait(0.4)
+	shaft.move_car(0, LIFT_DOWN_SECONDS)                # its motor is the shaft's own
+	for i in 3:
+		await wait(LIFT_DOWN_SECONDS / 3.0)
+		lift_floors_passed += 1
+		for lamp in lobby_lamps:
+			lamp.burst(0.35)
+	await until(func() -> bool: return shaft.car_y < 0.01, 2.0)
 	# A resident's slack stance in the middle of the car, its back to him,
 	# facing the car's back wall (the car runs toward -X from its gate).
 	var inside := shaft.car.global_position + shaft.car.global_basis * Vector3(0.0, 0.0, -0.72)
@@ -257,3 +279,4 @@ func _lift() -> void:
 	shaft.move_car(3, 6.0)
 	await wait(1.2)
 	await say(lines_what_was_that)
+	objective("Find room 407")                          # the way it went

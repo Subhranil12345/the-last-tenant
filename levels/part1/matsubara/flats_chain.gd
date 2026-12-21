@@ -23,16 +23,21 @@ extends InvestigationBeat
 ##   S4 203   by the opened riser the water on the floor runs to it and climbs
 ##            the pipe. A knock on glass: behind the bedroom's frosted door a
 ##            shape stands, lit from the window behind it. The door bangs open
-##            and it comes at him across the front room, stops short, and is
-##            gone; out of the flat, the front door slams behind him. Three
-##            knocks climb the riser through the ceiling (303 opens).
-##            (It shrieks as the door bangs open; its head hangs over.)
+##            and it is standing there, hunched on its good leg, its head hung
+##            over and jerking, its breath rattling; then it screams and leaps
+##            at him across the front room, at his face: black, and it is gone
+##            (owner, 21 Dec 2026: no walking at him there, "it should just
+##            jump on us"). Out of the flat, the front door slams behind him.
+##            Three knocks climb the riser through the ceiling (303 opens).
 ##   S5 stair going up to the 3rd floor, a woman laughs above him, soft, then
 ##            out of control, for as long as he climbs. At the head of the
 ##            flight Maya, head down; the laugh stops dead and he cannot move
 ##            (her word holds him); her head comes up, slowly; her hand:
-##            "Stop." The torch falters; she is gone. (Then the stairs will
-##            not take him up: StairsUp, the puzzle of the knocking door.)
+##            "Stop." The lamps and his torch stutter out, and each time
+##            they come back she is nearer, down the flight, laughing under
+##            her breath, the last time reaching for him; the dark holds, her
+##            laugh at his ear; the light comes back on empty stairs. (Then
+##            the stairs will not take him up: StairsUp, the knocking door.)
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
 ##            a television in another room, then his own voice from the
 ##            lobby, played back. Three knocks from the deck, from the wall
@@ -42,9 +47,13 @@ extends InvestigationBeat
 ##            ring's empty place ("Take the empty place"). He sits: his voice
 ##            on the tape, slower; his torch dies; round the ring each seat
 ##            creaks as a weight settles in it; the torch comes back on an
-##            empty ring; and then it is at his face. Wet footprints from the
-##            empty place, out of the door, along the corridor, into 305 (305
-##            opens); at 305's door the door behind him is battered.
+##            empty ring. A drop falls from the ceiling in front of him, then
+##            another, quicker; a wet rattle above; his eyes go up: it hangs
+##            head down out of the stained ceiling, reaching, and drops onto
+##            his face. Its tracks, wet, a bare left print and the drag of
+##            its stiff right foot, from the empty place, out of the door,
+##            along the corridor, into 305 and to the desk where 407's key
+##            lies (305 opens); at 305's door the door behind him is battered.
 ##   S7 305   407's spare key on the desk (407 opens). Footsteps at the head
 ##            of the stairs: "Hide". The steel almirah in the bedroom. It
 ##            comes along the corridor, stops at 305's door and listens; comes
@@ -58,6 +67,8 @@ extends InvestigationBeat
 
 @export var figure: Occupant
 @export var maya: MayaGhost
+## S5: the building's lamps (Building/Lights): out with his torch as she comes nearer.
+@export var lights: Node3D
 @export var cassette: ExamineItem
 @export var door_203: Door
 ## S3: 103's closet, its bedroom's fusuma, the photograph on its nightstand.
@@ -102,14 +113,20 @@ extends InvestigationBeat
 ## S6: the seats of 303's ring, round from the east (gen_building.py dress_303).
 const RING_SEATS: Array[StringName] = [&"SeatE", &"SeatSE", &"SeatS", &"SeatSW", &"SeatW", &"SeatNW", &"SeatN"]
 const HELD_BY_MAYA := &"held_by_maya"
-## S6: how far beyond the tape's stool it comes at him from (metres).
-const BEYOND_DECK := 0.6
+## S6: the drops before it (how many, the wait after each), and where its eyes
+## hang: m in front of his, m above them, m to his left (clear of the hall's
+## fan over the ring, whose lamp drowned it right overhead).
+const DRIPS_303 := 3
+const DRIP_GAPS_303: Array[float] = [1.3, 0.9, 0.6]
+const HANG_303 := Vector3(0.7, 0.32, 0.22)
 const TORCH_REMINDERS := 2
 ## S7: in tube_on_sound, when the tube comes on after the click (s), and how
 ## long the click alone lasts.
 const TUBE_ON_AT := 0.6
 const SWITCH_CLICK := 0.22
 const TUBE_305_ENERGY := 1.4
+## S6/S7: where its tracks end in 305, before the desk with 407's key (x, z).
+const PRINTS_END_305 := Vector2(19.72, 2.3)
 ## S7: the bedroom's doorway on its way in (WAY_IN_305), where the switch is.
 const SWITCH_AT_305 := 3
 const SEATED := &"seated_303"
@@ -118,9 +135,21 @@ const SEATED := &"seated_303"
 ## stands there and through the bedroom's doorway, to the almirah (x, z).
 const WAY_IN_305: Array[Vector2] = [Vector2(19.5, 1.25), Vector2(18.3, 2.25), Vector2(17.0, 3.4),
 	Vector2(16.9, 4.3), Vector2(16.75, 5.6)]
-## Its pace walking (m/s), and coming at him.
-const WALK_305 := 1.2
+## S5: after her "Stop.", each time the dark lifts she is this far down the
+## flight toward him (of the way from where she stood), and never nearer
+## than NEAREST_S5 (m).
+const NEARER_S5: Array[float] = [0.3, 0.55, 0.8]
+const NEAREST_S5 := 1.1
+## S4: how long it stands in the opened doorway before it leaps (s; under
+## the stare rule's 5.5 with the second before the door opens), and how long
+## the leap takes to reach his face.
+const LURK_203 := 1.6
+const LEAP_203 := 0.5
+## Its pace coming at him (m/s); walking it limps (Occupant.WALK_SPEED).
 const RUN_305 := 4.0
+## Going, its limp is heard along the corridor toward the stairs: where each
+## step falls (x) after it leaves 305's door, fainter each time.
+const RECEDING_305: Array[float] = [17.6, 15.4, 13.0, 10.4]
 ## How far it sees him from, in front of it and nothing between.
 const SEES_305 := 9.0
 const CAUGHT_305 := &"caught_305"
@@ -130,6 +159,16 @@ var prints: WetFootprints
 var drip: CeilingDrip
 ## S4: the water that runs to 203's riser and climbs it.
 var creep: WaterCreep
+## S5: how many times the dark lifted on her nearer, how near she came (m,
+## flat), and her laugh at his ear in the last dark (tests).
+var maya_steps_s5: int = 0
+var maya_nearest_s5: float = INF
+var laughed_at_his_ear: bool = false
+## S6: drops fallen before it, and it hung from the ceiling over him (tests).
+var drips_303: int = 0
+var hung_303: bool = false
+## S4: it leapt at his face from the opened door (tests).
+var leapt_203: bool = false
 ## S4: the light from the bedroom's window behind the shape.
 var backlight: SpotLight3D
 ## S6: the cassette player's light.
@@ -276,32 +315,27 @@ func _flat_203() -> void:
 	var pane: Array[RID] = [frosted_203.panel.get_rid()]
 	await until(func() -> bool:
 		return looking_at(glass) > 0.85 and player.global_position.distance_to(glass) < 7.0 and in_sight(glass, pane), 10.0)
-	await wait(1.0)
-	# The door bangs open and it screams.
-	figure.shriek()
-	Events.camera_shake_requested.emit(0.3)
-	await frosted_203.bang_open()
-	# Out through the doorway and across the front room at him. It cannot
-	# catch him here: it stops short, and is gone.
-	figure.act(Occupant.State.PURSUE)
-	figure.play(&"Run")
-	sound(steps[0] if not steps.is_empty() else null, shape.global_position, 2.0, false, 6.0)
-	var out := frosted_203.global_position + Vector3(0.75, 0.0, 0.0)
-	out.y = shape.global_position.y
-	var through := create_tween()
-	through.tween_property(figure, "global_position", out, 0.3)
-	await through.finished
-	var to := player.global_position - out
-	to.y = 0.0
-	var stop := out + to.normalized() * maxf(to.length() - 1.3, 0.4)
-	stop.x = maxf(stop.x, 12.2)                 # it stays in the front room
+	await wait(0.6)
+	# The door bangs open: it is standing right there, as it stood behind the
+	# glass, facing him, its breath rattling.
+	Events.camera_shake_requested.emit(0.25)
 	figure.face(player.global_position)
-	var charge := create_tween()
-	charge.tween_property(figure, "global_position", stop, out.distance_to(stop) / 4.2)
-	await charge.finished
-	await wait(0.3)
-	await gone(figure, 0.8)
+	await frosted_203.bang_open()
+	figure.rattle()
+	await wait(LURK_203)
+	# Then it screams and leaps at him, through the doorway, at his face.
+	figure.act(Occupant.State.PURSUE)
+	figure.shriek()
+	figure.pounce(figure.global_position, player.camera, LEAP_203)
+	await figure.reached
+	Events.camera_shake_requested.emit(0.8)
+	player.add_trauma(0.6)
+	Events.screen_fade_requested.emit(true, 0.05)
+	await wait(0.6)
+	figure.vanish()
 	_backlight_203(false)
+	Events.screen_fade_requested.emit(false, 0.9)
+	leapt_203 = true
 	# Once he is out in the corridor, clear of the door's sweep (a door that
 	# shuts on him is pushed open again: now he can run, he is out sooner).
 	await until(func() -> bool: return player.global_position.z < -0.6 or player.global_position.y > 8.0, 15.0)
@@ -399,12 +433,79 @@ func _maya_on_the_landing() -> void:
 	maya.cry(maya_stop, 4.0)
 	Events.camera_shake_requested.emit(0.25)
 	await say(lines_stop)
-	await wait(0.9)
-	Events.flashlight_flicker_requested.emit(0.7)
-	await wait(0.3)
-	maya.vanish()
+	await _nearer_in_the_dark(at)
 	player.unlock_input(HELD_BY_MAYA)
 	flag(StoryFlags.MAYA_LANDING_SEEN)
+
+
+## She does not just go (owner, 21 Dec 2026: "she just stands over there,
+## then suddenly vanishes, which is very weird. There should be some build
+## up"): the lamps and his torch stutter out, and each time they come back she
+## is nearer, down the flight toward him, her laugh starting again under her
+## breath, the last time reaching for him; then the dark holds, her laugh is
+## at his ear, and the light comes back on the empty stairs.
+func _nearer_in_the_dark(from: Vector3) -> void:
+	var lamps := _lamps_near(player.global_position, 12.0)
+	var torch := player.flashlight.is_on
+	await wait(1.2)
+	maya.play(&"Idle")
+	for i in NEARER_S5.size():
+		_dark(lamps, true, torch)
+		var flat := Vector3(player.global_position.x - from.x, 0.0, player.global_position.z - from.z)
+		var along := minf(flat.length() * NEARER_S5[i], flat.length() - NEAREST_S5)
+		var p := from + flat.normalized() * maxf(along, 0.0)
+		p.y = _ground_under(p, lerpf(from.y, player.global_position.y, NEARER_S5[i]))
+		maya.global_position = p
+		maya.face(player.global_position)
+		if i == NEARER_S5.size() - 1:
+			maya.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE + 0.1)     # held, reaching for him
+		maya_nearest_s5 = minf(maya_nearest_s5, Vector2(flat.x, flat.z).length() - maxf(along, 0.0))
+		await wait(0.2 + 0.08 * i)
+		_dark(lamps, false, torch)
+		maya_steps_s5 += 1
+		maya.laugh(randf_range(0.6, 2.4), 0.4 + 0.15 * i, -12.0 + 4.0 * i)
+		Events.camera_shake_requested.emit(0.08 + 0.08 * i)
+		await wait(1.15 - 0.25 * i)
+	# The dark holds. Her laugh, at his ear. The light, on empty stairs.
+	_dark(lamps, true, torch)
+	maya.vanish()
+	var ear := player.camera.global_position + player.camera.global_basis.x * 0.35 + player.camera.global_basis.z * 0.2
+	maya.global_position = ear - Vector3.UP * 1.5                     # her voice rides 1.5 m up on her
+	maya.laugh(1.2, 0.9, 6.0)
+	laughed_at_his_ear = true
+	await wait(1.3)
+	_dark(lamps, false, torch)
+	if torch:
+		player.flashlight.flicker(0.6)
+	maya.global_position = from
+
+
+## The building's working lamps within `metres` of `point`.
+func _lamps_near(point: Vector3, metres: float) -> Array[PoweredLight]:
+	var near: Array[PoweredLight] = []
+	if lights:
+		for node: Node in lights.find_children("*", "Light3D", true, false):
+			var lamp := node as PoweredLight
+			if lamp and lamp.is_powered and lamp.global_position.distance_to(point) < metres:
+				near.append(lamp)
+	return near
+
+
+## Those lamps and his torch (if it was on) out, or back as they were.
+func _dark(lamps: Array[PoweredLight], out: bool, torch: bool) -> void:
+	for lamp in lamps:
+		lamp.set_powered(false if out else lamp.should_be_lit())
+	if torch:
+		player.flashlight.set_on(not out, false)
+
+
+## The floor's height under `p` (the stairs: their ramp along the nosings),
+## looked for from about `near_y`.
+func _ground_under(p: Vector3, near_y: float) -> float:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, near_y + 1.2, p.z), Vector3(p.x, near_y - 2.0, p.z), 1)
+	query.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	return (hit.position as Vector3).y if not hit.is_empty() else near_y
 
 
 # --- S6 ------------------------------------------------------------------------------
@@ -447,11 +548,9 @@ func _flat_303() -> void:
 	figure.act(Occupant.State.MANIFEST, &"303")
 	await until(func() -> bool: return looking_at(door + Vector3.UP * 1.2) > 0.75, 6.0)
 	await wait(1.4)
+	# It turns, and limps away out of the doorway, the stiff leg dragging.
 	figure.act(Occupant.State.WITHDRAW)
-	figure.play(&"Walk")
-	var back := create_tween()
-	back.tween_property(figure, "global_position", mark(&"PrintsCorridor303").global_position, 0.9)
-	await back.finished
+	await figure.limp_to(mark(&"PrintsCorridor303").global_position)
 	figure.vanish()
 	await _the_eighth_place()
 	prints = WetFootprints.new()
@@ -460,7 +559,11 @@ func _flat_303() -> void:
 	var path: Array[Vector3] = []
 	for m: StringName in [&"EighthPlace303", &"Prints303", &"PrintsCorridor303", &"PrintsCorridor305", &"Prints305"]:
 		path.append(mark(m).global_position)
-	prints.lay(path)
+	# On to the desk where 407's spare key lies: it led him there (owner,
+	# 21 Dec 2026: the footprints had "no link to the story"). Its own tracks:
+	# a bare left print, the right foot dragged.
+	path.append(Vector3(PRINTS_END_305.x, path.back().y, PRINTS_END_305.y))
+	prints.lay(path, 303, true)
 	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
 	objective("Follow the footprints")
 	_door_behind_305()
@@ -521,21 +624,41 @@ func _the_eighth_place() -> void:
 	# The light comes back on an empty ring. Nothing.
 	player.flashlight.set_on(true, false)
 	player.flashlight.flicker(0.35)
-	await wait(2.4)
-	# Then it is at his face.
-	figure.seen_by(Occupant.Seen.EVERYONE)
-	figure.act(Occupant.State.PURSUE, &"303")
+	await wait(2.0)
+	# Then water (owner, 21 Dec 2026: it came "off of the cassette ... there
+	# should be some other sort of jump scare there. With some build up"): a
+	# drop falls from the ceiling in front of his face, onto the floor between
+	# him and the tape; another; quicker. A wet rattle over his head. His eyes
+	# go up, slowly: it hangs there head down out of the stained ceiling,
+	# reaching for him. Then it drops onto his face.
+	var fwd := -player.global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var cam := player.camera.global_position
+	var floor_y := place.global_position.y
+	var ceiling := floor_y + _ceiling_over(Vector3(cam.x, floor_y, cam.z))
+	for i in DRIPS_303:
+		var spot := cam + fwd * (0.42 + 0.04 * i) + player.global_basis.x * (0.06 * (i - 1))
+		_drop_303(Vector3(spot.x, ceiling - 0.02, spot.z), floor_y)
+		await wait(DRIP_GAPS_303[i])
+	sound(figure.rattle_sound, Vector3(cam.x, ceiling - 0.3, cam.z) + fwd * 0.4, 4.0, false, 3.0)
+	await wait(0.6)
+	var eyes := hang_eyes_303(cam, player.global_basis, ceiling)
+	_hang_303(eyes, cam)
+	await player.look_toward(eyes, 1.4)
+	await wait(0.55)
+	figure.act(Occupant.State.PURSUE)
 	figure.shriek()
-	# From the dark beyond the stool the tape is on, not standing over it (a cold
-	# playtest, 18 Dec 2026, saw its legs through the stool).
-	var away := Vector3(deck.x - place.global_position.x, 0.0, deck.z - place.global_position.z).normalized()
-	figure.pounce(Vector3(deck.x, place.global_position.y, deck.z) + away * BEYOND_DECK, player.camera, 0.32)
-	await figure.reached
+	var reach := cam + (eyes - cam).normalized() * 0.2
+	var drop := create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	drop.tween_property(figure, "global_position", figure.global_position + (reach - eyes), 0.24)
+	await drop.finished
 	Events.camera_shake_requested.emit(0.8)
 	player.add_trauma(0.6)
 	Events.screen_fade_requested.emit(true, 0.05)
 	await wait(0.7)
 	figure.vanish()
+	figure.rotation = Vector3.ZERO                                    # upright again for its next scene
 	_deck_light(false)
 	seat.queue_free()
 	player.head.position.y = stand
@@ -544,6 +667,56 @@ func _the_eighth_place() -> void:
 	Events.screen_fade_requested.emit(false, 1.0)
 	player.unlock_input(SEATED)
 	await wait(1.0)
+
+
+## S6: a drop from the ceiling, falling in front of him to the floor, and its
+## sound where it lands.
+func _drop_303(from: Vector3, floor_y: float) -> void:
+	drips_303 += 1
+	var bead := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.004
+	sphere.height = 0.014
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	bead.mesh = sphere
+	var wet := StandardMaterial3D.new()
+	wet.albedo_color = Color(0.5, 0.55, 0.58, 0.8)
+	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wet.roughness = 0.03
+	wet.metallic_specular = 1.0
+	bead.material_override = wet
+	bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bead.add_to_group(&"visual_only")
+	add_child(bead)
+	bead.global_position = from
+	var fall := sqrt(2.0 * maxf(from.y - floor_y, 0.1) / 9.8)
+	var tween := create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(bead, "global_position:y", floor_y + 0.005, fall)
+	tween.tween_callback(func() -> void:
+		sound(drip_sound, bead.global_position, -2.0, false, 3.0)
+		bead.queue_free())
+
+
+## S6: where its eyes hang, for him seated with eyes at `cam` (HANG_303).
+static func hang_eyes_303(cam: Vector3, his: Basis, ceiling: float) -> Vector3:
+	var fwd := Vector3(-his.z.x, 0.0, -his.z.z).normalized()
+	var left := Vector3(-his.x.x, 0.0, -his.x.z).normalized()
+	return cam + fwd * HANG_303.x + left * HANG_303.z + Vector3.UP * minf(HANG_303.y, ceiling - cam.y - 0.25)
+
+
+## S6: it hangs head down from the ceiling over him, its eyes at `eyes`,
+## facing him, reaching (the lunge held); what is above the ceiling of it is
+## in the slab, out of sight.
+func _hang_303(eyes: Vector3, cam: Vector3) -> void:
+	figure.seen_by(Occupant.Seen.EVERYONE)
+	figure.appear(eyes, cam)
+	figure.face(cam)
+	figure.rotate_object_local(Vector3(0, 0, 1), PI)                   # head down, still facing him
+	figure.global_position = eyes - figure.global_basis * figure.eye_offset
+	figure.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE + 0.1)
+	figure.act(Occupant.State.MANIFEST, &"303")
+	hung_303 = true
 
 
 ## A flat floor cushion (座布団) in the ring's empty place, and its "Sit".
@@ -720,8 +893,17 @@ func _comes_for_him_305(first: bool) -> void:
 			_switch_305(false)
 			await wait(0.6)
 			figure.play(&"Walk")
-	await _walk_305(at, head, false)
+	# Out of the flat and out of his sight it is gone; its limp goes on along
+	# the corridor to the stairs, fainter (a cold walk at its pace was 35 s
+	# more in the almirah).
+	await _walk_305(at, Vector3(door.x - 0.6, door.y, door.z), false)
 	await gone(figure, 0.5)
+	for i in RECEDING_305.size():
+		var at_step := Vector3(RECEDING_305[i], door.y + 0.1, door.z)
+		sound(figure.footfall_sound, at_step, -6.0 - 3.0 * i, false, 6.0)
+		await wait(0.33)
+		sound(figure.drag_sound, at_step + Vector3(0.3, 0.0, 0.0), -2.0 - 3.0 * i, false, 6.0)
+		await wait(0.77)
 	# Its steps go down the stairs, fainter, and stop.
 	for i in 3:
 		sound(steps[i % steps.size()] if not steps.is_empty() else null,
@@ -795,16 +977,10 @@ func _walk_305(from: Vector3, to: Vector3, watching: bool) -> bool:
 	figure.face(to)
 	var length := from.distance_to(to)
 	var t := 0.0
-	var step := 0.0
-	while t * WALK_305 < length:
+	while t * Occupant.WALK_SPEED < length:              # its limp; its feet are its own (Occupant)
 		await get_tree().physics_frame
-		var delta := get_physics_process_delta_time()
-		t += delta
-		figure.global_position = from.lerp(to, minf(t * WALK_305 / maxf(length, 0.001), 1.0))
-		step += delta
-		if step > 0.6 and not steps.is_empty():
-			step = 0.0
-			sound(steps[randi() % steps.size()], figure.global_position, -3.0, false, 6.0)
+		t += get_physics_process_delta_time()
+		figure.global_position = from.lerp(to, minf(t * Occupant.WALK_SPEED / maxf(length, 0.001), 1.0))
 		if watching and _sees_him():
 			return false
 	return true

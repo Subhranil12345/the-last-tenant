@@ -27,6 +27,20 @@
 		"date": "2026-12-05",
 		"use": "the almirah's doors shutting (props/almirah/almirah.tscn close_sound); in place of almirah_close.wav (synthesised by gen_scene6_sfx.py, kept unused). Owner, 5 Dec 2026 (night) Take 2 chosen by the owner by ear (5 Dec 2026)."
 	},
+	"bicycle_bell.wav": {
+		"prompt": "A single ring of an old rusty bicycle bell, one slightly sour ding with a short rattle after it, outdoors in a quiet yard at night, a little distance away, no music",
+		"duration": 1.2,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 2,
+		"source": "bicycle_bell_2_544162a1.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/bicycle_bell.wav",
+		"plan": "starter",
+		"date": "2026-12-22",
+		"use": "S1, the yard (levels/part1/matsubara/way_in.gd): the knocked-over bicycle's bell rings once by itself when it lies still (owner, 21 Dec 2026: no runner, a better scare with the bicycle)"
+	},
 	"bicycle_crash.wav": {
 		"prompt": "A parked city bicycle falling over onto concrete: the stand scraping, the metal frame clattering, the bell ringing once, a wheel ticking as it spins, outdoors at night",
 		"duration": 2.5,
@@ -615,6 +629,34 @@
 		"date": "2026-12-18",
 		"use": "S5, the stairs up to 4F: \"Stop.\""
 	},
+	"occupant_drag.wav": {
+		"prompt": "A bare foot dragged along a gritty concrete floor on its toes, a slow wet rasping scrape of skin and grit in two short pulls, close, quiet empty corridor, horror, no music",
+		"duration": 0.8,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 3,
+		"source": "occupant_drag_3_7b340499.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/occupant_drag.wav",
+		"plan": "starter",
+		"date": "2026-12-21",
+		"use": "the Occupant's limp (props/occupant/occupant.gd LIMP_DRAG): its stiff leg hauled up after it, scraping, once a step"
+	},
+	"occupant_footfall.wav": {
+		"prompt": "One heavy wet bare foot coming down hard on a gritty concrete floor, the slap of a sole landing with a body's weight falling onto it, a soft wet smack, close, quiet empty corridor, no music",
+		"duration": 0.6,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "occupant_footfall_1_a981c057.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/occupant_footfall.wav",
+		"plan": "starter",
+		"date": "2026-12-21",
+		"use": "the Occupant's limp (props/occupant/occupant.gd LIMP_FOOTFALL): its good foot falling onto the floor, once a step"
+	},
 	"occupant_rattle.wav": {
 		"prompt": "A wet clicking death rattle in a creature's throat, slow clicks speeding up into a gurgling croak, close and quiet, horror, no music",
 		"duration": 2.0,
@@ -685,6 +727,20 @@
 		"date": "2026-12-05",
 		"use": "the heavy rain over the drizzle outdoors (levels/part1/night_ambience.gd RainHeavy), layered on drizzle_loop.wav (CC0, light rain), whose patter is what carries indoors. Owner, 5 Dec 2026: yes to a heavier rain recording"
 	},
+	"shiver_breath.wav": {
+		"prompt": "A young man standing in freezing water up to his shins, one sharp shaky gasp of breath in through clenched teeth and a trembling breath out, involuntary, close, no words, no music",
+		"duration": 1.4,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 3,
+		"source": "shiver_breath_3_29257d7c.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/shiver_breath.wav",
+		"plan": "starter",
+		"date": "2026-12-22",
+		"use": "his shivering in the flooded generator room's cold water (levels/part1/matsubara/mannequin_hunt.gd): heard by the mannequins"
+	},
 	"slide_bang.wav": {
 		"prompt": "A wooden sliding door slammed hard into its frame, one sharp wooden bang with a rattle of the paper panel, indoor",
 		"duration": 0.8,
@@ -712,6 +768,20 @@
 		"plan": "starter",
 		"date": "2026-12-18",
 		"use": "a fusuma or a frosted sliding door moving (props/door/sliding_door.gd, props/closet/closet.gd); replaces the synthesised slide (gen_m2_sfx.py)"
+	},
+	"teeth_chatter.wav": {
+		"prompt": "Close-up of a man's teeth chattering uncontrollably from cold for a moment, a quick rattling clatter of teeth with a shaky breath, no words, no music",
+		"duration": 1.0,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 3,
+		"source": "teeth_chatter_3_9d081e46.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/teeth_chatter.wav",
+		"plan": "starter",
+		"date": "2026-12-22",
+		"use": "his teeth chattering in the flooded room's cold water (mannequin_hunt.gd): heard by the mannequins"
 	},
 	"tube_buzz_loop.wav": {
 		"prompt": "Electrical hum of an old fluorescent tube light, a low steady mains buzz with occasional crackle and ticking, close up, no music, no voices",

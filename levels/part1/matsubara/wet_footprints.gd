@@ -7,16 +7,29 @@ extends Node3D
 ## print a little different, and never two in one plane (ZFightAudit).
 ##
 ## Seen by everyone (layer 1): nothing here is for a camera only.
+##
+## Limping (owner, 21 Dec 2026: the footprints had "no link to the story"):
+## the Occupant's own tracks. It drags its stiff right leg (Occupant.WALK_SPEED,
+## tools/blender/mh_gait.py), so a clean bare left print every stride
+## (LIMP_STRIDE) and, between them, the long smear of the right foot's toes
+## hauled along the floor, swung out a little round the good leg.
 
 const STEP := 0.36           # metres between prints
 const WIDTH := 0.09          # each foot this far off the line
+## The limp's stride (mh_gait.LIMP_STRIDE) and its drag mark's length.
+const LIMP_STRIDE := 0.7
+const DRAG_LENGTH := 0.44
 
 ## The prints laid, in order.
 var prints: Array[MeshInstance3D] = []
 
 
 ## Lays prints along `points` (on their floor), the last ones freshest.
-func lay(points: Array[Vector3], seed_value: int = 303) -> void:
+## `limping`: the Occupant's tracks (a left print a stride, a drag between).
+func lay(points: Array[Vector3], seed_value: int = 303, limping: bool = false) -> void:
+	if limping:
+		_lay_limp(points, seed_value)
+		return
 	var textures: Array[ImageTexture] = [footprint_texture(false), footprint_texture(true)]
 	var total := 0.0
 	for i in range(1, points.size()):
@@ -47,6 +60,92 @@ func lay(points: Array[Vector3], seed_value: int = 303) -> void:
 			mesh.rotation.y = atan2(-flat.x, -flat.z) + deg_to_rad((6.0 if left else -6.0) + rng.randf_range(-3.0, 3.0))
 			prints.append(mesh)
 			step_index += 1
+
+
+## Drags (tests): the smears of the bad foot in a limping trail.
+var drags: Array[MeshInstance3D] = []
+
+
+func _lay_limp(points: Array[Vector3], seed_value: int) -> void:
+	var foot := footprint_texture(false)
+	var smear := drag_texture()
+	var total := 0.0
+	for i in range(1, points.size()):
+		total += Vector2(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z).length()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var walked := 0.0
+	var n := 0
+	for i in range(1, points.size()):
+		var from := points[i - 1]
+		var to := points[i]
+		var flat := Vector3(to.x - from.x, 0, to.z - from.z)
+		var length := flat.length()
+		var along := flat / maxf(length, 0.001)
+		var side := along.cross(Vector3.UP)
+		var yaw := atan2(-flat.x, -flat.z)
+		var d := 0.0
+		while d + LIMP_STRIDE * 0.5 <= length:
+			var fresh := clampf((walked + d) / maxf(total, 0.01), 0.0, 1.0)
+			# The good foot, planted.
+			var at := from + along * d + side * WIDTH
+			var mesh := MeshInstance3D.new()
+			var plane := PlaneMesh.new()
+			plane.size = Vector2(0.115, 0.27) * rng.randf_range(0.96, 1.04)
+			mesh.mesh = plane
+			mesh.material_override = _material(foot, fresh)
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(mesh)
+			mesh.global_position = Vector3(at.x, from.y + 0.003 + 0.0015 * (n % 4), at.z)
+			mesh.rotation.y = yaw + deg_to_rad(8.0 + rng.randf_range(-3.0, 3.0))
+			prints.append(mesh)
+			n += 1
+			# The bad foot's drag, behind it on the other side, swung out.
+			var mid := from + along * (d + LIMP_STRIDE * 0.5) - side * (WIDTH + 0.03)
+			if d + LIMP_STRIDE * 0.5 + DRAG_LENGTH * 0.5 <= length:
+				var drag := MeshInstance3D.new()
+				var strip := PlaneMesh.new()
+				strip.size = Vector2(0.09, DRAG_LENGTH * rng.randf_range(0.9, 1.08))
+				drag.mesh = strip
+				drag.material_override = _material(smear, fresh)
+				drag.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(drag)
+				drag.global_position = Vector3(mid.x, from.y + 0.003 + 0.0015 * (n % 4), mid.z)
+				drag.rotation.y = yaw + deg_to_rad(-10.0 + rng.randf_range(-4.0, 4.0))     # toe turned in
+				prints.append(drag)
+				drags.append(drag)
+				n += 1
+			d += LIMP_STRIDE
+		walked += length
+
+
+## The smear of toes dragged along the floor (toward -v: the toes' end up the
+## image, where the drag stops): four thin streaks, heaviest at the toes,
+## thinning out behind, wavering a little.
+static func drag_texture() -> ImageTexture:
+	const TEX_WIDTH := 64
+	const TEX_HEIGHT := 256
+	var image := Image.create(TEX_WIDTH, TEX_HEIGHT, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
+	var lanes: Array[float] = [-0.42, -0.12, 0.15, 0.4]
+	var widths: Array[float] = [0.17, 0.12, 0.11, 0.09]
+	for y in TEX_HEIGHT:
+		var v := float(y) / float(TEX_HEIGHT - 1)
+		var weight := (1.0 - smoothstep(0.05, 1.0, v)) * smoothstep(0.0, 0.06, v)
+		for x in TEX_WIDTH:
+			var u := float(x) / float(TEX_WIDTH - 1) * 2.0 - 1.0
+			var coverage := 0.0
+			for i in lanes.size():
+				var centre := lanes[i] + 0.06 * sin(v * 9.0 + float(i) * 1.7)
+				var w := widths[i] * lerpf(1.0, 0.45, v)
+				coverage = maxf(coverage, 1.0 - smoothstep(0.6, 1.0, absf(u - centre) / w))
+			coverage *= weight
+			if coverage <= 0.01:
+				continue
+			var grain := 0.75 + 0.25 * sin(x * 3.1 + y * 0.7) * sin(y * 1.9 - x)
+			image.set_pixel(x, y, Color(1, 1, 1, clampf(coverage * grain, 0.0, 1.0)))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 ## A wet bare footprint (the left foot; `right` mirrors it), toes up the image.

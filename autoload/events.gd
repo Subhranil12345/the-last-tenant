@@ -34,3 +34,7 @@ signal screen_blur_requested(amount: float, seconds: float)
 signal camcorder_raised(raised: bool)
 ## The camcorder's playback opened (true) or closed: the HUD hides its crosshair.
 signal camcorder_playback(open: bool)
+## The flooded room's noise meter (levels/part1/matsubara/mannequin_hunt.gd):
+## how near his noise is to waking a mannequin (0..1, 1 wakes one), how cold
+## he is (0..1: shivering is heard), and whether it shows at all.
+signal noise_meter_changed(level: float, cold: float, shown: bool)

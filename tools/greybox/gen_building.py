@@ -1409,7 +1409,11 @@ tail.append("\n".join([
         f'ExtResource("{ext_id("AudioStream", f"res://assets/audio/sfx/wade_step_{i}.wav")}")' for i in (1, 2, 3)) + "])",
     f'ambience = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/flooded_room_loop.wav")}")',
     "dry = Array[Rect2]([" + ", ".join(f"Rect2({x:g}, {z:g}, {w:g}, {h:g})" for x, z, w, h in GEN_DRY) + "])",
-    "posts = PackedVector2Array(" + ", ".join(f"{x:g}, {z:g}" for x, z in GEN_COLUMNS) + ")", ""]))
+    "posts = PackedVector2Array(" + ", ".join(f"{x:g}, {z:g}" for x, z in GEN_COLUMNS) + ")",
+    # A battery lantern left on the plinth's south-west corner, off his way
+    # round the generator (owner, 21 Dec 2026: the room "looks very plain"):
+    # with the power out the one light in it besides his torch.
+    f"lantern_at = {v3(_px0 + 0.2, GEN_PLINTH_TOP, _pz0 + 0.25)}", ""]))
 
 # Overhead in the flooded room, out of reach (over 3 m above its floor), so
 # visual only: a painted main and a galvanised line along the north wall on
@@ -3225,13 +3229,39 @@ tail.append("\n".join([
     f"position = {v3(*GENERATOR_AT)}", f"ceiling_above = {GEN_CEIL - GEN_PLINTH_TOP:g}", ""]))
 # S7: 407's spare key on 305's desk (x 20.0..20.6 along the east wall),
 # between its notebook and the thermos; the moving list at the desk's far end.
-KEY_PICKUP = ext_id("PackedScene", "res://props/keys/key_ring_pickup.tscn")
+# Lying flat on the desk top (owner, 21 Dec 2026: the hanging ring was sunk in it).
+KEY_PICKUP = ext_id("PackedScene", "res://props/keys/key_lying_pickup.tscn")
 tail.append("\n".join([
     f'[node name="SpareKey307" parent="{INV}" instance=ExtResource("{KEY_PICKUP}")]',
     f"position = {v3(20.15, 3 * STOREY + 0.7875, 2.62)}", "rotation = Vector3(0, 0.4, 0)",
     f'item = ExtResource("{ext_id("Resource", "res://story/items/key_307.tres")}")',
     f'flag_on_pickup = &"has_key_307"', ""]))
 inv_item("MovingList305", EXAMINE_SHEET, "moving_list_305", (20.36, 3 * STOREY + 0.7875, 3.25), -0.2)
+# Mannequins (owner, 21 Dec 2026: "add some mannequins in the generator room
+# and in some of the corridors"): a closed shop's stock stored in the
+# basement, standing in the flooded room among the columns, clear of the
+# stairs' width from the steps to the plinth (z -3.2..-0.8) and 1.5 m off any
+# column; one in each of the 1st and 2nd floors' corridor end bays, in the
+# south corner (watching: its head comes round toward him between glances).
+# x, z, facing (yaw), head turned (radians). levels/part1/matsubara/mannequin_hunt.gd
+MANNEQUIN = ext_id("PackedScene", "res://props/mannequin/mannequin.tscn")
+MANNEQUINS = [(25.6, -4.4, -0.6, 0.2), (26.3, 2.4, 2.6, -0.3), (28.9, -6.3, 0.3, 0.0), (29.4, 0.5, -2.2, 0.4),
+              (32.6, -4.6, -1.2, -0.2), (33.3, 2.8, 3.0, 0.0), (36.8, -6.4, 0.9, 0.3), (37.4, 0.4, -1.9, -0.4),
+              (42.8, 2.4, 2.4, 0.0), (30.6, 3.1, -2.9, 0.2)]
+CORRIDOR_MANNEQUINS = [(1, 26.7, -0.3, math.pi / 2, 0.4), (2, 25.95, -0.3, math.pi / 2, -0.3)]   # 2F: clear of the ladder at the end wall
+for _x, _z, _, _ in MANNEQUINS:
+    assert all(math.hypot(_x - cx, _z - cz) >= 1.5 for cx, cz in GEN_COLUMNS), (_x, _z)
+    assert not (24.0 <= _x <= 40.4 and -3.2 - 0.5 < _z < -0.8 + 0.5), (_x, _z)
+tail.append(f'[node name="Mannequins" type="Node3D" parent="{INV}"]\n')
+for i, (x, z, yaw, turn) in enumerate(MANNEQUINS):
+    tail.append("\n".join([f'[node name="Flood{i}" parent="{INV}/Mannequins" instance=ExtResource("{MANNEQUIN}")]',
+                            f"position = {v3(x, GEN_FLOOR, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+                            f"water_level = {GEN_FLOOR + GEN_WATER:g}", f"head_turn = {turn:g}", ""]))
+tail.append(f'[node name="CorridorMannequins" type="Node3D" parent="{INV}"]\n')
+for n, x, z, yaw, turn in CORRIDOR_MANNEQUINS:
+    tail.append("\n".join([f'[node name="Corridor{n}" parent="{INV}/CorridorMannequins" instance=ExtResource("{MANNEQUIN}")]',
+                            f"position = {v3(x, n * STOREY, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+                            f"head_turn = {turn:g}", "watching = true", ""]))
 # S1 (M2): the gate's intercom on the compound wall's street face, left of
 # the opening (x 3..4), its call light dark; the bicycles parked nose to the
 # wall's yard face west of the gate (自転車置場), the one nearest the gate
@@ -3259,11 +3289,8 @@ tail.append("\n".join([
 trigger("GateYard", (3.5, 1.2, 12.9), (3.0, 2.4, 1.0), ['set_flags = Array[StringName]([&"gate_entered"])'])
 # S1 -> S2: once he crosses inside, the optional camcorder goes away.
 trigger("EnterLobby", (4.0, 1.2, 7.1), (2.4, 2.4, 1.0), ['set_flags = Array[StringName]([&"lobby_entered"])'])
-# S2: stepping onto the stair landing from the lobby (its east end, so the
-# figure at the lift's gate is 1.5-2 m off), once he has read the log.
-trigger("LiftLanding", ((2.0 + CORE_X1) / 2, 1.2, LANDING_Z / 2), (CORE_X1 - 2.0, 2.4, -LANDING_Z), [
-    'required_flags = Array[StringName]([&"caretaker_log_read"])',
-    'set_flags = Array[StringName]([&"lift_called"])'])
+# S2: the lift is called in code now (WayIn: walking back from the knocks at
+# the ground floor's far end; owner, 21 Dec 2026), not from the landing.
 # S3-S8: just inside each door on the chain (doors hinge at x 13 / 19 / 25).
 for name, (x, storey), flag in (("Enter103", (13.5, 1), "entered_103"), ("Enter303", (13.5, 3), "entered_303"),
                                 ("Enter305", (19.5, 3), "entered_305"), ("Enter307", (25.5, 3), "entered_307")):
@@ -3289,6 +3316,9 @@ INV_MARKS = {
     # S1: from the bicycles by the compound wall to the lobby's doorway.
     "YardFrom": ((1.9, 0.0, 11.9), 0.0),                 # just clear of the bicycles' back wheels
     "YardTo": ((4.0, 0.0, 8.9), 0.0),
+    # S2: the knocks, behind the ground floor's far north door (G-8), and
+    # where he stands to find it.
+    "KnocksG8": ((24.5, 1.3, -2.1), 0.0),
     # S2: a resident's place, waiting at the ground floor's lift gate.
     "LiftWait": ((0.55, 0.0, SHAFT_Z), math.pi / 2),
     # S3: 103: its bedroom's closet; over its kitchen, where the water drips.
@@ -3332,6 +3362,9 @@ INV_MARKS = {
     # at the turn to the safe almirah.
     "OccupantFar": ((5.2, -STOREY, -0.8), -math.pi / 2),
     "Checkpoint": ((12.0, -STOREY, -0.6), math.pi / 2),
+    # The flooded room's restart (the mannequins: owner, 21 Dec 2026): on the
+    # landing behind its door, dry, facing down the steps into the water.
+    "FloodCheckpoint": ((22.0, -STOREY, -2.0), -math.pi / 2),
     "MayaJunction": ((13.8, -STOREY, 0.1), math.pi),
     # S11: out of the entrance he is on the 3rd floor's corridor; the tall
     # figure at its far end; through any door, 307's genkan; the register on

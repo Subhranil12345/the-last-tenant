@@ -34,6 +34,8 @@ func _ready() -> void:
 	await _sight_tests()
 	await _occupant_state_tests()
 	await _ghost_character_tests()
+	await _limp_tests()
+	await _mannequin_tests()
 	await _old_leak_tests()
 	await _knocking_door_tests()
 	await _flag_reveal_tests()
@@ -237,6 +239,28 @@ func _player_tests() -> void:
 	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
 	var sprint := await _speed_over(1.0, [&"move_forward", &"sprint"])
 	check(absf(sprint - _player.sprint_speed) < 0.35, "sprint works after the scream unlocks it (%.2f m/s)" % sprint)
+	# Owner, 21 Dec 2026: the flooded room's mannequins hear him; a creep key.
+	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
+	var noises := {}
+	var listen := func() -> void:
+		noises[_player.is_creeping] = maxf(float(noises.get(_player.is_creeping, -1.0)), _player.noise())
+	get_tree().physics_frame.connect(listen)
+	var creep := await _speed_over(1.0, [&"move_forward", &"creep"])
+	get_tree().physics_frame.disconnect(listen)
+	check(absf(creep - _player.creep_speed) < 0.12 and _player.creep_speed <= 0.7 and float(noises.get(true, 1.0)) == 0.0,
+		"holding the creep key he creeps (%.2f m/s) and makes no noise to speak of" % creep)
+	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)
+	Input.action_press(&"move_forward")
+	await seconds(0.6)
+	var walking_noise := _player.noise()
+	Input.action_press(&"sprint")
+	await seconds(0.6)
+	var running_noise := _player.noise()
+	Input.action_release(&"sprint")
+	Input.action_release(&"move_forward")
+	await seconds(0.6)
+	check(walking_noise == 1.0 and running_noise == 2.0 and _player.noise() == 0.0,
+		"walking he is heard (%.0f), running more (%.0f), standing still not at all" % [walking_noise, running_noise])
 
 	# Gait (owner, 2 Dec 2026: the walk, the run and the up-and-down motion
 	# were too fast). A footstep lands at each low point of the bob, so the
@@ -1550,6 +1574,137 @@ func _ghost_character_tests() -> void:
 	check(widest > deg_to_rad(1.0) and widest < deg_to_rad(6.0) and is_zero_approx(hinge.rotation.y) and not almirah.is_open,
 		"tried from outside, the almirah's doors give a finger's width (%.1f degrees) and clap shut" % rad_to_deg(widest))
 	almirah.queue_free()
+
+
+## The Occupant limps (owner, 21 Dec 2026: "it should walk sluggishly ... drag
+## one of its legs ... walk in a creepy manner"; tools/blender/mh_gait.py):
+## moved at WALK_SPEED its planted good foot stays put on the floor; the bad
+## leg is hauled after it stiff, on its toes; each step its good foot falls
+## and the bad one drags, heard; standing, it lurks on the good leg, the bad
+## one behind it on its toes.
+func _limp_tests() -> void:
+	section("The Occupant limps")
+	await _fresh_level()
+	var it := (load("res://props/occupant/occupant.tscn") as PackedScene).instantiate() as Occupant
+	_level.add_child(it)
+	await frames(2)
+	var anim := it.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var skeleton := it.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var walk := anim.get_animation(&"Walk")
+	check(walk != null and walk.loop_mode == Animation.LOOP_LINEAR and absf(walk.length - 1.1) < 0.05,
+		"its Walk is a limp, a 1.1 s loop (%.2f s)" % (walk.length if walk else 0.0))
+	it.appear(Vector3(0, 0, 0), Vector3(0, 0, -5))                  # facing -Z
+	var at := func(bone: StringName, t: float) -> Vector3:
+		anim.play(&"Walk")
+		anim.seek(t, true)
+		anim.pause()
+		return it.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin)
+	# The good foot planted from its fall (0.3 of the cycle) to its lift: it
+	# slides back under the figure at the pace the game moves it.
+	var t1 := 0.4
+	var t2 := 1.0
+	var a: Vector3 = at.call(&"ball_l", t1)
+	var b: Vector3 = at.call(&"ball_l", t2)
+	var slide := (b.z - a.z) / (t2 - t1)
+	check(absf(slide - Occupant.WALK_SPEED) < 0.03 and absf(b.x - a.x) < 0.01 and absf(b.y - a.y) < 0.01,
+		"moved at its pace (%.2f m/s) its planted foot stays put (slides back %.3f m/s under it)" % [Occupant.WALK_SPEED, slide])
+	check(Occupant.WALK_SPEED < 0.7, "it walks sluggishly: %.2f m/s, a third of its old walk (1.90)" % Occupant.WALK_SPEED)
+	# Hauled up behind: the bad leg straight, the heel up, the toes on the floor.
+	var hip: Vector3 = at.call(&"thigh_r", 0.62)
+	var knee: Vector3 = at.call(&"calf_r", 0.62)
+	var ankle: Vector3 = at.call(&"foot_r", 0.62)
+	var ball: Vector3 = at.call(&"ball_r", 0.62)
+	var bend := rad_to_deg((knee - hip).angle_to(ankle - knee))
+	check(bend < 14.0 and ankle.y - ball.y > 0.1 and ball.y < 0.04 and ball.z > hip.z + 0.15,
+		"its bad leg is dragged stiff (knee %.0f degrees), behind it on its toes (heel %.0f cm over the ball)"
+			% [bend, (ankle.y - ball.y) * 100.0])
+	# Its feet heard: a footfall and a drag each step.
+	it.play(&"Walk")
+	await seconds(2.25)
+	check(it.footfalls == 2 and it.drags == 2, "each step its good foot falls and the bad one drags (%d, %d in two steps)"
+		% [it.footfalls, it.drags])
+	# Going somewhere: at its pace.
+	var start := Time.get_ticks_msec()
+	await it.limp_to(Vector3(0, 0, -1.27))
+	var took := (Time.get_ticks_msec() - start) / 1000.0 * Engine.time_scale
+	check(absf(took - 1.27 / Occupant.WALK_SPEED) < 0.25 and it.global_position.distance_to(Vector3(0, 0, -1.27)) < 0.01,
+		"limp_to takes it there at its pace (%.1f s for 1.27 m)" % took)
+	# Standing: on the good leg, the bad one behind on its toes.
+	it.play(&"Idle")
+	anim.seek(0.0, true)
+	var good := it.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"ball_l")).origin)
+	var bad := it.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"ball_r")).origin)
+	var heel := it.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"foot_r")).origin)
+	check(bad.z - good.z > 0.15 and heel.y - bad.y > 0.1, "standing, it lurks on its good leg, the bad one behind it on its toes")
+	it.queue_free()
+	var tall := (load("res://props/occupant/tall_figure.tscn") as PackedScene).instantiate() as Occupant
+	check(not tall.limps, "the tall figure walks upright (no limp, no limp's sounds)")
+	tall.free()
+
+
+## A mannequin (owner, 21 Dec 2026): the Occupant's bare body in pale plastic
+## on its stand, held in a shop pose; woken, black down it from the head and
+## drawn out into the Occupant; plastic again; in a corridor its head comes
+## round toward him between glances.
+func _mannequin_tests() -> void:
+	section("Mannequins")
+	await _fresh_level()
+	var m := (load("res://props/mannequin/mannequin.tscn") as PackedScene).instantiate() as Mannequin
+	m.water_level = 0.3
+	_level.add_child(m)
+	m.global_position = Vector3(0, 0, -4)
+	await frames(3)
+	var body := m.figure.find_child("Occupant_Body", true, false) as MeshInstance3D
+	var cardigan := m.figure.find_child("Occupant_Cardigan", true, false) as MeshInstance3D
+	var plastic := body.get_surface_override_material(0) as ShaderMaterial
+	var anim := m.figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var shape := m.get_node("Body/Shape") as CollisionShape3D
+	var dressed := cardigan.visible and cardigan.get_surface_override_material(0) is ShaderMaterial \
+			and is_zero_approx(float((cardigan.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"wet")))
+	check(m.figure.visible and dressed and plastic != null
+		and plastic.shader.resource_path.ends_with("mannequin_plastic.gdshader") and anim.assigned_animation == &"Mannequin"
+		and not anim.is_playing() and m.figure.stretch.amount == 0.0 and not shape.disabled and not m.awake,
+		"a mannequin: plastic skin, dressed in its clothes dry, held in a shop pose, a person's proportions, solid")
+	m.wake()
+	await seconds(Mannequin.WAKE_SECONDS * 0.5)
+	var halfway := m.blackened
+	await seconds(Mannequin.WAKE_SECONDS * 0.6 + 0.3)
+	var own := body.get_surface_override_material(0) as ShaderMaterial
+	check(halfway > 0.2 and halfway < 0.8 and m.awake and is_equal_approx(m.figure.stretch.amount, 1.0)
+		and own != null and own.shader.resource_path.ends_with("occupant.gdshader") and shape.disabled,
+		"woken, black comes down it from the head (%.0f%% halfway), it draws out, and it is the Occupant, off its stand"
+			% (halfway * 100.0))
+	m.figure.global_position += Vector3(0.6, 0, 0.3)
+	var at := m.figure.global_position
+	m.sleep()
+	check(not m.awake and m.blackened == 0.0 and body.get_surface_override_material(0) == plastic
+		and m.figure.global_position.distance_to(at) < 0.01 and m.figure.stretch.amount == 0.0,
+		"asleep: plastic again where it stopped")
+	m.reset()
+	check(m.figure.position.length() < 0.01 and not shape.disabled, "reset: back on its stand")
+	m.queue_free()
+	# In a corridor: behind him, out of sight, its head comes round.
+	var w := (load("res://props/mannequin/mannequin.tscn") as PackedScene).instantiate() as Mannequin
+	w.watching = true
+	_level.add_child(w)
+	await _place(Vector3(0, 0.02, 0), 0.0)
+	w.global_position = _player.global_position + Vector3(0, 0, 3.0)        # behind him (he faces -Z)
+	w.rotation.y = PI / 2.0
+	await frames(3)
+	var before := w.figure.head.target.y
+	await seconds(1.2)
+	check(w.turns >= 1 and absf(w.figure.head.target.y - before) > 0.1,
+		"a corridor mannequin: out of his sight, its head has come round toward him (%.0f degrees)"
+			% rad_to_deg(absf(w.figure.head.target.y - before)))
+	w.queue_free()
+	# The flooded room's noise meter (owner, 21 Dec 2026): on the HUD, fed by Events.
+	var meter := get_tree().root.find_child("NoiseMeter", true, false) as NoiseMeter
+	Events.noise_meter_changed.emit(0.5, 0.3, true)
+	await seconds(0.8)
+	var showing := meter != null and meter._alpha > 0.9 and is_equal_approx(meter.level, 0.5) and is_equal_approx(meter.cold, 0.3)
+	Events.noise_meter_changed.emit(0.0, 0.0, false)
+	await seconds(0.8)
+	check(showing and meter._alpha < 0.05, "the HUD's noise meter shows how near he is to waking one and how cold he is, then goes")
 
 
 ## An old leak (CeilingDrip with autostart): dripping from the start, already

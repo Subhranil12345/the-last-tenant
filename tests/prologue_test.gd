@@ -62,7 +62,7 @@ func _ready() -> void:
 	check(glow.visible and way_in.window_lit and to_eye,
 		"the one lit window, and a figure's shape behind its curtain, are there for his eyes (%d panes)" % panes.size())
 	check(looked[0], "the cold open looks up at it")
-	check(GameState.objective == "Investigate Matsubara Heights", "objective: investigate Matsubara Heights")
+	check(GameState.objective == "Check the caretaker's log in the lobby", "objective: check the caretaker's log in the lobby")
 	var street_start := (_level.get_node("Street/PlayerStart") as Marker3D).global_position
 	var gate_position := (_level.get_node("Building/Doors/Gate_Compound") as Node3D).global_position
 	check(not GameState.has_flag(&"submission_shown") and _lines == [LINES[0]]

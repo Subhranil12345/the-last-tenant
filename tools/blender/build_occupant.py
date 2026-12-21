@@ -20,10 +20,17 @@ crawling), so its shape reads, never its skin.
 
 Animations (Godot loops those ending in "-loop" and drops the suffix), the
 names every scene that calls the Occupant uses (levels/part1/chase.gd ...):
-  Idle-loop  MetaHuman's idle (motion capture), the head tipped and held
-  Walk-loop  MetaHuman's walk, stiff in the neck, the head tipped
+  Idle-loop  lurking (tools/blender/mh_gait.py lurk): its weight on the good
+             leg, the bad one straight behind on its toes, turned in;
+             hunched, heaving, a jolt through it
+  Walk-loop  its limp (mh_gait.py limp; owner, 21 Dec 2026: "it should walk
+             sluggishly ... drag one of its legs"): a lurching step of the
+             good leg, the stiff right leg hauled up after it on its toes;
+             played at Occupant.WALK_SPEED (mh_gait.LIMP_SPEED, 0.64 m/s)
   Run-loop   MetaHuman's run, bent forward
   Pounce     into a lunge at you in 8 frames, both arms reaching, shaking
+  Mannequin  a shop mannequin's stance, held (props/mannequin: its bare body
+             in plastic in the flooded room; owner, 21 Dec 2026)
 
 Writes assets/models/people/occupant/Occupant.glb and art_source/blender/
 people/occupant.blend. Materials `occupant_skin`, `occupant_cardigan`,
@@ -43,6 +50,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import camcorder_grip as cg  # noqa: E402  (bone helpers)
 import mh_anim as ma  # noqa: E402
 import mh_clothes as mc  # noqa: E402
+import mh_gait as mg  # noqa: E402
 import mh_kit as mk  # noqa: E402
 import mh_people as mp  # noqa: E402
 import mpfb_kit as mh  # noqa: E402
@@ -241,19 +249,29 @@ def lunge(rig: bpy.types.Object, jitter: float = 0.0) -> None:
     mh.turn(rig, "calf_l", X, 20)
 
 
+def mannequin(rig: bpy.types.Object) -> None:
+    """A shop mannequin's stance: straight and level, the arms a little out
+    from the sides, the elbows barely bent, the hands open."""
+    mk.clear_pose(rig)
+    for side, sign in (("l", 1), ("r", -1)):
+        cg.aim(rig, f"upperarm_{side}", (0.24 * sign, 0.02, -1.0))
+        cg.aim(rig, f"lowerarm_{side}", (0.2 * sign, -0.1, -1.0))
+        cg.aim(rig, f"hand_{side}", (0.14 * sign, -0.08, -1.0))
+        cg.relax_hand(rig, side, 0.45)
+
+
 def animate(p: mp.Person, key: str) -> None:
     rig = p.rig
     clips = mk.EXPORTS / key / "anim"
-    idle, i0, i1 = ma.load_clip(clips / "AS_MH_Neutral_Stand_Idle_Loop.fbx")
-    walk, w0, w1 = ma.load_clip(clips / "AS_MH_Neutral_Walk_Loop_F.fbx")
     run, r0, r1 = ma.load_clip(clips / "AS_MH_Neutral_Run_Loop_F.fbx")
-    made = [ma.bake_clip(rig, idle, i0, i1, "Idle-loop", step=2, post=lambda r, t: stoop(r)),
-            ma.bake_clip(rig, walk, w0, w1, "Walk-loop", post=lambda r, t: stoop(r, 1.4, 9.0)),
+    # Its stance and its limp are keyed from paths (mh_gait.py), not captured.
+    made = [mg.lurk(rig, "Idle-loop"),
+            mg.limp(rig, "Walk-loop"),
             ma.bake_clip(rig, run, r0, r1, "Run-loop", post=lambda r, t: mh.turn(r, "spine_03", X, 12)),
             ma.key_static(rig, "Pounce", [(0, lambda r: mk.clear_pose(r))] +
-                          [(f, lambda r, j=j: lunge(r, j)) for f, j in ((8, 0.0), (12, 1.0), (16, -0.6), (20, 0.8), (25, -1.0), (30, 0.5))])]
-    for c in (idle, walk, run):
-        bpy.data.objects.remove(c)
+                          [(f, lambda r, j=j: lunge(r, j)) for f, j in ((8, 0.0), (12, 1.0), (16, -0.6), (20, 0.8), (25, -1.0), (30, 0.5))]),
+            ma.key_static(rig, "Mannequin", [(0, mannequin), (1, mannequin)])]
+    bpy.data.objects.remove(run)
     rig.animation_data.action = None
     for act in made:
         ma.push_track(rig, act, act.name)

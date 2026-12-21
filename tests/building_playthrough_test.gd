@@ -33,14 +33,14 @@ const EXPECTED_LINES: Array[String] = [
 	"Get out!",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Investigate Matsubara Heights", "Find room 407", "Find where the water comes from", "Follow the knocks upstairs",
+	"Check the caretaker's log in the lobby", "Find room 407", "Find the knocking", "Find room 407", "Find where the water comes from", "Follow the knocks upstairs",
 	"Find a way up", "Go upstairs", "Take the empty place", "Follow the footprints", "Hide", "Room 407", "Get out", "Go down", "Find the generator", "Hide",
-	"Start the generator", "Get out",
+	"Start the generator", "Wade to the generator. Quietly", "Start the generator", "Get out",
 ]
 # Must come in this order (other flags may come between).
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"submission_shown", &"gate_entered", &"window_figure_seen", &"yard_runner_seen", &"yard_gate_slammed", &"lobby_entered", &"lobby_called_out",
-	&"caretaker_log_read", &"lift_called", &"lift_figure_seen", &"entered_103", &"closet_103_slammed",
+	&"caretaker_log_read", &"knocks_ground_found", &"lift_called", &"lift_figure_seen", &"entered_103", &"closet_103_slammed",
 	&"water_from_above", &"at_riser_203", &"charge_203_escaped", &"riser_knocks_heard", &"maya_landing",
 	&"maya_landing_seen", &"stairs_wont_go_up", &"maya_lunged", &"stairs_freed", &"entered_303", &"sat_in_the_ring",
 	&"footprints_followed", &"door_306_battered", &"entered_305", &"has_key_307",
@@ -145,11 +145,16 @@ func _build_route() -> void:
 		["S0: the tip, read on the phone", _the_tip],
 		["S0: across the road, up the kerb to the gate", Vector3(3.5, 0, 15.2)],
 		["through the compound gate", Vector3(3.5, 0, 12.5)],
-		["S1: the window goes dark; something runs to the lobby", _the_yard],
+		["S1: the window goes dark; a bicycle crashes over; its bell rings by itself", _the_yard],
 		["yard, at the building entrance (the auto-lock doors part)", Vector3(4.0, 0, 9.2)],
 		["inside the lobby", Vector3(4.0, 0, 5.0)],
 		["to the desk", Vector3(5.6, 0, 5.8)],
 		["S2: the caretaker's log", _the_log],
+		["S2: three knocks down the ground floor's corridor", _the_knocks],
+		["into the ground floor corridor", Vector3(8.5, 0, -0.8)],
+		["along the ground floor corridor to its far door", Vector3(24.5, 0, -1.0)],
+		["S2: at the far door (padlocked), nothing", _at_the_far_door],
+		["back along the corridor toward the lobby", Vector3(9.0, 0, -0.8)],
 		["lobby to the stair landing, by the lift", Vector3(2.4, 0, -0.6)],
 		["S2: a figure waiting at the lift", _the_lift],
 		["across the landing, past the lift, to flight A", Vector3(0.9, 0, -0.8)],
@@ -271,7 +276,7 @@ func _build_route() -> void:
 		["to the generator-room door", Vector3(20.2, -3.0, -1.9)],
 		["through it, onto the landing", Vector3(22.2, -3.0, -2.0)],
 		["down the five steps into the water", Vector3(24.6, -4.0, -2.0)],
-		["wading the length of the room, between the columns", Vector3(39.4, -4.0, -2.0)],
+		["S10: the mannequins: heard, one wakes and comes; quiet, it stops dead; creeping past", _past_the_mannequins],
 		["up the step onto the plinth, to the fuel valve", Vector3(40.75, -3.6, -2.1)],
 		["S10: the valve, the switch: it runs", _start_the_generator],
 		["down off the plinth into the water", Vector3(39.4, -4.0, -0.6)],
@@ -386,19 +391,17 @@ func _the_tip() -> void:
 
 func _the_yard() -> void:
 	var occupant := _level.get_node("Occupant") as Occupant
-	var ran := false
-	var deadline := Time.get_ticks_msec() + int(8000 / Engine.time_scale)
+	var seen := false
+	var deadline := Time.get_ticks_msec() + int(10000 / Engine.time_scale)
 	while not GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		ran = ran or occupant.visible
+		seen = seen or occupant.visible
 	var way_in := _level.get_node("WayIn") as WayIn
 	check(not way_in.window_lit and GameState.has_flag(StoryFlags.WINDOW_FIGURE_SEEN), "in at the gate, the window goes dark")
-	var shadow_only := true
-	for mesh: MeshInstance3D in occupant.find_children("*", "MeshInstance3D", true, false):
-		shadow_only = shadow_only and mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	var gate := _level.get_node("Building/Doors/Gate_Compound") as Door
-	check(ran and GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and not occupant.visible and shadow_only,
-		"only a shadow runs across the yard to the lobby and vanishes; no visible figure mesh")
+	# Owner, 21 Dec 2026: "You do not need any shadow entering the building".
+	check(way_in.bell_rang and GameState.has_flag(StoryFlags.YARD_RUNNER_SEEN) and not seen,
+		"no figure in the yard: the bicycle lying still, its bell rings once, by itself")
 	var intercom := _level.get_node("Building/Investigation/Intercom") as Intercom
 	check(way_in.intercom_blinked and intercom.blinks == 1 and not intercom.is_lit(),
 		"walking up to the gate, its intercom's call light blinked once, by itself")
@@ -430,6 +433,18 @@ func _the_log() -> void:
 		"crossing into the lobby, he puts the camcorder away for good")
 
 
+func _the_knocks() -> void:
+	await _until(func() -> bool: return GameState.objective == "Find the knocking", 8.0)
+	check(GameState.objective == "Find the knocking", "after the log, three knocks down the ground floor's corridor: find the knocking")
+
+
+func _at_the_far_door() -> void:
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.KNOCKS_GROUND_FOUND), 3.0)
+	var door := _level.get_node("Building/Doors/Door_G-8") as Door
+	check(GameState.has_flag(StoryFlags.KNOCKS_GROUND_FOUND) and not door.is_open and not GameState.has_flag(&"lift_called"),
+		"the door at the far end, padlocked; nothing; the lift has not come")
+
+
 func _the_lift() -> void:
 	var occupant := _level.get_node("Occupant") as Occupant
 	var way_in := _level.get_node("WayIn") as WayIn
@@ -449,6 +464,8 @@ func _the_lift() -> void:
 	while not GameState.has_flag(StoryFlags.LIFT_FIGURE_SEEN) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		dropped = dropped or not lamp.is_powered
+	check(way_in.lift_floors_passed == 3, "walking back, its motor starts above; the dial comes down floor by floor, the lobby lamps dipping (%d floors)"
+		% way_in.lift_floors_passed)
 	check(inside and back_turned and opened, "the lift comes down by itself and folds its gates open: lit, a figure inside, its back to him")
 	check(dropped and not occupant.visible and lamp.is_powered and not gate.is_folded and shaft.car_light.light_energy == 0.0,
 		"the lamps drop out: it is gone, the gates drawn")
@@ -553,21 +570,32 @@ func _the_charge() -> void:
 	var glass := frosted.global_position + Vector3.UP * 1.3
 	var look := glass - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
-	var start := occupant.global_position.distance_to(_player.global_position)
 	await _until(func() -> bool: return frosted.is_open(), 6.0)
-	var furthest_out := occupant.global_position.x
+	# Owner, 21 Dec 2026: it must not walk at him here; it stands, then leaps.
+	var anim := occupant.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var stood_at := occupant.global_position
+	var played := {}
+	var stood := 0.0
 	var nearest := INF
-	var deadline := Time.get_ticks_msec() + int(4000 / Engine.time_scale)
-	while occupant.visible and Time.get_ticks_msec() < deadline:
+	var chain := _level.get_node("FlatsChain") as FlatsChain
+	var deadline := Time.get_ticks_msec() + int(6000 / Engine.time_scale)
+	# Until the leap is over (it flickers in as it leaps: not "gone" yet).
+	while not chain.leapt_203 and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		furthest_out = maxf(furthest_out, occupant.global_position.x)
-		nearest = minf(nearest, occupant.global_position.distance_to(_player.global_position))
-	check(occupant.shrieks >= 1 and occupant.rattles >= 1,
-		"behind the glass it rattles; as the door bangs open it screams (%d rattles, %d shrieks)" % [occupant.rattles, occupant.shrieks])
-	check(frosted.is_open() and furthest_out > 12.0 and start - nearest > 1.0 and nearest > 1.0 and not occupant.visible,
-		"the door bangs open; it comes out at him across the front room (%.1f m closer), stops short of him (%.1f m), and is gone"
-			% [start - nearest, nearest],
-		"door openness %.2f, out to x %.2f, still visible %s" % [frosted.openness, furthest_out, occupant.visible])
+		if not occupant.visible:
+			continue
+		played[anim.current_animation] = true
+		if occupant.global_position.distance_to(stood_at) < 0.01:
+			stood += get_physics_process_delta_time()
+		var its_eyes := occupant.global_position + occupant.global_basis * occupant.eye_offset
+		nearest = minf(nearest, its_eyes.distance_to(_player.camera.global_position))
+	check(stood > 1.2 and stood_at.x < 11.6 and occupant.rattles >= 1,
+		"the door bangs open: it stands there in the doorway, rattling (%.1f s)" % stood)
+	check(not played.has(&"Walk") and not played.has(&"Run") and played.has(&"Pounce"),
+		"it never walks or runs at him: it leaps (%s)" % ", ".join(PackedStringArray(played.keys())))
+	check(chain.leapt_203 and occupant.shrieks >= 1 and nearest < 0.5 and not occupant.visible,
+		"screaming, it leaps at his face (its eyes %.2f m from his), black, and it is gone" % nearest,
+		"leapt %s, shrieks %d, still visible %s" % [chain.leapt_203, occupant.shrieks, occupant.visible])
 
 
 func _the_riser_knocks() -> void:
@@ -592,8 +620,13 @@ func _maya_on_the_landing() -> void:
 	var look := maya.global_position + Vector3.UP * 1.4 - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
 	var above := maya.visible and maya.global_position.y > 8.5
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 20.0)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 35.0)
 	check(chain.laughed_unseen and maya.laughs >= 1, "above him, before she is seen, a woman laughing")
+	# Owner, 21 Dec 2026: no standing there and then gone; a build-up.
+	check(chain.maya_steps_s5 == FlatsChain.NEARER_S5.size() and chain.maya_nearest_s5 >= FlatsChain.NEAREST_S5 - 0.05
+		and chain.maya_nearest_s5 < 3.5 and chain.laughed_at_his_ear,
+		"after \"Stop.\" the dark comes and goes %d times, she nearer down the flight each time (to %.1f m); her laugh at his ear in the last"
+			% [chain.maya_steps_s5, chain.maya_nearest_s5])
 	check(not _player.is_input_locked(), "she lets him go")
 	check(above and GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible and maya.cries >= 1
 		and not maya.is_laughing(),
@@ -632,31 +665,39 @@ func _the_eighth_place() -> void:
 		"he takes the empty place, sitting, eyes %.2f m up, facing the tape" % chain.seated_eye)
 	var dark := false
 	var nearest := INF
-	var pounce_from := INF
-	var pounce_start := Vector3.INF
+	var upside_down := false
+	var under_ceiling := false
 	var deadline := Time.get_ticks_msec() + int(30000 / Engine.time_scale)
 	while not GameState.has_flag(StoryFlags.FOOTPRINTS_FOLLOWED) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		dark = dark or not _player.flashlight.is_on
 		if occupant.visible:
-			nearest = minf(nearest, occupant.global_position.distance_to(_player.camera.global_position))
-			var clip := _pounce_at(occupant)
-			if clip >= 0.0:
-				pounce_from = minf(pounce_from, clip)
-				if pounce_start == Vector3.INF:
-					pounce_start = occupant.global_position
-	check(dark and nearest < 2.5 and occupant.shrieks >= 2,
-		"his torch dies; seats creak round the ring; the light comes back; then it is at his face, shrieking (%.1f m)" % nearest)
-	var deck := chain.cassette.global_position
-	check(pounce_from >= MayaGhost.POUNCE_LUNGE - 0.02 and Vector2(pounce_start.x - deck.x, pounce_start.z - deck.z).length() > 0.45,
-		"it comes at him already in its lunge, from beyond the tape's stool, not standing in it",
-		"clip from %.2f s (lunge %.2f), start %s, deck %s" % [pounce_from, MayaGhost.POUNCE_LUNGE, pounce_start, deck])
+			var its_eyes := occupant.global_position + occupant.global_basis * occupant.eye_offset
+			nearest = minf(nearest, its_eyes.distance_to(_player.camera.global_position))
+			if occupant.global_basis.y.y < -0.9:
+				upside_down = true
+				under_ceiling = under_ceiling or its_eyes.y > _player.camera.global_position.y + 0.3
+	check(dark and occupant.shrieks >= 2, "his torch dies; seats creak round the ring; the light comes back on an empty ring")
+	# Owner, 21 Dec 2026: no coming out of the tape; a build-up, then the scare.
+	check(chain.drips_303 >= FlatsChain.DRIPS_303 and chain.hung_303 and upside_down and under_ceiling,
+		"drops fall from the ceiling in front of him; he looks up: it hangs head down out of the ceiling over him",
+		"drops %d, hung %s, upside down %s, over his head %s" % [chain.drips_303, chain.hung_303, upside_down, under_ceiling])
+	check(nearest < 0.5, "it drops onto his face, shrieking (its eyes %.2f m from his)" % nearest)
 	await frames(3)
 	var last: MeshInstance3D = chain.prints.prints.back() if chain.prints and not chain.prints.prints.is_empty() else null
 	var reaches_305: bool = last != null and last.global_position.x > 19.0 and last.global_position.z > 0.2
 	check(reaches_305 and not (_level.get_node("Building/Doors/Door_305") as Door).locked and not _player.is_input_locked()
 		and not occupant.visible, "black; then he is on his feet; wet footprints from the empty place out to 305 (%d prints)"
 		% (chain.prints.prints.size() if chain.prints else 0))
+	# Owner, 21 Dec 2026: the footprints had "no link to the story". They are
+	# its tracks (its limp: a bare print, the bad foot dragged) and they lead
+	# to the desk with 407's key.
+	var key := (_level.get_node("Building/Investigation/SpareKey307") as Node3D).global_position
+	check(chain.prints != null and chain.prints.drags.size() >= 6 and last != null
+		and Vector2(last.global_position.x - key.x, last.global_position.z - key.z).length() < 0.9
+		and occupant.global_basis.y.y > 0.99,
+		"its tracks: a bare print and the drag of its stiff foot (%d drags), up to the desk where 407's key lies"
+			% (chain.prints.drags.size() if chain.prints else 0))
 
 
 func _the_door_behind_him() -> void:
@@ -713,7 +754,7 @@ func _hide_from_it() -> void:
 	var walked := false
 	var came_in := false
 	var nearest := INF
-	var deadline := Time.get_ticks_msec() + int(60000 / Engine.time_scale)
+	var deadline := Time.get_ticks_msec() + int(100000 / Engine.time_scale)       # its limp is slow
 	while not GameState.has_flag(StoryFlags.CHASE_305_SURVIVED) and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		if occupant.visible:
@@ -733,14 +774,6 @@ func _hide_from_it() -> void:
 	await _until(func() -> bool: return almirah.occupant == null and not _player.is_input_locked(), 5.0)
 	await _until(func() -> bool: return GameState.objective == "Room 407", 6.0)
 	check(GameState.objective == "Room 407", "he steps out: room 407", "objective %s" % GameState.objective)
-
-
-## Where the figure's Pounce clip is now (-1: not pouncing).
-func _pounce_at(figure: Node3D) -> float:
-	for anim: AnimationPlayer in figure.find_children("*", "AnimationPlayer", true, false):
-		if anim.current_animation == "Pounce":
-			return anim.current_animation_position
-	return -1.0
 
 
 func _room_407() -> void:
@@ -822,7 +855,7 @@ func _the_hunt() -> void:
 	await _aim_and_use(almirah.global_position + Vector3.UP * 1.1)
 	await _until(func() -> bool: return almirah.occupant == _player and not almirah.is_open, 5.0)
 	check(almirah.occupant == _player, "he shuts himself in the almirah")
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED), 40.0)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED), 90.0)   # it searches limping
 	check(GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED) and chase.opened.size() == 2 and chase.opened[0] == 0 and chase.opened[1] == 1,
 		"it opened two others (%s), not his, and went" % [chase.opened])
 	almirah.let_out()
@@ -830,11 +863,54 @@ func _the_hunt() -> void:
 	check(GameState.objective == "Start the generator" and not maya.visible, "he steps out: start the generator")
 
 
+## Owner, 21 Dec 2026: the flooded room's mannequins. Walking in the water is
+## heard: the one he faces wakes (black from the head down, drawn out) and is
+## the Occupant; heard, it comes; quiet, it stops dead. Creeping, he gets past.
+func _past_the_mannequins() -> void:
+	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
+	var meter := {"shown": false, "highest": 0.0, "last": 0.0}
+	var on_meter := func(level: float, _cold: float, shown: bool) -> void:
+		meter.shown = meter.shown or shown
+		meter.highest = maxf(meter.highest, level)
+		meter.last = level
+	Events.noise_meter_changed.connect(on_meter)
+	await _walk_to(Vector3(26.8, -4.0, -2.0), "walking (heard) into the water")
+	check(hunt.active and GameState.objective == "Wade to the generator. Quietly"
+		and _hints.has(InputHints.format("Hold {creep} to creep. The water carries every step")),
+		"wading in, he is told to go quietly: hold the creep key")
+	await _until(func() -> bool: return hunt.awake != null and hunt.awake.awake, 8.0)
+	var m := hunt.awake
+	check(m != null and m.awake and is_equal_approx(m.blackened, 1.0) and m.figure.stretch != null
+		and is_equal_approx(m.figure.stretch.amount, 1.0) and hunt.woken == 1,
+		"heard, a mannequin he faces wakes: black down it from the head, its arms drawn out: the Occupant")
+	if m == null:
+		return
+	var came_before := hunt.came
+	await _walk_to(Vector3(28.2, -4.0, -2.0), "a few more steps, heard")
+	await seconds(0.2)
+	check(hunt.came > came_before + 0.2, "heard, it comes at him (%.1f m)" % (hunt.came - came_before))
+	await seconds(1.0)
+	var stopped_at := m.figure.global_position
+	Input.action_press(&"creep")
+	await _walk_to(Vector3(39.4, -4.0, -2.0), "creeping the length of the room, between the columns")
+	Input.action_release(&"creep")
+	check(hunt.froze >= 1 and m.figure.global_position.distance_to(stopped_at) < 0.05 and hunt.deaths == 0,
+		"quiet, it stops dead where it is, mid-step, and stays; creeping, he gets by")
+	Events.noise_meter_changed.disconnect(on_meter)
+	check(meter.shown and meter.highest >= 0.99 and meter.last < 0.2 and hunt.shivers == 0,
+		"a noise meter shows how near he is to waking one: full as it hears him, low as he creeps (no shivering yet: %.0f%% cold)"
+			% (hunt.cold * 100.0))
+
+
 func _start_the_generator() -> void:
 	var generator := _level.get_node("Building/Investigation/Generator") as GeneratorSet
 	await _aim_and_use((generator.get_node("Valve") as Node3D).global_position)
 	check(generator.fuel_open, "the fuel valve, open")
 	await _walk_to(Vector3(40.75, -3.6, -0.6), "round the generator's end on the plinth")
+	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
+	await frames(3)
+	check(hunt.done and hunt.awake != null and not hunt.awake.awake and is_zero_approx(hunt.awake.blackened),
+		"up on the plinth he is past it: out in the water it is a mannequin again, where it stopped")
 	await _walk_to(Vector3(43.2, -3.6, -0.6), "to its control panel")
 	await _aim_and_use((generator.get_node("Switch") as Node3D).global_position)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.GENERATOR_RUNNING), 8.0)
@@ -886,11 +962,10 @@ func _the_end() -> void:
 ## screenplay's order.
 const OCCUPANT_STORY := {
 	&"street": ["OBSERVE", "HIDDEN"],
-	&"gate": ["OBSERVE", "HIDDEN"],
 	&"lobby": ["MANIFEST", "WITHDRAW", "HIDDEN"],
 	&"203": ["MANIFEST", "PURSUE", "HIDDEN"],
 	# The doorway; then, from the ring, at his face.
-	&"303": ["MANIFEST", "WITHDRAW", "HIDDEN", "PURSUE", "HIDDEN"],
+	&"303": ["MANIFEST", "WITHDRAW", "HIDDEN", "MANIFEST", "PURSUE", "HIDDEN"],
 	&"305": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],
 	# The TV's picture and the window (the apparition), then the genkan.
 	&"407": ["MANIFEST", "HIDDEN", "MANIFEST", "HIDDEN", "MANIFEST", "PURSUE", "HIDDEN"],

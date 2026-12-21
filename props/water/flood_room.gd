@@ -10,7 +10,9 @@ extends Node3D
 ##             assets/shaders/flood_water.gdshader; no collision (the floor
 ##             is `depth` below). Wading (feet under the surface inside it)
 ##             slows him to `wade_speed` and his footsteps splash; every step
-##             he takes rings the water.
+##             he takes rings the water where that foot comes down, and as he
+##             moves each leg throws small ripples ahead of him (owner,
+##             21 Dec 2026: "the ripples ... weird ... It should match").
 ##   steps     while he is in the room, now and then two or three steps
 ##             splash somewhere in the fog round him, never where he is
 ##             looking, each ringing the water; nobody is there. The camcorder
@@ -22,6 +24,11 @@ extends Node3D
 ##             building's fog-clearing volumes stop short of this room
 ##             (levels/part1/part1.tscn): they would cancel its fog.
 ##   ambience  drips and lapping, while he is in the room.
+##   detail    (owner, 21 Dec 2026: "very low graphics ... particles ... make
+##             the water kind of dirty"): dust hanging in the air that only
+##             his torch shows (Dust), rubbish floating on it, bobbing and
+##             turning (FLOATING), and flecks thrown up at his legs when he
+##             walks or runs in it, not when he creeps (Splashes).
 ## Dry places (the steps' landing, the plinth) and the columns are given in
 ## world X/Z (`dry`, `posts`): no unseen step lands on them.
 
@@ -45,12 +52,50 @@ signal phantom_step(at: Vector3)
 @export var dry: Array[Rect2] = []
 ## Columns in world X/Z.
 @export var posts: PackedVector2Array = PackedVector2Array()
+## A battery lantern someone left (world position; INF: none): with the power
+## out the one light in the room besides his torch, far off, the mannequins
+## standing dark against it, its glow on the water.
+@export var lantern_at: Vector3 = Vector3.INF
 ## How far below the surface he still counts as in the room (the steps down,
 ## the landing): metres.
 @export var room_reach: float = 1.6
 
+## Rubbish floating on the water: where (x, z from its middle, m), what, its
+## size (m), its turn (radians). Gathered toward the walls and the columns,
+## where the film is.
+const FLOATING: Array[Array] = [
+	[Vector2(-9.8, -5.2), "paper", Vector2(0.21, 0.3), 0.4],
+	[Vector2(-6.1, 4.9), "plank", Vector2(0.12, 0.9), 1.2],
+	[Vector2(-4.3, -3.4), "bottle", Vector2(0.07, 0.24), 2.1],
+	[Vector2(-2.0, 5.3), "foam", Vector2(0.3, 0.22), 0.3],
+	[Vector2(0.4, -5.4), "paper", Vector2(0.21, 0.3), 2.6],
+	[Vector2(1.6, 3.4), "bottle", Vector2(0.06, 0.2), 0.9],
+	[Vector2(3.9, -5.0), "foam", Vector2(0.24, 0.18), 1.7],
+	[Vector2(5.6, 5.1), "paper", Vector2(0.15, 0.21), 0.2],
+	[Vector2(-7.4, 1.6), "paper", Vector2(0.21, 0.3), 1.1],
+	[Vector2(8.8, 4.7), "plank", Vector2(0.1, 0.7), 2.9],
+]
+
+## Ripple slots (flood_water.gdshader's `ripples`), and how long one runs.
+const RIPPLES := 32
+const RIPPLE_LIFE := 2.6
+## While he wades, a leg throws a ripple each this far moved (m); the legs
+## this far either side of him and ahead (m).
+const WAKE_EVERY := 0.11
+const LEG_SIDE := 0.13
+const LEG_AHEAD := 0.1
+
 var in_room: bool = false
 var wading: bool = false
+## Ripples his legs have thrown (tests).
+var wake_ripples: int = 0
+var _wake_moved: float = 0.0
+var _floating: Array[MeshInstance3D] = []
+## The battery lantern's light (null without one).
+var lantern: OmniLight3D
+var _splashes: GPUParticles3D
+var _wake_leg: int = 0
+var _was_at := Vector3.INF
 ## Steps heard so far (for the story and the tests).
 var phantom_count: int = 0
 
@@ -81,10 +126,23 @@ func _ready() -> void:
 	far.size = Vector3(size.x * 0.45, 3.4, size.y)
 	far.position = Vector3(size.x * 0.275, 1.6, 0.0)
 	_material = plane.material as ShaderMaterial
-	for i in 12:
+	for i in RIPPLES:
 		_ripples.append(Vector4.ZERO)
+	if _material:
+		_material.set_shader_parameter(&"room_centre", Vector2(global_position.x, global_position.z))
+		_material.set_shader_parameter(&"room_half", size / 2.0)
+		var columns := PackedVector4Array()
+		for post in posts.slice(0, 8):
+			columns.append(Vector4(post.x, post.y, 0.32, 0.0))
+		_material.set_shader_parameter(&"posts", columns)
+		_material.set_shader_parameter(&"post_count", columns.size())
 	_ambience.stream = ambience
 	_phantom_wait = randf_range(phantom_every.x, phantom_every.y) * 0.5
+	_add_dust()
+	_add_floating()
+	_add_splashes()
+	if lantern_at != Vector3.INF:
+		_add_lantern()
 
 
 func _process(delta: float) -> void:
@@ -102,6 +160,24 @@ func _process(delta: float) -> void:
 	var inside := absf(local.x) < size.x / 2.0 and absf(local.z) < size.y / 2.0
 	_set_in_room(inside and local.y < room_reach and local.y > -depth - 0.5)
 	_set_wading(inside and local.y < 0.0 and local.y > -depth - 0.5)
+	if wading:
+		_wake(feet)
+	else:
+		_was_at = Vector3.INF
+	if _splashes:
+		var heard := wading and _player.noise() > 0.0
+		if _splashes.emitting != heard:
+			_splashes.emitting = heard
+		if heard:
+			_splashes.global_position = Vector3(feet.x, global_position.y + 0.01, feet.z) - _player.global_basis.z * 0.12
+	if lantern:
+		lantern.light_energy = 1.4 * (0.9 + 0.1 * sin(_now * 1.3) * sin(_now * 3.7 + 1.0))
+	for i in _floating.size():
+		var piece := _floating[i]
+		var t := _now * 0.7 + i * 1.9
+		piece.position.y = 0.004 + 0.006 * sin(t)
+		piece.rotation.x = 0.04 * sin(t * 1.3)
+		piece.rotation.z = 0.04 * cos(t * 1.1)
 	if in_room:
 		_phantom_wait -= delta
 		if _phantom_wait <= 0.0:
@@ -121,9 +197,197 @@ func ripple(at: Vector3, strength: float = 1.0) -> void:
 func live_ripples() -> int:
 	var live := 0
 	for r in _ripples:
-		if r.w > 0.0 and _now - r.z < 2.8:
+		if r.w > 0.0 and _now - r.z < RIPPLE_LIFE:
 			live += 1
 	return live
+
+
+## Dust hanging in the air over the water: specks too small to see in the
+## dark, lit by his torch (and the lamps) as they drift.
+func _add_dust() -> void:
+	var dust := GPUParticles3D.new()
+	dust.name = "Dust"
+	dust.amount = 900
+	dust.lifetime = 14.0
+	dust.preprocess = 14.0
+	dust.local_coords = false
+	dust.visibility_aabb = AABB(Vector3(-size.x / 2.0, 0.0, -size.y / 2.0), Vector3(size.x, 3.6, size.y))
+	var motion := ParticleProcessMaterial.new()
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	motion.emission_box_extents = Vector3(size.x / 2.0, 1.6, size.y / 2.0)
+	motion.direction = Vector3(0.3, 0.1, 0.2)
+	motion.spread = 180.0
+	motion.initial_velocity_min = 0.005
+	motion.initial_velocity_max = 0.03
+	motion.gravity = Vector3(0.0, -0.002, 0.0)
+	motion.turbulence_enabled = true
+	motion.turbulence_noise_strength = 0.4
+	motion.turbulence_noise_scale = 3.0
+	motion.scale_min = 0.5
+	motion.scale_max = 1.2
+	dust.process_material = motion
+	var speck := QuadMesh.new()
+	speck.size = Vector2(0.004, 0.004)
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color(0.85, 0.82, 0.74, 0.7)
+	lit.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lit.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	lit.billboard_keep_scale = true
+	lit.roughness = 1.0
+	speck.material = lit
+	dust.draw_pass_1 = speck
+	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dust.position = Vector3(0.0, 1.8, 0.0)
+	add_child(dust)
+
+
+## Rubbish floating on the water (FLOATING): soggy paper, a plank, plastic
+## bottles, foam; dark with the water, drawn only (it bobs; nothing to walk into).
+func _add_floating() -> void:
+	var looks := {
+		"paper": [Color(0.42, 0.4, 0.33), 0.95, 0.004],
+		"plank": [Color(0.2, 0.15, 0.1), 0.85, 0.035],
+		"bottle": [Color(0.32, 0.36, 0.34, 0.85), 0.2, 0.0],
+		"foam": [Color(0.5, 0.48, 0.42), 0.9, 0.05],
+	}
+	for entry: Array in FLOATING:
+		var at: Vector2 = entry[0]
+		var kind: String = entry[1]
+		var dims: Vector2 = entry[2]
+		var look: Array = looks[kind]
+		var mesh := MeshInstance3D.new()
+		mesh.name = "Floating_%s_%d" % [kind, _floating.size()]
+		var material := StandardMaterial3D.new()
+		var colour: Color = look[0]
+		material.albedo_color = colour
+		material.roughness = float(look[1])
+		if colour.a < 1.0:
+			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		if kind == "bottle":
+			var bottle := CapsuleMesh.new()
+			bottle.radius = dims.x / 2.0
+			bottle.height = dims.y
+			bottle.material = material
+			mesh.mesh = bottle
+		else:
+			var slab := BoxMesh.new()
+			slab.size = Vector3(dims.x, float(look[2]), dims.y)
+			slab.material = material
+			mesh.mesh = slab
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh.add_to_group(&"visual_only")
+		var pivot := Node3D.new()
+		pivot.name = "Float%d" % _floating.size()
+		add_child(pivot)
+		pivot.position = Vector3(at.x, 0.0, at.y)
+		pivot.rotation.y = float(entry[3])
+		pivot.add_child(mesh)
+		if kind == "bottle":
+			mesh.rotation.z = PI / 2.0                # lying on the water
+			mesh.position.y = 0.012
+		_floating.append(mesh)
+
+
+## The battery lantern: a squat dark body, a warm globe, its light low and
+## failing a little (`lantern`), throwing the mannequins' shadows.
+func _add_lantern() -> void:
+	var lamp := Node3D.new()
+	lamp.name = "Lantern"
+	add_child(lamp)
+	lamp.global_position = lantern_at
+	var body := MeshInstance3D.new()
+	var can := CylinderMesh.new()
+	can.top_radius = 0.06
+	can.bottom_radius = 0.07
+	can.height = 0.12
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.1, 0.1, 0.09)
+	dark.roughness = 0.6
+	can.material = dark
+	body.mesh = can
+	body.position.y = 0.06
+	body.add_to_group(&"visual_only")
+	lamp.add_child(body)
+	var globe := MeshInstance3D.new()
+	var glass := SphereMesh.new()
+	glass.radius = 0.055
+	glass.height = 0.12
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(1.0, 0.85, 0.6)
+	glow.emission_enabled = true
+	glow.emission = Color(1.0, 0.78, 0.5)
+	glow.emission_energy_multiplier = 2.0
+	glass.material = glow
+	globe.mesh = glass
+	globe.position.y = 0.17
+	globe.add_to_group(&"visual_only")
+	lamp.add_child(globe)
+	lantern = OmniLight3D.new()
+	lantern.name = "Light"
+	lantern.light_color = Color(1.0, 0.76, 0.48)
+	lantern.light_energy = 1.4
+	lantern.omni_range = 15.0
+	lantern.omni_attenuation = 1.4
+	lantern.shadow_enabled = true
+	lantern.position.y = 0.2
+	lamp.add_child(lantern)
+
+
+## Flecks thrown up at his legs as he walks or runs in the water (not creeping).
+func _add_splashes() -> void:
+	_splashes = GPUParticles3D.new()
+	_splashes.name = "Splashes"
+	_splashes.amount = 90
+	_splashes.lifetime = 0.45
+	_splashes.local_coords = false
+	_splashes.emitting = false
+	var motion := ParticleProcessMaterial.new()
+	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	motion.emission_box_extents = Vector3(0.18, 0.01, 0.1)
+	motion.direction = Vector3(0.0, 1.0, 0.0)
+	motion.spread = 40.0
+	motion.initial_velocity_min = 0.6
+	motion.initial_velocity_max = 1.4
+	motion.gravity = Vector3(0.0, -9.8, 0.0)
+	motion.scale_min = 0.6
+	motion.scale_max = 1.2
+	_splashes.process_material = motion
+	var fleck := SphereMesh.new()
+	fleck.radius = 0.005
+	fleck.height = 0.012
+	fleck.radial_segments = 6
+	fleck.rings = 3
+	var wet := StandardMaterial3D.new()
+	wet.albedo_color = Color(0.3, 0.29, 0.24, 0.8)
+	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	wet.roughness = 0.05
+	wet.metallic_specular = 1.0
+	fleck.material = wet
+	_splashes.draw_pass_1 = fleck
+	_splashes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_splashes)
+
+
+## Where one of his legs is in the water (0 left, 1 right), a little ahead.
+func _leg(feet: Vector3, which: int) -> Vector3:
+	var side := _player.global_basis.x * (LEG_SIDE if which == 1 else -LEG_SIDE)
+	var ahead := -_player.global_basis.z * LEG_AHEAD
+	return Vector3(feet.x, global_position.y, feet.z) + side + ahead
+
+
+## As he moves through the water his legs throw small ripples, one leg then
+## the other, stronger the faster he goes.
+func _wake(feet: Vector3) -> void:
+	if _was_at != Vector3.INF:
+		var moved := Vector2(feet.x - _was_at.x, feet.z - _was_at.z).length()
+		_wake_moved += moved
+		var speed := moved / maxf(get_process_delta_time(), 0.001)
+		if _wake_moved >= WAKE_EVERY:
+			_wake_moved = 0.0
+			_wake_leg = 1 - _wake_leg
+			ripple(_leg(feet, _wake_leg), clampf(speed / 1.3, 0.2, 0.7))
+			wake_ripples += 1
+	_was_at = feet
 
 
 ## The level's Environment (its WorldEnvironment puts it on the world).
@@ -175,9 +439,9 @@ func _set_wading(now_wading: bool) -> void:
 	_player.set_wading(wade_speed if wading else 1.0, wade_steps if wading else ([] as Array[AudioStream]))
 
 
-func _on_his_step(_sprinting: bool) -> void:
+func _on_his_step(sprinting: bool) -> void:
 	if wading:
-		ripple(_player.global_position, 1.0)
+		ripple(_leg(_player.global_position, _wake_leg), 1.0 if sprinting else 0.85)
 
 
 ## Two or three steps somewhere in the fog round him, out of his sight: each

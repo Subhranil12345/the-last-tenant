@@ -19,6 +19,10 @@ signal footstep(sprinting: bool)
 @export var friction: float = 12.0
 ## If set, sprint only works once this story flag is true (the scream tutorial).
 @export var sprint_unlock_flag: StringName = &""
+## Held (the `creep` action, Ctrl): slow, careful steps that make no noise to
+## speak of, wading or not (owner, 21 Dec 2026: the generator room's
+## mannequins, "walking slowly ... if we make too much sound").
+@export var creep_speed: float = 0.6
 
 @export_group("Look")
 ## Radians per pixel of mouse motion, before the player's sensitivity setting.
@@ -47,6 +51,7 @@ signal footstep(sprinting: bool)
 @export var shake_decay: float = 1.6
 
 var is_sprinting: bool = false
+var is_creeping: bool = false
 ## Wading (props/water/flood_room.gd): walking and running slowed to this.
 var wade_scale: float = 1.0
 var _wade_steps: Array[AudioStream] = []
@@ -128,7 +133,8 @@ func _physics_process(delta: float) -> void:
 
 	# Sprint only while moving forward, so it can't be used to strafe-dash.
 	is_sprinting = _can_sprint() and input_dir.y < -0.1 and Input.is_action_pressed(&"sprint")
-	var speed := (sprint_speed if is_sprinting else walk_speed) * wade_scale
+	is_creeping = not is_sprinting and not is_input_locked() and Input.is_action_pressed(&"creep")
+	var speed := creep_speed if is_creeping else (sprint_speed if is_sprinting else walk_speed) * wade_scale
 	var target := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)) * speed
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -240,7 +246,7 @@ func _update_head_bob(delta: float) -> void:
 		if floori(_bob_cycles * 2.0 - 0.75) != previous_step:
 			footstep.emit(is_sprinting)
 		var phase := _bob_cycles * TAU
-		var amplitude := bob_amplitude * (sprint_bob_multiplier if is_sprinting else 1.0)
+		var amplitude := bob_amplitude * (sprint_bob_multiplier if is_sprinting else (0.5 if is_creeping else 1.0))
 		offset = Vector3(cos(phase) * amplitude * 0.5, sin(phase * 2.0) * amplitude, 0.0)
 	camera.position = camera.position.lerp(_camera_rest_position + offset, 1.0 - exp(-12.0 * delta))
 
@@ -281,5 +287,14 @@ func _play_footstep(sprinting: bool) -> void:
 		return
 	_footstep_player.stream = pool.pick_random()
 	_footstep_player.pitch_scale = randf_range(0.92, 1.08)
-	_footstep_player.volume_db = 0.0 if sprinting else -4.0
+	_footstep_player.volume_db = 0.0 if sprinting else (-16.0 if is_creeping else -4.0)
 	_footstep_player.play()
+
+
+## How much noise his moving makes: 0 still or creeping, 1 walking, 2 running
+## (the generator room's mannequins hear it).
+func noise() -> float:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < 0.15 or is_creeping and speed < creep_speed + 0.1:
+		return 0.0
+	return 2.0 if is_sprinting else 1.0

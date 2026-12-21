@@ -351,6 +351,42 @@
 			"pick": 1,
 			"use": "the Occupant's scream as it comes at him (props/occupant/occupant.gd shriek): 203's charge, 303's eighth place, 407's lunge, 305's catch, the basement hunt; replaces the synthesised one (gen_ghost_voices.py)"
 		},
+		"occupant_footfall": {
+			"prompt": "One heavy wet bare foot coming down hard on a gritty concrete floor, the slap of a sole landing with a body's weight falling onto it, a soft wet smack, close, quiet empty corridor, no music",
+			"duration": 0.6,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "the Occupant's limp (props/occupant/occupant.gd LIMP_FOOTFALL): its good foot falling onto the floor, once a step"
+		},
+		"occupant_drag": {
+			"prompt": "A bare foot dragged along a gritty concrete floor on its toes, a slow wet rasping scrape of skin and grit in two short pulls, close, quiet empty corridor, horror, no music",
+			"duration": 0.8,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
+			"use": "the Occupant's limp (props/occupant/occupant.gd LIMP_DRAG): its stiff leg hauled up after it, scraping, once a step"
+		},
+		"shiver_breath": {
+			"prompt": "A young man standing in freezing water up to his shins, one sharp shaky gasp of breath in through clenched teeth and a trembling breath out, involuntary, close, no words, no music",
+			"duration": 1.4,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
+			"use": "his shivering in the flooded generator room's cold water (levels/part1/matsubara/mannequin_hunt.gd): heard by the mannequins"
+		},
+		"teeth_chatter": {
+			"prompt": "Close-up of a man's teeth chattering uncontrollably from cold for a moment, a quick rattling clatter of teeth with a shaky breath, no words, no music",
+			"duration": 1.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 3,
+			"use": "his teeth chattering in the flooded room's cold water (mannequin_hunt.gd): heard by the mannequins"
+		},
 		"occupant_rattle": {
 			"prompt": "A wet clicking death rattle in a creature's throat, slow clicks speeding up into a gurgling croak, close and quiet, horror, no music",
 			"duration": 2.0,
@@ -503,6 +539,15 @@
 			"variants": 2,
 			"pick": 1,
 			"use": "the bicycle knocked over in the yard (S1, props/bicycle); replaces the synthesised crash (gen_m2_sfx.py)"
+		},
+		"bicycle_bell": {
+			"prompt": "A single ring of an old rusty bicycle bell, one slightly sour ding with a short rattle after it, outdoors in a quiet yard at night, a little distance away, no music",
+			"duration": 1.2,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 2,
+			"use": "S1, the yard (levels/part1/matsubara/way_in.gd): the knocked-over bicycle's bell rings once by itself when it lies still (owner, 21 Dec 2026: no runner, a better scare with the bicycle)"
 		},
 		"tube_flicker_on": {
 			"prompt": "A plastic wall light switch clicked on, then an old fluorescent tube light's glow starter ticking and the tube stuttering on with a few buzzing flickers, then a faint steady hum, in a silent dark apartment bedroom, close, no voice, no music",

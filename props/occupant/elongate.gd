@@ -21,6 +21,9 @@ extends SkeletonModifier3D
 @export var finger_bones: PackedStringArray = ["thumb_", "index_", "middle_", "ring_", "pinky_"]
 ## Each hand drawn this much larger.
 @export var hand_scale: float = 1.12
+## How far drawn out it is (0: a person's proportions, 1: all of the above): a
+## mannequin waking into it draws out (props/mannequin/mannequin.gd).
+@export_range(0.0, 1.0) var amount: float = 1.0
 
 ## How much longer its arm reaches than the animation's, left (tests).
 var reach_ratio: float = 1.0
@@ -71,13 +74,16 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var before := 0.0
 	if hand >= 0 and shoulder >= 0:
 		before = skeleton.get_bone_global_pose(hand).origin.distance_to(skeleton.get_bone_global_pose(shoulder).origin)
+	if amount <= 0.0:
+		reach_ratio = 1.0
+		return
 	for i: int in _factor:
-		var k: float = _factor[i]
+		var k: float = lerpf(1.0, _factor[i], amount)
 		for child: int in _children[i]:
 			if _is_helper(skeleton.get_bone_name(child)):
 				continue
 			skeleton.set_bone_pose_position(child, skeleton.get_bone_pose_position(child) * k)
 	for i in _hands:
-		skeleton.set_bone_pose_scale(i, skeleton.get_bone_pose_scale(i) * hand_scale)
+		skeleton.set_bone_pose_scale(i, skeleton.get_bone_pose_scale(i) * lerpf(1.0, hand_scale, amount))
 	if before > 0.0:
 		reach_ratio = skeleton.get_bone_global_pose(hand).origin.distance_to(skeleton.get_bone_global_pose(shoulder).origin) / before

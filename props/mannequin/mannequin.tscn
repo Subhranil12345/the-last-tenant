@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/mannequin/mannequin.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://props/occupant/occupant.tscn" id="2_occupant"]
+
+[sub_resource type="StandardMaterial3D" id="Stand_mat"]
+albedo_color = Color(0.16, 0.16, 0.15, 1)
+metallic = 0.75
+roughness = 0.55
+
+[sub_resource type="CylinderMesh" id="Base"]
+material = SubResource("Stand_mat")
+top_radius = 0.19
+bottom_radius = 0.2
+height = 0.02
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Rod"]
+material = SubResource("Stand_mat")
+top_radius = 0.011
+bottom_radius = 0.011
+height = 0.9
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CapsuleShape3D" id="Capsule"]
+radius = 0.24
+height = 1.85
+
+[node name="Mannequin" type="Node3D"]
+script = ExtResource("1_script")
+metadata/_doc = "A shop mannequin on its stand: the Occupant's bare body in pale plastic, in its shop pose (props/mannequin/mannequin.gd). Faces -Z; its base on the floor at the origin."
+
+[node name="Occupant" parent="." instance=ExtResource("2_occupant")]
+drips = false
+
+[node name="Base" type="MeshInstance3D" parent="." groups=["visual_only"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0.02)
+mesh = SubResource("Base")
+
+[node name="Rod" type="MeshInstance3D" parent="." groups=["visual_only"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0.02)
+mesh = SubResource("Rod")
+
+[node name="Body" type="StaticBody3D" parent="." groups=["collision_proxy"]]
+metadata/_doc = "A capsule round the figure (collision_proxy: it stands for a body, not a box): he cannot walk through a mannequin. Off when it wakes and steps off."
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("Capsule")

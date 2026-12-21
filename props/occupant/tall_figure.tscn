@@ -5,6 +5,7 @@
 
 [node name="TallFigure" type="Node3D"]
 script = ExtResource("1_occupant")
+limps = false
 metadata/_doc = "Scene 12's tall figure (owner, 5 Dec 2026: 'some tall weird looking separate ghost'; 6 Dec: a CC0 tall slender figure): tools/blender/build_tall_figure.py, a MakeHuman man drawn too long (2.34 m), starved thin, an egg for a head, no face. Drawn near black by props/occupant/occupant.gd. Faces -Z; feet at the origin. Animations Idle and Walk."
 
 [node name="Figure" parent="." instance=ExtResource("2_model")]

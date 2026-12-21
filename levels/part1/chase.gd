@@ -71,6 +71,10 @@ var _run_id: int = 0          # a restart ends a search or a leaving still under
 func _ready() -> void:
 	set_physics_process(false)
 	_rng.randomize()
+	# The Occupant searches at its limp's pace (its feet stay put on the floor)
+	# and its limp makes its own steps.
+	if _limps():
+		walk_speed = Occupant.WALK_SPEED
 	_steps = AudioStreamPlayer3D.new()
 	_steps.bus = &"SFX"
 	_steps.unit_size = 8.0
@@ -337,8 +341,13 @@ func _nearest(p: Vector3) -> StringName:
 	return best
 
 
+## The ghost is the Occupant on its own model: its Walk is its limp.
+func _limps() -> bool:
+	return ghost is Occupant and (ghost as Occupant).limps
+
+
 func _footsteps(delta: float) -> void:
-	if not _moved or footstep_sounds.is_empty():
+	if not _moved or footstep_sounds.is_empty() or (state != State.CHASE and _limps()):
 		_step_timer = minf(_step_timer, 0.05)
 		return
 	_step_timer -= delta

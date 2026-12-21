@@ -42,7 +42,9 @@ func start() -> void:
 		await _cold_open()
 	else:
 		await wait(0.4)
-	objective("Investigate Matsubara Heights")
+	# What he has to do first, named (owner, 21 Dec 2026: "investigate" was
+	# misleading: the way on is the log open on the lobby's desk).
+	objective("Check the caretaker's log in the lobby")
 	hint("{move_forward}{move_left}{move_back}{move_right} Move      Hold {sprint} Run      Mouse  Look\n{interact} Interact      {phone} Phone      {flashlight} Light", 9.0)
 	await until(func() -> bool: return player.global_position.distance_to(gate.global_position) < view_distance)
 	if not cold_open_intro:

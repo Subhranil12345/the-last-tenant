@@ -106,18 +106,25 @@ const TRAPPED_IN_307 := &"trapped_in_307"
 # Node names keep the building's own numbers: 307 is the room that reads 407.
 ## S0: from the street, a figure behind 307's lit curtain; the light goes out.
 const WINDOW_FIGURE_SEEN := &"window_figure_seen"
-## S1: inside the compound gate (trigger GateYard): a crash in the bicycles,
-## something low and dark runs to the lobby.
+## S1: inside the compound gate (trigger GateYard): a bicycle crashes over,
+## and lying still, its bell rings once, by itself. YARD_RUNNER_SEEN keeps its
+## old name (a runner crossed the yard until the owner took it out, 21 Dec
+## 2026: "You do not need any shadow"): the yard's beat is over.
 const GATE_ENTERED := &"gate_entered"
 const YARD_RUNNER_SEEN := &"yard_runner_seen"
 ## He has crossed the entrance into the lobby.
 const LOBBY_ENTERED := &"lobby_entered"
-## He turned back after the shadow and saw the compound gate shut behind him.
+## He turned back after the bell and saw the compound gate shut behind him.
 const YARD_GATE_SLAMMED := &"yard_gate_slammed"
 ## S2: the caretaker's log on the desk (the first clue: Kuroda, 407).
 const CARETAKER_LOG_READ := &"caretaker_log_read"
-## S2: at the lift (trigger LiftLanding, after the log): a figure waits at its
-## gate, the lobby lamps drop out, it is gone, the dial climbs.
+## S2: after the log, three knocks at the ground floor corridor's far end
+## (owner, 21 Dec 2026: "lead the user somehow to the corridor on the ground
+## floor"): he finds the door (padlocked; silence).
+const KNOCKS_GROUND_FOUND := &"knocks_ground_found"
+## S2: walking back from it, the lift comes (lift_called, set by WayIn): its
+## motor, the dial coming down, the lamps dipping, the chime; a figure in it,
+## the lobby lamps drop out, it is gone, the dial climbs.
 const LIFT_FIGURE_SEEN := &"lift_figure_seen"
 ## S3: in 103 (trigger Enter103): the closet slams, it is empty, the fusuma
 ## slides shut behind him; then water drips from the ceiling (203 opens).
