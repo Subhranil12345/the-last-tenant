@@ -23,11 +23,13 @@ starts on the street outside Matsubara Heights. The Phase 0 test room is still a
 | Sprint | Shift |
 | Pause / settings | Esc |
 
-On the way up, memorise each repeating corridor. Continue if the second
-pass matches, or turn back if it has changed. Wrong choices repeat only
-that stretch. The screen and portrait puzzles, the 3F stair circuit and
-the drawer finds all work without the camcorder. Approach a stray slowly
-and look down to pet it. Dialogue is in Japanese with English subtitles.
+On 1F, knock on the door whose number belongs upstairs. On 2F, turn the
+family photograph upright. On 3F, watch the three lights in the repair bay
+and press them in order once they go dark. The pattern repeats if you wait
+or make a mistake. On 4F, hold Ctrl from 405's doorway until you pass the
+mannequin. If it hears you, back away to 405 and try again. No puzzle
+teleports you or needs the camcorder. Approach a stray slowly and look
+down to pet it. Dialogue is in Japanese with English subtitles.
 
 The floor plans change around the same lift and stairs. On 1F a service
 passage loops behind the meters; on 2F both sides of the laundry island

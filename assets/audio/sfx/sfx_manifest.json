@@ -476,18 +476,18 @@
 		"use": "The Investigation, Scene 10: it starts"
 	},
 	"ghost_scream.wav": {
-		"prompt": "A woman's sudden piercing horror scream right in your face, raw and distorted at its peak, short, no music",
-		"duration": 2.0,
+		"prompt": "Solo adult woman three metres away. A startled, breathy broken cry, abruptly stifled with one gasp. Quiet indoor location sound recorded with plenty of headroom, clean undistorted voice. No speech, shrieking, effects, music or other voices.",
+		"duration": 1.6,
 		"loop": false,
-		"prompt_influence": 0.55,
+		"prompt_influence": 0.65,
 		"take": 1,
-		"variant": 3,
-		"source": "ghost_scream_3_30499e20.wav",
+		"variant": 2,
+		"source": "ghost_scream_2_6b9973ef.wav",
 		"model": "eleven_text_to_sound_v2",
 		"path": "res://assets/audio/sfx/ghost_scream.wav",
 		"plan": "starter",
-		"date": "2026-12-18",
-		"use": "Maya's scream as she comes at him (MayaGhost.pounce: the way up to 4F, StairsUp); replaces the synthesised scream (gen_scene4_sfx.py)"
+		"date": "2026-12-23",
+		"use": "Maya's interrupted cry at the tripped breaker, separate from her laughter."
 	},
 	"humming_old_woman.wav": {
 		"prompt": "An old woman softly humming a slow simple tune to herself in the next room, faint and a little distant, no words, no music instruments",
@@ -546,18 +546,18 @@
 		"use": "The Investigation: the three knocks (the tip, the lobby, the stairs, 303, 307, the end). Owner approved the story 5 Dec 2026"
 	},
 	"laugh_manic.wav": {
-		"prompt": "A young woman's laughter echoing down an empty concrete stairwell at night: soft breathy giggling that grows into uncontrolled, unhinged manic laughing, gasping for breath between, then breaking into a shrill cackle, no music, no other voices",
-		"duration": 9.0,
+		"prompt": "Location sound, an adult woman's low breathy laugh coming from one landing above in a quiet concrete apartment stairwell. Two soft unsteady pulses, a caught breath, then a slightly longer involuntary chuckle dying away into a short natural stairwell reflection. Human and intimate, almost crying. No words, music, effects or cackling.",
+		"duration": 4.2,
 		"loop": false,
-		"prompt_influence": 0.55,
+		"prompt_influence": 0.65,
 		"take": 1,
-		"variant": 1,
-		"source": "laugh_manic_1_bffee071.wav",
+		"variant": 2,
+		"source": "laugh_manic_2_9baa4a25.wav",
 		"model": "eleven_text_to_sound_v2",
 		"path": "res://assets/audio/sfx/laugh_manic.wav",
 		"plan": "starter",
-		"date": "2026-12-18",
-		"use": "Maya's laugh (props/ghost/maya_ghost.gd laugh_sound): S5 above him on the stairs, S8 behind him in 407; replaces the synthesised laugh (gen_scene6_sfx.py)"
+		"date": "2026-12-23",
+		"use": "Maya on the upper landing, out of sight. The first distant laugh, not the close answer."
 	},
 	"lift_chime.wav": {
 		"prompt": "An old apartment elevator arrival chime, two soft electronic tones, slightly out of tune, in an empty hall",
@@ -612,9 +612,51 @@
 		"date": "2026-12-18",
 		"use": "a thin steel door shutting (openable_parts.gd); replaces the synthesised one (gen_m2_sfx.py)"
 	},
+	"mannequin_joint.wav": {
+		"prompt": "A hollow shop mannequin head swivels, dry brittle plastic rubbing on a metal coupling then a soft mechanical tick as it settles. Very quiet detailed foley, a metre away, no music, no vocals.",
+		"duration": 1.05,
+		"loop": false,
+		"prompt_influence": 0.7,
+		"take": 1,
+		"variant": 1,
+		"source": "mannequin_joint_1_f01bcaf7.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/mannequin_joint.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "The head turning at the family portrait and the watcher reacting to footsteps on 4F."
+	},
+	"maya_answer.wav": {
+		"prompt": "Isolated studio vocal, one adult woman, low soft voice, stifled breathy chuckle through closed lips. Trying to hold back laughter, she loses control for just two uneven notes and cuts herself short on an inhale. Intimate and unsettling, very close, dry. No speech, no music, no echo.",
+		"duration": 2.1,
+		"loop": false,
+		"prompt_influence": 0.7,
+		"take": 1,
+		"variant": 1,
+		"source": "maya_answer_1_9b4ce99c.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/maya_answer.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "The nearer answer behind the stair wall, cut off before Maya leans out."
+	},
+	"maya_bedroom.wav": {
+		"prompt": "One adult woman's quiet trembling laugh, low and airy in an empty apartment. Hesitation between soft notes, quickening unevenly until she gasps and nearly sobs, then stops. A continuous natural performance, restrained and unnerving. Dry close perspective, no speech, no cackle, no distortion, no music or other sounds.",
+		"duration": 6.6,
+		"loop": false,
+		"prompt_influence": 0.65,
+		"take": 1,
+		"variant": 2,
+		"source": "maya_bedroom_2_31bb1fb0.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/maya_bedroom.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "One continuous moving laugh from 407's window through the bedroom doorway."
+	},
 	"maya_cant_stay.wav": {
 		"prompt": "[whispering] [trembling] ここにいちゃ、だめ。",
-		"duration": 4.6,
+		"duration": 2.92,
 		"loop": false,
 		"voice": "Izayoi - Serene, Soft & Whispery",
 		"voice_id": "cpUQFbEcX3tjJdSSiDPb",
@@ -627,9 +669,23 @@
 		"date": "2026-12-18",
 		"use": "S8, 407: \"You can't stay here.\""
 	},
+	"maya_ear.wav": {
+		"prompt": "A single extremely close, tiny breath of laughter by an adult woman, a quivering exhale through the nose ending with one quiet dry catch in her throat. No words, no room reverb, no screams, no music. Clean isolated foley.",
+		"duration": 1.35,
+		"loop": false,
+		"prompt_influence": 0.7,
+		"take": 1,
+		"variant": 1,
+		"source": "maya_ear_1_dd584bd4.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/maya_ear.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "A short breath of laughter by the player's right ear after the landing goes black."
+	},
 	"maya_get_out.wav": {
 		"prompt": "[screaming] [desperate] 出ていって！",
-		"duration": 4.94,
+		"duration": 3.32,
 		"loop": false,
 		"voice": "Izayoi - Serene, Soft & Whispery",
 		"voice_id": "cpUQFbEcX3tjJdSSiDPb",
@@ -644,7 +700,7 @@
 	},
 	"maya_stop.wav": {
 		"prompt": "[whispers] [slowly] 止まって……",
-		"duration": 4.5,
+		"duration": 2.45,
 		"loop": false,
 		"voice": "Izayoi - Serene, Soft & Whispery",
 		"voice_id": "cpUQFbEcX3tjJdSSiDPb",
@@ -769,6 +825,20 @@
 		"date": "2026-12-05",
 		"use": "the heavy rain over the drizzle outdoors (levels/part1/night_ambience.gd RainHeavy), layered on drizzle_loop.wav (CC0, light rain), whose patter is what carries indoors. Owner, 5 Dec 2026: yes to a heavier rain recording"
 	},
+	"relay_tick.wav": {
+		"prompt": "Single tactile snap of a small mechanical relay energising inside an old metal fuse box, crisp click followed by a very short hollow resonance. Clean isolated foley, no buzz, voices or music.",
+		"duration": 0.55,
+		"loop": false,
+		"prompt_influence": 0.75,
+		"take": 1,
+		"variant": 1,
+		"source": "relay_tick_1_908454a3.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/relay_tick.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "One contact closing on the repair bay sequence panel."
+	},
 	"roach_scatter.wav": {
 		"prompt": "Foley close up of a little group of cockroaches suddenly skittering away across gritty wooden floorboards. Rapid tiny irregular clicks and scratchy rustling insect feet, scurry then stop. No music, no voices, no room tone.",
 		"duration": 1.6,
@@ -824,6 +894,20 @@
 		"plan": "starter",
 		"date": "2026-12-18",
 		"use": "a fusuma or a frosted sliding door moving (props/door/sliding_door.gd, props/closet/closet.gd); replaces the synthesised slide (gen_m2_sfx.py)"
+	},
+	"stair_rail.wav": {
+		"prompt": "Quiet apartment stairwell, a distant sleeve brushing a painted rail followed by two tiny, hollow taps on the rail, soft concrete reflections. Restrained live foley with generous headroom, no speech, music or sting.",
+		"duration": 2.4,
+		"loop": false,
+		"prompt_influence": 0.65,
+		"take": 1,
+		"variant": 1,
+		"source": "stair_rail_1_0fb8cf10.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/stair_rail.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "A sound on the empty rail before Maya's first laugh, foreshadowed by the repair bay."
 	},
 	"teeth_chatter.wav": {
 		"prompt": "Close-up of a man's teeth chattering uncontrollably from cold for a moment, a quick rattling clatter of teeth with a shaky breath, no words, no music",

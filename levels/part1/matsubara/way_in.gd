@@ -209,7 +209,7 @@ func _yard() -> void:
 
 func _on_log(_item: ItemData) -> void:
 	flag(StoryFlags.CARETAKER_LOG_READ)
-	objective("Find room 407")
+	objective("Find the false room number on 1F")
 	_knocks_down_the_corridor()
 
 
@@ -218,13 +218,16 @@ func _on_log(_item: ItemData) -> void:
 ## while coming back from there, the elevator ... comes"): he goes to the
 ## door, padlocked, and nothing; walking back, the lift comes.
 func _knocks_down_the_corridor() -> void:
-	await wait(2.4)
+	await until(func() -> bool: return not player.inspector.is_active())
+	hint("Look above the doors. Knock on the number that doesn't belong on 1F.")
+	await until_flag(StoryFlags.CORRIDOR_1_CLEAR)
+	await wait(0.8)
 	var door := mark(&"KnocksG8").global_position
 	sound(knocks, door, 2.0, false, 14.0)
 	caption("[Three knocks, down the corridor]", 3.0)
 	objective("Find the knocking")
 	await until(func() -> bool:
-		return Vector2(player.global_position.x - door.x, player.global_position.z - door.z).length() < 1.8)
+		return absf(player.global_position.y) < 0.35 and player.global_position.distance_to(door) < 2.2)
 	flag(StoryFlags.KNOCKS_GROUND_FOUND)
 	await until(func() -> bool: return player.global_position.x < LIFT_COMES_X)
 	flag(&"lift_called")
@@ -279,4 +282,5 @@ func _lift() -> void:
 	shaft.move_car(3, 6.0)
 	await wait(1.2)
 	await say(lines_what_was_that)
-	objective("Find room 407")                          # the way it went
+	if not has(StoryFlags.CORRIDOR_2_CLEAR):
+		objective("Straighten the family portrait on 2F")

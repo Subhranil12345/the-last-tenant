@@ -7,6 +7,7 @@ extends "res://tests/phase1_captures.gd"
 ##   Godot_console.exe --path . --resolution 1600x900 res://tests/chase_captures.tscn -- --stage=after
 ##
 ## Writes docs/snapshots/chase/<stage>/.
+## Add --displays for the four corridor clues and the flooded display figures.
 
 
 func _default_out() -> String:
@@ -17,11 +18,16 @@ func _default_out() -> String:
 
 
 func _index_heading() -> String:
+	if OS.get_cmdline_user_args().has("--displays"):
+		return "# The corridor clues and the mannequin hunt: %s" % _stage
 	return ("# The chase: %s (%s)\n\n" % [_stage, Time.get_date_string_from_system()]
 		+ "Power out. Taken by tests/chase_captures.tscn. [Sounds are placeholders; the almirahs are PROPOSED dressing.]")
 
 
 func _tour() -> void:
+	if OS.get_cmdline_user_args().has("--displays"):
+		await _displays()
+		return
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	var ghost := _level.get_node("MayaGhost") as MayaGhost
 	_player.global_position = Vector3(25.0, 9.0, -0.8)              # out of the shots
@@ -73,6 +79,37 @@ func _tour() -> void:
 	await _wait(1.0)
 	_save("c6_keys", "The guard's key ring, looked at")
 	_player.inspector.close()
+
+
+func _displays() -> void:
+	var puzzles := _level.get_node("CorridorPuzzles") as CorridorPuzzles
+	GameState.set_flag(StoryFlags.CARETAKER_LOG_READ)
+	for plate: Label3D in puzzles.signs.find_children("*", "Label3D", false, false):
+		if plate.text == "407" and plate.position.y < 3.0:
+			await _shot("false_floor", "407 on 1F", Vector3(12.6, 1.6, -0.8), plate.global_position, true)
+	GameState.set_flag(StoryFlags.LIFT_FIGURE_SEEN)
+	var family := Vector3(11.09, 4.6, -1.37)
+	await _shot("family", "The tilted print and its watcher", family, Vector3(11.38, 4.52, -0.23), true)
+	puzzles.family_watcher.turn_toward(family)
+	await _wait(0.9)
+	await _shot("face", "The cast turns", Vector3(11.35, 4.71, -0.94), Vector3(11.7, 4.69, -0.25), true)
+	puzzles.relay.start()
+	await _wait(0.55)
+	await _shot("relay", "The three repair contacts", Vector3(9.88, 7.59, -3.28), puzzles.relay.global_position, true)
+	var hall := Vector3(21.0, 10.6, -0.77)
+	puzzles.mannequin.turn_toward(hall)
+	await _wait(0.8)
+	await _shot("listener", "The listener by 407", hall, Vector3(22.7, 10.27, -1.35), true)
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	var display := _level.get_node("Building/Investigation/Mannequins/Flood0") as Mannequin
+	var eye := display.global_position - display.figure.global_basis.z * 2.2 + Vector3.UP * 1.6
+	var target := display.global_position + Vector3.UP * 1.15
+	await _shot("flood", "The figure in the water", eye, target, true)
+	display.wake()
+	await _wait(0.78)
+	_save("blackening", "The cast is gone; the Occupant underneath")
+	await _wait(1.85)
+	_save("awake", "Off the stand")
 
 
 func _wait(seconds: float) -> void:

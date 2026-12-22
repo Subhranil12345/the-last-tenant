@@ -33,12 +33,15 @@ const EXPECTED_LINES: Array[String] = [
 	"Get out!",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Check the caretaker's log in the lobby", "Find room 407", "Find the knocking", "Find room 407",
+	"Check the caretaker's log in the lobby", "Find the false room number on 1F", "Find the knocking",
+	"Straighten the family portrait on 2F", "Enter room 203",
 	"Open the screens with no shadow", "Check the bedroom closet", "Find where the water comes from",
+	"Copy the lights in the 3F repair bay", "Trace the water in 303",
 	"Pull the front door free", "Follow the knocks upstairs",
 	"Check the stair breaker on 3F", "Find a spare fuse in 303", "Fit the fuse at the 3F breaker",
 	"Reset the stair breaker", "Go upstairs", "Match the portraits to the glowing prints", "Take the empty place",
 	"Stop the cassette", "Follow the footprints", "Search the desk drawers in 405", "Hide", "Room 407",
+	"Slip past the mannequin to 407", "Back away to 405", "Slip past the mannequin to 407", "Room 407",
 	"Free the door of 407", "Get out", "Go down", "Find the generator", "Hide",
 	"Start the generator", "Wade to the generator. Quietly", "Start the generator", "Get out",
 ]
@@ -157,9 +160,9 @@ func _build_route() -> void:
 		["inside the lobby", Vector3(4.0, 0, 5.0)],
 		["to the desk", Vector3(5.6, 0, 5.8)],
 		["S2: the caretaker's log", _the_log],
-		["S2: three knocks down the ground floor's corridor", _the_knocks],
 		["into the ground floor corridor", Vector3(8.5, 0, -0.8)],
-		["1F: remember the numbers", _corridor_loop.bind(0)],
+		["1F: the number that belongs upstairs", _false_number],
+		["S2: the knocks move farther away", _the_knocks],
 		["1F: take the service passage behind 106", _passage.bind(SERVICE, 0.0)],
 		["along the ground floor corridor to its far door", Vector3(24.5, 0, -1.0)],
 		["S2: at the far door (padlocked), nothing", _at_the_far_door],
@@ -170,7 +173,8 @@ func _build_route() -> void:
 	]
 	_route += _up_a_floor(0)
 	_route += [
-		["2F: remember the photograph", _corridor_loop.bind(1)],
+		["2F: around the laundry", _passage.bind(FAMILY, 3.0)],
+		["2F: put the family upright", _family_portrait],
 		["1st floor: the corridor to 103", Vector3(13.5, 3.0, -0.8)],
 		["through 103's door, which stands ajar", Vector3(13.5, 3.0, 1.6)],
 		["S3: a bang in the closet", _the_closet_slams],
@@ -183,7 +187,7 @@ func _build_route() -> void:
 		["S3: the photograph; behind him the fusuma slides shut; he slides it open", _the_fusuma],
 		["back to the bedroom doorway", Vector3(10.6, 3.0, 5.9)],
 		["out of the bedroom", Vector3(13.1, 3.0, 5.9)],
-		["S3: water from above: 203 opens", _water_from_above],
+		["S3: water from above", _water_from_above],
 		["to the kitchen doorway", Vector3(13.1, 3.0, 2.7)],
 		["into the kitchen", Vector3(10.4, 3.0, 2.7)],
 		["S3: the drip, through the ceiling", _the_drip],
@@ -197,8 +201,8 @@ func _build_route() -> void:
 	]
 	_route += _up_a_floor(1)
 	_route += [
-		["3F: remember the light", _corridor_loop.bind(2)],
-		["3F: through the wet repair bay", _passage.bind(REPAIR, 6.0)],
+		["3F: echo the three contacts", _relays],
+		["3F: through the wet repair bay", _passage.bind(REPAIR.slice(1), 6.0)],
 		["2nd floor: the corridor to 203", Vector3(13.5, 6.0, -0.8)],
 		["through 203's door, open now", Vector3(13.5, 6.0, 1.6)],
 		["to the kitchen doorway", Vector3(13.1, 6.0, 2.7)],
@@ -267,7 +271,7 @@ func _build_route() -> void:
 		["across the front room", Vector3(18.2, 9.0, 1.9)],
 		["back to 305's door", Vector3(19.5, 9.0, 1.5)],
 		["out of 305", Vector3(19.5, 9.0, -0.8)],
-		["4F: remember the mannequin", _corridor_loop.bind(3)],
+		["4F: learn to move quietly", _silent_crossing],
 		["the corridor to 407", Vector3(25.5, 9.0, -0.8)],
 		["through 407's door, opened by the key", Vector3(25.5, 9.0, 1.4)],
 		["to the TV", Vector3(22.45, 9.0, 1.65)],
@@ -391,8 +395,8 @@ func _no_camera_gates() -> void:
 			if CAMERA_FLAGS.has(flag):
 				offending.append("%s needs %s" % [trigger.name, flag])
 	check(offending.is_empty(), "no door or story trigger waits on a camcorder or playback flag", ", ".join(offending))
-	var chain := {"Door_203": StoryFlags.WATER_FROM_ABOVE, "Door_303": StoryFlags.RISER_KNOCKS_HEARD,
-		"Door_305": StoryFlags.FOOTPRINTS_FOLLOWED, "Door_307": StoryFlags.HAS_KEY_307,
+	var chain := {"Door_103": StoryFlags.CORRIDOR_2_CLEAR, "Door_203": StoryFlags.CORRIDOR_3_CLEAR,
+		"Door_303": StoryFlags.RISER_KNOCKS_HEARD, "Door_305": StoryFlags.FOOTPRINTS_FOLLOWED, "Door_307": StoryFlags.CORRIDOR_4_CLEAR,
 		"Door_Basement": StoryFlags.POWER_OUT}
 	var wrong: Array[String] = []
 	for door_name: String in chain:
@@ -500,7 +504,7 @@ func _the_log() -> void:
 	await _look_at_item(_level.get_node("Building/Investigation/CaretakerLog") as Node3D)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CARETAKER_LOG_READ), 3.0)
 	var log_item := (_level.get_node("Building/Investigation/CaretakerLog") as ExamineItem).item
-	check(GameState.has_flag(StoryFlags.CARETAKER_LOG_READ) and GameState.objective == "Find room 407"
+	check(GameState.has_flag(StoryFlags.CARETAKER_LOG_READ) and GameState.objective == "Find the false room number on 1F"
 		and log_item.full_description().contains("407号室の黒田さん"),
 		"the caretaker's log: Ms Kuroda of 407 (in Japanese, with its English): find room 407")
 	check(GameState.has_flag(StoryFlags.LOBBY_ENTERED) and not _cam.available
@@ -513,56 +517,88 @@ func _the_knocks() -> void:
 	check(GameState.objective == "Find the knocking", "after the log, three knocks down the ground floor's corridor: find the knocking")
 
 
-## Read the actual props on the second walk, not the puzzle's random choice.
-func _corridor_clue(loop: CorridorLoops, floor_index: int) -> String:
-	match floor_index:
-		0:
-			var numbers: PackedStringArray = []
-			for sign: Label3D in loop.signs.find_children("*", "Label3D", false, false):
-				if absf(sign.position.x - 13.5) < 0.01 and absf(sign.position.y - 2.35) < 0.01:
-					numbers.append(sign.text)
-			return ",".join(numbers)
-		1:
-			return str(roundi(loop.portrait.rotation_degrees.z))
-		2:
-			return str([loop.tube.light_color, loop.tube.is_powered])
-		_:
-			return str(roundi(loop.mannequin.figure.rotation_degrees.y)) if loop.mannequin.figure.visible else "empty"
-
-
-func _corridor_loop(floor_index: int) -> void:
-	var loop := _level.get_node("CorridorLoops") as CorridorLoops
-	var ends := CorridorLoops.STRETCH[floor_index]
-	var y := floor_index * 3.0
-	var end := Vector3(ends.y + 0.4, y, -0.8)
-	var back := Vector3(ends.x - 0.4, y, -0.8)
-	await _walk_to(Vector3(ends.x + 1.2, y, -0.8), "enter the repeating stretch")
-	var normal := _corridor_clue(loop, floor_index)
-	check(loop.phase == CorridorLoops.Phase.LEARN and not normal.is_empty(), "the first pass has a visible reference")
-	if floor_index == 1:
-		await _passage(FAMILY, y)
-	if not await _walk_until(end, func() -> bool: return loop.phase == CorridorLoops.Phase.COMPARE, "the corridor repeats"):
+## Read the real numbers, photograph and pilot lights, not the puzzle's random choices.
+func _false_number() -> void:
+	await _walk_to(Vector3(13.5, 0, -0.8), "between the two 1F doors")
+	var fake: Label3D
+	var other: Label3D
+	for sign: Label3D in _level.get_node("Building/Signs").find_children("*", "Label3D", false, false):
+		if absf(sign.position.x - 13.5) < 0.01 and absf(sign.position.y - 2.35) < 0.01:
+			if sign.text == "407":
+				fake = sign
+			else:
+				other = sign
+	if not check(fake != null and other != null, "one number is from the fourth floor"):
 		return
-	var comparison := _corridor_clue(loop, floor_index)
-	var changed := comparison != normal
-	check(absf(_player.global_position.x - ends.x - 0.65) < 0.3 and not _player.is_input_locked(),
-		"back at the start, able to move: %s vs %s" % [normal, comparison])
-	var clear := CorridorLoops.CLEARED[floor_index]
-	if floor_index == 0:
-		if not await _walk_until(end if changed else back, func() -> bool: return _player.is_input_locked(),
-				"a wrong choice repeats only this stretch"):
-			return
-		await _until(func() -> bool: return loop.phase == CorridorLoops.Phase.COMPARE, 3.0)
-		check(not GameState.has_flag(clear) and comparison == _corridor_clue(loop, floor_index), "retry keeps the clue")
-	if floor_index == 1:
-		await _passage(FAMILY, y)
-	await _walk_to(Vector3(ends.y - 0.65, y, -0.8), "look along the repeated passage")
-	if floor_index == 1 and changed:
-		await _passage(LAUNDRY, y, true)
-	await _walk_until(back if changed else end, func() -> bool: return GameState.has_flag(clear),
-		"turn back at a change" if changed else "keep going when nothing changed")
-	check(normal == _corridor_clue(loop, floor_index) and not _player.is_input_locked()
-		and _player.global_position.x >= ends.y - 0.2, "the original corridor is restored on the far side")
+	var start := _player.global_position
+	check(await _aim_and_use(other.global_position), "knock on the other number")
+	await seconds(1.4)
+	check(not GameState.has_flag(StoryFlags.CORRIDOR_1_CLEAR) and fake.text == "407", "wrong door: the clue stays")
+	check(await _aim_and_use(fake.global_position), "knock on 407 downstairs")
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CORRIDOR_1_CLEAR), 3.0)
+	check(fake.text == ("103" if fake.position.z > -0.8 else "104") and _player.global_position.distance_to(start) < 0.15,
+		"the correct number returns without moving the player")
+
+
+func _family_portrait() -> void:
+	var puzzles := _level.get_node("CorridorPuzzles") as CorridorPuzzles
+	var door := _level.get_node("Building/Doors/Door_103") as Door
+	check(door.locked and absf(puzzles.portrait.rotation.z) > 1.0, "203 waits for the tilted family")
+	for step in 3:
+		if absf(puzzles.portrait.rotation.z) < 0.1:
+			break
+		check(await _aim_and_use(puzzles.portrait.global_position), "turn the actual photograph a quarter turn")
+		await seconds(0.6)
+	await seconds(1.5)
+	var to := (_player.global_position - puzzles.family_watcher.global_position).normalized()
+	check(GameState.has_flag(StoryFlags.CORRIDOR_2_CLEAR) and not door.locked and absf(puzzles.portrait.rotation.z) < 0.1
+		and (-puzzles.family_watcher.figure.global_basis.z).dot(to) > 0.9, "the family is upright and its watcher turns to him")
+
+
+func _read_contacts(bank: RelayBank) -> Array[int]:
+	var order: Array[int] = []
+	var deadline := Time.get_ticks_msec() + int(6000 / Engine.time_scale)
+	while bank.phase != RelayBank.Phase.INPUT and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		for i in bank.buttons.size():
+			var glass := bank.buttons[i].material_override as StandardMaterial3D
+			if glass.emission.r > 1.0 and not order.has(i):
+				order.append(i)
+	return order
+
+
+func _relays() -> void:
+	var bank := (_level.get_node("CorridorPuzzles") as CorridorPuzzles).relay
+	await _walk_to(Vector3(9.75, 6.0, -0.8), "to the wet bay")
+	await _walk_to(Vector3(9.75, 6.0, -3.35), "in front of the pilot lights")
+	await _until(func() -> bool: return bank.phase == RelayBank.Phase.INPUT, 5.0)
+	await _until(func() -> bool: return bank.phase == RelayBank.Phase.SHOW, 10.0)
+	var order := await _read_contacts(bank)
+	if not check(order.size() == 3, "waiting replays three distinct lamps"):
+		return
+	await _aim_and_use(bank.buttons[order[1]].global_position)
+	check(bank.phase == RelayBank.Phase.MISS and not GameState.has_flag(StoryFlags.CORRIDOR_3_CLEAR),
+		"out of order trips only the relay")
+	var second := await _read_contacts(bank)
+	check(second == order, "the same pattern plays again")
+	for i in order:
+		check(await _aim_and_use(bank.buttons[i].global_position), "press the lit contact %d" % i)
+		await seconds(0.2)
+	check(GameState.has_flag(StoryFlags.CORRIDOR_3_CLEAR) and not (_level.get_node("Building/Doors/Door_203") as Door).locked,
+		"the relay releases 303")
+
+
+func _silent_crossing() -> void:
+	var door := _level.get_node("Building/Doors/Door_307") as Door
+	var watcher := (_level.get_node("CorridorPuzzles") as CorridorPuzzles).mannequin
+	await _walk_to(Vector3(22, 9, -0.8), "approach the listener noisily")
+	check(door.locked and GameState.objective == "Back away to 405" and watcher.pivots == 1 and not watcher.awake,
+		"he was heard: 407 stays closed, but the display cannot hunt")
+	await _walk_to(Vector3(19.5, 9, -0.8), "back to 405 to try again")
+	Input.action_press(&"creep")
+	await _walk_to(Vector3(24.75, 9, -0.8), "creep past the mannequin")
+	Input.action_release(&"creep")
+	check(not door.locked and GameState.has_flag(StoryFlags.CORRIDOR_4_CLEAR), "quiet footsteps and the spare key release 407")
 
 
 func _at_the_far_door() -> void:
@@ -607,10 +643,7 @@ func _the_lift() -> void:
 
 func _the_closet_slams() -> void:
 	var watcher := _level.get_node("Building/Investigation/CorridorMannequins/Corridor1") as Mannequin
-	# He comes from the laundry now, not from due west along the old hall.
-	var approach := Vector3(11.15, 3.0, -2.47) - watcher.global_position
-	check(watcher.figure.rattles == 1 and (-watcher.figure.global_basis.z).dot(approach.normalized()) > 0.8 and not watcher.awake,
-		"the first mannequin turns on its stand to face the approach, but cannot hunt")
+	check(watcher.pivots == 1 and not watcher.awake, "the first mannequin turned once but cannot hunt")
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED), 8.0)
 	check(GameState.has_flag(StoryFlags.ENTERED_103) and GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED),
 		"inside 103, something bangs in the bedroom's closet")
@@ -683,9 +716,9 @@ func _water_from_above() -> void:
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.WATER_FROM_ABOVE), 15.0)
 	await frames(3)
 	var door := _level.get_node("Building/Doors/Door_203") as Door
-	check(GameState.has_flag(StoryFlags.WATER_FROM_ABOVE) and not door.locked
+	check(GameState.has_flag(StoryFlags.WATER_FROM_ABOVE) and door.locked
 		and GameState.objective == "Find where the water comes from",
-		"then water comes through the kitchen ceiling: 203 opens")
+		"the water leads upstairs but the relay still holds 303 shut")
 
 
 func _the_drip() -> void:
@@ -783,7 +816,11 @@ func _maya_on_the_landing() -> void:
 	var fov := _player.camera.fov
 	await _walk_until(Vector3(2.3, 9.0, -1.0), func() -> bool: return _player.is_input_locked(),
 		"up flight B, close enough to see the corner")
-	await _until(func() -> bool: return maya.visible, 6.0)
+	var answer := await _until(func() -> bool: return not maya.visible and maya.laughs >= 2 and maya.is_laughing(), 4.0)
+	var quiet := await _until(func() -> bool: return not maya.visible and not maya.is_laughing(), 3.0)
+	await seconds(0.5)
+	check(answer and quiet and not maya.visible, "the near laugh cuts dead and the corner stays empty before the peek")
+	await _until(func() -> bool: return maya.visible, 4.0)
 	var figure := maya.get_node("Figure") as Node3D
 	var face := maya.get_node("Voice") as Node3D
 	var hidden := maya.visible and not chain.in_sight(face.global_position)
@@ -793,7 +830,7 @@ func _maya_on_the_landing() -> void:
 		"only her head leans round the corner; the wall hides her shoulders",
 		"first hidden %s, face %s, shoulder %s" % [hidden, face.global_position, shoulder])
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 35.0)
-	check(chain.laughed_unseen and maya.laughs >= 1, "above him, before she is seen, a woman laughing")
+	check(chain.laughed_unseen and maya.laughs == 3, "the stair laugh, its answer, and a last breath by his ear")
 	check(not _player.is_input_locked() and is_equal_approx(_player.camera.fov, fov),
 		"she lets him go and his normal field of view returns")
 	check(chain.laughed_at_his_ear and GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible and maya.cries >= 1
@@ -961,8 +998,8 @@ func _take_from(cabinet: OpenableParts, item_name: String) -> void:
 func _the_key() -> void:
 	var desk := _level.get_node("Building/Flats/Flat305/Furniture/Desk") as OpenableParts
 	await _take_from(desk, "SpareKey307")
-	check(GameState.has_flag(StoryFlags.HAS_KEY_307) and not (_level.get_node("Building/Doors/Door_307") as Door).locked,
-		"407's spare key, tagged \"407 黒田\": 407 opens")
+	check(GameState.has_flag(StoryFlags.HAS_KEY_307) and (_level.get_node("Building/Doors/Door_307") as Door).locked,
+		"407's spare key is his, but he must survive 405 and pass the watcher")
 
 
 func _hide_from_it() -> void:

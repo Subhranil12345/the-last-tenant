@@ -40,7 +40,7 @@ func _row(left: float, right: float, z: float, clear: int) -> void:
 		glow.set_shader_parameter(&"width", width)
 		glow.set_shader_parameter(&"light", 1.0)
 		sheet.material_override = glow
-		var use := _target(panel, "Slide screen", Vector3(width - 0.02, 2.0, 0.08))
+		var use := Interactable.box_target(panel, "Slide screen", Vector3(width - 0.02, 2.0, 0.08))
 		use.interacted.connect(_slide.bind(row, panel, side == clear, width * (1 - 2 * side)))
 
 
@@ -73,7 +73,7 @@ func show_prints(walls: Node3D) -> void:
 		var frame := walls.get_node(frame_name) as FramedPhoto
 		var index := _frames.size()
 		_frames.append(frame)
-		var use := _target(frame, "Turn photograph", Vector3(0.46, 0.5, 0.15))
+		var use := Interactable.box_target(frame, "Turn photograph", Vector3(0.46, 0.5, 0.15))
 		use.interacted.connect(_turn.bind(index))
 		var print_mesh := MeshInstance3D.new()
 		print_mesh.name = "Print%d" % index
@@ -123,19 +123,6 @@ func _turn(_by: Node3D, index: int) -> void:
 	_moving = false
 	if _next == _frames.size():
 		GameState.set_flag(StoryFlags.PORTRAITS_MATCHED)
-
-
-func _target(prop: Node3D, prompt: String, size: Vector3) -> Interactable:
-	var use := Interactable.new()
-	use.name = "Use"
-	use.prompt = prompt
-	var reach := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	reach.shape = box
-	use.add_child(reach)
-	prop.add_child(use)
-	return use
 
 
 func _play(at: Node3D, stream: AudioStream) -> void:

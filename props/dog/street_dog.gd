@@ -394,8 +394,12 @@ func _move_to(goal: Vector3, delta: float) -> bool:
 			rotation.y = facing
 			# Slow the gait with the actual advance at a patch edge or while yielding.
 			_anim.speed_scale = clampf((next - global_position).dot(forward) / step, 0.0, 1.0)
+			# Walking into its patch's edge with another dog at its side (so it
+			# cannot turn) goes nowhere: that is waiting too, or both stood there
+			# for minutes.
+			var advanced := _flat(next - global_position).length() > step * 0.2
+			_blocked = 0.0 if advanced else _blocked + delta
 			global_position = next
-			_blocked = 0.0
 			return false
 	_blocked += delta
 	_anim.speed_scale = 0.0

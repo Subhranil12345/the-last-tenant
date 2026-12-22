@@ -18,7 +18,7 @@
 
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/stairs_up.gd" id="g5_stairs_up"]
-[ext_resource type="Script" path="res://levels/part1/matsubara/corridor_loops.gd" id="corridor_loops"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/corridor_puzzles.gd" id="corridor_puzzles"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_pound.wav" id="g6_pound"]
 
@@ -268,7 +268,7 @@ text = "Stop!"
 duration = 2.0
 metadata/text_key = "line.maya.stop"
 metadata/japanese = "止まって！"
-metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_stop.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
+metadata/_doc = "Japanese voice from Maya: maya_stop.wav. English subtitle only here."
 
 [sub_resource type="Resource" id="L_jp_maya_out"]
 script = ExtResource("8_line")
@@ -279,7 +279,7 @@ duration = 1.4
 delay_before = 0.1
 metadata/text_key = "line.maya.get_out"
 metadata/japanese = "出ていって！"
-metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_get_out.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
+metadata/_doc = "Japanese voice from Maya: maya_get_out.wav. English subtitle only here."
 
 [sub_resource type="Resource" id="L_jp_maya_stay"]
 script = ExtResource("8_line")
@@ -290,7 +290,7 @@ duration = 1.6
 delay_before = 0.5
 metadata/text_key = "line.maya.cant_stay"
 metadata/japanese = "ここにいちゃだめ。"
-metadata/placeholder = "English subtitle; its Japanese voice comes with M6 (decision D8). Heard now: maya_cant_stay.wav, tools/audio/gen_ghost_voices.py [PLACEHOLDER]"
+metadata/_doc = "Japanese voice from Maya: maya_cant_stay.wav. English subtitle only here."
 
 [node name="Part1" type="Node3D"]
 script = ExtResource("1_director")
@@ -600,13 +600,17 @@ lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
 
-[node name="CorridorLoops" type="Node" parent="." node_paths=PackedStringArray("player", "signs", "portrait", "tube", "mannequin")]
-script = ExtResource("corridor_loops")
+[node name="CorridorPuzzles" type="Node" parent="." node_paths=PackedStringArray("player", "signs", "doors", "portrait", "family_watcher", "relay", "repair_lamp", "mannequin", "last_lamp")]
+script = ExtResource("corridor_puzzles")
 player = NodePath("../Player")
 signs = NodePath("../Building/Signs")
+doors = [NodePath("../Building/Doors/Door_G-3"), NodePath("../Building/Doors/Door_G-4")]
 portrait = NodePath("../Building/Frames/F1_Family")
-tube = NodePath("../Building/Lights/Corridor2_6")
+family_watcher = NodePath("../Building/Investigation/CorridorMannequins/Corridor1")
+relay = NodePath("../Building/Investigation/RelayBank")
+repair_lamp = NodePath("../Building/Lights/Repair")
 mannequin = NodePath("../Building/Investigation/CorridorMannequins/Corridor3")
+last_lamp = NodePath("../Building/Lights/Corridor3_24")
 
 [node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "lights", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305", "door_306", "tube_305")]
 script = ExtResource("m2_flats")

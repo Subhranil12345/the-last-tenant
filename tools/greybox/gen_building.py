@@ -159,7 +159,7 @@ PLAN_REPAIR = [PLAN_X03[0], ("x", 4.0, 9.2, 11.6, [(10.4, 11.4)])]
 PLAN_303 = PLAN_X03[1:]
 PLAN_305 = [("x", 4.2, 15.2, 20.8, [(16.4, 17.4)])]
 OPTIONAL_FLATS = {
-    "103": {"storey": 1, "bay": 1, "wall": "flat103_wall", "floor": "flat103_floor", "door": "ajar",
+    "103": {"storey": 1, "bay": 1, "wall": "flat103_wall", "floor": "flat103_floor", "door": "chain",
             "partitions": PLAN_X03},
     "203": {"storey": 2, "bay": 1, "wall": "flat203_wall", "floor": "flat203_floor", "door": "chain",
             "partitions": PLAN_REPAIR},
@@ -181,10 +181,11 @@ AJAR = 0.12     # share of its full swing that an "ajar" door stands open
 # The physical chain of the Japanese conversion (approved 13 Dec 2026, its
 # screenplay S3-S8): each flat on the way to 307 opens on the beat that sends
 # him there, never on a camcorder flag (Door.unlock_flag; story/story_flags.gd).
-# Water from above in 103 -> 203; the knocks up 203's riser -> 303; wet
-# footprints from 303 -> 305; 307's spare key, found in 305 -> 307.
-CHAIN_DOORS = {"203": "water_from_above", "303": "riser_knocks_heard", "305": "footprints_followed",
-               "307": "has_key_307"}
+# The portrait releases 103. Water from above leads to the relays for 203.
+# The knocks and prints lead through 303 and 305. Only with 307's spare key
+# and after the hunt can he make the quiet crossing to 307.
+CHAIN_DOORS = {"103": "corridor_2_clear", "203": "corridor_3_clear", "303": "riser_knocks_heard",
+               "305": "footprints_followed", "307": "corridor_4_clear"}
 # The power cut keeps the entrance's auto-lock doors shut and lets him down to
 # the generator (S9): the basement and generator-room doors open with it.
 BASEMENT_OPENS = "power_out"
@@ -1206,10 +1207,10 @@ DOOR_ALCOVE = 0.5
 LINING_X0 = 4.4
 NICHE_GAP = 0.15
 LINING_STAGE_X = 20.5
-# Floor, x, z, yaw, head angle, whole-body turn. Leave a recess in the lining.
-CORRIDOR_MANNEQUINS = [(1, 11.7, -0.25, -math.pi / 2, 0.25, True),
-                       (2, 16.1, -1.35, 0.2, -0.35, False),
-                       (3, 22.7, -1.35, -math.pi / 2, 0.1, True)]
+# Floor, x, z, yaw, head angle. Leave a recess in the lining.
+CORRIDOR_MANNEQUINS = [(1, 11.7, -0.25, -math.pi / 2, 0.25),
+                       (2, 16.1, -1.35, 2.12, -0.35),
+                       (3, 22.7, -1.35, 2.98, 0.1)]
 
 
 def lining_runs(n, side):
@@ -1451,7 +1452,7 @@ FRAME = ext_id("PackedScene", "res://props/decor/framed_photo.tscn")
 FRAME_Y = 1.6
 frames = [
     ("G_LobbyPortrait", "elder", (9.0 - 0.002, FRAME_Y, 4.2), -math.pi / 2, 0.0),
-    ("F1_Family", "family", (11.02, 3.0 + FRAME_Y, -0.002), math.pi, 1.5),
+    ("F1_Family", "family", (10.72, 3.0 + FRAME_Y, -0.002), math.pi, 1.5),
     ("F1_Couple", "couple", (15.4, 3.0 + FRAME_Y, CORR_N + 0.002), 0.0, -1.0),
     ("F3_Family", "household", (10.3, 9.0 + FRAME_Y, CORR_N + 0.002), 0.0, 6.5),
     ("F3_Elder", "portrait", (16.2, 9.0 + FRAME_Y, -0.002), math.pi, -3.0),
@@ -1741,7 +1742,7 @@ for name, label, (x, y, z), yaw, angle, kind in doors:
                   f'slam_sound = ExtResource("{ext_id("AudioStream", "res://assets/audio/sfx/gate_slam.wav")}")',
                   f"first_locked_lines = {line_array('gate_locked_1')}"]
     elif name == "Door_307":
-        # S8: locked until he has its spare key (found in 305); then ajar (a
+        # S8: locked until he slips past the watcher with the key; then ajar (a
         # door swings to its start angle when its flag frees it).
         props += ["locked = true", f'unlock_flag = &"{CHAIN_DOORS["307"]}"', "push_open_on_contact = true",
                   f"start_angle_degrees = {angle * AJAR:g}"]
@@ -3585,12 +3586,17 @@ tail.append(f'[node name="Mannequins" type="Node3D" parent="{INV}"]\n')
 for i, (x, z, yaw, turn) in enumerate(MANNEQUINS):
     tail.append("\n".join([f'[node name="Flood{i}" parent="{INV}/Mannequins" instance=ExtResource("{MANNEQUIN}")]',
                             f"position = {v3(x, GEN_FLOOR, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-                            f"water_level = {GEN_FLOOR + GEN_WATER:g}", f"head_turn = {turn:g}", ""]))
+                            f"water_level = {GEN_FLOOR + GEN_WATER:g}", f"head_turn = {turn:g}", f"batch = {i % 4}", ""]))
 tail.append(f'[node name="CorridorMannequins" type="Node3D" parent="{INV}"]\n')
-for n, x, z, yaw, turn, pivot in CORRIDOR_MANNEQUINS:
+for n, x, z, yaw, turn in CORRIDOR_MANNEQUINS:
     tail.append("\n".join([f'[node name="Corridor{n}" parent="{INV}/CorridorMannequins" instance=ExtResource("{MANNEQUIN}")]',
                             f"position = {v3(x, n * STOREY, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-                            f"head_turn = {turn:g}", "watching = true", f"pivot = {str(pivot).lower()}", ""]))
+                            f"head_turn = {turn:g}", "watching = true", f"batch = {n}", ""]))
+relay = ext_id("Script", "res://props/lights/relay_bank.gd")
+tail.append("\n".join([
+    f'[node name="RelayBank" type="StaticBody3D" parent="{INV}"]',
+    "position = Vector3(10.828, 7.45, -3.35)", f"rotation = Vector3(0, {-SIDEWAYS:.7f}, 0)",
+    f'script = ExtResource("{relay}")', ""]))
 # S1 (M2): the gate's intercom on the compound wall's street face, left of
 # the opening (x 3..4), its call light dark; the bicycles parked nose to the
 # wall's yard face west of the gate (自転車置場), the one nearest the gate

@@ -13,11 +13,14 @@ the game makes while it is played (**live-generated**).
 - **Pre-generated: yes.**
   - Character voices: the investigator and Maya speak Japanese in Matsubara
     Heights. The investigator's recordings play by English subtitle key;
-    Maya's three takes play spatially from her character. Made with
+    Maya's three takes play spatially from her character, mixed with a
+    short room tail and a quiet breath double. Made with
     ElevenLabs text-to-speech, model `eleven_v4`.
   - Sound effects include breathing, doors, the Occupant, voices without
     words, heavy rain, moth wings, flies, roaches scattering under furniture,
-    dog barks and the dog's response to being petted.
+    dog barks and the dog's response to being petted, separate distant,
+    answering, near-ear and bedroom laughs, the breaker cry, rail, relay
+    and mannequin joint.
     Made with ElevenLabs text-to-sound,
     model `eleven_text_to_sound_v2`.
   - All of it was made on the owner's paid ElevenLabs plan (Starter,

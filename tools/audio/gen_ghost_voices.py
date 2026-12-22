@@ -1,8 +1,7 @@
 """Maya's words aloud, from ElevenLabs (owner, 18 Dec 2026: "mayas voice can
 be better"; "yes ofc use elevenlabs for the sounds why else would we pay for
 it"): her three lines in Japanese, spoken by a library voice, then made a
-ghost's here (a breath doubling the words, the words' own echo drawn in
-before them, a room).
+ghost's here (a faint breath double and the short tail of the room).
 
     python tools/audio/gen_ghost_voices.py --audition   every line in every
                                                          candidate voice ->
@@ -57,15 +56,15 @@ PICK = "izayoi"
 
 # Each line: what is sent (v4 audio tags, then her words), the voice's
 # stability (lower: more range), and how she is made a ghost (breath: the
-# whispered double; swell: the drawn-in echo; room: seconds of room).
+# whispered double; room: seconds of room).
 LINES = {
     "maya_stop": {"spoken": "[whispers] [slowly] 止まって……", "key": "line.maya.stop", "stability": 0.35,
-                  "breath": 0.3, "swell": 0.5, "room": 2.0, "use": "S5, the stairs up to 4F: \"Stop.\""},
+                  "breath": 0.075, "room": 0.85, "use": "S5, the stairs up to 4F: \"Stop.\""},
     "maya_cant_stay": {"spoken": "[whispering] [trembling] ここにいちゃ、だめ。", "key": "line.maya.cant_stay",
-                       "stability": 0.35, "breath": 0.3, "swell": 0.4, "room": 1.3,
+                       "stability": 0.35, "breath": 0.055, "room": 0.52,
                        "use": "S8, 407: \"You can't stay here.\""},
     "maya_get_out": {"spoken": "[screaming] [desperate] 出ていって！", "key": "line.maya.get_out", "stability": 0.25,
-                     "breath": 0.15, "swell": 0.25, "room": 1.4, "use": "S8, 407: \"Get out!\" screamed"},
+                     "breath": 0.035, "room": 0.68, "use": "S8, 407: \"Get out!\" screamed"},
 }
 
 
@@ -110,16 +109,12 @@ def reverb(x: np.ndarray, seconds: float, wet: float, decay: float, seed: int) -
     return padded * (1 - wet) + tail * wet
 
 
-def haunt(x: np.ndarray, seed: int, breath: float, swell: float, room: float) -> np.ndarray:
+def haunt(x: np.ndarray, seed: int, breath: float, room: float) -> np.ndarray:
     x = band(x, 90, 9500)
     peak = max(np.abs(x).max(), 1e-9)
     b = whisper(x, seed)
     voice = x + breath * b / max(np.abs(b).max(), 1e-9) * peak
-    if swell > 0:
-        back = reverb(voice[::-1], 0.9, 1.0, 0.3, seed + 3)[::-1]
-        pull = back[: int(0.9 * RATE)] * np.linspace(0.0, 1.0, int(0.9 * RATE)) ** 1.5
-        voice = np.concatenate([swell * pull / max(np.abs(pull).max(), 1e-9) * peak, voice])
-    return reverb(voice, room, 0.26, room * 0.3, seed + 2)
+    return reverb(voice, room, 0.14, room * 0.3, seed + 2)
 
 
 # --- ElevenLabs --------------------------------------------------------------------
@@ -169,7 +164,7 @@ def write(path: pathlib.Path, data: np.ndarray, peak: float = 0.9) -> None:
 def ghost(el, name: str, voice: str) -> np.ndarray:
     line = LINES[name]
     return haunt(take(el, name, voice), int(hashlib.sha1(name.encode()).hexdigest()[:6], 16),
-                 line["breath"], line["swell"], line["room"])
+                 line["breath"], line["room"])
 
 
 def paid_client():
@@ -208,7 +203,7 @@ def generate() -> None:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     for name, line in LINES.items():
         data = ghost(el, name, PICK)
-        write(OUT / f"{name}.wav", data, 0.95 if "get_out" in name else 0.88)
+        write(OUT / f"{name}.wav", data, 0.79 if "get_out" in name else 0.72)
         raw = take_file(name, PICK)
         old = manifest.get(f"{name}.wav", {})
         made = old["date"] if old.get("source") == raw.name and old.get("date") else datetime.date.today().isoformat()

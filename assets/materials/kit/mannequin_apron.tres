@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/mannequin_apron.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_normal.jpg" id="3"]
+
+[resource]
+resource_name = "mannequin_apron"
+shader = ExtResource("1")
+shader_parameter/linen = ExtResource("2")
+shader_parameter/weave = ExtResource("3")

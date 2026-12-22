@@ -240,10 +240,11 @@
 [ext_resource type="Resource" path="res://story/items/key_307.tres" id="238_key_307"]
 [ext_resource type="Resource" path="res://story/items/moving_list_305.tres" id="239_moving_list_305"]
 [ext_resource type="PackedScene" path="res://props/mannequin/mannequin.tscn" id="240_mannequin"]
-[ext_resource type="Script" path="res://props/intercom/intercom.gd" id="241_intercom"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/intercom_buzz.wav" id="242_intercom_buzz"]
-[ext_resource type="PackedScene" path="res://props/bicycle/bicycle.tscn" id="243_bicycle"]
-[ext_resource type="Script" path="res://props/door/auto_lock_door.gd" id="244_auto_lock_door"]
+[ext_resource type="Script" path="res://props/lights/relay_bank.gd" id="241_relay_bank"]
+[ext_resource type="Script" path="res://props/intercom/intercom.gd" id="242_intercom"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/intercom_buzz.wav" id="243_intercom_buzz"]
+[ext_resource type="PackedScene" path="res://props/bicycle/bicycle.tscn" id="244_bicycle"]
+[ext_resource type="Script" path="res://props/door/auto_lock_door.gd" id="245_auto_lock_door"]
 
 [sub_resource type="BoxOccluder3D" id="Occlusion_Box"]
 size = Vector3(3.16, 0.16, 1.76)
@@ -7576,7 +7577,7 @@ rotation = Vector3(0, -1.570796, 0.000000)
 picture = ExtResource("110_photo_elder_albedo")
 
 [node name="F1_Family" parent="Frames" instance=ExtResource("109_framed_photo")]
-position = Vector3(11.0200, 4.6000, -0.2020)
+position = Vector3(10.7200, 4.6000, -0.2020)
 rotation = Vector3(0, 3.141593, 0.026180)
 picture = ExtResource("111_photo_family_albedo")
 
@@ -8439,6 +8440,8 @@ rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 push_open_on_contact = true
 start_angle_degrees = -12
+locked = true
+unlock_flag = &"corridor_2_clear"
 
 [node name="Door_105" parent="Doors" instance=ExtResource("37_door")]
 position = Vector3(19, 3, 0.1)
@@ -8500,7 +8503,7 @@ finish = ExtResource("122_wood_paint_peeling")
 push_open_on_contact = true
 start_angle_degrees = -12
 locked = true
-unlock_flag = &"water_from_above"
+unlock_flag = &"corridor_3_clear"
 broken = true
 
 [node name="Door_205" parent="Doors" instance=ExtResource("37_door")]
@@ -8585,7 +8588,7 @@ rotation = Vector3(0, -1.570796, 0)
 open_angle_degrees = -100.0
 finish = ExtResource("122_wood_paint_peeling")
 locked = true
-unlock_flag = &"has_key_307"
+unlock_flag = &"corridor_4_clear"
 push_open_on_contact = true
 start_angle_degrees = -12
 
@@ -13034,60 +13037,70 @@ position = Vector3(25.6, -4, -4.4)
 rotation = Vector3(0, -0.600000, 0)
 water_level = -3.7
 head_turn = 0.2
+batch = 0
 
 [node name="Flood1" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(26.3, -4, 2.4)
 rotation = Vector3(0, 2.600000, 0)
 water_level = -3.7
 head_turn = -0.3
+batch = 1
 
 [node name="Flood2" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(28.9, -4, -6.3)
 rotation = Vector3(0, 0.300000, 0)
 water_level = -3.7
 head_turn = 0
+batch = 2
 
 [node name="Flood3" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(29.4, -4, 0.5)
 rotation = Vector3(0, -2.200000, 0)
 water_level = -3.7
 head_turn = 0.4
+batch = 3
 
 [node name="Flood4" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(32.6, -4, -4.6)
 rotation = Vector3(0, -1.200000, 0)
 water_level = -3.7
 head_turn = -0.2
+batch = 0
 
 [node name="Flood5" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(33.3, -4, 2.8)
 rotation = Vector3(0, 3.000000, 0)
 water_level = -3.7
 head_turn = 0
+batch = 1
 
 [node name="Flood6" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(36.8, -4, -6.4)
 rotation = Vector3(0, 0.900000, 0)
 water_level = -3.7
 head_turn = 0.3
+batch = 2
 
 [node name="Flood7" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(37.4, -4, 0.4)
 rotation = Vector3(0, -1.900000, 0)
 water_level = -3.7
 head_turn = -0.4
+batch = 3
 
 [node name="Flood8" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(42.8, -4, 2.4)
 rotation = Vector3(0, 2.400000, 0)
 water_level = -3.7
 head_turn = 0
+batch = 0
 
 [node name="Flood9" parent="Investigation/Mannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(30.6, -4, 3.1)
 rotation = Vector3(0, -2.900000, 0)
 water_level = -3.7
 head_turn = 0.2
+batch = 1
 
 [node name="CorridorMannequins" type="Node3D" parent="Investigation"]
 
@@ -13096,44 +13109,49 @@ position = Vector3(11.7, 3, -0.25)
 rotation = Vector3(0, -1.570796, 0)
 head_turn = 0.25
 watching = true
-pivot = true
+batch = 1
 
 [node name="Corridor2" parent="Investigation/CorridorMannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(16.1, 6, -1.35)
-rotation = Vector3(0, 0.200000, 0)
+rotation = Vector3(0, 2.120000, 0)
 head_turn = -0.35
 watching = true
-pivot = false
+batch = 2
 
 [node name="Corridor3" parent="Investigation/CorridorMannequins" instance=ExtResource("240_mannequin")]
 position = Vector3(22.7, 9, -1.35)
-rotation = Vector3(0, -1.570796, 0)
+rotation = Vector3(0, 2.980000, 0)
 head_turn = 0.1
 watching = true
-pivot = true
+batch = 3
+
+[node name="RelayBank" type="StaticBody3D" parent="Investigation"]
+position = Vector3(10.828, 7.45, -3.35)
+rotation = Vector3(0, -1.5707963, 0)
+script = ExtResource("241_relay_bank")
 
 [node name="Intercom" type="StaticBody3D" parent="Investigation"]
 position = Vector3(2.6, 1.3, 14.2)
-script = ExtResource("241_intercom")
-buzz_sound = ExtResource("242_intercom_buzz")
+script = ExtResource("242_intercom")
+buzz_sound = ExtResource("243_intercom_buzz")
 
 [node name="Bicycles" type="Node3D" parent="Investigation"]
 
-[node name="Bicycle0" parent="Investigation/Bicycles" instance=ExtResource("243_bicycle")]
+[node name="Bicycle0" parent="Investigation/Bicycles" instance=ExtResource("244_bicycle")]
 position = Vector3(0.25, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Bicycle1" parent="Investigation/Bicycles" instance=ExtResource("243_bicycle")]
+[node name="Bicycle1" parent="Investigation/Bicycles" instance=ExtResource("244_bicycle")]
 position = Vector3(0.9, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="Bicycle2" parent="Investigation/Bicycles" instance=ExtResource("243_bicycle")]
+[node name="Bicycle2" parent="Investigation/Bicycles" instance=ExtResource("244_bicycle")]
 position = Vector3(1.55, 0, 13.1)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="EntranceDoors" type="Node3D" parent="Investigation"]
 position = Vector3(4, 0, 8.3)
-script = ExtResource("244_auto_lock_door")
+script = ExtResource("245_auto_lock_door")
 width = 2.0
 height = 2.4
 

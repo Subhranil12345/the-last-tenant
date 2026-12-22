@@ -4,10 +4,16 @@
 [ext_resource type="PackedScene" path="res://assets/models/people/maya/Maya_Ghost.glb" id="2_model"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/laugh_manic.wav" id="3_laugh"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ghost_scream.wav" id="4_scream"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_answer.wav" id="5_answer"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_ear.wav" id="6_ear"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/maya_bedroom.wav" id="7_bedroom"]
 
 [node name="MayaGhost" type="Node3D"]
 script = ExtResource("1_ghost")
 laugh_sound = ExtResource("3_laugh")
+answer = ExtResource("5_answer")
+ear = ExtResource("6_ear")
+bedroom = ExtResource("7_bedroom")
 scream = ExtResource("4_scream")
 metadata/_doc = "Kuroda Maya's ghost: tools/blender/build_maya.py (MetaHuman). Pale skin, black eyes without pupils, long black hair. Grin and Tangled are used only for the stair peek. Faces -Z; feet at the origin."
 

@@ -345,22 +345,76 @@
 			"use": "a street dog growling as he comes near, before it barks (props/dog/street_dog.tscn growls; owner, 11 Dec 2026: barks only when it matters)"
 		},
 		"laugh_manic": {
-			"prompt": "A young woman's laughter echoing down an empty concrete stairwell at night: soft breathy giggling that grows into uncontrolled, unhinged manic laughing, gasping for breath between, then breaking into a shrill cackle, no music, no other voices",
-			"duration": 9.0,
+			"prompt": "Location sound, an adult woman's low breathy laugh coming from one landing above in a quiet concrete apartment stairwell. Two soft unsteady pulses, a caught breath, then a slightly longer involuntary chuckle dying away into a short natural stairwell reflection. Human and intimate, almost crying. No words, music, effects or cackling.",
+			"duration": 4.2,
 			"loop": false,
-			"prompt_influence": 0.55,
-			"variants": 3,
+			"prompt_influence": 0.65,
+			"variants": 2,
+			"pick": 2,
+			"use": "Maya on the upper landing, out of sight. The first distant laugh, not the close answer."
+		},
+		"maya_answer": {
+			"prompt": "Isolated studio vocal, one adult woman, low soft voice, stifled breathy chuckle through closed lips. Trying to hold back laughter, she loses control for just two uneven notes and cuts herself short on an inhale. Intimate and unsettling, very close, dry. No speech, no music, no echo.",
+			"duration": 2.1,
+			"loop": false,
+			"prompt_influence": 0.7,
+			"variants": 2,
 			"pick": 1,
-			"use": "Maya's laugh (props/ghost/maya_ghost.gd laugh_sound): S5 above him on the stairs, S8 behind him in 407; replaces the synthesised laugh (gen_scene6_sfx.py)"
+			"use": "The nearer answer behind the stair wall, cut off before Maya leans out."
+		},
+		"maya_ear": {
+			"prompt": "A single extremely close, tiny breath of laughter by an adult woman, a quivering exhale through the nose ending with one quiet dry catch in her throat. No words, no room reverb, no screams, no music. Clean isolated foley.",
+			"duration": 1.35,
+			"loop": false,
+			"prompt_influence": 0.7,
+			"variants": 1,
+			"pick": 1,
+			"use": "A short breath of laughter by the player's right ear after the landing goes black."
+		},
+		"maya_bedroom": {
+			"prompt": "One adult woman's quiet trembling laugh, low and airy in an empty apartment. Hesitation between soft notes, quickening unevenly until she gasps and nearly sobs, then stops. A continuous natural performance, restrained and unnerving. Dry close perspective, no speech, no cackle, no distortion, no music or other sounds.",
+			"duration": 6.6,
+			"loop": false,
+			"prompt_influence": 0.65,
+			"variants": 2,
+			"pick": 2,
+			"use": "One continuous moving laugh from 407's window through the bedroom doorway."
+		},
+		"stair_rail": {
+			"prompt": "Quiet apartment stairwell, a distant sleeve brushing a painted rail followed by two tiny, hollow taps on the rail, soft concrete reflections. Restrained live foley with generous headroom, no speech, music or sting.",
+			"duration": 2.4,
+			"loop": false,
+			"prompt_influence": 0.65,
+			"variants": 1,
+			"pick": 1,
+			"use": "A sound on the empty rail before Maya's first laugh, foreshadowed by the repair bay."
+		},
+		"mannequin_joint": {
+			"prompt": "A hollow shop mannequin head swivels, dry brittle plastic rubbing on a metal coupling then a soft mechanical tick as it settles. Very quiet detailed foley, a metre away, no music, no vocals.",
+			"duration": 1.05,
+			"loop": false,
+			"prompt_influence": 0.7,
+			"variants": 1,
+			"pick": 1,
+			"use": "The head turning at the family portrait and the watcher reacting to footsteps on 4F."
+		},
+		"relay_tick": {
+			"prompt": "Single tactile snap of a small mechanical relay energising inside an old metal fuse box, crisp click followed by a very short hollow resonance. Clean isolated foley, no buzz, voices or music.",
+			"duration": 0.55,
+			"loop": false,
+			"prompt_influence": 0.75,
+			"variants": 1,
+			"pick": 1,
+			"use": "One contact closing on the repair bay sequence panel."
 		},
 		"ghost_scream": {
-			"prompt": "A woman's sudden piercing horror scream right in your face, raw and distorted at its peak, short, no music",
-			"duration": 2.0,
+			"prompt": "Solo adult woman three metres away. A startled, breathy broken cry, abruptly stifled with one gasp. Quiet indoor location sound recorded with plenty of headroom, clean undistorted voice. No speech, shrieking, effects, music or other voices.",
+			"duration": 1.6,
 			"loop": false,
-			"prompt_influence": 0.55,
-			"variants": 3,
-			"pick": 3,
-			"use": "Maya's scream as she comes at him (MayaGhost.pounce: the way up to 4F, StairsUp); replaces the synthesised scream (gen_scene4_sfx.py)"
+			"prompt_influence": 0.65,
+			"variants": 2,
+			"pick": 2,
+			"use": "Maya's interrupted cry at the tripped breaker, separate from her laughter."
 		},
 		"occupant_shriek": {
 			"prompt": "An inhuman guttural shriek from a thin dark creature: a low wet growl that tears upward into a high, layered, distorted scream of several voices at once, monstrous, close, no music",

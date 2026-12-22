@@ -23,7 +23,7 @@ func _ready() -> void:
 	# The story's beats inside the building are the playthrough's to test: here
 	# walking the flats would set them off (203's charge slams its door behind
 	# him). WayIn stays: it lights 307's window, which is checked here.
-	for beat: String in ["CorridorLoops", "FlatsChain", "Room407", "Descent", "WayOut"]:
+	for beat: String in ["CorridorPuzzles", "FlatsChain", "Room407", "Descent", "WayOut"]:
 		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -723,8 +723,8 @@ func _test_door_layout() -> void:
 	check(is_equal_approx(door_307.global_position.x, furthest) and door_307.global_position.z > -0.5,
 		"307 is the last door on the street side (x %.1f)" % door_307.global_position.x)
 	check(door_307.locked and not door_307.breachable and not door_307.padlocked and door_307.push_open_on_contact
-		and door_307.unlock_flag == StoryFlags.HAS_KEY_307,
-		"307 is locked until he has its spare key from 305 (Matsubara Heights S7), no padlock")
+		and door_307.unlock_flag == StoryFlags.CORRIDOR_4_CLEAR,
+		"307 is locked until the quiet crossing with the key from 305, no padlock")
 	# Leaves (owner, 3 Dec 2026): the panelled door everywhere, its visual the
 	# collider's size; varnished on the ground and 1st floors, peeling paint
 	# above. The compound gate (owner, 4 Dec 2026): the steel gate, unpainted
@@ -1573,11 +1573,11 @@ const COOKING_PLATFORM: Array[String] = ["PlatformSlab", "PlatformPier", "Platfo
 const SCREEN: Array[String] = ["Screen", "ScreenCap", "ScreenPost"]
 ## The physical chain of the Japanese conversion (approved 13 Dec 2026): the
 ## flag that opens each door on the way to 307 (gen_building.py CHAIN_DOORS).
-const CHAIN_DOORS := {"203": &"water_from_above", "303": &"riser_knocks_heard", "305": &"footprints_followed",
-	"307": &"has_key_307"}
+const CHAIN_DOORS := {"103": &"corridor_2_clear", "203": &"corridor_3_clear", "303": &"riser_knocks_heard",
+	"305": &"footprints_followed", "307": &"corridor_4_clear"}
 const OPTIONAL_FLATS := {
 	"103": {
-		"floor": 3.0, "x": Vector2(9.2, 15.0), "wall": "flat103_wall", "ground": "flat103_floor", "door": "ajar",
+		"floor": 3.0, "x": Vector2(9.2, 15.0), "wall": "flat103_wall", "ground": "flat103_floor", "door": "chain",
 		"rooms": {"front room": Rect2(11.8, 0.2, 3.2, 8.0), "kitchen": Rect2(9.2, 0.2, 2.4, 3.8),
 			"bedroom": Rect2(9.2, 4.2, 2.4, 4.0)},
 		"gaps": [

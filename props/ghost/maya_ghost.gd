@@ -11,13 +11,13 @@ signal reached
 ## here (build_maya.py / build_occupant.py `lunge`).
 const POUNCE_LUNGE := 8.0 / 30.0
 
-## Her scream as she comes. [Placeholder sound: tools/audio/gen_scene4_sfx.py.]
+## Her broken cry at the breaker.
 @export var scream: AudioStream
-## Her laugh: soft, then out of control, breaking into a shriek (owner, 18 Dec
-## 2026: "Maya should have a maniac laugh"). Heard before she is seen, and
-## cut off dead when she looks at him. [Placeholder: laugh_manic.wav,
-## tools/audio/gen_scene6_sfx.py.]
+## Distinct performances, not cuts from the same laugh.
 @export var laugh_sound: AudioStream
+@export var answer: AudioStream
+@export var ear: AudioStream
+@export var bedroom: AudioStream
 ## How far in front of his eyes her eyes stop (metres).
 @export var stop_short: float = 0.22
 ## Her eyes in this node's frame while she lunges (build_maya.py prints it):
@@ -28,6 +28,7 @@ const POUNCE_LUNGE := 8.0 / 30.0
 var laughs: int = 0
 var cries: int = 0
 var _laugh_id: int = 0
+var _laugh_take: AudioStream
 var _peeking := false
 @onready var _rest_figure := ($Figure as Node3D).transform
 
@@ -47,6 +48,7 @@ func pounce(from: Vector3, camera: Camera3D, seconds: float) -> void:
 	play(&"Pounce", 1.0, POUNCE_LUNGE)
 	if scream:
 		_voice.stream = scream
+		_voice.volume_db = -4.0
 		_voice.play()
 	# She stutters into view, as if the dark can't hold her still.
 	for i in 2:
@@ -138,18 +140,16 @@ func vanish() -> void:
 		player.stop()
 
 
-## Laughs from where she stands, seen or not: from `from` seconds into her
-## laugh, for `seconds` (0: to its end).
-func laugh(from: float = 0.0, seconds: float = 0.0, volume_db: float = 0.0) -> void:
-	if laugh_sound == null:
-		return
+## Laughs from where she stands, seen or not, for `seconds` (0: to its end).
+func laugh(take: AudioStream, volume_db: float, seconds: float = 0.0) -> void:
 	laughs += 1
 	_laugh_id += 1
 	var this_laugh := _laugh_id
-	_voice.stream = laugh_sound
+	_laugh_take = take
+	_voice.stream = take
 	_voice.volume_db = volume_db
 	_voice.pitch_scale = 1.0
-	_voice.play(from)
+	_voice.play()
 	if seconds > 0.0:
 		await get_tree().create_timer(seconds, false).timeout
 		if this_laugh == _laugh_id:
@@ -158,18 +158,17 @@ func laugh(from: float = 0.0, seconds: float = 0.0, volume_db: float = 0.0) -> v
 
 ## Her laugh stops dead.
 func hush() -> void:
-	if _voice.playing and _voice.stream == laugh_sound:
+	if is_laughing():
 		_voice.stop()
 
 
 ## Is she laughing now.
 func is_laughing() -> bool:
-	return _voice.playing and _voice.stream == laugh_sound
+	return _voice.playing and _voice.stream == _laugh_take
 
 
 ## Cries out `words` (her line, aloud: the subtitle is the dialogue's). It
-## goes on after she is gone. [Her placeholder voice:
-## tools/audio/gen_ghost_voices.py; her real one is Japanese, M6.]
+## goes on after she is gone.
 func cry(words: AudioStream, volume_db: float = 2.0) -> void:
 	if words == null:
 		return

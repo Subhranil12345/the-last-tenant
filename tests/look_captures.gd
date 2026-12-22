@@ -134,11 +134,9 @@ func _tour() -> void:
 			await _take(shot[0], shot[1])
 	if _wanted("mannequin_waking"):
 		var m := _level.get_node("Building/Investigation/Mannequins/Flood3") as Mannequin
-		var plastic := (m.figure.find_child("Occupant_Body", true, false) as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
-		plastic.set_shader_parameter(&"blacken", 0.55)
-		m.figure.stretch.amount = 0.5
 		await _stand(Vector3(26.2, -4.0, -1.6), m.global_position + Vector3.UP * 1.3)
-		await _seconds(0.8)
+		m.wake()
+		await _seconds(Mannequin.WAKE_SECONDS * 0.5)
 		await _take("mannequin_waking", "A mannequin in the flooded room waking: black down it from the head, its arms drawing out")
 		m.reset()
 

@@ -223,7 +223,11 @@ func _test_street_dogs() -> void:
 	var grounded := true
 	for dog: StreetDog in dogs:
 		starts[dog] = dog.global_position
-	for step in 60:
+	# Rests, barks and play bows can follow one another: up to 24 s without a
+	# step in 80 simulated minutes (23 Dec 2026). Done as soon as all have moved.
+	for step in 160:
+		if moved.size() == dogs.size():
+			break
 		await seconds(0.25)
 		for dog: StreetDog in dogs:
 			if dog.global_position.distance_to(starts[dog]) > 0.8:

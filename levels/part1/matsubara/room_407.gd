@@ -31,8 +31,7 @@ extends InvestigationBeat
 @export var apparition: Occupant
 @export var knocks: AudioStream
 @export var lunge_sound: AudioStream
-## "You can't stay here." and "Get out!" (subtitles), and aloud (her
-## placeholder voice, tools/audio/gen_ghost_voices.py).
+## "You can't stay here." and "Get out!" (subtitles and spatial Japanese takes).
 @export var lines_maya: Array[DialogueLine] = []
 @export var maya_cant_stay: AudioStream
 @export var maya_get_out: AudioStream
@@ -92,13 +91,12 @@ func _room() -> void:
 	tv.set_on(true, false)
 	var near := mark(&"Maya307").global_position
 	maya.global_position = window
-	maya.laugh(0.4, 0.0, -6.0)
+	maya.laugh(maya.bedroom, -3.0)
 	await wait(1.2)
 	var behind_door := Vector3(22.5, near.y, 5.65)
 	var approach := create_tween()
 	approach.tween_property(maya, "global_position", behind_door, 2.1)
 	await approach.finished
-	maya.laugh(1.6, 0.0, 0.0)
 	Events.flashlight_flicker_requested.emit(0.6)
 	await maya.walk_in(behind_door, near, 2.6)
 	tv.set_on(false, false)
@@ -111,7 +109,7 @@ func _room() -> void:
 	# She turns on him: "Get out!"
 	maya.face(player.global_position)
 	maya.play(&"Warn")
-	maya.cry(maya_get_out, 5.0)
+	maya.cry(maya_get_out, 1.5)
 	Events.camera_shake_requested.emit(0.35)
 	var out: Array[DialogueLine] = [lines_maya[1]]
 	await say(out)

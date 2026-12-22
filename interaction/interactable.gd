@@ -24,3 +24,17 @@ func _ready() -> void:
 func interact(interactor: Node3D) -> void:
 	if enabled:
 		interacted.emit(interactor)
+
+
+## A fitted interaction area for a moving prop or a small control.
+static func box_target(prop: Node3D, verb: String, size: Vector3) -> Interactable:
+	var use := Interactable.new()
+	use.name = "Use"
+	use.prompt = verb
+	var reach := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	reach.shape = box
+	use.add_child(reach)
+	prop.add_child(use)
+	return use

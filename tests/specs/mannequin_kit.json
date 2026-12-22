@@ -1,0 +1,24 @@
+{
+	"_comment": "Rigid face cast fitted around the Occupant's 1.685 m head joint. 168 mm across the temples, from chin to high forehead, 220 mm tall. The existing person-sized body proxy provides collision. Allow 1 cm for the organic rim and nose.",
+	"blend": "art_source/blender/people/mannequin.blend",
+	"glb_dir": "res://assets/models/people/mannequin",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.01,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Mannequin_Face": {
+			"objects": ["Mannequin_Face_Detail"],
+			"bounds": [[-0.084, -0.139, -0.075], [0.084, -0.016, 0.145]],
+			"collision": "NONE",
+			"materials": ["mannequin_face"],
+			"max_tris": 14000
+		},
+		"Mannequin_Apron": {
+			"objects": ["Mannequin_Apron_Detail"],
+			"bounds": [[-0.20, -0.185, 0.71], [0.20, 0.0, 1.58]],
+			"collision": "NONE",
+			"materials": ["mannequin_apron"],
+			"max_tris": 4800
+		}
+	}
+}

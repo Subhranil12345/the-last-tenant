@@ -82,6 +82,12 @@ The `addons/kit_import` plugin does the linking/tagging on import, and
   Keep the eye, lash and tooth weights when pruning the facial rig. After
   rebuilding, use the printed lunge eye offset in `props/ghost/maya_ghost.gd`
   so her eyes stop at the intended distance from the camera.
+- `tools/blender/build_mannequin.py` builds the shop display's rigid cast
+  and pleated apron. The face pivot is the Occupant's head joint; the front
+  UVs encode millimetres for the inset eyes and paint. The apron fits only
+  the held display pose. Both disappear as the Occupant steps off the stand.
+  Check `tests/specs/mannequin_kit.json` and render
+  `tests/chase_captures.tscn -- --stage=shop --displays` in Godot.
 - Build the street dog with `tools/blender/build_dog.py -- --source art_source/incoming/dogs/dog-light.glb`
   in Blender. The paw targets carry the feet's world orientation. Keep the
   stance speeds in `props/dog/street_dog.gd` aligned with the clips; the unit

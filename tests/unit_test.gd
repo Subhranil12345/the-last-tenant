@@ -37,7 +37,9 @@ func _ready() -> void:
 	await _limp_tests()
 	await _dog_gaits()
 	await _pet_dog()
+	await _dog_not_stuck()
 	await _mannequin_tests()
+	await _relay_tests()
 	await _insect_tests()
 	await _old_leak_tests()
 	await _knocking_door_tests()
@@ -1559,16 +1561,24 @@ func _ghost_character_tests() -> void:
 	_level.add_child(maya)
 	await frames(2)
 	maya.global_position = Vector3(0, 0, -4)
-	maya.laugh(0.0, 0.0, 2.0)
+	maya.laugh(maya.laugh_sound, 2.0)
 	check(maya.laugh_sound != null and maya.laughs == 1 and maya.is_laughing() and not maya.visible,
 		"Maya laughs before she is seen")
 	maya.appear(Vector3(0, 0, -4), Vector3.ZERO)
 	maya.hush()
 	check(not maya.is_laughing(), "seen, the laugh stops dead")
 	maya.cry(load("res://assets/audio/sfx/maya_get_out.wav") as AudioStream, 5.0)
-	maya.laugh(1.0, 0.3)
+	maya.laugh(maya.ear, 0.0, 0.3)
 	await seconds(0.6)
 	check(maya.cries == 1 and maya.laughs == 2 and not maya.is_laughing(), "she cries out; a laugh given a length stops after it")
+	var takes: Array[AudioStream] = []
+	for take: AudioStream in [maya.laugh_sound, maya.answer, maya.ear, maya.bedroom]:
+		maya.laugh(take, -6.0)
+		var heard := (maya.get_node("Voice") as AudioStreamPlayer3D).stream
+		if heard and not takes.has(heard):
+			takes.append(heard)
+	maya.hush()
+	check(takes.size() == 4 and not maya.is_laughing(), "the upper flight, answer, ear and bedroom use four different performances")
 	maya.vanish()
 	var figure := maya.get_node("Figure") as Node3D
 	var upright := figure.transform
@@ -1712,29 +1722,43 @@ func _mannequin_tests() -> void:
 	var plastic := body.get_surface_override_material(0) as ShaderMaterial
 	var anim := m.figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var shape := m.get_node("Body/Shape") as CollisionShape3D
+	var mask := m.figure.find_child("Mannequin_Face_Detail", true, false) as MeshInstance3D
+	var apron := m.figure.find_child("Mannequin_Apron_Detail", true, false) as MeshInstance3D
+	var joint := mask.get_parent().get_parent() as BoneAttachment3D
+	check(joint != null and joint.bone_name == &"head" and mask.is_visible_in_tree() and apron.is_visible_in_tree(),
+		"the mould is attached to the moving head and the shop apron is visible")
 	var dressed := cardigan.visible and cardigan.get_surface_override_material(0) is ShaderMaterial \
 			and is_zero_approx(float((cardigan.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter(&"wet")))
 	check(m.figure.visible and dressed and plastic != null
 		and plastic.shader.resource_path.ends_with("mannequin_plastic.gdshader") and anim.assigned_animation == &"Mannequin"
 		and not anim.is_playing() and m.figure.stretch.amount == 0.0 and not shape.disabled and not m.awake,
 		"a mannequin: plastic skin, dressed in its clothes dry, held in a shop pose, a person's proportions, solid")
+	var drawn_in := true
+	for layer: StringName in Mannequin.LAYERS:
+		var cloth := (m.figure.find_child(layer, true, false) as MeshInstance3D).get_surface_override_material(0) as ShaderMaterial
+		drawn_in = drawn_in and is_equal_approx(float(cloth.get_shader_parameter(&"swell")), Mannequin.LAYERS[layer])
+	check(drawn_in and Mannequin.LAYERS[&"Occupant_Shirt"] < 0.0 and Mannequin.LAYERS[&"Occupant_Slacks"] < 0.0,
+		"the shirt and slacks are drawn in under the cardigan, so they do not show through it")
 	m.wake()
 	await seconds(Mannequin.WAKE_SECONDS * 0.5)
 	var halfway := m.blackened
+	check(not mask.is_visible_in_tree() and apron.is_visible_in_tree(), "the face disappears before the stain reaches the hem")
 	await seconds(Mannequin.WAKE_SECONDS * 0.6 + 0.3)
 	var own := body.get_surface_override_material(0) as ShaderMaterial
 	check(halfway > 0.2 and halfway < 0.8 and m.awake and is_equal_approx(m.figure.stretch.amount, 1.0)
-		and own != null and own.shader.resource_path.ends_with("occupant.gdshader") and shape.disabled,
+		and own != null and own.shader.resource_path.ends_with("occupant.gdshader") and shape.disabled and not apron.is_visible_in_tree(),
 		"woken, black comes down it from the head (%.0f%% halfway), it draws out, and it is the Occupant, off its stand"
 			% (halfway * 100.0))
 	m.figure.global_position += Vector3(0.6, 0, 0.3)
 	var at := m.figure.global_position
 	m.sleep()
 	check(not m.awake and m.blackened == 0.0 and body.get_surface_override_material(0) == plastic
-		and m.figure.global_position.distance_to(at) < 0.01 and m.figure.stretch.amount == 0.0,
+		and m.figure.global_position.distance_to(at) < 0.01 and m.figure.stretch.amount == 0.0
+		and mask.is_visible_in_tree() and apron.is_visible_in_tree() and (m.get_node("Body") as StaticBody3D).global_position.distance_to(at) < 0.01,
 		"asleep: plastic again where it stopped")
 	m.reset()
-	check(m.figure.position.length() < 0.01 and not shape.disabled, "reset: back on its stand")
+	check(m.figure.position.length() < 0.01 and not shape.disabled and (m.get_node("Body") as StaticBody3D).position.length() < 0.01,
+		"reset: the display and its collision return to the stand")
 	m.queue_free()
 	# In a corridor: first see it, then turn away.
 	var w := (load("res://props/mannequin/mannequin.tscn") as PackedScene).instantiate() as Mannequin
@@ -1765,6 +1789,40 @@ func _mannequin_tests() -> void:
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	await seconds(0.8)
 	check(showing and meter._alpha < 0.05, "the HUD's noise meter shows how near he is to waking one and how cold he is, then goes")
+
+
+func _relay_tests() -> void:
+	section("Repair bay relay")
+	await _fresh_level()
+	var bank := RelayBank.new()
+	_level.add_child(bank)
+	var first := bank.buttons[0].get_node("Use") as Interactable
+	first.interact(_player)
+	check(not first.enabled and bank.phase == RelayBank.Phase.OFF, "the relay cannot be solved before the leak")
+	bank.start()
+	var order: Array[Interactable] = []
+	for frame in 300:
+		await frames(1)
+		if bank.phase == RelayBank.Phase.INPUT:
+			break
+		for button in bank.buttons:
+			var lens := button.material_override as StandardMaterial3D
+			var target := button.get_node("Use") as Interactable
+			if lens.emission.r > 1.0 and not order.has(target):
+				order.append(target)
+				target.interact(_player)
+	if not check(order.size() == 3 and bank.phase == RelayBank.Phase.INPUT, "presses during the demonstration cannot solve it"):
+		return
+	for target in order:
+		target.interact(_player)
+	var glass := bank.buttons[0].material_override as StandardMaterial3D
+	check(bank.phase == RelayBank.Phase.SOLVED and not first.enabled and glass.emission.g > 0.5,
+		"all three contacts latch and stop accepting presses")
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	var dark := glass.emission == Color.BLACK
+	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
+	check(dark and glass.emission.g > 0.5 and bank.phase == RelayBank.Phase.SOLVED,
+		"the power cut extinguishes the panel; the generator relights it without another puzzle")
 
 
 ## Sample the imported paw pads, not the IK target curves left in Blender.
@@ -1827,6 +1885,32 @@ func _pet_dog() -> void:
 	await seconds(2.6)
 	check(not _player.is_input_locked() and is_equal_approx(_player.head.position.y, height)
 		and dog.state == StreetDog.State.CALM, "he stands back up and the dog stays calm")
+
+
+## Two dogs stood pressed together at the edge of their patch for minutes: one
+## faced out of it, the other at its side kept it from turning, and its steps
+## on the spot counted as walking.
+func _dog_not_stuck() -> void:
+	section("Street dogs do not get stuck")
+	await _fresh_level()
+	var pair: Array[StreetDog] = []
+	for x: float in [30.0, 30.345]:
+		var dog := (load("res://props/dog/street_dog.tscn") as PackedScene).instantiate() as StreetDog
+		dog.position = Vector3(x, 0, 30)
+		dog.roam_area = AABB(Vector3(27, 0, 30), Vector3(6, 1, 6))
+		_level.add_child(dog)
+		dog.set_physics_process(false)
+		pair.append(dog)
+	pair[0].state = StreetDog.State.WANDER
+	pair[0]._target = Vector3(30.5, 0, 33)
+	pair[0].set_physics_process(true)
+	await seconds(StreetDog.BLOCKED_PATIENCE * 0.5)
+	var waiting := pair[0].state == StreetDog.State.WANDER and pair[0].global_position.distance_to(Vector3(30, 0, 30)) < 0.05
+	await seconds(StreetDog.BLOCKED_PATIENCE)
+	check(waiting and pair[0].state != StreetDog.State.WANDER and pair[0].body_gap(pair[1]) > 0.0,
+		"facing out of its patch with another dog at its side, it waits, then gives up the walk")
+	for dog in pair:
+		dog.queue_free()
 
 
 func _insect_tests() -> void:

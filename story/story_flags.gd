@@ -122,7 +122,7 @@ const CARETAKER_LOG_READ := &"caretaker_log_read"
 ## (owner, 21 Dec 2026: "lead the user somehow to the corridor on the ground
 ## floor"): he finds the door (padlocked; silence).
 const KNOCKS_GROUND_FOUND := &"knocks_ground_found"
-## One comparison on each ascending corridor. Clear for all later visits.
+## False number, portrait, relay sequence and silent crossing, respectively.
 const CORRIDOR_1_CLEAR := &"corridor_1_clear"
 const CORRIDOR_2_CLEAR := &"corridor_2_clear"
 const CORRIDOR_3_CLEAR := &"corridor_3_clear"

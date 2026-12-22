@@ -2,27 +2,40 @@
 
 [ext_resource type="Script" path="res://props/mannequin/mannequin.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://props/occupant/occupant.tscn" id="2_occupant"]
-
-[sub_resource type="StandardMaterial3D" id="Stand_mat"]
-albedo_color = Color(0.16, 0.16, 0.15, 1)
-metallic = 0.75
-roughness = 0.55
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mannequin_joint.wav" id="3_joint"]
+[ext_resource type="Material" path="res://assets/materials/kit/iron_painted_rusty.tres" id="4_rust"]
+[ext_resource type="Material" path="res://assets/materials/kit/lift_steel_greasy.tres" id="5_steel"]
 
 [sub_resource type="CylinderMesh" id="Base"]
-material = SubResource("Stand_mat")
+material = ExtResource("4_rust")
 top_radius = 0.19
 bottom_radius = 0.2
 height = 0.02
-radial_segments = 24
+radial_segments = 48
 rings = 1
 
 [sub_resource type="CylinderMesh" id="Rod"]
-material = SubResource("Stand_mat")
+material = ExtResource("5_steel")
 top_radius = 0.011
 bottom_radius = 0.011
 height = 0.9
-radial_segments = 8
+radial_segments = 20
 rings = 1
+
+[sub_resource type="CylinderMesh" id="Ferrule"]
+material = ExtResource("4_rust")
+top_radius = 0.021
+bottom_radius = 0.043
+height = 0.06
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="Lip"]
+material = ExtResource("5_steel")
+inner_radius = 0.183
+outer_radius = 0.197
+rings = 48
+ring_segments = 8
 
 [sub_resource type="CapsuleShape3D" id="Capsule"]
 radius = 0.24
@@ -30,10 +43,17 @@ height = 1.85
 
 [node name="Mannequin" type="Node3D"]
 script = ExtResource("1_script")
-metadata/_doc = "A shop mannequin on its stand: the Occupant's bare body in pale plastic, in its shop pose (props/mannequin/mannequin.gd). Faces -Z; its base on the floor at the origin."
+metadata/_doc = "An aged store display. Its cast and joint fittings go dark before the Occupant steps off the stand."
 
 [node name="Occupant" parent="." instance=ExtResource("2_occupant")]
 drips = false
+
+[node name="Joint" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.6, 0)
+stream = ExtResource("3_joint")
+unit_size = 3.0
+max_distance = 10.0
+bus = &"SFX"
 
 [node name="Base" type="MeshInstance3D" parent="." groups=["visual_only"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.011, 0.02)
@@ -42,6 +62,14 @@ mesh = SubResource("Base")
 [node name="Rod" type="MeshInstance3D" parent="." groups=["visual_only"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0.02)
 mesh = SubResource("Rod")
+
+[node name="FootSocket" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0, 0.05, 0.02)
+mesh = SubResource("Ferrule")
+
+[node name="RolledEdge" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0, 0.018, 0.02)
+mesh = SubResource("Lip")
 
 [node name="Body" type="StaticBody3D" parent="." groups=["collision_proxy"]]
 metadata/_doc = "A capsule round the figure (collision_proxy: it stands for a body, not a box): he cannot walk through a mannequin. Off when it wakes and steps off."

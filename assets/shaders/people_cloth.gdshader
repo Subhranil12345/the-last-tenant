@@ -28,6 +28,14 @@ uniform float inside_darken : hint_range(0.0, 1.0) = 0.6;
 // its sheen outweighs its colour and it reads as satin (the Occupant's clothes,
 // 13 Dec 2026).
 uniform float specular_amount : hint_range(0.0, 1.0) = 0.5;
+// Moves the shell out (+) or in (-) along its normals, in metres: layers posed
+// away from the pose they were fitted in poke through one another
+// (props/mannequin/mannequin.gd LAYERS).
+uniform float swell = 0.0;
+
+void vertex() {
+	VERTEX += NORMAL * swell;
+}
 
 void fragment() {
 	vec2 uv = UV * uv_scale;

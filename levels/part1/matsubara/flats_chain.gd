@@ -19,7 +19,7 @@ extends InvestigationBeat
 ##            futons, nothing else ("It's empty."). With his back to the
 ##            doorway (the photograph on the nightstand), the fusuma slides
 ##            shut behind him. Then water drips from the kitchen ceiling: a
-##            stain spreading, drops falling, a puddle (203 opens).
+##            stain spreading, drops falling, a puddle (the relay on 3F).
 ##   S4 203   by the opened riser the water on the floor runs to it and climbs
 ##            the pipe. A knock on glass: behind the bedroom's frosted door a
 ##            shape stands, lit from the window behind it. The door bangs open
@@ -29,9 +29,9 @@ extends InvestigationBeat
 ##            (owner, 21 Dec 2026: no walking at him there, "it should just
 ##            jump on us"). Out of the flat, the front door slams behind him.
 ##            Three knocks climb the riser through the ceiling (303 opens).
-##   S5 stair going up to the 3rd floor, a woman laughs above him, soft, then
-##            out of control. The lamp stutters. Only her head comes round
-##            the corner, hair hanging loose. The laugh stops. Her mouth
+##   S5 stair the empty rail ticks, a woman laughs above him. A closer
+##            answer, then silence. Only her head comes round
+##            the corner, hair hanging loose. Her mouth
 ##            widens into a grin. "Stop." The lights die once, her
 ##            laugh at his ear; the light comes back on empty stairs. (Then
 ##            the stairs will not take him up: StairsUp, the tripped breaker.)
@@ -51,7 +51,7 @@ extends InvestigationBeat
 ##            its stiff right foot, from the empty place, out of the door,
 ##            along the corridor, into 305 and to the desk where 407's key
 ##            lies (305 opens); at 305's door the door behind him is battered.
-##   S7 305   407's spare key in a desk drawer (407 opens). Footsteps at the head
+##   S7 305   407's spare key in a desk drawer. Footsteps at the head
 ##            of the stairs: "Hide". The steel almirah in the bedroom. It
 ##            comes along the corridor, stops at 305's door and listens; comes
 ##            in, switches the bedroom's light on at the doorway, like the
@@ -84,7 +84,7 @@ extends InvestigationBeat
 @export var steps: Array[AudioStream] = []
 @export var lines_empty: Array[DialogueLine] = []
 @export var lines_gone: Array[DialogueLine] = []
-## S5: Maya's "Stop!" (the subtitle) and aloud (her placeholder voice).
+## S5: Maya's "Stop!" (English subtitle and spatial Japanese voice).
 @export var lines_stop: Array[DialogueLine] = []
 @export var maya_stop: AudioStream
 ## S6: the very same recording he heard in the lobby.
@@ -110,6 +110,7 @@ extends InvestigationBeat
 ## S6: the seats of 303's ring, round from the east (gen_building.py dress_303).
 const RING_SEATS: Array[StringName] = [&"SeatE", &"SeatSE", &"SeatS", &"SeatSW", &"SeatW", &"SeatNW", &"SeatN"]
 const HELD_BY_MAYA := &"held_by_maya"
+const RAIL := preload("res://assets/audio/sfx/stair_rail.wav")
 ## S6: the drops before it (how many, the wait after each), and where its eyes
 ## hang: m in front of his, m above them, m to his left (clear of the hall's
 ## fan over the ring, whose lamp drowned it right overhead).
@@ -202,6 +203,8 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 			_flat_103()
 		StoryFlags.AT_RISER_203:
 			_flat_203()
+		StoryFlags.RISER_KNOCKS_HEARD:
+			_empty_stairs()
 		StoryFlags.MAYA_LANDING:
 			_maya_on_the_landing()
 		StoryFlags.ENTERED_303:
@@ -407,13 +410,26 @@ func _backlight_203(on: bool) -> void:
 
 # --- S5 ------------------------------------------------------------------------------
 
+## He still controls the approach. A sound on the empty rail draws him
+## toward the turn, before the laugh in the storey above.
+func _empty_stairs() -> void:
+	await until(func() -> bool:
+		var feet := player.global_position
+		return has(StoryFlags.MAYA_LANDING) or (feet.x < 4.0 and absf(feet.y - 6.0) < 0.45))
+	if has(StoryFlags.MAYA_LANDING):
+		return
+	sound(RAIL, Vector3(1.3, 8.1, -3.6), 4.0)
+	caption("[Something brushes the handrail above]", 2.0)
+	(lights.get_node("Half2") as PoweredLight).burst(0.55)
+
+
 func _maya_on_the_landing() -> void:
 	var at := mark(&"MayaLanding").global_position
 	# Above him, before anything is seen: a woman laughing, soft, then out
 	# of control, the stairwell carrying it down.
 	var start := at + Vector3.RIGHT * 0.55 + Vector3.BACK * 0.3
 	maya.global_position = start
-	maya.laugh(0.0, 0.0, 2.0)
+	maya.laugh(maya.laugh_sound, 6.0)
 	caption("[A woman laughing, upstairs]", 3.0)
 	# From the first flight the dividing wall hides her. Let him round it
 	# himself, but catch a sprint before the next stair loop.
@@ -423,13 +439,19 @@ func _maya_on_the_landing() -> void:
 			and feet.z > -2.95 and feet.z < -1.6))
 	player.lock_input(HELD_BY_MAYA)
 	player.velocity = Vector3.ZERO
-	if not maya.is_laughing():
-		maya.laugh(1.0, 0.0, 2.0)
-	await player.look_toward(at + Vector3.UP * 1.33, 1.1)
+	await player.look_toward(at + Vector3.UP * 1.33, 1.15)
+	maya.hush()
+	await wait(0.32)
+	maya.global_position = at + Vector3(-0.15, -0.1, 0.06)
+	maya.laugh(maya.answer, -5.0)
+	caption("[The laugh answers from just around the corner]", 1.65)
+	await wait(1.55)
 	laughed_unseen = not maya.visible and maya.is_laughing()
+	maya.hush()
 	for lamp in _lamps_near(at, 6.0):
-		lamp.burst(0.7)
-	Events.flashlight_flicker_requested.emit(0.6)
+		lamp.burst(0.4)
+	Events.flashlight_flicker_requested.emit(0.35)
+	await wait(0.95)
 	var fov := player.camera.fov
 	var focus := create_tween().set_trans(Tween.TRANS_SINE)
 	focus.tween_property(player.camera, "fov", fov * 0.65, 3.3)
@@ -442,11 +464,10 @@ func _maya_on_the_landing() -> void:
 	add_child(spill)
 	spill.global_position = at + Vector3(-0.37, 1.45, -0.38)
 	await maya.peek(at, player.camera.global_position)
-	maya.hush()
 	await wait(0.65)
 	await maya.grin()
 	await wait(0.7)
-	maya.cry(maya_stop, 4.0)
+	maya.cry(maya_stop, 0.0)
 	Events.camera_shake_requested.emit(0.25)
 	await say(lines_stop)
 	await _empty_landing(at, spill, fov)
@@ -466,9 +487,10 @@ func _empty_landing(from: Vector3, spill: OmniLight3D, fov: float) -> void:
 	player.camera.fov = fov
 	var ear := player.camera.global_position + player.camera.global_basis.x * 0.35 + player.camera.global_basis.z * 0.2
 	maya.global_position = ear - Vector3.UP * 1.5                     # her voice rides 1.5 m up on her
-	maya.laugh(1.2, 0.9, 6.0)
+	maya.laugh(maya.ear, 6.0)
 	laughed_at_his_ear = true
 	await wait(1.3)
+	maya.hush()
 	_dark(lamps, false, torch)
 	if torch:
 		player.flashlight.flicker(0.6)
