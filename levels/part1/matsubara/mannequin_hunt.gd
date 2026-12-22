@@ -88,6 +88,11 @@ func _ready() -> void:
 			armed = true)
 
 
+func resume() -> void:
+	armed = has(StoryFlags.OCCUPANT_HUNT_SURVIVED)
+	done = has(StoryFlags.GENERATOR_RUNNING)
+
+
 func _physics_process(delta: float) -> void:
 	if not armed or done or _catching or player == null or flood_room == null:
 		return

@@ -37,6 +37,13 @@ func _ready() -> void:
 			objective("Get out"))
 
 
+func resume() -> void:
+	if has(StoryFlags.LOOPED_TO_THIRD):
+		_back_on_the_third()
+	elif has(StoryFlags.GENERATOR_RUNNING):
+		stage = Stage.ENTRANCE
+
+
 func _physics_process(_delta: float) -> void:
 	if _jumping or player == null:
 		return
@@ -80,8 +87,12 @@ func _return_from_yard() -> void:
 	await wait(voice.get_length() + 0.5)
 	window_glow.visible = false
 	await _jump(&"ThirdFloorArrive")
-	stage = Stage.CORRIDOR
 	flag(StoryFlags.LOOPED_TO_THIRD)
+	_back_on_the_third()
+
+
+func _back_on_the_third() -> void:
+	stage = Stage.CORRIDOR
 	_stand_the_figure()
 	(doors.get_node("Door_307") as Door).open()
 	hint("The light was in 407.", 5.0)

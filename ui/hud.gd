@@ -15,6 +15,7 @@ const KEYCAP := "\u2002[font=res://ui/theme/key_font.tres][font_size=18][bgcolor
 const KEYCAP_PADDING := Vector2i(6, 3)
 static var _key := RegEx.create_from_string("\\[([^\\[\\]]+)\\]")
 
+var _fades: Dictionary[CanvasItem, Tween] = {}
 var _tutorial_token: int = 0
 var _subtitle_token: int = 0
 var _objective_token: int = 0
@@ -50,6 +51,10 @@ const SIGN_COLOR := "#e8dcc0"
 ## HUD's words; off while the camcorder's viewfinder is up (it has its own).
 var lens: ColorRect
 const LENS := preload("res://ui/lens.gdshader")
+## "Saved", low on the right, for a moment after a checkpoint (Events.game_saved).
+var saved_notice: Label
+const SAVED_SECONDS := 2.2
+var _saved_tween: Tween
 
 
 func _ready() -> void:
@@ -91,6 +96,8 @@ func _ready() -> void:
 	Events.inspect_started.connect(_on_inspect_started)
 	Events.inspect_ended.connect(_on_inspect_ended)
 	Events.sign_read.connect(_on_sign_read)
+	saved_notice = _make_saved_notice()
+	Events.game_saved.connect(_on_game_saved)
 	Events.camcorder_raised.connect(_on_camcorder_raised)
 	Events.camcorder_playback.connect(_on_camcorder_playback)
 	objectives = ObjectiveList.new()
@@ -105,6 +112,57 @@ func _ready() -> void:
 	_objective.visible = false              # the checklist says it now
 	GameState.objective_changed.connect(_on_objective_changed)
 	GameState.objective_failed.connect(objectives.fail_objective)
+
+
+## Nothing left of the last level's words, black or blur (leaving for the menu).
+func clear() -> void:
+	_tutorial_token += 1
+	_subtitle_token += 1
+	_objective_token += 1
+	for tween: Tween in _fades.values():
+		tween.kill()
+	_fades.clear()
+	for node: CanvasItem in [_interaction_prompt, _subtitles, _tutorial, _objective, _inspect_info, sign_reading,
+			_blackout, saved_notice]:
+		node.modulate.a = 0.0
+	if _blur_tween:
+		_blur_tween.kill()
+	_blur.visible = false
+	(_blur.material as ShaderMaterial).set_shader_parameter(&"amount", 0.0)
+	Events.noise_meter_changed.emit(0.0, 0.0, false)
+	objectives.clear()
+	_inspecting = false
+	_camcorder_up = false
+	_playback = false
+	_crosshair.scale = Vector2.ONE
+	_show_crosshair()
+
+
+func _make_saved_notice() -> Label:
+	var label := Label.new()
+	label.name = "SavedNotice"
+	label.text = "Saved"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override(&"font_size", 20)
+	label.add_theme_color_override(&"font_color", Color(0.82, 0.79, 0.71))
+	label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	label.offset_left = -256.0
+	label.offset_right = -56.0
+	label.offset_top = -84.0
+	label.offset_bottom = -52.0
+	label.modulate.a = 0.0
+	add_child(label)
+	return label
+
+
+func _on_game_saved() -> void:
+	if _saved_tween:
+		_saved_tween.kill()
+	_saved_tween = create_tween()
+	_saved_tween.tween_property(saved_notice, "modulate:a", 1.0, FADE_SECONDS)
+	_saved_tween.tween_interval(SAVED_SECONDS)
+	_saved_tween.tween_property(saved_notice, "modulate:a", 0.0, 0.8)
 
 
 func _on_interaction_prompt_changed(text: String) -> void:
@@ -243,16 +301,27 @@ func _show_crosshair() -> void:
 
 
 func _fade(node: CanvasItem, fade_in: bool) -> void:
-	create_tween().tween_property(node, "modulate:a", 1.0 if fade_in else 0.0, FADE_SECONDS)
+	_fade_to(node, 1.0 if fade_in else 0.0, FADE_SECONDS)
+
+
+## One fade at a time on each: a new one takes over from the last.
+func _fade_to(node: CanvasItem, alpha: float, seconds: float) -> void:
+	if _fades.has(node):
+		_fades[node].kill()
+	var tween := create_tween()
+	tween.tween_property(node, "modulate:a", alpha, seconds)
+	_fades[node] = tween
 
 
 ## Story fades: to black (a faint, a cut) and back (coming to).
 func _on_screen_fade_requested(to_black: bool, seconds: float) -> void:
 	var target := 1.0 if to_black else 0.0
 	if seconds <= 0.0:
+		if _fades.has(_blackout):
+			_fades[_blackout].kill()
 		_blackout.modulate.a = target
 		return
-	create_tween().tween_property(_blackout, "modulate:a", target, seconds)
+	_fade_to(_blackout, target, seconds)
 
 
 ## Blurs the view (the rect over the 3D view, under the HUD's text) to

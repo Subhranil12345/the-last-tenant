@@ -52,6 +52,8 @@ CATEGORIES = [
                          ("street (Scene 0)", godot_scene("street_test"), 1200)]),
     ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
                              ("phone + arrival (Scene 0)", godot_scene("prologue_test"), 600),
+                             ("saved progress: every checkpoint", godot_scene("save_test"), 600),
+                             ("main menu, pause menu and back", godot_scene("menu_test"), 300),
                              ("voices: every spoken line recorded",
                               [sys.executable, str(ROOT / "tools/audio/gen_voices.py"), "--check"], 120),
                              ("sound effects: made on a paid plan, picked take in the game",

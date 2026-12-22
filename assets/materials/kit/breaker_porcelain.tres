@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="FastNoiseLite" id="Noise"]
+seed = 7
+frequency = 0.011
+fractal_octaves = 5
+
+[sub_resource type="Gradient" id="Grime"]
+offsets = PackedFloat32Array(0.22, 0.46, 0.7)
+colors = PackedColorArray(0.66, 0.57, 0.44, 1, 0.9, 0.87, 0.8, 1, 1, 1, 1, 1)
+
+[sub_resource type="NoiseTexture2D" id="Dirt"]
+width = 256
+height = 256
+seamless = true
+color_ramp = SubResource("Grime")
+noise = SubResource("Noise")
+
+[resource]
+resource_name = "breaker_porcelain"
+albedo_color = Color(0.46, 0.42, 0.34, 1)
+albedo_texture = SubResource("Dirt")
+metallic = 0.0
+roughness = 0.32
+uv1_triplanar = true
+uv1_scale = Vector3(7.0, 7.0, 7.0)
+metadata/_doc = "The 3F stair-light breaker (tools/blender/build_stair_breaker.py). Its porcelain and the fuse: old ivory glaze, handled grime in patches."

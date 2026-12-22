@@ -6,10 +6,13 @@ extends InvestigationBeat
 const LOCK := &"stairs_breaker"
 const TRIP := preload("res://assets/audio/sfx/drawer_metal_shut.wav")
 const STRIKE := preload("res://assets/audio/sfx/tube_flicker_on.wav")
+## Its pilot lamp.
+const TRIPPED := Color(1.0, 0.08, 0.015)
+const RESTORED := Color(0.22, 1.0, 0.46)
 
 @export var lights: Node3D
 @export var maya: MayaGhost
-@export var breaker: StaticBody3D
+@export var breaker: StairBreaker
 @export var lines_loop: Array[DialogueLine] = []
 
 var armed := false
@@ -17,9 +20,6 @@ var solved := false
 var loops := 0
 var _jumping := false
 @onready var _use := breaker.get_node("Use") as Interactable
-@onready var _lever := breaker.get_node("Lever") as MeshInstance3D
-@onready var _glow := breaker.get_node("Glow") as OmniLight3D
-@onready var _lens := (breaker.get_node("Indicator") as MeshInstance3D).material_override as StandardMaterial3D
 
 
 func _ready() -> void:
@@ -31,6 +31,27 @@ func _ready() -> void:
 			armed = true
 		if key == StoryFlags.HAS_STAIR_FUSE and has(StoryFlags.MAYA_LUNGED) and not solved:
 			_need_fuse())
+
+
+func resume() -> void:
+	armed = has(StoryFlags.MAYA_LANDING_SEEN)
+	solved = has(StoryFlags.STAIRS_FREED)
+	if solved:
+		breaker.fit_fuse()
+		breaker.light_lamp(RESTORED)
+		return
+	if not has(StoryFlags.STAIRS_WONT_GO_UP):
+		return
+	loops = 1
+	breaker.trip(true)
+	breaker.light_lamp(TRIPPED)
+	_use.enabled = true
+	var out := ["Landing2", "Half2", "Landing3"]
+	if has(StoryFlags.MAYA_LUNGED):
+		out.append("Corridor2_12")
+		_need_fuse()
+	for lamp: String in out:
+		(lights.get_node(lamp) as PoweredLight).set_powered(false)
 
 
 func _physics_process(_delta: float) -> void:
@@ -62,18 +83,11 @@ func _loop() -> void:
 		flag(StoryFlags.STAIRS_WONT_GO_UP)
 		say(lines_loop)
 		sound(TRIP, breaker.global_position, 1.0, false, 12.0)
-		_lever.position.y = -0.09
-		_indicator(Color(1.0, 0.08, 0.015))
+		breaker.trip()
+		breaker.light_lamp(TRIPPED)
 		_use.enabled = true
 		objective("Check the stair breaker on 3F")
 	hint("Look for the red light beside 305.", 6.0)
-
-
-func _indicator(colour: Color) -> void:
-	_lens.emission = colour
-	_lens.emission_energy_multiplier = 3.0
-	_glow.visible = true
-	_glow.light_color = colour
 
 
 func _operate(_by: Node3D) -> void:
@@ -86,11 +100,9 @@ func _operate(_by: Node3D) -> void:
 		_use.enabled = true
 	elif has(StoryFlags.STAIR_FUSE_FITTED):
 		_use.enabled = false
-		var reset := create_tween()
-		reset.tween_property(_lever, "position:y", 0.014, 0.21)
-		await reset.finished
+		await breaker.reset()
 		sound(STRIKE, breaker.global_position)
-		_indicator(Color(0.22, 1.0, 0.46))
+		breaker.light_lamp(RESTORED)
 		for name_on_wall: String in ["Corridor2_12", "Landing2", "Half2", "Landing3"]:
 			var lamp := lights.get_node(name_on_wall) as PoweredLight
 			lamp.set_powered(lamp.should_be_lit())
@@ -100,7 +112,7 @@ func _operate(_by: Node3D) -> void:
 		objective("Go upstairs")
 	elif GameState.has_item(&"stair_fuse"):
 		GameState.remove_item(&"stair_fuse")
-		(breaker.get_node("Fuse") as MeshInstance3D).visible = true
+		breaker.fit_fuse()
 		sound(TRIP, breaker.global_position)
 		flag(StoryFlags.STAIR_FUSE_FITTED)
 		_use.prompt = "Reset the stair breaker"

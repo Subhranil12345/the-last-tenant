@@ -376,10 +376,12 @@ position = Vector3(33.3, -2.15, -2)
 shape = SubResource("Shape_IndoorsFlooded")
 metadata/_doc = "The flooded generator room (tools/greybox/gen_building.py), which runs on under the ground past the building's east wall: indoors too."
 
-[node name="NightWeather" type="Node" parent="." node_paths=PackedStringArray("world", "indoor_area")]
+[node name="NightWeather" type="Node" parent="." node_paths=PackedStringArray("world", "indoor_area", "moon", "outside")]
 script = ExtResource("15_weather")
 world = NodePath("../WorldEnvironment")
 indoor_area = NodePath("../NightAmbience/IndoorArea")
+moon = NodePath("../Moonlight")
+outside = [NodePath("../Street"), NodePath("../Drizzle")]
 
 [node name="Storm" type="Node" parent="." node_paths=PackedStringArray("world", "flash", "thunder_player")]
 script = ExtResource("43_storm")

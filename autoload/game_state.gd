@@ -1,8 +1,8 @@
 extends Node
 ## Story progress for the current playthrough: flags, objective and items.
 ##
-## Anything that decides "what happens next" reads from here, so a save system
-## later only has to serialise this node. Use StoryFlags constants for flag
+## Anything that decides "what happens next" reads from here, so a saved game
+## (SaveGame) is this node's flags and items. Use StoryFlags constants for flag
 ## names in code.
 
 signal flag_changed(flag: StringName, value: bool)
@@ -73,10 +73,19 @@ func has_item(item_id: StringName) -> bool:
 	return item_id in _items
 
 
-## Read-only copy of all progress (tests compare these; a save system will
-## serialise it).
+## Read-only copy of all progress (tests compare these; SaveGame writes it).
 func snapshot() -> Dictionary:
 	return {"flags": _flags.duplicate(), "items": _items.duplicate(), "objective": objective}
+
+
+## Puts saved progress back, without a signal: nothing is happening now, it
+## happened before. The level does this before its nodes are ready, so that they
+## find the flags set.
+func restore(flags: Array[StringName], items: Array[StringName]) -> void:
+	_flags.clear()
+	for flag in flags:
+		_flags[flag] = true
+	_items.assign(items)
 
 
 ## Clears all progress. Called when a level/chapter starts fresh.

@@ -194,8 +194,8 @@ func _add_leaks() -> void:
 	var bead := SphereMesh.new()
 	bead.radius = 0.008
 	bead.height = 0.044
-	bead.radial_segments = 8
-	bead.rings = 4
+	bead.radial_segments = 16
+	bead.rings = 8
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color(0.37, 0.5, 0.53)
 	water.roughness = 0.06
@@ -370,8 +370,8 @@ func _add_splashes() -> void:
 	var fleck := SphereMesh.new()
 	fleck.radius = 0.005
 	fleck.height = 0.012
-	fleck.radial_segments = 6
-	fleck.rings = 3
+	fleck.radial_segments = 12
+	fleck.rings = 6
 	var wet := StandardMaterial3D.new()
 	wet.albedo_color = Color(0.3, 0.29, 0.24, 0.8)
 	wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

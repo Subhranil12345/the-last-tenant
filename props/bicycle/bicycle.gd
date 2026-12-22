@@ -46,6 +46,15 @@ func _lift_lying() -> float:
 	return maxf(-lowest, 0.0) + 0.002
 
 
+## Lying there already (a saved game: it went over before).
+func lie_fallen() -> void:
+	if fallen:
+		return
+	fallen = true
+	rotation.x = fall_side * deg_to_rad(lie_degrees)
+	position.y += lie_lift
+
+
 ## Over it goes: it leans, falls, bounces once on the pedal and lies still.
 func knock_over() -> void:
 	if fallen:

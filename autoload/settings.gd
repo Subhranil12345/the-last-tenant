@@ -48,7 +48,7 @@ func toggle_fullscreen() -> void:
 func _apply_window() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var test := _test_scene()
+	var test := is_test_scene()
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen and not test else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() == mode:
 		return
@@ -76,7 +76,7 @@ func _asked_size() -> Vector2i:
 ## A scene under res://tests/ is being run: named on the command line (as
 ## run_tests.py, the capture commands and the editor's Run Current Scene do),
 ## or already current.
-func _test_scene() -> bool:
+func is_test_scene() -> bool:
 	for arg in OS.get_cmdline_args():
 		if arg.begins_with("res://tests/"):
 			return true

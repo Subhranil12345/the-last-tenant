@@ -54,6 +54,14 @@ func fail_objective(text: String) -> void:
 	_fade_later(row)
 
 
+## No rows, nothing current (a level left behind).
+func clear() -> void:
+	current = ""
+	for row in get_children():
+		remove_child(row)
+		row.queue_free()
+
+
 ## The rows as shown: [text, done].
 func rows() -> Array:
 	var out: Array = []

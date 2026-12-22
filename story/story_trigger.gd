@@ -43,6 +43,8 @@ func _ready() -> void:
 	collision_mask = LAYER_PLAYER
 	monitorable = false
 	body_entered.connect(_on_body_entered)
+	# A saved game: what it sets is set already, so it fired before.
+	has_fired = one_shot and not set_flags.is_empty() and GameState.has_all_flags(set_flags)
 	# Re-check when flags change, in case the player is already standing inside.
 	GameState.flag_changed.connect(_on_flag_changed)
 

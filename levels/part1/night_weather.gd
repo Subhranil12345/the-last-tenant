@@ -20,6 +20,13 @@ extends Node
 ## street's long views; indoors no room is deeper than the corridors, so the
 ## same froxels are spread over `indoor_fog_length` and the haze near the lens
 ## (the lamps' halos, the camcorder's beam) is finer, at the same cost.
+##
+## It also spares the picture what he cannot see (measured 23 Dec 2026,
+## tests/frame_cost.tscn): the moon's shadow was a fifth of every frame, down
+## in the basement as well. Below ground (`below_ground_y`) the moon and
+## everything in `outside` are not drawn. Indoors above ground the moon's
+## shadow has a plain soft edge in place of the wide one a street in open
+## moonlight shows (`indoor_moon_softness`).
 
 ## The level's environment.
 @export var world: WorldEnvironment
@@ -34,14 +41,29 @@ extends Node
 @export var outdoor_fog_length: float = 96.0
 @export var indoor_fog_length: float = 28.0
 @export var blend_seconds: float = 1.2
+@export_group("What he cannot see")
+@export var moon: DirectionalLight3D
+## The street, the drizzle: hidden while his eyes are below `below_ground_y`.
+@export var outside: Array[Node3D] = []
+## His eyes under this are in the basement proper (its stairs' half-landing,
+## the lowest place with a view up to the lobby, has them at 0.2).
+@export var below_ground_y: float = -0.9
+## The moon's angular size (degrees: how wide its shadows' edges are) indoors.
+@export var indoor_moon_softness: float = 0.0
 
 ## 0 = outdoor fog, 1 = indoor fog.
 var indoor_blend: float = 0.0
 
+## His eyes are in the basement: the moon and `outside` are not drawn.
+var below_ground: bool = false
+
+var _moon_softness: float = 0.0
 var _last_camera_position := Vector3.INF
 
 
 func _ready() -> void:
+	if moon:
+		_moon_softness = moon.light_angular_distance
 	_apply()
 
 
@@ -57,6 +79,20 @@ func _process(delta: float) -> void:
 		indoor_blend = move_toward(indoor_blend, target, delta / maxf(blend_seconds, 0.01))
 	_last_camera_position = at
 	_apply()
+	_spare(target > 0.0, target > 0.0 and at.y < below_ground_y)
+
+
+## Leaves out of the picture what cannot be seen from where he is.
+func _spare(indoors: bool, below: bool) -> void:
+	if moon:
+		moon.light_angular_distance = indoor_moon_softness if indoors else _moon_softness
+	if below == below_ground:
+		return
+	below_ground = below
+	if moon:
+		moon.visible = not below
+	for part in outside:
+		part.visible = not below
 
 
 ## Whether a point is inside the indoor volume.

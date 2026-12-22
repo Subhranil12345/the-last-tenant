@@ -2,6 +2,8 @@ class_name AirborneDust
 extends GPUParticles3D
 ## Slow, world-anchored motes. Only the light crossing the room picks them out.
 
+const MOTE := preload("res://assets/shaders/dust_mote.gdshader")
+
 ## Width, height and depth of the volume, centred on this node.
 @export var volume: Vector3
 
@@ -24,14 +26,18 @@ func _ready() -> void:
 	motion.scale_min = 0.5
 	motion.scale_max = 1.2
 	process_material = motion
-	var speck := QuadMesh.new()
-	speck.size = Vector2(0.004, 0.004)
-	var lit := StandardMaterial3D.new()
-	lit.albedo_color = Color(0.85, 0.82, 0.74, 0.7)
-	lit.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	lit.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	lit.billboard_keep_scale = true
-	lit.roughness = 1.0
-	speck.material = lit
-	draw_pass_1 = speck
+	draw_pass_1 = mote(0.008, Color(0.85, 0.82, 0.74, 0.7))
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## One soft speck, `size` metres across at its faint edge (its bright middle is
+## about half that): dust_mote.gdshader, shared with DustPuff.
+static func mote(size: float, colour: Color) -> QuadMesh:
+	var speck := QuadMesh.new()
+	speck.size = Vector2(size, size)
+	var lit := ShaderMaterial.new()
+	lit.shader = MOTE
+	lit.set_shader_parameter(&"dust", colour)
+	lit.set_shader_parameter(&"quad_size", size)
+	speck.material = lit
+	return speck

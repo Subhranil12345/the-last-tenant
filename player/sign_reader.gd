@@ -66,6 +66,8 @@ func _consider(node: Node) -> void:
 			return
 	var label := node as Label3D
 	if label:
+		if label.get_meta(&"unread", false):
+			return                                       # a switch's 入 / 切: its meaning is in the thing itself
 		var key: String = _index.get(_plain(label.text), "")
 		if key.is_empty():
 			return

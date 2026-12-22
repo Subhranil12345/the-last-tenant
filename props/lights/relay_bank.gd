@@ -89,6 +89,13 @@ func _light_all(colour: Color) -> void:
 		(button.get_node("Use") as Interactable).enabled = phase == Phase.INPUT
 
 
+## Solved, its lamps green (a saved game: he pressed them in order before).
+func stand_solved() -> void:
+	phase = Phase.SOLVED
+	set_physics_process(false)
+	_power(StoryFlags.POWER_OUT, true)
+
+
 func start() -> void:
 	phase = Phase.SHOW
 	_next = 0

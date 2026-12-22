@@ -11,6 +11,13 @@ extends Node
 @export var marks: Node3D
 
 
+## A saved game: the flags are back, every node is ready and he stands at his
+## checkpoint (part1.gd). Puts what this beat's scenes changed as they left it,
+## without a sound, and takes up what it was waiting for. No flag is set here.
+func resume() -> void:
+	pass
+
+
 func camcorder() -> Camcorder:
 	return player.camcorder
 

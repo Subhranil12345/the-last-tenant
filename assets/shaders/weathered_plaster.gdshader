@@ -127,6 +127,11 @@ uniform float interior_grime : hint_range(-1.0, 1.0) = -1.0;
 uniform float flood_depth = 0.0;
 uniform bool warning_band = false;
 
+// hash() of the lattice points, baked (tools/textures/make_hash_lattice.py;
+// project.godot [shader_globals]).
+global uniform sampler2D hash_lattice : filter_nearest, repeat_enable;
+const float LATTICE = 1024.0;
+
 varying vec3 world_pos;
 varying vec3 world_nrm;
 
@@ -146,12 +151,14 @@ float hash(vec2 p) {
 }
 
 
+// Value noise: the cell's four corners in one fetch. (Hashed here, four times a
+// lookup and fifty lookups a pixel, it was over half of an indoor frame.)
 float vnoise(vec2 p) {
 	vec2 i = floor(p);
-	vec2 f = fract(p);
+	vec2 f = p - i;
 	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-			mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+	vec4 c = textureGather(hash_lattice, (i + 1.0) / LATTICE);   // (0,1) (1,1) (1,0) (0,0)
+	return mix(mix(c.w, c.z, u.x), mix(c.x, c.y, u.x), u.y);
 }
 
 
@@ -169,11 +176,40 @@ float fbm(vec2 p) {
 }
 
 
+// fbm for a mark that only shows where it rises over `least`: it stops as soon
+// as the octaves left could not lift it there, and returns something lower.
+// The same picture as fbm, since what it leaves out would have drawn nothing.
+float fbm_over(vec2 p, float least) {
+	const mat2 R = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+	float sum = 0.0;
+	float amp = 0.5;
+	float needed = least * 0.9375;
+	for (int i = 0; i < 4; i++) {
+		sum += amp * vnoise(p);
+		if (sum + amp - 0.0625 < needed) {
+			return min(sum / 0.9375, least);
+		}
+		p = R * p * 2.03 + vec2(17.1, 9.7);
+		amp *= 0.5;
+	}
+	return sum / 0.9375;
+}
+
+
+vec2 bend(vec2 p, float warp) {
+	return p + (vec2(vnoise(p * 0.7 + 3.3), vnoise(p * 0.7 + vec2(41.7, 8.1))) - 0.5) * warp;
+}
+
+
 // fbm with its domain bent by another noise: organic, flowing shapes instead
 // of round blobs.
 float warped(vec2 p, float warp) {
-	vec2 w = vec2(vnoise(p * 0.7 + 3.3), vnoise(p * 0.7 + vec2(41.7, 8.1))) - 0.5;
-	return fbm(p + w * warp);
+	return fbm(bend(p, warp));
+}
+
+
+float warped_over(vec2 p, float warp, float least) {
+	return fbm_over(bend(p, warp), least);
 }
 
 
@@ -227,6 +263,9 @@ Hex hex_tiles(vec2 st, float salt) {
 		v3 = base + vec2(0.0, 1.0);
 	}
 	h.w = h.w * h.w * h.w;
+	// A cell with next to no say here (under 1.5 %) is not read at all: over
+	// half the pixels need two readings of each map, not three.
+	h.w = max(h.w / (h.w.x + h.w.y + h.w.z) - 0.015, vec3(0.0));
 	h.w /= h.w.x + h.w.y + h.w.z;
 	h.o1 = vec2(hash(v1 + vec2(salt, 0.0)), hash(v1 + vec2(salt + 71.0, 13.0)));
 	h.o2 = vec2(hash(v2 + vec2(salt, 0.0)), hash(v2 + vec2(salt + 71.0, 13.0)));
@@ -236,9 +275,17 @@ Hex hex_tiles(vec2 st, float salt) {
 
 
 vec4 hex_sample(sampler2D tex, Hex h) {
-	return textureGrad(tex, h.st + h.o1, h.dx, h.dy) * h.w.x
-			+ textureGrad(tex, h.st + h.o2, h.dx, h.dy) * h.w.y
-			+ textureGrad(tex, h.st + h.o3, h.dx, h.dy) * h.w.z;
+	vec4 c = vec4(0.0);
+	if (h.w.x > 0.0) {
+		c += textureGrad(tex, h.st + h.o1, h.dx, h.dy) * h.w.x;
+	}
+	if (h.w.y > 0.0) {
+		c += textureGrad(tex, h.st + h.o2, h.dx, h.dy) * h.w.y;
+	}
+	if (h.w.z > 0.0) {
+		c += textureGrad(tex, h.st + h.o3, h.dx, h.dy) * h.w.z;
+	}
+	return c;
 }
 
 
@@ -284,7 +331,8 @@ float runoff(float u, float y, float line_y, float seed, float spill, float dirt
 	if (d < 0.0) {
 		return 0.0;
 	}
-	float group = smoothstep(0.62 - spill * 0.3, 0.82 - spill * 0.25, fbm(vec2(u * 0.16, seed)));
+	float spills = 0.62 - spill * 0.3;
+	float group = smoothstep(spills, 0.82 - spill * 0.25, fbm_over(vec2(u * 0.16, seed), spills));
 	if (group <= 0.0) {
 		return 0.0;
 	}
@@ -295,7 +343,7 @@ float runoff(float u, float y, float line_y, float seed, float spill, float dirt
 	float wash = smoothstep(0.25, 0.75, vnoise(vec2(uw * 0.8, seed + 2.0)))
 			* (1.0 - smoothstep(0.0, wash_len, d));
 	// Runs of different widths: a band-limited noise across, thresholded softly.
-	float runs = smoothstep(0.52, 0.7, fbm(vec2(uw * streak_density * 1.6, seed + 4.0)));
+	float runs = smoothstep(0.52, 0.7, fbm_over(vec2(uw * streak_density * 1.6, seed + 4.0), 0.52));
 	float run_len = streak_length * (0.2 + 1.3 * vnoise(vec2(uw * 1.9, seed + 7.0))) * (0.6 + 0.6 * dirt);
 	float fade = 1.0 - smoothstep(0.0, run_len, d);
 	fade *= fade;
@@ -451,10 +499,11 @@ void fragment() {
 		}
 		if (!outside && facing == 0 && flood_depth == 0.0) {
 			// Chipped skirting, rubbed paint and the shadow of the slab above.
-			float chip = vnoise(nuv * vec2(36.0, 73.0));
+			// (Each looked up only at the height where it shows.)
+			float chip = h < 0.11 ? vnoise(nuv * vec2(36.0, 73.0)) : 0.0;
 			float baseboard = 1.0 - smoothstep(0.095, 0.105, h + chip * 0.004);
-			float scuffs = smoothstep(0.6, 0.84, vnoise(nuv * vec2(3.6, 64.0)));
-			float rub = scuffs * (1.0 - smoothstep(0.06, 0.27, abs(h - 0.87))) * dirt;
+			float hand = 1.0 - smoothstep(0.06, 0.27, abs(h - 0.87));
+			float rub = hand > 0.0 ? smoothstep(0.6, 0.84, vnoise(nuv * vec2(3.6, 64.0))) * hand * dirt : 0.0;
 			float edge = (1.0 - smoothstep(0.0, 0.006, abs(h - 0.1))) * (1.0 - chip);
 			float shadow = smoothstep(storey_height - 0.43, storey_height - 0.2, h);
 			albedo *= 1.0 - baseboard * (0.55 - 0.2 * chip) - edge * 0.24 - rub * 0.37 - shadow * 0.19;
@@ -481,20 +530,22 @@ void fragment() {
 		float cluster = smoothstep(0.3, 0.75, fbm(nuv * 0.22 + 61.0));
 		float amount = (peel_base + damp_bias * 0.12) * (0.45 + 0.9 * cluster);
 		float threshold = mix(0.86, 0.6, clamp(amount, 0.0, 1.0));
-		float pn = warped(nuv * 3.0 + 31.0, 1.2);
-		float peel = smoothstep(threshold, threshold + 0.025, pn) * (1.0 - dado * 0.6);
-		float edge = smoothstep(threshold - 0.03, threshold, pn) - peel;
-		vec2 uuv = uv / under_size_m;
-		float deep = under_mix * smoothstep(0.35, 0.65, vnoise(nuv * 3.0 + 41.0));
-		// Relative to the paint (albedo is linear, so a fixed grey would glow next to it):
-		// the plaster under it is a little darker and duller; the damaged texture is
-		// scaled to the same brightness.
-		float lum = dot(albedo, LUMA);
-		vec3 plain = mix(lum * vec3(1.04, 0.98, 0.88), albedo, 0.4) * 0.78;
-		vec3 under = mix(plain, texture(under_albedo, uuv).rgb * lum * 1.1, deep);
-		albedo = mix(albedo * (1.0 - 0.15 * edge), under, peel);
-		nm = normalize(mix(nm, decode_normal(texture(under_normal, uuv)), peel * under_relief * (0.4 + deep)));
-		orm.g = mix(orm.g, 0.9, peel);
+		float pn = warped_over(nuv * 3.0 + 31.0, 1.2, threshold - 0.03);
+		if (pn > threshold - 0.03) {
+			float peel = smoothstep(threshold, threshold + 0.025, pn) * (1.0 - dado * 0.6);
+			float edge = smoothstep(threshold - 0.03, threshold, pn) - peel;
+			vec2 uuv = uv / under_size_m;
+			float deep = under_mix * smoothstep(0.35, 0.65, vnoise(nuv * 3.0 + 41.0));
+			// Relative to the paint (albedo is linear, so a fixed grey would glow next to it):
+			// the plaster under it is a little darker and duller; the damaged texture is
+			// scaled to the same brightness.
+			float lum = dot(albedo, LUMA);
+			vec3 plain = mix(lum * vec3(1.04, 0.98, 0.88), albedo, 0.4) * 0.78;
+			vec3 under = mix(plain, texture(under_albedo, uuv).rgb * lum * 1.1, deep);
+			albedo = mix(albedo * (1.0 - 0.15 * edge), under, peel);
+			nm = normalize(mix(nm, decode_normal(texture(under_normal, uuv)), peel * under_relief * (0.4 + deep)));
+			orm.g = mix(orm.g, 0.9, peel);
+		}
 	}
 
 	if (outside) {
@@ -552,7 +603,11 @@ void fragment() {
 			float wet = interior_damp * mix(1.0, upper_damp, clamp(storey, 0.0, 1.0)) * (0.6 + 0.6 * dirt);
 			float u = uv.x + plane;
 			float top_y = 0.6 * (0.45 + fbm(vec2(u * 0.5, 3.0)));
-			float dh = h + (fbm(vec2(u * 2.0, h * 2.5) + 40.0) - 0.5) * 0.3 * top_y;
+			float reach = top_y * 1.5 + 0.2;                     // the highest the foot's marks come
+			float dh = h;
+			if (h < reach + 0.15 * top_y) {
+				dh += (fbm(vec2(u * 2.0, h * 2.5) + 40.0) - 0.5) * 0.3 * top_y;
+			}
 			float damp = (1.0 - smoothstep(top_y * 0.45, top_y, dh)) * wet;
 			float tide = (smoothstep(top_y * 0.8, top_y * 0.93, dh) - smoothstep(top_y * 0.93, top_y * 1.04, dh)) * wet;
 			albedo = mix(albedo, albedo * vec3(0.74, 0.66, 0.52), damp);
@@ -601,33 +656,37 @@ void fragment() {
 			if (mould > 0.0) {
 				// Black mould: a speckled film where the wall stays wet, creeping
 				// up from the skirting and down from the leaking ceiling line.
-				float reach = top_y * 1.5 + 0.2;
 				float low = 1.0 - smoothstep(reach * 0.25, reach, dh);
-				float high = smoothstep(storey_height - 1.25, storey_height - 0.3,
+				float high = h < storey_height - 1.5 ? 0.0 : smoothstep(storey_height - 1.25, storey_height - 0.3,
 						h + (fbm(vec2(u * 1.3, 77.0)) - 0.5) * 0.5);
-				float film = smoothstep(0.4, 0.68, warped(nuv * 1.1 + 17.0, 1.8))
-						* (0.55 + 0.45 * vnoise(nuv * 11.0 + 7.0));
-				float m = clamp(max(low, high * 0.8) * film * mould * (0.55 + 0.6 * dirt), 0.0, 1.0);
-				albedo = mix(albedo, albedo * vec3(0.26, 0.29, 0.22), m);
-				orm.g = mix(orm.g, 0.45, m * 0.5);
-				// Salts: where the damp dries out it leaves a pale, powdery
-				// crust along the foot of the wall, in ragged broken patches.
-				float crust = warped(nuv * 1.7 + 53.0, 1.4) + (vnoise(nuv * 13.0 + 3.0) - 0.5) * 0.22;
-				float bloom = low * smoothstep(0.55, 0.66, crust) * (0.4 + 0.6 * vnoise(nuv * 29.0 + 11.0));
-				bloom = clamp(bloom * mould, 0.0, 1.0);
-				albedo = mix(albedo, mix(albedo, vec3(0.36, 0.37, 0.34), 0.6), bloom);
-				orm.g = mix(orm.g, 0.95, bloom);
+				if (max(low, high) > 0.0) {
+					float film = smoothstep(0.4, 0.68, warped_over(nuv * 1.1 + 17.0, 1.8, 0.4))
+							* (0.55 + 0.45 * vnoise(nuv * 11.0 + 7.0));
+					float m = clamp(max(low, high * 0.8) * film * mould * (0.55 + 0.6 * dirt), 0.0, 1.0);
+					albedo = mix(albedo, albedo * vec3(0.26, 0.29, 0.22), m);
+					orm.g = mix(orm.g, 0.45, m * 0.5);
+				}
+				if (low > 0.0) {
+					// Salts: where the damp dries out it leaves a pale, powdery
+					// crust along the foot of the wall, in ragged broken patches.
+					float crust = warped(nuv * 1.7 + 53.0, 1.4) + (vnoise(nuv * 13.0 + 3.0) - 0.5) * 0.22;
+					float bloom = low * smoothstep(0.55, 0.66, crust) * (0.4 + 0.6 * vnoise(nuv * 29.0 + 11.0));
+					bloom = clamp(bloom * mould, 0.0, 1.0);
+					albedo = mix(albedo, mix(albedo, vec3(0.36, 0.37, 0.34), 0.6), bloom);
+					orm.g = mix(orm.g, 0.95, bloom);
+				}
 			}
 		}
 		if (facing == 0 || facing == -1) {
 			// Seepage from the slab above: warped brown stains, a soft darker
 			// rim and faint concentric tide rings inside (each wet season).
 			float near_ceiling = facing == -1 ? 1.0 : smoothstep(storey_height - 1.3, storey_height - 0.1, h);
-			float bn = warped(nuv * 0.45 + 71.0, 2.2);
 			float lim = 0.61 - 0.06 * dirt;
+			float bn = near_ceiling * seepage > 0.0 ? warped_over(nuv * 0.45 + 71.0, 2.2, lim - 0.08) : 0.0;
 			float blot = smoothstep(lim - 0.06, lim + 0.05, bn) * near_ceiling * seepage;
 			float rim = (smoothstep(lim - 0.08, lim - 0.03, bn) - smoothstep(lim - 0.01, lim + 0.05, bn))
-					* near_ceiling * seepage * (0.4 + 0.6 * vnoise(nuv * 1.5 + 3.0));
+					* near_ceiling * seepage;
+			rim *= rim > 0.0 ? 0.4 + 0.6 * vnoise(nuv * 1.5 + 3.0) : 1.0;
 			float rings = smoothstep(0.55, 0.95, 0.5 + 0.5 * sin(bn * 110.0)) * blot * 0.35;
 			albedo = mix(albedo, albedo * vec3(0.84, 0.75, 0.58), blot * 0.85);
 			albedo = mix(albedo, albedo * vec3(0.6, 0.5, 0.36), max(rim * 0.8, rings));

@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "breaker_board"
+albedo_color = Color(0.1, 0.095, 0.085, 1)
+metallic = 0.0
+roughness = 0.62
+metadata/_doc = "The 3F stair-light breaker (tools/blender/build_stair_breaker.py). The dark insulating board everything is screwed to."

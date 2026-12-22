@@ -42,6 +42,11 @@ func _ready() -> void:
 			_on_flag(start, true)
 
 
+func resume() -> void:
+	if has(StoryFlags.CORRIDOR_3_CLEAR):
+		relay.stand_solved()
+
+
 func _on_flag(key: StringName, value: bool) -> void:
 	if not value:
 		return

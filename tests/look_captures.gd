@@ -28,6 +28,7 @@ const LIT: Array[Array] = [
 ]
 ## By his torch, after the power cut.
 const TORCH: Array[Array] = [
+	["breaker_torch", "3F: the stair-light breaker beside 305", Vector3(18.05, 6.0, -0.95), Vector3(18.05, 7.43, -0.2)],
 	["corridor_3_torch", "3rd-floor corridor toward 407, by torch", Vector3(4.6, 9.0, -0.8), Vector3(27.0, 10.2, -0.8)],
 	["stairs_torch", "The stairs up from the 2nd-floor landing, by torch", Vector3(2.3, 6.0, -0.6), Vector3(0.7, 7.6, -4.6)],
 	["flat103_torch", "103 from its door, by torch", Vector3(13.5, 3.0, 1.0), Vector3(10.0, 3.6, 6.0)],
@@ -110,7 +111,7 @@ func _tour() -> void:
 	await _hud_words()
 
 	GameState.set_flag(StoryFlags.POWER_OUT)
-	await _seconds(0.5)
+	await _seconds(1.2)                    # his torch stutters as the power goes
 	# The Occupant by torch in the dark 3rd-floor corridor: coming, and close.
 	if _wanted("occupant_torch"):
 		occupant.appear(Vector3(12.0, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))

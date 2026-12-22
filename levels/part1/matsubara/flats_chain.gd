@@ -216,6 +216,31 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 			_pursuit_305()
 
 
+func resume() -> void:
+	if has(StoryFlags.SCREENS_OPENED):
+		puzzles.stand_open()
+	if has(StoryFlags.WATER_FROM_ABOVE):
+		_make_drip(0.0)
+	if has(StoryFlags.CHARGE_203_ESCAPED):
+		creep = _water_to_the_riser(mark(&"Riser203").global_position.y)
+		creep.set_progress(1.0)
+		frosted_203.stand_open()
+		door_203.stand_shut()
+	if has(StoryFlags.RISER_KNOCKS_HEARD) and not has(StoryFlags.MAYA_LANDING):
+		_empty_stairs()
+	if has(StoryFlags.PORTRAITS_MATCHED):
+		puzzles.stand_matched(picture_303.get_parent() as Node3D)
+	if has(StoryFlags.TAPE_STOPPED):
+		sat = true
+		_lay_cushion(mark(&"EighthPlace303"))
+		seat.queue_free()
+	if has(StoryFlags.FOOTPRINTS_FOLLOWED):
+		_lay_prints()
+		if not has(StoryFlags.HAS_KEY_307):
+			_door_behind_305()
+	_stage_305_done = has(StoryFlags.CHASE_305_SURVIVED)
+
+
 # --- S3 ------------------------------------------------------------------------------
 
 func _flat_103() -> void:
@@ -265,16 +290,22 @@ func _remind_torch() -> void:
 
 ## The water starts coming through the kitchen ceiling: a stain, drops, a puddle.
 func _drip_103() -> void:
+	_make_drip()
+	flag(StoryFlags.WATER_FROM_ABOVE)
+	objective("Find where the water comes from")
+
+
+## `spread`: the seconds its stain and puddle take to grow (0: grown).
+func _make_drip(spread: float = 25.0) -> void:
 	var at := mark(&"Drip103").global_position
 	drip = CeilingDrip.new()
+	drip.spread_seconds = spread
 	drip.name = "Drip103"
 	drip.drip_sound = drip_sound
 	drip.ceiling = _ceiling_over(at)
 	add_child(drip)
 	drip.global_position = at
 	drip.start()
-	flag(StoryFlags.WATER_FROM_ABOVE)
-	objective("Find where the water comes from")
 
 
 ## How high the ceiling is over `at` (a ray straight up; 2.8 m if nothing).
@@ -565,6 +596,14 @@ func _flat_303() -> void:
 	hint("Turn the upside-down photographs in the order shown on the screen.", 7.0)
 	await until_flag(StoryFlags.PORTRAITS_MATCHED)
 	await _the_eighth_place()
+	_lay_prints()
+	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
+	objective("Follow the footprints")
+	_door_behind_305()
+
+
+## Its tracks, from the ring's empty place to 305 and the desk.
+func _lay_prints() -> void:
 	prints = WetFootprints.new()
 	prints.name = "Footprints303"
 	add_child(prints)
@@ -576,9 +615,6 @@ func _flat_303() -> void:
 	# a bare left print, the right foot dragged.
 	path.append(Vector3(PRINTS_END_305.x, path.back().y, PRINTS_END_305.y))
 	prints.lay(path, 303, true)
-	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
-	objective("Follow the footprints")
-	_door_behind_305()
 
 
 ## The tape runs on, and a cushion lies in the ring's empty place. He takes
@@ -701,8 +737,8 @@ func _drop_303(from: Vector3, floor_y: float) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.004
 	sphere.height = 0.014
-	sphere.radial_segments = 8
-	sphere.rings = 4
+	sphere.radial_segments = 16
+	sphere.rings = 8
 	bead.mesh = sphere
 	var wet := StandardMaterial3D.new()
 	wet.albedo_color = Color(0.5, 0.55, 0.58, 0.8)

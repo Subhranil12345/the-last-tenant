@@ -87,9 +87,10 @@ func _nest(i: int) -> Vector3:
 func _part(bug: Node3D, mesh: Mesh) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
 	part.mesh = mesh
-	if lamp:
-		# The tube's point source would project a moth at the lens across an entire wall.
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# No shadow: the tube's point source would project a moth at the lens across
+	# an entire wall, and a roach that crawls, or only waves its feelers, makes
+	# every lamp in reach draw its whole shadow map again each frame.
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	part.add_to_group(&"visual_only")
 	bug.add_child(part)
 	return part

@@ -40,6 +40,7 @@ func _ready() -> void:
 	await _dog_not_stuck()
 	await _mannequin_tests()
 	await _relay_tests()
+	await _breaker_tests()
 	await _insect_tests()
 	await _old_leak_tests()
 	await _knocking_door_tests()
@@ -51,6 +52,9 @@ func _ready() -> void:
 	await _objective_list_tests()
 	await _hud_text_tests()
 	await _look_tests()
+	await _spared_work_tests()
+	_plaster_noise_tests()
+	_dust_tests()
 	_fullscreen_tests()
 	_text_table_tests()
 	finish()
@@ -75,7 +79,8 @@ func _text_table_tests() -> void:
 	# line, the street's three closure notices (M5), the intercom's 呼出 (M2
 	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026),
 	# his "...Third floor?" and the lift gate's "Still no power...".
-	var expected := {"sign": 51, "document": 8, "graffiti": 7, "line": 11}
+	# The 3F stair breaker's 階段灯, 入 and 切 (22 Dec 2026).
+	var expected := {"sign": 54, "document": 8, "graffiti": 7, "line": 11}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)
@@ -1739,12 +1744,15 @@ func _mannequin_tests() -> void:
 		drawn_in = drawn_in and is_equal_approx(float(cloth.get_shader_parameter(&"swell")), Mannequin.LAYERS[layer])
 	check(drawn_in and Mannequin.LAYERS[&"Occupant_Shirt"] < 0.0 and Mannequin.LAYERS[&"Occupant_Slacks"] < 0.0,
 		"the shirt and slacks are drawn in under the cardigan, so they do not show through it")
+	check(not m.figure.stretch.active and not m.figure.head.active and await _holds_still(m),
+		"standing, nothing in its skeleton runs (every lamp near one drew its shadow again each frame)")
 	m.wake()
 	await seconds(Mannequin.WAKE_SECONDS * 0.5)
 	var halfway := m.blackened
 	check(not mask.is_visible_in_tree() and apron.is_visible_in_tree(), "the face disappears before the stain reaches the hem")
 	await seconds(Mannequin.WAKE_SECONDS * 0.6 + 0.3)
 	var own := body.get_surface_override_material(0) as ShaderMaterial
+	check(m.figure.stretch.active and m.figure.head.active, "woken, its skeleton runs again")
 	check(halfway > 0.2 and halfway < 0.8 and m.awake and is_equal_approx(m.figure.stretch.amount, 1.0)
 		and own != null and own.shader.resource_path.ends_with("occupant.gdshader") and shape.disabled and not apron.is_visible_in_tree(),
 		"woken, black comes down it from the head (%.0f%% halfway), it draws out, and it is the Occupant, off its stand"
@@ -1756,6 +1764,7 @@ func _mannequin_tests() -> void:
 		and m.figure.global_position.distance_to(at) < 0.01 and m.figure.stretch.amount == 0.0
 		and mask.is_visible_in_tree() and apron.is_visible_in_tree() and (m.get_node("Body") as StaticBody3D).global_position.distance_to(at) < 0.01,
 		"asleep: plastic again where it stopped")
+	check(not m.figure.stretch.active and not m.figure.head.active and await _holds_still(m), "and as still as before")
 	m.reset()
 	check(m.figure.position.length() < 0.01 and not shape.disabled and (m.get_node("Body") as StaticBody3D).position.length() < 0.01,
 		"reset: the display and its collision return to the stand")
@@ -1769,11 +1778,15 @@ func _mannequin_tests() -> void:
 	w.rotation.y = PI / 2.0
 	await frames(3)
 	var before := w.figure.head.target.y
+	var facing := _head_of(w)
 	_player.rotation.y = 0.0
 	await seconds(1.2)
 	check(w.turns >= 1 and absf(w.figure.head.target.y - before) > 0.1,
 		"a corridor mannequin: out of his sight, its head has come round toward him (%.0f degrees)"
 			% rad_to_deg(absf(w.figure.head.target.y - before)))
+	var came_round := rad_to_deg(facing.angle_to(_head_of(w)))
+	check(came_round > 5.0 and not w.figure.head.active and await _holds_still(w),
+		"the head itself is round (%.0f degrees), and still again" % came_round)
 	w.set_empty_stand(true)
 	await frames(2)
 	check(not w.figure.visible and (w.get_node("Body/Shape") as CollisionShape3D).disabled, "no unseen body on the empty stand")
@@ -1789,6 +1802,57 @@ func _mannequin_tests() -> void:
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	await seconds(0.8)
 	check(showing and meter._alpha < 0.05, "the HUD's noise meter shows how near he is to waking one and how cold he is, then goes")
+
+
+func _head_of(m: Mannequin) -> Quaternion:
+	var skeleton := m.figure.head.get_skeleton()
+	return skeleton.get_bone_global_pose(skeleton.find_bone(&"head")).basis.get_rotation_quaternion()
+
+
+## Whether its skeleton is left alone for half a dozen frames.
+func _holds_still(m: Mannequin) -> bool:
+	var moved := [0]
+	var count := func() -> void: moved[0] += 1
+	var skeleton := m.figure.head.get_skeleton()
+	await frames(3)
+	skeleton.skeleton_updated.connect(count)
+	await frames(6)
+	skeleton.skeleton_updated.disconnect(count)
+	return moved[0] == 0
+
+
+## The 3F stair-light breaker (owner, 22 Dec 2026: "very amateur looking"): a
+## knife switch whose blades fall open when it trips and are pushed home again.
+func _breaker_tests() -> void:
+	section("Stair breaker")
+	await _fresh_level()
+	var b := (load("res://props/lights/stair_breaker.tscn") as PackedScene).instantiate() as StairBreaker
+	_level.add_child(b)
+	b.position = Vector3(0.0, 1.45, -4.0)
+	await frames(2)
+	var report := CollisionAudit.run(b)
+	check(report.is_empty(), "its case and conduit collide as they are drawn", "; ".join(report))
+	var handle := func() -> Vector3: return b.to_local(b.lever.global_transform * Vector3(0.0, 0.21, 0.0))
+	var up: Vector3 = handle.call()
+	check(not b.tripped and up.y > 0.14 and not b.fuse.visible and not (b.get_node("Glow") as OmniLight3D).visible,
+		"as he finds it: its blades up, no fuse in the clips, its lamp dead")
+	b.trip()
+	await seconds(StairBreaker.FALL_SECONDS + 0.3)
+	var down: Vector3 = handle.call()
+	check(b.tripped and down.y < -0.2 and down.z > 0.1 and down.z < 0.19,
+		"tripped: the blades hang open, clear of the case and within his reach (%.0f cm off the wall)" % (down.z * 100.0))
+	b.fit_fuse()
+	var caps := b.get_node("Fuse").find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	check(b.fuse.visible and is_equal_approx(b.fuse.position.x, -0.127) and caps.get_aabb().size.y > 0.14, "the fuse stands in its clips")
+	b.light_lamp(Color.GREEN)
+	await b.reset()
+	check(not b.tripped and (handle.call() as Vector3).distance_to(up) < 0.002 and (b.get_node("Glow") as OmniLight3D).light_color == Color.GREEN,
+		"reset: he pushes them home, and its lamp is lit")
+	b.trip(true)
+	var at_once: Vector3 = handle.call()
+	b.reset(true)
+	check(at_once.distance_to(down) < 0.002 and (handle.call() as Vector3).distance_to(up) < 0.002, "or either at once (a loaded game)")
+	b.queue_free()
 
 
 func _relay_tests() -> void:
@@ -1924,6 +1988,9 @@ func _insect_tests() -> void:
 	_level.add_child(bugs)
 	await frames(3)
 	check(not bugs.scattered and not bugs._sound.playing, "a nearby floor above cannot trigger the insects")
+	check(bugs.find_children("*", "MeshInstance3D", true, false).all(func(part: MeshInstance3D) -> bool:
+			return part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF),
+		"and they throw no shadow (a feeler waving had every lamp near it draw its shadow again)")
 	bugs.position.y = 0.0
 	await frames(4)
 	check(bugs.scattered and bugs._sound.playing, "the skitter starts with the escape")
@@ -3015,6 +3082,108 @@ func _look_tests() -> void:
 	check(occupant.smoke != null and surfaces > 0 and smoked == surfaces and soaked,
 		"smoke rises off every surface of it (%d of %d), its clothes soaked" % [smoked, surfaces])
 	occupant.queue_free()
+
+
+## What the picture leaves out because he cannot see it (NightWeather, 23 Dec
+## 2026): in the basement the moon, the street and the rain; indoors the wide
+## edge of the moon's shadows. All of it is back when he is.
+func _spared_work_tests() -> void:
+	section("What he cannot see is not drawn")
+	await _fresh_level()
+	var world := WorldEnvironment.new()
+	world.environment = Environment.new()
+	var inside := Area3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(20.0, 30.0, 20.0)
+	shape.shape = box
+	inside.add_child(shape)
+	var moon := DirectionalLight3D.new()
+	moon.light_angular_distance = 4.0
+	var street := Node3D.new()
+	var weather := NightWeather.new()
+	weather.world = world
+	weather.indoor_area = inside
+	weather.moon = moon
+	weather.outside = [street]
+	var camera := Camera3D.new()
+	for node: Node in [world, inside, moon, street, weather, camera]:
+		_level.add_child(node)
+	camera.current = true
+	var seen: Array[Array] = []
+	for at: Vector3 in [Vector3(40.0, 1.6, 0.0), Vector3(0.0, 1.6, 0.0), Vector3(0.0, 0.2, 0.0), Vector3(0.0, -1.4, 0.0),
+			Vector3(40.0, -1.4, 0.0), Vector3(0.0, 1.6, 0.0)]:
+		camera.global_position = at
+		await frames(2)
+		seen.append([moon.visible, street.visible, moon.light_angular_distance])
+	check(seen[0] == [true, true, 4.0], "out in the street: all of it, the moon's shadows as wide-edged as they are set")
+	check(seen[1] == [true, true, weather.indoor_moon_softness] and seen[2] == seen[1],
+		"indoors, down to the basement stairs' landing: the street and the moon through the windows, with a plain soft edge")
+	check(seen[3] == [false, false, weather.indoor_moon_softness], "in the basement: no moon, no street, no rain")
+	check(seen[4] == [true, true, 4.0], "low ground outside is not a basement")
+	check(seen[5] == seen[1], "and all of it is back on the way up")
+	_player.camera.current = true
+	for node: Node in [weather, world, inside, moon, street, camera]:
+		node.queue_free()
+	var rain := (load("res://levels/part1/drizzle.tscn") as PackedScene).instantiate()
+	var dry: Array[Node] = [rain, rain.get_node("Splashes")]
+	check(dry.all(func(drops: GeometryInstance3D) -> bool: return drops.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF),
+		"no lamp draws a shadow of the rain")
+	rain.free()
+	var slots := []
+	for i in 4:
+		slots.append(int(ProjectSettings.get_setting("rendering/lights_and_shadows/positional_shadow/atlas_quadrant_%d_subdiv" % i)))
+	check(slots == [2, 3, 3, 4],
+		"the lamps' shadows have 4, 16, 16 and 64 places: with 4, 4, 16 and 64 the lobby's lamps kept putting each other's out",
+		str(slots))
+
+
+## The plaster's noise reads its hash from a texture (make_hash_lattice.py):
+## the same numbers the shader would work out, or every stain moves.
+func _plaster_noise_tests() -> void:
+	section("Weathered plaster")
+	var path := "res://assets/textures/noise/hash_lattice.png"
+	var setting: Dictionary = ProjectSettings.get_setting("shader_globals/hash_lattice", {})
+	check(setting.get("value", "") == path, "the shader's table of random numbers is set for the whole project", str(setting))
+	var table := (load(path) as Texture2D).get_image()
+	var off := 0
+	for cell: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(37, 412), Vector2i(-1, -1), Vector2i(-200, 90), Vector2i(700, -256)]:
+		var stored := table.get_pixel(posmod(cell.x, 1024), posmod(cell.y, 1024)).r
+		if absf(stored - _lattice_hash(cell)) > 0.003:
+			off += 1
+	var import := FileAccess.get_file_as_string(path + ".import")
+	check(table.get_size() == Vector2i(1024, 1024) and not table.has_mipmaps() and off == 0,
+		"and holds the numbers the shader's own hash() gives, one to a texel (%d wrong)" % off)
+	check(import.is_empty() or (import.contains("compress/mode=0") and import.contains("detect_3d/compress_to=0")),
+		"kept exact: never compressed, whatever it is used on")
+
+
+## hash() of weathered_plaster.gdshader (32-bit unsigned arithmetic).
+static func _lattice_hash(cell: Vector2i) -> float:
+	const WORD := 0xFFFFFFFF
+	var h := (((cell.x + (1 << 20)) * 1597334677) & WORD) ^ (((cell.y + (1 << 20)) * 3812015801) & WORD)
+	h = (h * 747796405 + 2891336453) & WORD
+	h = (((h >> ((h >> 28) + 4)) ^ h) * 277803737) & WORD
+	h = (h >> 22) ^ h
+	return h / 4294967295.0
+
+
+## Dust is soft and round (owner, 22 Dec 2026: "the particles too are pixelated").
+func _dust_tests() -> void:
+	section("Dust")
+	var air := AirborneDust.new()
+	air.volume = Vector3(2.0, 2.0, 2.0)
+	_level.add_child(air)
+	var puff := DustPuff.burst(_level, Vector3.ZERO, 1.0)
+	for quad: QuadMesh in [air.draw_pass_1 as QuadMesh, puff.mesh as QuadMesh]:
+		var look := quad.material as ShaderMaterial
+		check(look != null and look.shader == AirborneDust.MOTE
+			and is_equal_approx(float(look.get_shader_parameter(&"quad_size")), quad.size.x),
+			"%s: the soft mote, told its size (%.0f mm)" % ["in the air" if quad == air.draw_pass_1 else "shaken loose", quad.size.x * 1000.0])
+	check(AirborneDust.MOTE.code.contains("abs(PROJECTION_MATRIX[1][1])"),
+		"its size on the screen is worked out right way up (upside down, under Vulkan, no mote was drawn at all)")
+	air.queue_free()
+	puff.queue_free()
 
 
 static func _keycap_ok(hud: Control) -> bool:

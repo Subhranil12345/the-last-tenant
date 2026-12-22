@@ -315,6 +315,22 @@ func _breach() -> void:
 	opened.emit()
 
 
+## Wide open, and not a sound: how a saved game finds a door he went through.
+func stand_open() -> void:
+	is_open = true
+	is_ajar = false
+	hinge.rotation.y = deg_to_rad(open_angle_degrees)
+	_refresh_prompt()
+
+
+## Shut, and not a sound: how a saved game finds a door that slammed before.
+func stand_shut() -> void:
+	is_open = false
+	is_ajar = false
+	hinge.rotation.y = 0.0
+	_refresh_prompt()
+
+
 ## After a scare he has to use the handle once, not just brush past it.
 func jam_shut() -> void:
 	var push := push_open_on_contact

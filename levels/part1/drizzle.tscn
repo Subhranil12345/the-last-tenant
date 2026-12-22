@@ -45,6 +45,7 @@ material = SubResource("SplashDrop")
 size = Vector2(0.008, 0.03)
 
 [node name="Drizzle" type="GPUParticles3D"]
+cast_shadow = 0
 amount = 18000
 lifetime = 3.2
 preprocess = 4.0
@@ -61,6 +62,7 @@ resolution = 1
 heightfield_mask = 1
 
 [node name="Splashes" type="GPUParticles3D" parent="."]
+cast_shadow = 0
 amount = 2400
 lifetime = 0.3
 local_coords = false

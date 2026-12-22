@@ -12,6 +12,12 @@ extends TestSuite
 ## for his eyes (the one exception is 407's TV, a screen in the room).
 ##
 ##   Godot_console.exe --headless --path . res://tests/building_playthrough_test.tscn
+##
+## It saves as it goes: the save at every checkpoint must be the one in
+## tests/data/checkpoint_saves.json, which save_test loads. After the story's
+## flags change on purpose, `-- --write-saves` writes that file again.
+## `-- --from-save=<flag>` starts from that save instead and walks on to the
+## end (or to `--to=<flag>`): run it for a checkpoint whose beat has changed.
 
 const LEVEL := preload("res://levels/part1/part1.tscn")
 const REACHED := 0.35          # metres, horizontal
@@ -76,6 +82,11 @@ var _objectives: Array[String] = []
 var _hints: Array[String] = []
 var _flags: Array[StringName] = []
 var _stopped: bool = false
+## Each checkpoint as SaveGame wrote it: {place, flags (sorted), items}.
+var _saves: Dictionary = {}
+## The saved checkpoint this run started from ("": the street), and the one it ends at.
+var _from: StringName = &""
+var _to: StringName = &""
 ## Figures seen on a layer his eyes don't draw (outside 407's TV).
 var _hidden_figures: Array[String] = []
 var _figures_seen: Dictionary = {}
@@ -94,6 +105,17 @@ func _ready() -> void:
 	GameState.flag_changed.connect(func(flag: StringName, value: bool) -> void:
 		if value:
 			_flags.append(flag))
+	SaveGame.path = "user://test_playthrough_%d.json" % OS.get_process_id()
+	SaveGame.enabled = true
+	Events.game_saved.connect(func() -> void:
+		var saved := SaveGame.read()
+		_saves[String(saved.checkpoint)] = SavedGames.plain(saved))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--from-save="):
+			_from = StringName(arg.trim_prefix("--from-save="))
+			SavedGames.go_on_from(_from)
+		elif arg.begins_with("--to="):
+			_to = StringName(arg.trim_prefix("--to="))
 	_level = LEVEL.instantiate()
 	(_level.get_node("Arrival") as Arrival).cold_open_intro = false  # this test walks the street route with player control
 	add_child(_level)
@@ -107,12 +129,17 @@ func _ready() -> void:
 	(_level.get_node("Chase") as Chase).forced_search = [0, 1]
 	_watch_figures()
 
-	section("No gate needs the camcorder")
-	_no_camera_gates()
+	if _from.is_empty():
+		section("No gate needs the camcorder")
+		_no_camera_gates()
 
 	section("Part I, Matsubara Heights: the critical path, walked with real input")
+	var waiting := not _from.is_empty()
 	for step: Array in _route:
-		if _stopped:
+		if waiting:
+			waiting = step[0] != SavedGames.AFTER[_from]
+			continue
+		if _stopped or (not _to.is_empty() and GameState.has_flag(_to)):
 			break
 		var label: String = step[0]
 		if step[1] is Callable:
@@ -120,6 +147,12 @@ func _ready() -> void:
 			continue
 		if not await _walk_to(step[1], label, label.begins_with("run:")):
 			break  # Everything after a blockage would fail too.
+	if not _from.is_empty():
+		var goal := _to if not _to.is_empty() else StoryFlags.TRAPPED_IN_307
+		check(GameState.has_flag(goal), "from the save at %s he walks on to %s" % [_from, goal])
+		SaveGame.clear()
+		finish()
+		return
 	check(GameState.has_flag(StoryFlags.TRAPPED_IN_307) and (_level.get_node("EndCard") as CanvasLayer).visible,
 		"Part I completes: his name in the register, three knocks and a fourth, the title card")
 	check(_cam.clips.is_empty() and not _cam.is_recording,
@@ -132,6 +165,9 @@ func _ready() -> void:
 			lingered.append("%s %.1f s" % [who, _longest_stare[who]])
 	check(lingered.is_empty(), "no figure stands still in his view for more than %.0f s after its scare (longest: %s)"
 		% [STARE_LIMIT, _longest_stare], ", ".join(lingered))
+
+	section("Saved as he went")
+	_saved_games()
 
 	section("The Occupant: what it did, encounter by encounter")
 	_occupant_log()
@@ -188,6 +224,7 @@ func _build_route() -> void:
 		["back to the bedroom doorway", Vector3(10.6, 3.0, 5.9)],
 		["out of the bedroom", Vector3(13.1, 3.0, 5.9)],
 		["S3: water from above", _water_from_above],
+		["from the save: in by the screens' opening", _in_by_the_opening],
 		["to the kitchen doorway", Vector3(13.1, 3.0, 2.7)],
 		["into the kitchen", Vector3(10.4, 3.0, 2.7)],
 		["S3: the drip, through the ceiling", _the_drip],
@@ -382,6 +419,23 @@ func _up_a_floor(n: int) -> Array:
 
 
 # --- Checks over the whole run ---------------------------------------------------------
+
+func _saved_games() -> void:
+	if OS.get_cmdline_user_args().has("--write-saves"):
+		SavedGames.write_all(_saves)
+		print("        wrote ", SavedGames.FILE)
+	var expected := SavedGames.all()
+	var wrong: Array[String] = []
+	for point in Checkpoints.TABLE:
+		var id := String(point.flag as StringName)
+		if not _saves.has(id):
+			wrong.append("%s was never saved" % id)
+		elif _saves[id] != expected.get(id):
+			wrong.append("%s: saved %s, the file has %s" % [id, _saves[id], expected.get(id)])
+	check(wrong.is_empty() and _saves.size() == Checkpoints.TABLE.size(),
+		"every checkpoint was saved once, as tests/data/checkpoint_saves.json has it (%d)" % _saves.size(), "\n        ".join(wrong))
+	check(not SaveGame.has_save(), "at the end there is nothing to go on from")
+
 
 ## The doors and triggers on the chain never wait on The Investigation's
 ## camcorder or playback flags.
@@ -643,7 +697,9 @@ func _the_lift() -> void:
 
 func _the_closet_slams() -> void:
 	var watcher := _level.get_node("Building/Investigation/CorridorMannequins/Corridor1") as Mannequin
-	check(watcher.pivots == 1 and not watcher.awake, "the first mannequin turned once but cannot hunt")
+	# From a save made after its turn, the display stands as the level has it.
+	check(watcher.pivots == (1 if _from.is_empty() or _from in [&"lobby_entered", &"lift_figure_seen"] else 0) and not watcher.awake,
+		"the first mannequin turned once but cannot hunt", "%d turns" % watcher.pivots)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED), 8.0)
 	check(GameState.has_flag(StoryFlags.ENTERED_103) and GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED),
 		"inside 103, something bangs in the bedroom's closet")
@@ -710,6 +766,13 @@ func _the_fusuma() -> void:
 	await _aim_and_use(fusuma.global_position + Vector3.UP * 1.1)
 	await _until(func() -> bool: return fusuma.is_open(), 3.0)
 	check(fusuma.is_open(), "he slides it open again")
+
+
+## A save made here puts him before the screens; walked, he is past them.
+func _in_by_the_opening() -> void:
+	if _from == &"water_from_above":
+		await _walk_to(Vector3(13.87, 3.0, 1.5), "to the opening between the screens")
+		await _walk_to(Vector3(13.87, 3.0, 2.7), "through it")
 
 
 func _water_from_above() -> void:
@@ -886,6 +949,7 @@ func _match_portraits() -> void:
 func _the_eighth_place() -> void:
 	var chain := _level.get_node("FlatsChain") as FlatsChain
 	var occupant := _level.get_node("Occupant") as Occupant
+	var shrieks := occupant.shrieks
 	await _aim_and_use(chain.seat.global_position)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.SAT_IN_THE_RING), 5.0)
 	await _until(func() -> bool: return chain.seated_eye < 1.2, 5.0)
@@ -905,7 +969,7 @@ func _the_eighth_place() -> void:
 			if occupant.global_basis.y.y < -0.9:
 				upside_down = true
 				under_ceiling = under_ceiling or its_eyes.y > _player.camera.global_position.y + 0.3
-	check(dark and occupant.shrieks >= 2, "his torch dies; seats creak round the ring; the light comes back on an empty ring")
+	check(dark and occupant.shrieks > shrieks, "his torch dies; seats creak round the ring; the light comes back on an empty ring")
 	# Owner, 21 Dec 2026: no coming out of the tape; a build-up, then the scare.
 	check(chain.drips_303 >= FlatsChain.DRIPS_303 and chain.hung_303 and upside_down and under_ceiling,
 		"drops fall from the ceiling in front of him; he looks up: it hangs head down out of the ceiling over him",
@@ -944,6 +1008,7 @@ func _the_stairs_will_not_go_up() -> void:
 		and not (_level.get_node("Building/Lights/Landing2") as PoweredLight).is_powered
 		and not (_level.get_node("Building/Lights/Half2") as PoweredLight).is_powered,
 		"back on 3F: the stair lights have tripped")
+	check((_level.get_node("StairsUp") as StairsUp).breaker.tripped, "and the breaker's blades hang open")
 
 
 func _trip_breaker() -> void:
@@ -967,10 +1032,11 @@ func _reset_breaker() -> void:
 	var stairs := _level.get_node("StairsUp") as StairsUp
 	await _aim_and_use(stairs.breaker.global_position)
 	check(not GameState.has_item(&"stair_fuse") and GameState.has_flag(StoryFlags.STAIR_FUSE_FITTED)
+		and stairs.breaker.fuse.visible and stairs.breaker.tripped
 		and not stairs.solved, "the fuse is fitted but the circuit is still tripped")
 	await _aim_and_use(stairs.breaker.global_position)
 	await _until(func() -> bool: return stairs.solved, 2.0)
-	check(stairs.solved and GameState.has_flag(StoryFlags.STAIRS_FREED)
+	check(stairs.solved and GameState.has_flag(StoryFlags.STAIRS_FREED) and not stairs.breaker.tripped
 		and (_level.get_node("Building/Lights/Landing2") as PoweredLight).is_powered
 		and (_level.get_node("Building/Lights/Half2") as PoweredLight).is_powered
 		and (_level.get_node("Building/Lights/Landing3") as PoweredLight).is_powered,
@@ -1054,6 +1120,7 @@ func _room_407() -> void:
 	_player.rotation.y = atan2(-look.x, -look.z)
 	check(apparition.visible and apparition.seen == Occupant.Seen.EVERYONE, "he turns: at the window, a figure, really there")
 	var cries := maya.cries
+	var laughs := maya.laughs
 	var near := (_level.get_node("Building/Investigation/Marks/Maya307") as Node3D).global_position
 	var snow := await _until(func() -> bool:
 		return (tv.is_on and not tv.is_glimpsing() and not maya.visible
@@ -1063,7 +1130,7 @@ func _room_407() -> void:
 	var reached := await _until(func() -> bool: return maya.visible and maya.global_position.distance_to(near) < 0.1, 3.0)
 	check(snow and walking and doorway and reached, "the TV returns to snow; her laugh draws near, then she walks through the bedroom door")
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD), 25.0)
-	check(GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD) and maya.laughs >= 2 and maya.cries - cries == 2,
+	check(GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD) and maya.laughs > laughs and maya.cries - cries == 2,
 		"Maya, close, laughing; then aloud: \"You can't stay here.\" and, screaming, \"Get out!\"")
 	var shrieks := (_level.get_node("Occupant") as Occupant).shrieks
 	var occupant := _level.get_node("Occupant") as Occupant

@@ -124,6 +124,12 @@ func receive(message: PhoneMessage) -> void:
 	message_received.emit(message)
 
 
+## A message he has already read, all of it (a saved game).
+func keep(message: PhoneMessage) -> void:
+	messages.append(message)
+	delivered = _item_count(message)
+
+
 ## Is the latest message still being written?
 func is_delivering() -> bool:
 	return not messages.is_empty() and delivered < _item_count(messages.back())

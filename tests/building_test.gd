@@ -921,13 +921,16 @@ const FLOOR_LIGHTS := {
 func _test_light_shafts() -> void:
 	var errors: PackedStringArray = []
 	var motes := _level.get_node("Building/Motes")
+	var drawn := AirborneDust.MOTE.code
+	if drawn.contains("EMISSION") or drawn.contains("unshaded"):
+		errors.append("dust_mote.gdshader gives light of its own")
 	for cloud: AirborneDust in motes.get_children():
 		var motion := cloud.process_material as ParticleProcessMaterial
 		var speck := cloud.draw_pass_1 as QuadMesh
-		var lit := speck.material as StandardMaterial3D
+		var lit := speck.material as ShaderMaterial
 		var bounds := AABB(cloud.global_position - cloud.volume * 0.5, cloud.volume)
 		if not motion.emission_box_extents.is_equal_approx(cloud.volume * 0.5) \
-				or lit.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or lit.emission_enabled \
+				or lit == null or lit.shader != AirborneDust.MOTE \
 				or cloud.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 				or bounds.intersects(AABB(Vector3(21.0, 9.0, 0.2), Vector3(6.0, 2.8, 8.0))):
 			errors.append(str(cloud.name))

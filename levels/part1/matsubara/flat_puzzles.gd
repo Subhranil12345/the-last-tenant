@@ -7,6 +7,7 @@ const PAPER := preload("res://assets/shaders/shadow_paper.gdshader")
 const SLIDE := preload("res://assets/audio/sfx/slide_door.wav")
 const BANG := preload("res://assets/audio/sfx/slide_bang.wav")
 const CLICK := preload("res://assets/audio/sfx/drawer_wood_shut.wav")
+const PORTRAITS: Array[String] = ["PortraitLone", "PortraitPair", "PortraitRow"]
 
 var _rows: Array[Node3D] = []
 var _frames: Array[FramedPhoto] = []
@@ -32,6 +33,8 @@ func _row(left: float, right: float, z: float, clear: int) -> void:
 		var panel := SlidingPanel.make(size, SlidingPanel.Look.FUSUMA, "Leaf%d" % side, 1 - 2 * side)
 		panel.position = Vector3(left + (side + 0.5) * width, 4.05, z - 0.052 * side)
 		row.add_child(panel)
+		if side == clear:
+			panel.set_meta(&"slides", width * (1 - 2 * side))
 		var sheet := panel.get_node("InfillBack") as MeshInstance3D
 		var glow := ShaderMaterial.new()
 		glow.shader = PAPER
@@ -67,9 +70,25 @@ func _slide(_by: Node3D, row: Node3D, panel: SlidingPanel, clear: bool, travel: 
 		GameState.set_flag(StoryFlags.SCREENS_OPENED)
 
 
+## Both rows open, their lamps out (a saved game: he found the way before).
+func stand_open() -> void:
+	for row in _rows:
+		for leaf: SlidingPanel in row.get_children():
+			(leaf.get_node("Use") as Interactable).enabled = false
+			leaf.position.x += float(leaf.get_meta(&"slides", 0.0))
+			((leaf.get_node("InfillBack") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"light", 0.0)
+	_rows.clear()
+
+
+## The three portraits upright (a saved game: he turned them before).
+func stand_matched(walls: Node3D) -> void:
+	for frame_name in PORTRAITS:
+		(walls.get_node(frame_name) as FramedPhoto).rotation.z = 0.0
+
+
 func show_prints(walls: Node3D) -> void:
 	# Seen from the entrance, left to right is decreasing world X.
-	for frame_name: String in ["PortraitLone", "PortraitPair", "PortraitRow"]:
+	for frame_name in PORTRAITS:
 		var frame := walls.get_node(frame_name) as FramedPhoto
 		var index := _frames.size()
 		_frames.append(frame)

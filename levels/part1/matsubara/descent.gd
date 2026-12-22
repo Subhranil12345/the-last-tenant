@@ -48,6 +48,15 @@ func _ready() -> void:
 	chase.escaped.connect(_on_escaped)
 
 
+func resume() -> void:
+	if has(StoryFlags.OCCUPANT_HUNT_SURVIVED):
+		stage = Stage.GENERATOR
+	elif has(&"occupant_seen"):
+		stage = Stage.HALL                             # he walks in on it again
+	elif has(StoryFlags.ESCAPED_307):
+		stage = Stage.STAIRS
+
+
 func _physics_process(_delta: float) -> void:
 	if _jumping or player == null:
 		return

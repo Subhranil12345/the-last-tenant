@@ -281,8 +281,8 @@ func _dress_character() -> void:
 		var drop := SphereMesh.new()
 		drop.radius = 0.0028
 		drop.height = 0.011
-		drop.radial_segments = 6
-		drop.rings = 3
+		drop.radial_segments = 12
+		drop.rings = 6
 		var wet := StandardMaterial3D.new()
 		wet.albedo_color = Color(0.32, 0.35, 0.37, 0.75)
 		wet.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

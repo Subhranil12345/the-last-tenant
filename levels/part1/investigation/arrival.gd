@@ -59,6 +59,13 @@ func start() -> void:
 	await say(lines_after_tip)
 
 
+func resume() -> void:
+	has_started = true
+	cold_open_done = true
+	knocks_played = true
+	phone.keep(submission)
+
+
 func _cold_open() -> void:
 	player.lock_input(INTRO_LOCK)
 	await wait(0.4)

@@ -28,16 +28,7 @@ static func burst(parent: Node3D, at: Vector3, length: float, count: int = 64) -
 	puff.damping_max = 1.2
 	puff.scale_amount_min = 0.5
 	puff.scale_amount_max = 2.0
-	var mote := QuadMesh.new()
-	mote.size = Vector2(0.007, 0.007)
-	var dust := StandardMaterial3D.new()
-	dust.albedo_color = Color(0.78, 0.74, 0.66, 0.8)
-	dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dust.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
-	dust.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	dust.vertex_color_use_as_albedo = true
-	mote.material = dust
-	puff.mesh = mote
+	puff.mesh = AirborneDust.mote(0.012, Color(0.78, 0.74, 0.66, 0.8))
 	var fade := Gradient.new()
 	fade.set_color(0, Color(1, 1, 1, 0.0))
 	fade.add_point(0.1, Color(1, 1, 1, 1.0))

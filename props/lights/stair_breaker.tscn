@@ -1,95 +1,98 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://interaction/interactable.gd" id="1"]
-[ext_resource type="Material" path="res://assets/materials/kit/metal_paint_worn.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/kit/lift_steel_greasy.tres" id="3"]
-
-[sub_resource type="BoxMesh" id="Case"]
-size = Vector3(0.46, 0.6, 0.085)
-material = ExtResource("2")
-
-[sub_resource type="BoxShape3D" id="Solid"]
-size = Vector3(0.46, 0.6, 0.085)
-
-[sub_resource type="BoxMesh" id="Plate"]
-size = Vector3(0.365, 0.49, 0.012)
-material = ExtResource("3")
-
-[sub_resource type="StandardMaterial3D" id="Dark"]
-albedo_color = Color(0.07, 0.065, 0.055, 1)
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="Socket"]
-size = Vector3(0.21, 0.21, 0.013)
-material = SubResource("Dark")
-
-[sub_resource type="BoxMesh" id="Lever"]
-size = Vector3(0.136, 0.055, 0.065)
-material = ExtResource("2")
+[ext_resource type="Script" path="res://props/lights/stair_breaker.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_breaker/Breaker_Case.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_breaker/Breaker_Fittings.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_breaker/Breaker_Lever.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_breaker/Breaker_Conduit.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/stair_breaker/Stair_Fuse.glb" id="7"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto_sans_jp/sign_bold.tres" id="9"]
 
 [sub_resource type="StandardMaterial3D" id="Amber"]
 resource_local_to_scene = true
 albedo_color = Color(0.32, 0.1, 0.03, 1)
+roughness = 0.15
 emission_enabled = true
 emission = Color(1, 0.1, 0.02, 1)
 emission_energy_multiplier = 0.0
 
 [sub_resource type="SphereMesh" id="Lens"]
-radius = 0.023
-height = 0.046
-
-[sub_resource type="StandardMaterial3D" id="Ceramic"]
-albedo_color = Color(0.96, 0.76, 0.36, 1)
-
-[sub_resource type="CylinderMesh" id="Fuse"]
-height = 0.14
-top_radius = 0.02
-bottom_radius = 0.02
-material = SubResource("Ceramic")
+radius = 0.0172
+height = 0.026
+radial_segments = 24
+rings = 12
 
 [sub_resource type="BoxShape3D" id="Reach"]
 size = Vector3(0.5, 0.64, 0.19)
 
-[node name="StairBreaker" type="StaticBody3D"]
-collision_mask = 0
+[node name="StairBreaker" type="Node3D"]
+script = ExtResource("2")
 
-[node name="Case" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0, 0.0425)
-mesh = SubResource("Case")
+[node name="Case" parent="." instance=ExtResource("3")]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0, 0.0425)
-shape = SubResource("Solid")
+[node name="Conduit" parent="." instance=ExtResource("6")]
 
-[node name="Plate" type="MeshInstance3D" parent="." groups=["visual_only"]]
-position = Vector3(0, 0, 0.091)
-mesh = SubResource("Plate")
+[node name="Fittings" parent="." instance=ExtResource("4")]
 
-[node name="Socket" type="MeshInstance3D" parent="." groups=["visual_only"]]
-position = Vector3(0.035, -0.04, 0.1035)
-mesh = SubResource("Socket")
+[node name="Lever" parent="." instance=ExtResource("5")]
+position = Vector3(0.06, -0.06, 0.086)
 
-[node name="Lever" type="MeshInstance3D" parent="." groups=["visual_only"]]
-position = Vector3(0.035, 0.014, 0.14)
-mesh = SubResource("Lever")
-
-[node name="Fuse" type="MeshInstance3D" parent="." groups=["visual_only"]]
-position = Vector3(-0.127, -0.04, 0.118)
-mesh = SubResource("Fuse")
+[node name="Fuse" parent="." instance=ExtResource("7")]
+position = Vector3(-0.127, -0.04, 0.088)
 visible = false
 
 [node name="Indicator" type="MeshInstance3D" parent="." groups=["visual_only"]]
-position = Vector3(0, 0.16, 0.105)
+position = Vector3(-0.127, 0.15, 0.0535)
+rotation = Vector3(1.570796, 0, 0)
 mesh = SubResource("Lens")
 material_override = SubResource("Amber")
 cast_shadow = 0
 
 [node name="Glow" type="OmniLight3D" parent="."]
-position = Vector3(0, 0.16, 0.16)
+position = Vector3(-0.127, 0.15, 0.12)
 light_color = Color(1, 0.14, 0.02, 1)
 light_energy = 0.16
 omni_range = 1.25
 visible = false
+
+[node name="Name" type="Label3D" parent="."]
+position = Vector3(0, 0.228, 0.0635)
+pixel_size = 0.00075
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.09, 0.08, 1)
+text = "階段灯"
+font = ExtResource("9")
+font_size = 48
+outline_size = 0
+metadata/text_key = "sign.stair_lights"
+
+[node name="On" type="Label3D" parent="."]
+position = Vector3(-0.004, 0.058, 0.065)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.09, 0.08, 1)
+text = "入"
+font = ExtResource("9")
+font_size = 40
+outline_size = 0
+metadata/text_key = "sign.switch_on"
+metadata/unread = true
+
+[node name="Off" type="Label3D" parent="."]
+position = Vector3(-0.004, -0.066, 0.065)
+pixel_size = 0.0005
+shaded = true
+double_sided = false
+modulate = Color(0.1, 0.09, 0.08, 1)
+text = "切"
+font = ExtResource("9")
+font_size = 40
+outline_size = 0
+metadata/text_key = "sign.switch_off"
+metadata/unread = true
 
 [node name="Use" type="Area3D" parent="."]
 position = Vector3(0, 0, 0.095)

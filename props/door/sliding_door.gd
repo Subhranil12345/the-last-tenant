@@ -109,6 +109,11 @@ func slide(open: bool, seconds: float = -1.0, bang: bool = false) -> void:
 	moved.emit(open)
 
 
+## Open, and not a sound (a saved game: it was banged open before).
+func stand_open() -> void:
+	_set_openness(1.0)
+
+
 ## Bangs it open, all at once: something on the other side threw it.
 func bang_open() -> void:
 	await slide(true, 0.22, true)

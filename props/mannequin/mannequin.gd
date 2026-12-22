@@ -177,6 +177,14 @@ func _be_plastic() -> void:
 				dry.set_shader_parameter(&"tint", tint)
 				_dry.append(dry)
 			mesh.set_surface_override_material(i, dry)
+	_stand_still()
+	_body.process_mode = Node.PROCESS_MODE_INHERIT
+	_body.position = _home.origin
+	(_body.get_node("Shape") as CollisionShape3D).disabled = false
+
+
+## The clip's pose and this batch's arms, held.
+func _shop_pose() -> void:
 	_anim.play(&"Mannequin")
 	_anim.seek(0.0, true)
 	_anim.speed_scale = 1.0
@@ -185,9 +193,32 @@ func _be_plastic() -> void:
 		_pose_arm(&"lowerarm_l", 0.98 if batch == 1 else 0.45)
 	if batch >= 2:
 		_pose_arm(&"lowerarm_r", 0.72 if batch == 2 else 1.24)
-	_body.process_mode = Node.PROCESS_MODE_INHERIT
-	_body.position = _home.origin
-	(_body.get_node("Shape") as CollisionShape3D).disabled = false
+
+
+## Poses it once, arms and head, and leaves the skeleton alone: nothing in it
+## runs until it wakes (HeadTilt.settle()).
+func _stand_still() -> void:
+	_shop_pose()
+	if figure.stretch:
+		figure.stretch.active = false
+	if figure.head:
+		figure.head.settle()
+
+
+## Its head round to `yaw` (radians, + to its left), and still again.
+func _turn_head(yaw: float) -> void:
+	figure.head.target.y = yaw
+	figure.head.current.y = yaw
+	_stand_still()
+
+
+## In front of him: its head comes round to `yaw` with the body (`_turn`), over
+## `seconds`, then it is still again.
+func _ease_head(yaw: float, seconds: float) -> void:
+	_come_alive()
+	_turn.parallel().tween_property(figure.head, "target:y", yaw, seconds)
+	_turn.parallel().tween_property(figure.head, "current:y", yaw, seconds)
+	_turn.tween_callback(_turn_head.bind(yaw))
 
 
 ## The fourth-floor anomaly leaves the metal stand behind, not an invisible body.
@@ -202,6 +233,7 @@ func set_empty_stand(empty: bool) -> void:
 func wake() -> void:
 	if awake or (_waking and _waking.is_valid()):
 		return
+	_come_alive()
 	figure.act(Occupant.State.MANIFEST, &"generator")
 	figure.rattle()
 	if figure.head:
@@ -224,6 +256,16 @@ func wake() -> void:
 	(_body.get_node("Shape") as CollisionShape3D).disabled = true      # it steps off; the stand stays
 	awake = true
 	woke.emit()
+
+
+## Its skeleton runs again: the lean and the stretch go over the pose afresh
+## each frame.
+func _come_alive() -> void:
+	_shop_pose()
+	if figure.stretch:
+		figure.stretch.active = true
+	if figure.head:
+		figure.head.active = true
 
 
 func _set_black(amount: float) -> void:
@@ -269,8 +311,8 @@ func turn_toward(point: Vector3) -> void:
 	_turn = create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
 	_turn.tween_property(figure, "global_rotation:y", figure.global_rotation.y
 		+ angle_difference(figure.global_rotation.y, yaw), 0.65)
+	_ease_head(0.0, 0.65)
 	($Joint as AudioStreamPlayer3D).play()
-	figure.head.target.y = 0.0
 
 
 func look_away() -> void:
@@ -278,7 +320,7 @@ func look_away() -> void:
 		_turn.kill()
 	_turn = create_tween().set_trans(Tween.TRANS_SINE)
 	_turn.tween_property(figure, "rotation:y", _home.basis.get_euler().y, 1.1)
-	figure.head.target.y = head_turn
+	_ease_head(head_turn, 1.1)
 
 
 func _process(delta: float) -> void:
@@ -304,6 +346,5 @@ func _process(delta: float) -> void:
 	var toward := clampf(atan2(-local.x, -local.z), -WATCH_MOST, WATCH_MOST)
 	_turned_since = true
 	if absf(toward - figure.head.target.y) > 0.05:
-		figure.head.target.y = move_toward(figure.head.target.y, toward, 0.35)
-		figure.head.current.y = figure.head.target.y
+		_turn_head(move_toward(figure.head.target.y, toward, 0.35))
 		turns += 1

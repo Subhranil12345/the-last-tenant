@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="2_theme"]
+[ext_resource type="FontVariation" path="res://ui/theme/ui_font_bold.tres" id="3_bold"]
+[ext_resource type="FontVariation" path="res://ui/theme/key_font.tres" id="4_ja"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/menu_lit.webp" id="5_lit"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/menu_figure.webp" id="6_figure"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/menu_dark.webp" id="7_dark"]
+[ext_resource type="Shader" path="res://ui/lens.gdshader" id="8_lens"]
+[ext_resource type="Shader" path="res://ui/menu_rain.gdshader" id="9_rain"]
+[ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="10_settings"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience/drizzle_loop.wav" id="11_drizzle"]
+
+[sub_resource type="ShaderMaterial" id="Lens"]
+shader = ExtResource("8_lens")
+shader_parameter/grain = 0.09
+shader_parameter/vignette = 0.45
+
+[sub_resource type="ShaderMaterial" id="Rain"]
+shader = ExtResource("9_rain")
+
+[sub_resource type="Gradient" id="SideGradient"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.01, 0.008, 0.012, 0.82, 0.01, 0.008, 0.012, 0.42, 0.01, 0.008, 0.012, 0)
+
+[sub_resource type="GradientTexture2D" id="Side"]
+gradient = SubResource("SideGradient")
+width = 256
+height = 4
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 40.0
+content_margin_top = 32.0
+content_margin_right = 40.0
+content_margin_bottom = 32.0
+bg_color = Color(0.03, 0.03, 0.036, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.8, 0.68, 0.16)
+
+[sub_resource type="StyleBoxEmpty" id="Indent"]
+content_margin_left = 24.0
+content_margin_bottom = 10.0
+
+[node name="MainMenu" type="Control"]
+theme = ExtResource("2_theme")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Picture" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Lit" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("5_lit")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Figure" type="TextureRect" parent="Picture"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("6_figure")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Dark" type="TextureRect" parent="Picture"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("7_dark")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Rain" type="ColorRect" parent="."]
+material = SubResource("Rain")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Lens" type="ColorRect" parent="."]
+material = SubResource("Lens")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Side" type="TextureRect" parent="."]
+layout_mode = 1
+anchor_right = 0.52
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Side")
+expand_mode = 1
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 110.0
+offset_top = -290.0
+offset_right = 830.0
+offset_bottom = 290.0
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.91, 0.85, 1)
+theme_override_constants/shadow_outline_size = 14
+theme_override_fonts/font = ExtResource("3_bold")
+theme_override_font_sizes/font_size = 66
+text = "The Last Tenant"
+
+[node name="Place" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.68, 0.6, 1)
+theme_override_fonts/font = ExtResource("4_ja")
+theme_override_font_sizes/font_size = 19
+text = "松原ハイツ   Matsubara Heights"
+
+[node name="Gap" type="Control" parent="Column"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ContinueButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"QuietButton"
+theme_override_font_sizes/font_size = 30
+text = "Continue"
+
+[node name="ContinueFrom" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.67, 0.6, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Indent")
+text = "The lobby,  2026-12-23 21:40"
+
+[node name="NewGameButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"QuietButton"
+theme_override_font_sizes/font_size = 30
+text = "New game"
+
+[node name="SettingsButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"QuietButton"
+theme_override_font_sizes/font_size = 30
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"QuietButton"
+theme_override_font_sizes/font_size = 30
+text = "Quit"
+
+[node name="Settings" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -650.0
+offset_top = -270.0
+offset_right = -110.0
+offset_bottom = 270.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="VBox" type="VBoxContainer" parent="Settings"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Settings/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Settings"
+
+[node name="SettingsPanel" parent="Settings/VBox" instance=ExtResource("10_settings")]
+layout_mode = 2
+
+[node name="SettingsBack" type="Button" parent="Settings/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"QuietButton"
+text = "Back"
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Loading" type="Label" parent="Black"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -100.0
+offset_right = -64.0
+offset_bottom = -56.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+text = "Loading"
+horizontal_alignment = 2
+
+[node name="RainSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_drizzle")
+bus = &"Ambience"

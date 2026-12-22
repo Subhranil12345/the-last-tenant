@@ -1,0 +1,135 @@
+{
+	"_comment": "Expected values for the 3F stair-light breaker and its fuse (tools/blender/build_stair_breaker.py; owner, 22 Dec 2026: 'the stair case switch device is very amateur looking'), written from the design, NOT generated from the assets. The case: 0.46 x 0.60 m, 8.5 cm off the wall, its lost door's hinge knuckles 7 mm out on the left and its hasp 7 mm on the right; it collides as its box. The fittings stand inside it, their clips' tips 10.4 cm off the wall: visual only. The lever: two blades and a handle, round its hinge pin (0.060 across, 0.086 out, 0.060 down from the case's middle), 21 cm from the pin to the handle's end. The conduit: a 25 mm pipe from the case's top, 0.52 m up from its middle, back into the wall there; it collides as its box. The fuse: 142 mm over its blades, 41 mm across its caps, round its middle. Blender axes (X width, Y depth, Z up), metres; front -Y (Godot +Z).",
+	"blend": "art_source/blender/stair_breaker/stair_breaker.blend",
+	"glb_dir": "res://assets/models/stair_breaker",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Breaker_Case": {
+			"objects": [
+				"Breaker_Case",
+				"Breaker_Case_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.237,
+					-0.085,
+					-0.3
+				],
+				[
+					0.237,
+					0.0,
+					0.3
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"breaker_board",
+				"breaker_enamel",
+				"steel_stainless"
+			],
+			"max_tris": 900
+		},
+		"Breaker_Fittings": {
+			"objects": [
+				"Breaker_Fittings_Detail"
+			],
+			"bounds": [
+				[
+					-0.2055,
+					-0.1039,
+					-0.2735
+				],
+				[
+					0.2055,
+					-0.045,
+					0.2865
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"brass_worn",
+				"breaker_porcelain",
+				"camcorder_rubber",
+				"lamp_enamel_white",
+				"steel_stainless",
+				"vehicle_black_matte"
+			],
+			"max_tris": 10000
+		},
+		"Breaker_Lever": {
+			"objects": [
+				"Breaker_Lever_Detail"
+			],
+			"bounds": [
+				[
+					-0.043,
+					-0.0136,
+					-0.0095
+				],
+				[
+					0.043,
+					0.0128,
+					0.212
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"brass_worn",
+				"breaker_bakelite",
+				"breaker_copper",
+				"vehicle_black_matte"
+			],
+			"max_tris": 1200
+		},
+		"Breaker_Conduit": {
+			"objects": [
+				"Breaker_Conduit",
+				"Breaker_Conduit_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.0226,
+					-0.0425,
+					0.296
+				],
+				[
+					0.0226,
+					0.0,
+					0.52
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty",
+				"steel_stainless"
+			],
+			"max_tris": 600
+		},
+		"Stair_Fuse": {
+			"objects": [
+				"Stair_Fuse_Detail"
+			],
+			"bounds": [
+				[
+					-0.0205,
+					-0.0205,
+					-0.071
+				],
+				[
+					0.0205,
+					0.0205,
+					0.071
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"brass_worn",
+				"breaker_fuse_band",
+				"breaker_porcelain"
+			],
+			"max_tris": 1000
+		}
+	}
+}

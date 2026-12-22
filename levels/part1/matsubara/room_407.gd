@@ -49,6 +49,10 @@ func _ready() -> void:
 			_room())
 
 
+func resume() -> void:
+	tv_done = has(&"entered_307")
+
+
 func _room() -> void:
 	tv_done = true
 	await until(func() -> bool:

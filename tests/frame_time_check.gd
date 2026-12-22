@@ -30,17 +30,7 @@ func _default_out() -> String:
 
 
 func _tour() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--size="):
-			var wh := arg.trim_prefix("--size=").split("x")
-			var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-			DisplayServer.window_set_size(Vector2i(wh[0].to_int(), wh[1].to_int()))
-			DisplayServer.window_set_position(screen.position + (screen.size - DisplayServer.window_get_size()) / 2)
-			await _frames(10)
-	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	Engine.max_fps = 0
-	var rid := get_viewport().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(rid, true)
+	await _window_as_asked()
 	var cam := _player.camcorder
 	cam.available = true
 	_player.set_physics_process(false)
@@ -72,6 +62,21 @@ func _tour() -> void:
 	cam.start_recording()
 	await _row("corridor_3, in hand, recording (flip screen live)")
 	cam.stop_recording()
+
+
+## The window at --size, vsync off, the main view's GPU time measured.
+func _window_as_asked() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--size="):
+			var wh := arg.trim_prefix("--size=").split("x")
+			var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+			DisplayServer.window_set_size(Vector2i(wh[0].to_int(), wh[1].to_int()))
+			DisplayServer.window_set_position(screen.position + (screen.size - DisplayServer.window_get_size()) / 2)
+			await _frames(10)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
 
 
 ## Measures the frames for MEASURE seconds and adds a row.

@@ -76,8 +76,8 @@ func _ready() -> void:
 	var bead := SphereMesh.new()
 	bead.radius = 0.006
 	bead.height = 0.016
-	bead.radial_segments = 8
-	bead.rings = 6
+	bead.radial_segments = 16
+	bead.rings = 8
 	drop.mesh = bead
 	drop.material_override = water
 	drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

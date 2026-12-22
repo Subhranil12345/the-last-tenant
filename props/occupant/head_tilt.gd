@@ -60,6 +60,24 @@ func _process_modification_with_delta(delta: float) -> void:
 		bent_degrees = rad_to_deg(was.angle_to(skeleton.get_bone_global_pose(head).basis.get_rotation_quaternion()))
 
 
+## Leans the pose as it is now by `current` for good, and stops: for a figure
+## that stands still (a mannequin). Left running, a modifier poses the skeleton
+## again every frame, and every lamp in reach draws its shadow map again for a
+## thing that has not moved. Whoever moves it next poses it afresh
+## (AnimationPlayer.seek) and sets `active` again.
+func settle() -> void:
+	var skeleton := get_skeleton()
+	active = false
+	if skeleton == null:
+		return
+	var head := skeleton.find_bone(head_bone)
+	var was := skeleton.get_bone_global_pose(head).basis.get_rotation_quaternion() if head >= 0 else Quaternion.IDENTITY
+	_lean(skeleton, neck_bone, current * neck_share)
+	_lean(skeleton, head_bone, current * (1.0 - neck_share))
+	if head >= 0:
+		bent_degrees = rad_to_deg(was.angle_to(skeleton.get_bone_global_pose(head).basis.get_rotation_quaternion()))
+
+
 ## A jerk: sudden, a few degrees, held a moment, let go; then a wait.
 func _twitch(delta: float) -> void:
 	if _jerk_left > 0.0:

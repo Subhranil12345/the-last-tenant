@@ -1,13 +1,49 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontVariation" path="res://ui/theme/ui_font.tres" id="1_font"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/box_ticked.svg" id="2_ticked"]
+[ext_resource type="Texture2D" path="res://assets/textures/ui/box_empty.svg" id="3_empty"]
+
+[sub_resource type="StyleBoxEmpty" id="Quiet"]
+content_margin_left = 22.0
+content_margin_top = 6.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="QuietOver"]
+content_margin_left = 22.0
+content_margin_top = 6.0
+content_margin_right = 22.0
+content_margin_bottom = 6.0
+bg_color = Color(0.85, 0.8, 0.68, 0.07)
+border_width_left = 2
+border_color = Color(0.85, 0.7, 0.48, 0.9)
 
 [resource]
 default_font = ExtResource("1_font")
 default_font_size = 22
+CheckBox/colors/checkbox_checked_color = Color(0.93, 0.86, 0.72, 1)
+CheckBox/colors/checkbox_unchecked_color = Color(0.72, 0.69, 0.62, 1)
+CheckBox/colors/font_color = Color(0.88, 0.86, 0.8, 1)
+CheckBox/constants/h_separation = 10
+CheckBox/icons/checked = ExtResource("2_ticked")
+CheckBox/icons/unchecked = ExtResource("3_empty")
 Label/colors/font_color = Color(0.88, 0.86, 0.8, 1)
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.8)
 Label/constants/shadow_offset_x = 0
 Label/constants/shadow_offset_y = 2
 Label/constants/shadow_outline_size = 6
-metadata/_doc = "The game UI's theme (ui/game_ui.tscn: HUD and pause menu): Shippori Mincho, warm off-white, soft shadows instead of hard black outlines."
+QuietButton/base_type = &"Button"
+QuietButton/colors/font_color = Color(0.8, 0.78, 0.72, 1)
+QuietButton/colors/font_disabled_color = Color(0.8, 0.78, 0.72, 0.35)
+QuietButton/colors/font_focus_color = Color(0.98, 0.95, 0.87, 1)
+QuietButton/colors/font_hover_color = Color(0.98, 0.95, 0.87, 1)
+QuietButton/colors/font_hover_pressed_color = Color(0.98, 0.95, 0.87, 1)
+QuietButton/colors/font_pressed_color = Color(0.85, 0.7, 0.48, 1)
+QuietButton/font_sizes/font_size = 24
+QuietButton/styles/disabled = SubResource("Quiet")
+QuietButton/styles/focus = SubResource("QuietOver")
+QuietButton/styles/hover = SubResource("QuietOver")
+QuietButton/styles/normal = SubResource("Quiet")
+QuietButton/styles/pressed = SubResource("QuietOver")
+metadata/_doc = "The game UI's theme (ui/game_ui.tscn: HUD, pause menu; ui/main_menu.tscn; QuietButton: words with a lit edge, no box): Shippori Mincho, warm off-white, soft shadows instead of hard black outlines."

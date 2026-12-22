@@ -8,8 +8,11 @@ Mood references: [`art_source/reference/`](art_source/reference/).
 
 ## Running
 
-Open the folder in Godot 4.7 and press **F5**. Part I (`levels/part1/part1.tscn`)
-starts on the street outside Matsubara Heights. The Phase 0 test room is still at
+Open the folder in Godot 4.7 and press **F5**: the main menu. New game starts
+Part I (`levels/part1/part1.tscn`; open it and press F6 to skip the menu) on the
+street outside Matsubara Heights. The game saves itself at checkpoints along the
+way ("Saved", low on the right) and Continue goes on from the last one; there is
+one save, `user://saved_game.json`. The Phase 0 test room is still at
 `levels/sandbox/phase0_sandbox.tscn` (open it and press F6).
 
 | Action | Key |
@@ -91,7 +94,8 @@ story/           DialogueLine, ItemData, StoryFlags, StoryTrigger; items/*.tres
 props/           Reusable world objects: door/, tv/, necklace/, lights/, decor/,
                  lift/ (landing gate, floor dial)
 levels/          One folder per level; sandbox/ is the Phase 0 test level
-ui/              HUD, pause menu, input hints (game_ui.tscn is an autoload)
+ui/              Main menu, HUD, pause menu, settings, input hints (game_ui.tscn
+                 is an autoload)
 assets/          Imported, game-ready assets: models/ (.glb), textures/,
                  audio/{sfx,ambience,voice}/, fonts/, shaders/, materials/
 art_source/      NOT imported by Godot (.gdignore): .blend files, raw audio,
@@ -114,8 +118,18 @@ tools/           NOT imported by Godot: blender/ (kit build scripts),
 | `Events` | Signal bus for cross-system UI/feedback events (prompts, subtitles, camera shake) |
 | `GameState` | Story flags, current objective, inventory. The single source of "what happened" |
 | `Settings` | Sensitivity, volume, subtitles; saved to `user://settings.cfg` |
+| `SaveGame` | The one saved game: written at each checkpoint, handed to the level by Continue |
 | `Voice` | Queues non-positional dialogue and drives subtitles |
 | `UI` | HUD + pause menu scene, so every level (and F6 on any scene) has them |
+
+### Saved progress
+
+`levels/part1/matsubara/checkpoints.gd` lists the checkpoints: the flag that
+saves, where he stands, his objective. A save is `GameState`'s flags and items.
+On Continue the level puts them back before its nodes are ready, so doors, lamps
+and triggers find them set, and each beat's `resume()` rebuilds what its scenes
+had changed. `tests/save_test.tscn` loads every checkpoint;
+`building_playthrough_test.tscn -- --from-save=<flag>` walks on from one.
 
 ### How a story beat is built
 

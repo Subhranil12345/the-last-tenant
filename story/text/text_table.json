@@ -17,6 +17,30 @@
 			"where": "The gate intercom's call button (props/intercom/intercom.gd)",
 			"status": "draft"
 		},
+		"sign.stair_lights": {
+			"kind": "sign",
+			"ja": "階段灯",
+			"reading": "かいだんとう",
+			"en": "Stair lights",
+			"where": "The 3F stair breaker's plate (props/lights/stair_breaker.tscn)",
+			"status": "draft"
+		},
+		"sign.switch_on": {
+			"kind": "sign",
+			"ja": "入",
+			"reading": "いり",
+			"en": "On",
+			"where": "The 3F stair breaker, where its blades shut",
+			"status": "draft"
+		},
+		"sign.switch_off": {
+			"kind": "sign",
+			"ja": "切",
+			"reading": "きり",
+			"en": "Off",
+			"where": "The 3F stair breaker, where they hang open",
+			"status": "draft"
+		},
 		"sign.caretaker_room": {
 			"kind": "sign",
 			"ja": "管理人室",

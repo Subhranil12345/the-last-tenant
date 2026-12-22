@@ -43,7 +43,11 @@ func _ready() -> void:
 	_hang_lamp()
 	_set_lamp(GameState.has_flag(StoryFlags.GENERATOR_RUNNING))
 	if GameState.has_flag(StoryFlags.GENERATOR_RUNNING):
-		running = true
+		running = true                      # a saved game: he started it before
+		fuel_open = true
+		_valve.enabled = false
+		_switch.enabled = false
+		_run()
 
 
 ## The cord from the bulb up into the ceiling, 1 cm into it.
@@ -82,12 +86,16 @@ func _on_switch(_by: Node3D) -> void:
 	await get_tree().create_timer(2.2, false).timeout
 	running = true
 	_set_lamp(true)
+	_run()
+	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
+	started.emit()
+
+
+func _run() -> void:
 	if run_sound:
 		_hum.stream = run_sound
 		_hum.play()
 	_switch.prompt = "Running"
-	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
-	started.emit()
 
 
 func _set_lamp(on: bool) -> void:

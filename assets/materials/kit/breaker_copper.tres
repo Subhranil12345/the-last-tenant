@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "breaker_copper"
+albedo_color = Color(0.6, 0.32, 0.19, 1)
+metallic = 0.9
+roughness = 0.36
+metadata/_doc = "The 3F stair-light breaker (tools/blender/build_stair_breaker.py). The switch blades: copper, handled bright."

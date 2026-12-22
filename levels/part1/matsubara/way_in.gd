@@ -79,6 +79,20 @@ func _ready() -> void:
 	_light_window()
 
 
+func resume() -> void:
+	window_lit = false
+	window_glow.visible = false
+	figure.act(Occupant.State.HIDDEN)
+	intercom_blinked = true
+	bell_rang = true
+	bicycle.lie_fallen()
+	compound_gate.stand_shut()
+	if has(StoryFlags.CARETAKER_LOG_READ):
+		caretaker_log.examined.disconnect(_on_log)
+	if has(StoryFlags.LIFT_FIGURE_SEEN):
+		shaft.set_car_y(3 * shaft.storey_height)
+
+
 func _on_flag_changed(name: StringName, value: bool) -> void:
 	if not value:
 		return

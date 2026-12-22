@@ -6,6 +6,8 @@
 [ext_resource type="Theme" path="res://ui/theme/game_theme.tres" id="4_theme"]
 [ext_resource type="FontVariation" path="res://ui/theme/ui_font.tres" id="5_font"]
 [ext_resource type="FontVariation" path="res://ui/theme/ui_font_bold.tres" id="6_bold"]
+[ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="7_settings"]
+[ext_resource type="Script" path="res://ui/game_ui.gd" id="8_ui"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_objective"]
 font = ExtResource("5_font")
@@ -69,6 +71,7 @@ shader_parameter/heart_rate = 1.9
 
 [node name="GameUI" type="CanvasLayer"]
 layer = 10
+script = ExtResource("8_ui")
 
 [node name="HUD" type="Control" parent="."]
 theme = ExtResource("4_theme")
@@ -285,61 +288,37 @@ theme_override_font_sizes/font_size = 36
 text = "Paused"
 horizontal_alignment = 1
 
+[node name="SavedLabel" type="Label" parent="PauseMenu/Center/Panel/VBox"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.65)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Not saved yet"
+horizontal_alignment = 1
+
 [node name="ResumeButton" type="Button" parent="PauseMenu/Center/Panel/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"QuietButton"
 text = "Resume"
+alignment = 1
 
-[node name="SensitivityLabel" type="Label" parent="PauseMenu/Center/Panel/VBox"]
+[node name="SettingsPanel" parent="PauseMenu/Center/Panel/VBox" instance=ExtResource("7_settings")]
 layout_mode = 2
-text = "Mouse sensitivity"
 
-[node name="SensitivitySlider" type="HSlider" parent="PauseMenu/Center/Panel/VBox"]
+[node name="MenuButton" type="Button" parent="PauseMenu/Center/Panel/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-min_value = 0.2
-max_value = 3.0
-step = 0.05
-value = 1.0
-
-[node name="InvertYCheck" type="CheckBox" parent="PauseMenu/Center/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Invert Y axis"
-
-[node name="VolumeLabel" type="Label" parent="PauseMenu/Center/Panel/VBox"]
-layout_mode = 2
-text = "Master volume"
-
-[node name="VolumeSlider" type="HSlider" parent="PauseMenu/Center/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-max_value = 1.0
-step = 0.01
-value = 0.8
-
-[node name="VoiceVolumeLabel" type="Label" parent="PauseMenu/Center/Panel/VBox"]
-layout_mode = 2
-text = "Voice volume"
-
-[node name="VoiceVolumeSlider" type="HSlider" parent="PauseMenu/Center/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-max_value = 1.0
-step = 0.01
-value = 1.0
-
-[node name="SubtitlesCheck" type="CheckBox" parent="PauseMenu/Center/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-button_pressed = true
-text = "Subtitles"
+theme_type_variation = &"QuietButton"
+text = "Quit to main menu"
+alignment = 1
 
 [node name="QuitButton" type="Button" parent="PauseMenu/Center/Panel/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_type_variation = &"QuietButton"
 text = "Quit to desktop"
+alignment = 1

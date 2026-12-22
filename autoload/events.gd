@@ -19,6 +19,8 @@ signal inspect_ended(item: ItemData)
 ## He is reading a sign or graffiti: its words in Japanese and English (both
 ## empty: he has looked away). player/sign_reader.gd.
 signal sign_read(japanese: String, english: String)
+## A checkpoint was saved (SaveGame): the HUD says so, briefly.
+signal game_saved
 
 # --- Player feedback ---
 signal camera_shake_requested(trauma: float)
