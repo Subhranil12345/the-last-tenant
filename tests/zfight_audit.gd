@@ -19,6 +19,11 @@ extends RefCounted
 ## group's one direction, never along each triangle's own normal: a face that
 ## leans by a hundredth of a degree would otherwise be judged by where its
 ## plane passes the world origin, which may be many metres away.
+##
+## In passes, for the memory (kept whole, a level's triangles took over 4 GB):
+## first only the way each triangle faces is noted, then the cells reached by
+## those that face a way two meshes share; only the triangles in a cell that
+## two meshes reach are kept and compared, the only ones that could be found.
 
 const PLANE_EPSILON := 0.001      # metres: closer than this is "the same plane"
 const MIN_OVERLAP_M2 := 0.0001    # 1 cm² of overlap counts
@@ -29,41 +34,64 @@ const FLOAT_SLACK := 0.00002      # surfaces built exactly PLANE_EPSILON apart a
 # normal, its plane offset (normal . corner), the first cell it is entered in].
 enum {OWNER, POLY, RECT, NORMAL, OFFSET, FIRST_CELL}
 
+const SHARED := -1
+const NO_AREA := -1
+const CELLS := 1 << 24    # more than there are cells along one direction, either way (8 km)
+
 
 ## Returns one line per overlapping pair (grouped by plane); empty = clean.
 static func run(root: Node) -> PackedStringArray:
-	var cells := {}   # "nx,ny,nz,cell" -> Array of triangles
-	for entry in _collect_meshes(root):
-		var xform: Transform3D = entry[0]
-		var mesh: Mesh = entry[1]
-		var owner_name: String = entry[2]
-		for s in mesh.get_surface_count():
-			var arrays := mesh.surface_get_arrays(s)
-			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-			var count := indices.size() if not indices.is_empty() else verts.size()
-			for t in range(0, count, 3):
-				var a := xform * verts[indices[t] if not indices.is_empty() else t]
-				var b := xform * verts[indices[t + 1] if not indices.is_empty() else t + 1]
-				var c := xform * verts[indices[t + 2] if not indices.is_empty() else t + 2]
-				var n := (b - a).cross(c - a)
-				if n.length_squared() < 1e-12:
-					continue
-				n = n.normalized()
-				var rounded := Vector3(roundf(n.x * FACING_STEPS), roundf(n.y * FACING_STEPS), roundf(n.z * FACING_STEPS))
-				var facing := "%d,%d,%d" % [int(rounded.x), int(rounded.y), int(rounded.z)]
-				var along := rounded.normalized()
-				var heights: Array[float] = [along.dot(a), along.dot(b), along.dot(c)]
-				var first := floori((heights.min() as float) / PLANE_EPSILON)
-				var last := floori((heights.max() as float) / PLANE_EPSILON) + 1
-				var poly := _project([a, b, c], along)
-				var rect := Rect2(poly[0], Vector2.ZERO).expand(poly[1]).expand(poly[2])
-				var triangle := [owner_name, poly, rect, n, n.dot(a), first]
-				for cell in range(first, last + 1):
-					var key := "%s,%d" % [facing, cell]
-					if not cells.has(key):
-						cells[key] = []
-					cells[key].append(triangle)
+	var meshes := _collect_meshes(root)
+	var faced_by := {}   # facing -> the one mesh facing that way, or SHARED
+	var facings: Array[PackedInt64Array] = []   # each mesh's triangles, in order
+	for m in meshes.size():
+		facings.append(_facings(meshes[m][0] as Transform3D, meshes[m][1] as Mesh))
+		for facing in facings[m]:
+			if facing != NO_AREA and faced_by.get_or_add(facing, m) != m:
+				faced_by[facing] = SHARED
+
+	var reached_by := {}   # facing and cell -> the one mesh with a triangle there, or SHARED
+	var cells := {}        # "nx,ny,nz,cell" -> Array of triangles
+	for keeping: bool in [false, true]:
+		for m in meshes.size():
+			var xform: Transform3D = meshes[m][0]
+			var mesh: Mesh = meshes[m][1]
+			var owner_name: String = meshes[m][2]
+			var at := -1
+			for s in mesh.get_surface_count():
+				var corners := _corners(mesh, s)
+				for t in range(0, corners.size(), 3):
+					at += 1
+					var way := facings[m][at]
+					if way == NO_AREA or faced_by[way] != SHARED:
+						continue
+					var a := xform * corners[t]
+					var b := xform * corners[t + 1]
+					var c := xform * corners[t + 2]
+					var n := (b - a).cross(c - a).normalized()
+					var rounded := (n * FACING_STEPS).round()
+					var along := rounded.normalized()
+					var heights := Vector3(along.dot(a), along.dot(b), along.dot(c))
+					var first := floori(heights[heights.min_axis_index()] / PLANE_EPSILON)
+					var last := floori(heights[heights.max_axis_index()] / PLANE_EPSILON) + 1
+					if not keeping:
+						for cell in range(first, last + 1):
+							var place := way * CELLS + cell
+							if reached_by.get_or_add(place, m) != m:
+								reached_by[place] = SHARED
+						continue
+					var triangle := []
+					for cell in range(first, last + 1):
+						if reached_by[way * CELLS + cell] != SHARED:
+							continue
+						if triangle.is_empty():
+							var poly := _project([a, b, c], along)
+							var rect := Rect2(poly[0], Vector2.ZERO).expand(poly[1]).expand(poly[2])
+							triangle = [owner_name, poly, rect, n, n.dot(a), first]
+						var key := "%d,%d,%d,%d" % [int(rounded.x), int(rounded.y), int(rounded.z), cell]
+						if not cells.has(key):
+							cells[key] = []
+						cells[key].append(triangle)
 
 	# A single mesh can't z-fight with itself here (CSG roots are unions; kit
 	# pieces are checked for duplicate geometry in Blender), so only triangles
@@ -89,6 +117,36 @@ static func run(root: Node) -> PackedStringArray:
 						if maxi(ti[FIRST_CELL], tj[FIRST_CELL]) == cell:
 							_compare(ti, tj, key, along, reported, problems)
 	return problems
+
+
+## The corners of a surface's triangles, three by three.
+static func _corners(mesh: Mesh, surface: int) -> PackedVector3Array:
+	var arrays := mesh.surface_get_arrays(surface)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if arrays[Mesh.ARRAY_INDEX] == null or (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+		return verts
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var corners := PackedVector3Array()
+	corners.resize(indices.size())
+	for i in indices.size():
+		corners[i] = verts[indices[i]]
+	return corners
+
+
+## The way each triangle of a mesh faces, to three decimals, as one number.
+static func _facings(xform: Transform3D, mesh: Mesh) -> PackedInt64Array:
+	var out := PackedInt64Array()
+	for s in mesh.get_surface_count():
+		var corners := _corners(mesh, s)
+		for t in range(0, corners.size(), 3):
+			var a := xform * corners[t]
+			var n := (xform * corners[t + 1] - a).cross(xform * corners[t + 2] - a)
+			if n.length_squared() < 1e-12:
+				out.append(NO_AREA)
+				continue
+			var way := Vector3i((n.normalized() * FACING_STEPS).round()) + Vector3i.ONE * 1000
+			out.append((way.x * 2001 + way.y) * 2001 + way.z)
+	return out
 
 
 static func _compare(a: Array, b: Array, key: String, along: Vector3, reported: Dictionary, problems: PackedStringArray) -> void:
