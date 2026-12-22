@@ -1573,15 +1573,43 @@ func _ghost_character_tests() -> void:
 	var figure := maya.get_node("Figure") as Node3D
 	var upright := figure.transform
 	var face := figure.find_child("Maya_Head", true, false) as MeshInstance3D
+	var teeth := figure.find_child("Maya_Teeth", true, false) as MeshInstance3D
 	var hair := figure.find_child("Maya_Hair", true, false) as MeshInstance3D
+	var cards := hair.mesh.surface_get_arrays(0)
+	var atlas: PackedVector2Array = cards[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = cards[Mesh.ARRAY_INDEX]
+	var collapsed := 0
+	for i in range(0, indices.size(), 3):
+		if atlas[indices[i]] == atlas[indices[i + 1]] and atlas[indices[i]] == atlas[indices[i + 2]]:
+			collapsed += 1
+	check(not indices.is_empty() and collapsed == 0,
+		"both hair layers sample the strand atlas instead of a single transparent pixel (%d collapsed triangles)" % collapsed)
+	for part: String in ["Maya_Eyes", "Maya_Lashes", "Maya_Teeth"]:
+		var mesh := figure.find_child(part, true, false) as MeshInstance3D
+		check(mesh != null and mesh.skin != null and mesh.get_node_or_null(mesh.skeleton) == face.get_node_or_null(face.skeleton),
+			"%s follows the same skeleton as Maya's face instead of staying in the rest pose" % part)
+	var eyes := figure.find_child("Maya_Eyes", true, false) as MeshInstance3D
+	var ghost_material := eyes.get_active_material(0) if eyes else null
+	var black := ghost_material as StandardMaterial3D
+	check(black != null and black.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
+		and black.albedo_color == Color.BLACK and black.albedo_texture == null and not black.emission_enabled,
+		"ghost Maya has solid black eyes with no iris, pupil or torch reflection")
+	var recording := (load("res://props/people/maya_recorded.tscn") as PackedScene).instantiate() as MayaRecorded
+	_level.add_child(recording)
+	var recorded_eyes := recording.find_child("Maya_Eyes", true, false) as MeshInstance3D
+	var living := recorded_eyes.get_active_material(0) as StandardMaterial3D if recorded_eyes else null
+	check(living != null and living == recording.eyes and living.albedo_texture != null
+		and eyes != null and eyes.get_active_material(0) == ghost_material, "only the living Maya keeps her natural eye texture")
+	recording.queue_free()
 	await maya.peek(Vector3(1, 0, -3), _player.camera.global_position)
 	await maya.grin()
-	check(face.get("blend_shapes/Grin") == 1.0 and hair.get("blend_shapes/Tangled") == 1.0,
-		"the stair peek opens a grin and tangles her hair")
+	check(face.get("blend_shapes/Grin") == 1.0 and teeth.get("blend_shapes/Grin") == 1.0
+		and hair.get("blend_shapes/Tangled") == 1.0, "the stair grin opens her lips and jaw together as her hair settles")
 	maya.vanish()
 	maya.appear(Vector3.ZERO, Vector3.FORWARD)
 	check(figure.transform.is_equal_approx(upright) and face.get("blend_shapes/Grin") == 0.0
-		and hair.get("blend_shapes/Tangled") == 0.0, "Maya stands upright again, without the grin or tangled hair, for later scenes")
+		and teeth.get("blend_shapes/Grin") == 0.0 and hair.get("blend_shapes/Tangled") == 0.0,
+		"Maya stands upright again, without the grin or tangled hair, for later scenes")
 	maya.queue_free()
 
 	var almirah := (load("res://props/almirah/almirah.tscn") as PackedScene).instantiate() as Almirah

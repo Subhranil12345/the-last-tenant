@@ -401,7 +401,9 @@ def drop_unused_groups(obj: bpy.types.Object) -> None:
         for g in v.groups:
             if g.weight > 0.0:
                 used.add(g.group)
-    for g in list(obj.vertex_groups):
+    # Blender renumbers higher groups after each deletion. Keep the
+    # original indices in `used` valid until their groups have been checked.
+    for g in reversed(list(obj.vertex_groups)):
         if g.index not in used:
             obj.vertex_groups.remove(g)
 

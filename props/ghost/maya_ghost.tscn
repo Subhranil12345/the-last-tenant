@@ -9,7 +9,7 @@
 script = ExtResource("1_ghost")
 laugh_sound = ExtResource("3_laugh")
 scream = ExtResource("4_scream")
-metadata/_doc = "Maya's ghost: tools/blender/build_maya.py (MakeHuman, CC0 assets; owner, 3 Dec 2026: long loose black hair, a plain off-white salwar kameez, pale skin). Faces -Z (the model, which faces +Z, is turned round); feet at the origin. Its AnimationPlayer has Idle (looping) and Pounce."
+metadata/_doc = "Kuroda Maya's ghost: tools/blender/build_maya.py (MetaHuman). Pale skin, black eyes without pupils, long black hair. Grin and Tangled are used only for the stair peek. Faces -Z; feet at the origin."
 
 [node name="Figure" parent="." instance=ExtResource("2_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)

@@ -22,7 +22,7 @@ const POUNCE_LUNGE := 8.0 / 30.0
 @export var stop_short: float = 0.22
 ## Her eyes in this node's frame while she lunges (build_maya.py prints it):
 ## up from her feet and forward (-Z) of them.
-@export var eye_offset: Vector3 = Vector3(0.0, 1.431, -0.326)
+@export var eye_offset: Vector3 = Vector3(0.0, 1.454, -0.243)
 
 ## How many times she has laughed and cried out (tests).
 var laughs: int = 0
@@ -100,16 +100,17 @@ func peek(corner: Vector3, eye: Vector3) -> void:
 	var along := (corner - eye) * Vector3(1, 0, 1)
 	var across := Vector3(along.z, 0.0, -along.x).normalized()
 	var pivot := corner + along.normalized() * 0.18 + Vector3.UP * 1.33
-	var face := pivot - across * 0.108
-	var tilt := Basis.looking_at(eye - face) * Basis(Vector3.BACK, deg_to_rad(69.0))
+	var face := pivot - across * 0.088
+	var tilt := Basis.looking_at(eye - face) * Basis(Vector3.BACK, deg_to_rad(77.0))
 	var figure := $Figure as Node3D
 	var pose := tilt * _rest_figure.basis
 	figure.transform = Transform3D(pose, _voice.position - pose * Vector3(0.01, 1.445, 0.093))
 	global_position = pivot + across * 0.23 - _voice.position
-	_expression(1.0, &"Tangled")
+	_expression(0.92, &"Tangled")
 	visible = true
 	var lean := create_tween().set_trans(Tween.TRANS_SINE)
 	lean.tween_property(self, "global_position", face - _voice.position, 2.2)
+	lean.parallel().tween_method(_expression.bind(&"Tangled"), 0.92, 1.0, 0.8).set_delay(1.4)
 	await lean.finished
 
 

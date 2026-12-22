@@ -4,7 +4,7 @@ long dark hair, pale worn clothes adapted to a Japanese resident; decision
 D7: a faded blouse, a thin cardigan and a long skirt; "distinct from the
 Occupant": warning, grief and urgency, never hunting). A MetaHuman (owner,
 12 Dec 2026: "as realistic as possible"): the preset Aera with a fifth of
-Tuya (tools/unreal/build_characters.py). The onryo-inspired pallor, hollow
+Tuya (tools/unreal/build_characters.py). The onryo-inspired pallor, black
 eyes and wet look are the game's ghost materials (assets/materials/kit/
 maya_*), not her skin.
 
@@ -70,16 +70,17 @@ def scream(rig: bpy.types.Object) -> None:
 
 
 def grin(rig: bpy.types.Object) -> None:
-    """Stretch the corners above the tooth line, without smiling with her eyes."""
-    mk.rotate_world(rig, "FACIAL_C_Jaw", X, 4.0)
-    mk.rotate_world(rig, "FACIAL_C_LowerLipRotation", X, 3.0)
+    """Open the jaw beneath lifted, uneven corners, without smiling with her eyes."""
+    # The lower lip and teeth rotate on a sibling of the jaw, not its child.
+    for bone in ("FACIAL_C_Jaw", "FACIAL_C_LowerLipRotation"):
+        mk.rotate_world(rig, bone, X, 17.0)
     mk.move_world(rig, "FACIAL_C_LipUpper", Vector((0, 0.002, 0.005)))
     mk.move_world(rig, "FACIAL_C_LipLower", Vector((0, 0.002, -0.002)))
     for side, sign in (("L", 1), ("R", -1)):
         # Millimetres in the face's frame: out, back round the teeth, up.
-        for joint, x, y, z in (("LipCorner", 19, 11, 18 if side == "L" else 15),
+        for joint, x, y, z in (("LipCorner", 20, 11, 19 if side == "L" else 16),
                                ("LipUpper", 5, 3, 6), ("LipUpperOuter", 12, 7, 10),
-                               ("LipLower", 5, 3, 1), ("LipLowerOuter", 12, 6, 8),
+                               ("LipLower", 5, 3, 1), ("LipLowerOuter", 12, 6, 10),
                                ("LipUpperOuterSkin", 8, 4, 7), ("LipLowerOuterSkin", 9, 5, 8),
                                ("NasolabialBulge", 7, 6, 11), ("NasolabialFurrow", 5, 3, 6),
                                ("CheekLower", 4, 3, 7), ("CheekOuter", 2, 0, 3)):
@@ -261,28 +262,86 @@ def long_hair(p: mp.Person, cardigan: bpy.types.Object) -> None:
                                               (cardigan, mc.weight_of(cardigan, reach) > 0.5)])
     print(f"  hair: {got['cards']} of {got['of']} cards drawn out, lowest tip "
           f"{got['lowest_before']:.3f} -> {got['lowest_after']:.3f} m")
+    cards, _ = mhair._cards(hair.data)
+    comb_front(hair, cards)
     mhair.weight_to_back(hair, p.rig)
-    tangled(hair)
+    tangled(hair, cards)
 
 
-def tangled(hair: bpy.types.Object) -> None:
-    """The stair pose tips her head sideways. Give each lock a different
-    bend and let the ends fall across the tilt, keeping the roots planted."""
+def comb_front(hair: bpy.types.Object, cards: list[np.ndarray]) -> None:
+    """Sweep the short fringe toward the temples. Guide long front locks
+    over the collar instead of letting their ends hook into the sleeves."""
+    points = np.array([v.co[:] for v in hair.data.vertices])
+    for card in cards:
+        lock = points[card]
+        x, y, z = lock.T
+        fringe = (abs(x) < 0.047) & (y < -0.090) & (z > 1.442) & (z < 1.50)
+        if fringe.any():
+            centre = x[fringe].mean()
+            t = np.clip((1.545 - z) / 0.065, 0.0, 1.0)
+            t = t * t * (3.0 - 2.0 * t)
+            x += t * (math.copysign(0.058, centre) - centre)
+            y += t * 0.018
+        if z.min() < 1.34:
+            neck = lock[abs(z - 1.365).argsort()[:4]].mean(axis=0)
+            if neck[1] < -0.01:
+                t = np.clip((1.38 - z) / 0.18, 0.0, 1.0)
+                x += 0.75 * t * (0.85 * neck[0] - x)
+                guide = -0.04 - 0.118 * np.clip((1.34 - z) / 0.14, 0.0, 1.0)
+                y += np.minimum(0.0, guide - y) * np.minimum(1.0, 3.0 * t) * 0.92
+            elif abs(x).max() > 0.105 and y[z < 1.34].min() < 0.018:
+                # Side locks caught on the shoulder roll behind it.
+                t = np.clip((1.41 - z) / 0.135, 0.0, 1.0)
+                x += 0.7 * t * (0.9 * neck[0] - x)
+                y += 0.91 * t * np.maximum(0.0, 0.115 - y)
+        points[card] = lock
+    hair.data.vertices.foreach_set("co", points.astype(np.float32).ravel())
+    hair.data.update()
+
+
+def tangled(hair: bpy.types.Object, cards: list[np.ndarray]) -> None:
+    """Drape loose locks for the 77-degree stair lean. The low side hangs
+    from her temple; the high side clears her jaw before falling."""
     hair.shape_key_add(name="Basis", from_mix=False)
     key = hair.shape_key_add(name="Tangled", from_mix=False)
-    cards, _ = mhair._cards(hair.data)
     rng = np.random.default_rng(407)
+    rest = np.array([v.co[:] for v in hair.data.vertices])
     for card in cards:
+        points = rest[card]
+        lock = points[np.abs(points[:, 2] - 1.48).argsort()[:4]].mean(axis=0)
+        side = np.clip((lock[0] + 0.05) / 0.11, 0.0, 1.0)
+        start = 1.355 + side * 0.158 + rng.uniform(-0.009, 0.009)
+        if points[:, 2].min() >= start:
+            continue
+        root = points[np.abs(points[:, 2] - start).argsort()[:2]].mean(axis=0)
+        # Locks resting on her back follow the shoulder partway instead
+        # of swinging out as far as the loose ones by her cheek.
+        held = 0.22 * np.clip(points[points[:, 2].argmin(), 1] / 0.09, 0.0, 1.0)
+        radius = rng.uniform(0.042, 0.072)
+        tilt = math.radians(77.0 + rng.uniform(-6.0, 6.0))
         phase = rng.uniform(0.0, math.tau)
-        spread = rng.uniform(0.005, 0.055)
+        spread = rng.uniform(0.002, 0.009)
         for i in card:
             co = key.data[int(i)].co
-            drop = max(0.0, 1.55 - co.z)
-            free = min(1.0, drop / 0.105)
-            wave = math.sin(phase + drop * 36)
-            co.x += drop * 0.5 + free * spread * wave
-            co.y += free * spread * math.cos(phase + drop * 29)
-            co.z += free * spread * 0.45 * math.sin(phase + drop * 19)
+            drop = start - co.z
+            if drop <= 0.0:
+                continue
+            # Follow a circular bend, then its tangent. Rotate the ribbon's
+            # width with the bend rather than shearing it over her face.
+            angle = min(tilt, drop / radius)
+            tail = drop - radius * angle
+            c, s = math.cos(angle), math.sin(angle)
+            free = min(1.0, drop / 0.12)
+            across = (co.x - root[0]) * (1.0 - 0.45 * free) + free * spread * math.sin(phase + drop * 24.0)
+            co.x = root[0] + radius * (1.0 - c) + tail * s + across * c
+            co.z = start - radius * s - tail * c + across * s
+            co.y += free * spread * math.cos(phase + drop * 19.0)
+            if held > 0:
+                key.data[int(i)].co = co.lerp(Vector(rest[i]), held)
+    edges = np.array([edge.vertices[:] for edge in hair.data.edges])
+    posed = np.array([v.co[:] for v in key.data])
+    longest = np.linalg.norm(posed[edges[:, 0]] - posed[edges[:, 1]], axis=1).max()
+    assert longest < 0.125, f"Stretched stair hair ribbon: {longest * 1000:.1f} mm"
 
 
 # --- Poses ---------------------------------------------------------------------------
@@ -407,6 +466,7 @@ def animate(p: mp.Person) -> None:
 
 def materials(p: mp.Person) -> None:
     mp.skin_previews(p, PREFIX)
+    mp.preview_material(bpy.data.materials["maya_eyes"], colour=(0.0, 0.0, 0.0), specular=0.0)
     for name, colour in COLOURS.items():
         mp.preview_material(bpy.data.materials[f"{PREFIX}_{name}"], colour=colour, roughness=0.85, specular=0.1)
 
@@ -414,6 +474,9 @@ def materials(p: mp.Person) -> None:
 def main() -> None:
     mk.start()
     p = mp.assemble(KEY, NAME, PREFIX, SPEC)
+    teeth = p.head["teeth"].data.shape_keys.key_blocks
+    drop = max(a.co.z - b.co.z for a, b in zip(teeth["Basis"].data, teeth["Grin"].data, strict=True))
+    assert 0.015 < drop < 0.030, f"Lower teeth move {drop * 1000:.1f} mm in the stair grin"
     outfit = dress(p)
     long_hair(p, outfit["cardigan"])
     materials(p)
@@ -426,6 +489,9 @@ def main() -> None:
     p.rig.animation_data.action = bpy.data.actions["Pounce"]
     bpy.context.scene.frame_set(8)
     eyes = Vector(mk.evaluated_coords(p.head["eyes"]).mean(axis=0))
+    joints = [p.rig.matrix_world @ p.rig.pose.bones[name].head for name in mk.EYE_BONES.values()]
+    error = (eyes - joints[0].lerp(joints[1], 0.5)).length
+    assert error < 0.006, f"Maya's eyes are {error * 1000:.1f} mm off their joints during the lunge"
     print(f"  eyes in the lunge (Blender): {tuple(round(c, 3) for c in eyes)}; Godot eye_offset "
           f"(0, {eyes.z:.3f}, {eyes.y:.3f}) before the scene turns her round")
     p.rig.animation_data.action = None

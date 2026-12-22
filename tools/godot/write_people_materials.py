@@ -9,7 +9,7 @@ give (tools/blender/build_protagonist.py, build_maya.py, ...).
 Kinds:
   skin    assets/shaders/ghost_skin.gdshader with the character's 4K maps
           (tools/textures/make_people_maps.py); nothing of the ghost
-  eyes    wet eyes: clear coat over the iris map
+  eyes    clear coat over the living iris map; Maya's ghost has lightless black eyes
   teeth   the teeth map, a little rough
   hair    assets/shaders/people_hair.gdshader (cards: hair, brows, lashes)
   cloth   assets/shaders/people_cloth.gdshader over a Poly Haven fabric
@@ -92,7 +92,7 @@ def teeth(name: str, texture: str, doc: str) -> None:
 
 
 def hair(name: str, texture: str, doc: str, tint=(1, 1, 1), roughness: float = 0.42, cut: float = 0.33,
-         anisotropy: float = 0.65) -> None:
+         anisotropy: float = 0.65, specular: float | None = None) -> None:
     write(name, [
         '[gd_resource type="ShaderMaterial" format=3]', "",
         '[ext_resource type="Shader" path="res://assets/shaders/people_hair.gdshader" id="1_shader"]',
@@ -100,6 +100,7 @@ def hair(name: str, texture: str, doc: str, tint=(1, 1, 1), roughness: float = 0
         "[resource]", f'resource_name = "{name}"', 'shader = ExtResource("1_shader")',
         'shader_parameter/albedo_texture = ExtResource("2_albedo")',
         f"shader_parameter/tint = {colour(tint)}", f"shader_parameter/roughness = {roughness:g}",
+        *([f"shader_parameter/specular = {specular:g}"] if specular is not None else []),
         f"shader_parameter/alpha_cut = {cut:g}", f"shader_parameter/anisotropy_amount = {anisotropy:g}",
         f'metadata/_doc = "{doc}"'])
 
@@ -124,19 +125,6 @@ def cloth(name: str, folder: str, doc: str, tint=(1, 1, 1), keep: bool = False, 
         f"shader_parameter/roughness_scale = {roughness:g}", f"shader_parameter/normal_strength = {normal:g}",
         f"shader_parameter/wet = {wet:g}", f"shader_parameter/specular_amount = {specular:g}",
         f'metadata/_doc = "{doc}"'])
-
-
-def ghost_eyes(name: str, texture: str, doc: str) -> None:
-    """Milky, dead eyes (bible 3.1): the iris drained and whitened."""
-    write(name, [
-        '[gd_resource type="ShaderMaterial" format=3]', "",
-        '[ext_resource type="Shader" path="res://assets/shaders/ghost_skin.gdshader" id="1_shader"]',
-        f'[ext_resource type="Texture2D" path="{PEOPLE}/{texture}" id="2_albedo"]', "",
-        "[resource]", f'resource_name = "{name}"', 'shader = ExtResource("1_shader")',
-        'shader_parameter/albedo_texture = ExtResource("2_albedo")',
-        "shader_parameter/tint = Color(0.84, 0.85, 0.87, 1)", "shader_parameter/desaturate = 1.0",
-        "shader_parameter/whiten = 0.35", "shader_parameter/brightness = 1.0", "shader_parameter/roughness = 0.12",
-        "shader_parameter/rim_strength = 0.0", f'metadata/_doc = "{doc}"'])
 
 
 def ghost_cloth(name: str, doc: str, cloth_colour, grime: float, stain: float) -> None:
@@ -193,7 +181,10 @@ def maya() -> None:
     skin("maya_body", "maya", "body", f"{who}, her ghost: her body's skin (hands, feet), pale like her face.", ghost=True)
     skin("maya_alive_skin", "maya", "face", f"{who}, alive in her own recording (props/people/maya_recorded.gd): her face as it was.")
     skin("maya_alive_body", "maya", "body", f"{who}, alive in her own recording: her body's skin.", sss=0.3)
-    ghost_eyes("maya_eyes", "maya_eyes.jpg", f"{who}, her ghost: milky eyes (bible 3.1).")
+    write("maya_eyes", [
+        '[gd_resource type="StandardMaterial3D" format=3]', "", "[resource]",
+        'resource_name = "maya_eyes"', "shading_mode = 0", "albedo_color = Color(0, 0, 0, 1)",
+        f'metadata/_doc = "{who}, her ghost: completely black eyes, no pupils or reflections."'])
     eyes("maya_alive_eyes", "maya_eyes.jpg", f"{who}, alive: her brown eyes.")
     teeth("maya_teeth", "maya_teeth.jpg", f"{who}: her teeth and tongue.")
     hair("maya_lashes", "maya_lashes.png", f"{who}: her eyelashes.", roughness=0.6, cut=0.25, anisotropy=0.0)
@@ -201,7 +192,7 @@ def maya() -> None:
     # brown: Unreal could not set its melanin (the collection not built,
     # 13 Dec 2026), so the material darkens it.
     hair("maya_hair", "maya_hair.png", f"{who}: her hair, long, straight and loose, black (MetaHuman groom Hair_L_Straight, cards LOD1).",
-         roughness=0.4, tint=(0.11, 0.1, 0.095))
+         roughness=0.57, tint=(0.11, 0.1, 0.095), cut=0.24, anisotropy=0.4, specular=0.15)
     hair("maya_brows", "maya_brows.png", f"{who}: her eyebrows (groom Eyebrows_M_Fine).", roughness=0.55, cut=0.3, anisotropy=0.3,
          tint=(0.14, 0.12, 0.11))
     # The Japanese conversion (decision D7): a faded blouse, a thin cardigan,

@@ -78,6 +78,10 @@ def assemble(key: str, name: str, prefix: str, spec: dict) -> Person:
             groups = [mk.load_static(f) for f in sorted((src / "grooms" / groom).glob(f"{groom}_CardsMesh_Group*_LOD{lod}.fbx"))]
             if not groups:
                 raise RuntimeError(f"{groom}: no card meshes for LOD{lod}")
+            # Blender joins UV layers by name. Unreal calls the first (atlas)
+            # layer LightMapUV on some groups and UVmap_0 on others.
+            for group in groups[1:]:
+                group.data.uv_layers[0].name = groups[0].data.uv_layers[0].name
             obj = groups[0] if len(groups) == 1 else _join(groups, f"{name}_{kind.title()}")
             obj.name = obj.data.name = f"{name}_{kind.title()}"
             # MetaHuman's card meshes carry a few duplicate vertices and a few
@@ -86,6 +90,13 @@ def assemble(key: str, name: str, prefix: str, spec: dict) -> Person:
             mk.weld(obj, 1e-5)
             bm = bmesh.new()
             bm.from_mesh(obj.data)
+            if len(groups) > 1:
+                # The straight groom also exports an empty ribbon: all
+                # its corners point at the transparent origin of the atlas.
+                atlas = bm.loops.layers.uv[0]
+                empty = [f for f in bm.faces if all(loop[atlas].uv.length_squared == 0 for loop in f.loops)]
+                if empty:
+                    bmesh.ops.delete(bm, geom=empty, context="FACES")
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
             bm.to_mesh(obj.data)
             bm.free()

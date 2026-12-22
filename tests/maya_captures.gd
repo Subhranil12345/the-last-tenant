@@ -29,7 +29,7 @@ func _tour() -> void:
 	await _wait(1.0)
 	await _shot("m1_standing", "Standing in the corridor, 2.6 m off", at + Vector3(2.6, 1.55, 0.25), at + Vector3(0, 1.2, 0), true)
 	await _shot("m2_standing_close", "Closer: her face", at + Vector3(0.9, 1.5, 0.1), at + Vector3(-0.1, 1.45, 0), true)
-	await _shot("m3_side", "From the side", at + Vector3(0.3, 1.4, 2.0), at + Vector3(0, 1.0, 0), true)
+	await _shot("m3_side", "From the side", at + Vector3(0.3, 1.4, 0.58), at + Vector3(0, 1.35, 0), true)
 	var anim := ghost.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	anim.play(&"Pounce")
 	anim.seek(0.5, true)

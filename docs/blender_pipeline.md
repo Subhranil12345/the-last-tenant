@@ -71,6 +71,17 @@ The `addons/kit_import` plugin does the linking/tagging on import, and
   Its cast columns use one rounded CSG profile for both rendering and collision.
 - Maya's `Grin` and `Tangled` morphs are built by `tools/blender/build_maya.py`.
   They are used only for the first stair encounter and cleared when she vanishes.
+  The grin lifts the corners while opening both the jaw and the separate
+  lower-lip joint that carries the lower teeth.
+  The hair drapes around the temple and jaw for the 77-degree lean. Match
+  the first UV layer names before joining Unreal's groom groups; otherwise
+  Blender puts the second group's strand coordinates on the lightmap channel.
+  Both eyes share `maya_eyes`: solid black with no pupils or highlights for
+  the ghost. `MayaRecorded` swaps in the textured brown `maya_alive_eyes`.
+  Regenerate these materials with `python tools/godot/write_people_materials.py`.
+  Keep the eye, lash and tooth weights when pruning the facial rig. After
+  rebuilding, use the printed lunge eye offset in `props/ghost/maya_ghost.gd`
+  so her eyes stop at the intended distance from the camera.
 - Build the street dog with `tools/blender/build_dog.py -- --source art_source/incoming/dogs/dog-light.glb`
   in Blender. The paw targets carry the feet's world orientation. Keep the
   stance speeds in `props/dog/street_dog.gd` aligned with the clips; the unit
