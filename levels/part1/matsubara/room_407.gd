@@ -23,6 +23,7 @@ extends InvestigationBeat
 ##              basement opens).
 
 @export var tv: HauntedTV
+@export var front_door: Door
 @export var maya: MayaGhost
 ## The Occupant: in the genkan, the lunge.
 @export var occupant: Occupant
@@ -140,10 +141,12 @@ func _the_miss() -> void:
 	var lunge := create_tween()
 	lunge.tween_property(occupant, "global_position", short, 0.45)
 	await lunge.finished
-	# Missed: it is gone (never left standing in the room); the door is his.
-	# Out in the corridor its steps come after him.
+	# Stay clear of the swing if he has already reached the exit.
 	await wait(0.25)
 	await gone(occupant, 0.5)
+	if player.global_position.z > 1.5 and player.global_position.x > 21.0:
+		objective("Free the door of 407")
+		await front_door.jam_shut()
 	objective("Get out")
 	_escaping = true
 

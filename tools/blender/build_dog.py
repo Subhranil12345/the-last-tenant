@@ -34,12 +34,13 @@ How it is made:
 
 Animations (Godot loops the ones named "-loop"):
   Idle-loop   2 s   standing: breathing, looking about, a slow tail sway
-  Walk-loop   0.8 s 4-beat walk, 0.94 m/s
-  Trot-loop   0.5 s diagonal trot, 2.4 m/s
-  Run-loop    0.4 s gallop, 5 m/s
+  Walk-loop   20 frames, 4-beat walk, 0.825 m/s
+  Trot-loop   15 frames, diagonal trot, 1.6 m/s
+  Run-loop    12 frames, gallop, 3 m/s
   Sit-loop    2 s   sitting up, breathing, looking about
   Play-loop   1.2 s play bow: chest down, rump up, tail going
   Bark        0.7 s one bark: head thrust, jaw open, chest braced
+  Pet         2 s   ears back, leaning into the strokes, tail wagging
   Howl        4 s   sitting, muzzle raised to the sky, jaw open, then down
 Speeds are the ground speed the cycle's paws move at: the game moves the dog
 at that speed, so nothing slides. (Godot: props/dog/street_dog.gd)
@@ -308,6 +309,10 @@ def armature() -> bpy.types.Object:
     for name, (head, tail, parent, deform) in BONES.items():
         b = eb.new(name)
         b.head, b.tail = Vector(head), Vector(tail)
+        # The IK target carries the paw's rest orientation, not the shin's.
+        if name.startswith("IK_"):
+            paw = name.replace("IK_Front", "Paw").replace("IK_Hind", "Foot")
+            b.tail = Vector(BONES[paw][1])
         d = (b.tail - b.head).normalized()
         side = X if abs(d.dot(X)) < 0.9 else Z
         b.align_roll(side.cross(d))         # local X = world X: rotation about X pitches the bone
@@ -328,8 +333,8 @@ def armature() -> bpy.types.Object:
         ik.chain_count = 2
         cr = rig.pose.bones[end].constraints.new("COPY_ROTATION")
         cr.target, cr.subtarget = rig, f"IK_{kind}.{side}"
-        cr.mix_mode = "BEFORE"
-        cr.target_space = cr.owner_space = "LOCAL"
+        cr.mix_mode = "REPLACE"
+        cr.target_space = cr.owner_space = "WORLD"
     bpy.ops.object.mode_set(mode="OBJECT")
     calibrate_poles(rig)
     return rig
@@ -468,8 +473,15 @@ def legs_cycle(rig, frames, stride, lift, duty, offsets, body, extra=None):
                 dy, dz = stride * (-0.5 + e), lift * math.sin(math.pi * s)
                 flex = math.sin(math.pi * s)
             rest = REST[name]
-            key(rig, f, name, loc=target_loc(rig, name, rest + Vector((0, dy, dz))),
-                rot=(-50 * flex if kind == "Front" else -35 * flex, 0, 0))
+            front = kind == "Front"
+            upper = ("UpperArm." if front else "Thigh.") + side
+            # Centre each stride on its own shoulder/hip. The scapula travels
+            # with the stride so the elbow does not straighten and snap back.
+            offset = REST[upper].y - rest.y - (0.0 if front else 0.025)
+            slide = dy * (0.32 if front else 0.14)
+            key(rig, f, upper, loc=target_loc(rig, upper, REST[upper] + Y * slide))
+            key(rig, f, name, loc=target_loc(rig, name, rest + Vector((0, dy + offset, dz))),
+                rot=(-25 * flex if front else -14 * flex, 0, 0))
         body(f, ph)
         if extra:
             extra(f, ph)
@@ -477,7 +489,7 @@ def legs_cycle(rig, frames, stride, lift, duty, offsets, body, extra=None):
 
 # The sit, for this dog's build (dog_source.SIT replaces it for the downloaded
 # model): IK target offsets from rest (m) and rotations (deg).
-SIT = {"front": (0, -0.02, 0), "hind": (0, 0.11, -0.095), "hind_rot": 75,
+SIT = {"front": (0, -0.02, 0), "hind": (0, 0.11, -0.095), "hind_rot": {"L": 64, "R": 64},
        "hips_loc": (0, 0, -0.19), "hips_rot": 24, "spine": 2, "chest": -4, "neck": -16, "head": 10,
        "tail_lift": -60}
 
@@ -507,26 +519,26 @@ def animate(rig) -> dict:
         for i, n in enumerate(("Tail1", "Tail2", "Tail3", "Tail4")):
             key(rig, f, n, rot=(lift * (1 if i == 0 else 0.3), 0, amp * sin(tau * rate * ph - i * 0.6)))
 
-    # Walk: 4-beat, 0.8 s.
+    # A planted paw has to stay within both bones' reach through the entire stance.
     act = new_action(rig, "Walk-loop")
-    frames, stride, duty = 24, 0.45, 0.6
+    frames, stride, duty = 20, 0.33, 0.6
 
     def walk_body(f, ph):
-        key(rig, f, "Hips", loc=(0, 0, 0.008 * cos(2 * tau * ph)), rot=(0, 0, 3 * sin(tau * ph)))
+        key(rig, f, "Hips", loc=(0, 0, -0.025 + 0.006 * cos(2 * tau * ph)), rot=(0, 0, 2 * sin(tau * ph)))
         key(rig, f, "Chest", rot=(0, 0, -3 * sin(tau * ph)))
         key(rig, f, "Neck", rot=(-4 + 3 * sin(2 * tau * ph + 1), 0, 0))
         key(rig, f, "Head", rot=(-2 * sin(2 * tau * ph + 1), 0, 0))
         tail_wag(f, ph, 10, 1)
-    legs_cycle(rig, frames, stride, 0.06, duty, {"HL": 0.0, "FL": 0.25, "HR": 0.5, "FR": 0.75}, walk_body)
+    legs_cycle(rig, frames, stride, 0.045, duty, {"HL": 0.0, "FL": 0.25, "HR": 0.5, "FR": 0.75}, walk_body)
     finish_action(rig, act, frames)
     speeds["Walk-loop"] = stride / (duty * frames / FPS)
 
     # Trot: diagonal pairs, 0.5 s.
     act = new_action(rig, "Trot-loop")
-    frames, stride, duty = 15, 0.55, 0.45
+    frames, stride, duty = 15, 0.36, 0.45
 
     def trot_body(f, ph):
-        key(rig, f, "Hips", loc=(0, 0, 0.015 * cos(2 * tau * ph)))
+        key(rig, f, "Hips", loc=(0, 0, -0.034 + 0.012 * cos(2 * tau * ph)))
         key(rig, f, "Neck", rot=(-10 + 3 * sin(2 * tau * ph), 0, 0))
         key(rig, f, "Head", rot=(5, 0, 0))
         tail_wag(f, ph, 8, 2, lift=-10)
@@ -536,12 +548,12 @@ def animate(rig) -> dict:
 
     # Run (gallop): 0.4 s.
     act = new_action(rig, "Run-loop")
-    frames, stride, duty = 12, 0.6, 0.3
+    frames, stride, duty = 12, 0.36, 0.3
 
     def run_body(f, ph):
-        key(rig, f, "Hips", loc=(0, 0, 0.03 * sin(tau * ph)), rot=(-6 * sin(tau * ph + 0.5), 0, 0))
-        key(rig, f, "Spine", rot=(8 * sin(tau * ph + 0.5), 0, 0))
-        key(rig, f, "Chest", rot=(-6 * sin(tau * ph + 1.2), 0, 0))
+        key(rig, f, "Hips", loc=(0, 0, -0.048 + 0.018 * sin(tau * ph)), rot=(-4 * sin(tau * ph + 0.5), 0, 0))
+        key(rig, f, "Spine", rot=(7 * sin(tau * ph + 0.5), 0, 0))
+        key(rig, f, "Chest", rot=(-4 * sin(tau * ph + 1.2), 0, 0))
         key(rig, f, "Neck", rot=(-18 + 6 * sin(tau * ph), 0, 0))
         key(rig, f, "Head", rot=(10, 0, 0))
         key(rig, f, "Ear.L", rot=(-25, 0, 0))
@@ -578,7 +590,7 @@ def animate(rig) -> dict:
             if kind == "Front":
                 key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["front"])), rot=(0, 0, 0))
             else:
-                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"], 0, 0))
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"][side], 0, 0))
         key(rig, f, "Hips", loc=SIT["hips_loc"], rot=(SIT["hips_rot"], 0, 0))
         key(rig, f, "Spine", rot=(SIT["spine"], 0, 0))
         key(rig, f, "Chest", loc=(0, 0, 0.004 * sin(2 * tau * ph)), rot=(SIT["chest"], 0, 0))
@@ -603,7 +615,7 @@ def animate(rig) -> dict:
             if kind == "Front":
                 key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["front"])), rot=(0, 0, 0))
             else:
-                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"], 0, 0))
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector(SIT["hind"])), rot=(SIT["hind_rot"][side], 0, 0))
         key(rig, f, "Hips", loc=SIT["hips_loc"], rot=(SIT["hips_rot"], 0, 0))
         key(rig, f, "Spine", rot=(SIT["spine"], 0, 0))
         key(rig, f, "Chest", loc=(0, 0, 0.006 * up * sin(tau * t / 1.6)), rot=(SIT["chest"] + 5 * up, 0, 0))
@@ -625,7 +637,7 @@ def animate(rig) -> dict:
         for leg, (kind, side) in LEGS.items():
             name = f"IK_{kind}.{side}"
             if kind == "Front":
-                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Vector((0, 0.13, -0.05))), rot=(40, 0, 0))
+                key(rig, f, name, loc=target_loc(rig, name, REST[name] + Y * 0.13), rot=(0, 0, 0))
             else:
                 key(rig, f, name, loc=target_loc(rig, name, REST[name]), rot=(0, 0, 0))
         key(rig, f, "Hips", rot=(-16 - 2 * bob, 0, 0))
@@ -633,6 +645,19 @@ def animate(rig) -> dict:
         key(rig, f, "Neck", rot=(30 + 4 * bob, 0, 8 * sin(tau * ph)))
         key(rig, f, "Head", rot=(-6, 0, 0))
         tail_wag(f, ph, 30, 4, lift=-20)
+    finish_action(rig, act, frames)
+
+    act = new_action(rig, "Pet")
+    frames = 60
+    for f in range(frames + 1):
+        ph = f / frames
+        ease = sin(math.pi * ph)
+        rub = sin(tau * ph * 2) * ease
+        key(rig, f, "Neck", rot=(8 * ease, 0, 6 * rub))
+        key(rig, f, "Head", rot=((10 + 5 * cos(tau * ph * 2)) * ease, 12 * rub, 0))
+        for side in ("L", "R"):
+            key(rig, f, f"Ear.{side}", rot=(-24 * ease, 0, 0))
+        tail_wag(f, ph, 18 * ease, 4, lift=-30 * ease)
     finish_action(rig, act, frames)
 
     # Bark: one bark, 0.7 s.

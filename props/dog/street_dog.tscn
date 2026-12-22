@@ -10,6 +10,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_2.wav" id="8_howl2"]
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_howl_3.wav" id="9_howl3"]
 [ext_resource type="AudioStream" path="res://assets/audio/animals/dog_growl_1.wav" id="10_growl1"]
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="11_pet"]
+
+[sub_resource type="BoxShape3D" id="PetReach"]
+size = Vector3(0.4, 0.56, 0.81)
 
 [node name="StreetDog" type="Node3D"]
 script = ExtResource("1_dog")
@@ -18,6 +22,15 @@ howls = Array[AudioStream]([ExtResource("7_howl1"), ExtResource("8_howl2"), ExtR
 growls = Array[AudioStream]([ExtResource("10_growl1")])
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Pet" type="Area3D" parent="."]
+position = Vector3(0, 0.41, -0.09)
+script = ExtResource("11_pet")
+enabled = false
+prompt = "Pet the dog"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pet"]
+shape = SubResource("PetReach")
 
 [node name="Voice" type="AudioStreamPlayer3D" parent="."]
 position = Vector3(0, 0.62, -0.5)

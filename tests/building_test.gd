@@ -23,7 +23,7 @@ func _ready() -> void:
 	# The story's beats inside the building are the playthrough's to test: here
 	# walking the flats would set them off (203's charge slams its door behind
 	# him). WayIn stays: it lights 307's window, which is checked here.
-	for beat: String in ["FlatsChain", "Room407", "Descent", "WayOut"]:
+	for beat: String in ["CorridorLoops", "FlatsChain", "Room407", "Descent", "WayOut"]:
 		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -42,6 +42,7 @@ func _ready() -> void:
 	_test_door_layout()
 	_test_flat_307_furniture()
 	_test_building_lights()
+	_test_light_shafts()
 	_test_clutter()
 	_test_floor_finishes()
 	_test_basement_is_closed()
@@ -666,6 +667,19 @@ func _test_opened_doors_collision() -> void:
 
 
 func _test_dimensions() -> void:
+	var cull_errors: PackedStringArray = []
+	var occluders := _level.get_node("Building/Geometry").find_children("*", "OccluderInstance3D", true, false)
+	for cut: OccluderInstance3D in occluders:
+		var wall := cut.get_parent() as CSGBox3D
+		var volume := cut.occluder as BoxOccluder3D
+		if not wall or not volume or not cut.transform.is_equal_approx(Transform3D.IDENTITY):
+			cull_errors.append(str(cut.get_path()))
+			continue
+		var gap := wall.size - volume.size
+		if gap[gap.min_axis_index()] < 0.03 or wall.operation != CSGShape3D.OPERATION_UNION:
+			cull_errors.append(str(cut.get_path()))
+	check(not occluders.is_empty() and cull_errors.is_empty(), "occlusion stays inside solid masonry, clear of doorways and windows",
+		", ".join(cull_errors.slice(0, 3)))
 	# 3rd-floor corridor (owner, 11 Dec 2026: "narrower paths ... a more
 	# claustrophobic vibe"): between the doors both walls are lined to 1.2 m;
 	# round a door its alcove keeps the old 1.6 m.
@@ -678,6 +692,12 @@ func _test_dimensions() -> void:
 	# Stair lane A on a flight (between the core west wall and the mid wall).
 	var lane := _gap(Vector3(0.7, 4.0, -2.8), Vector3.RIGHT, Vector3.LEFT)
 	check(absf(lane - 1.4) < 0.005, "stair flight is 1.4 m wide (%.3f)" % lane)
+	for storey_index in range(-1, 3):
+		var base := storey_index * 3.0
+		var first := _hit(Vector3(0.7, base + 1.8, -2.767), Vector3.RIGHT)
+		var second := _hit(Vector3(2.3, base + 3.3, -2.933), Vector3.LEFT)
+		check(absf(first.x - 1.269) < 0.005 and absf(second.x - 1.731) < 0.005,
+			"both handrails stand 90 cm above the step noses on storey %d" % storey_index, "%s / %s" % [first, second])
 	var storey := _hit(Vector3(15, 10, -0.8), Vector3.DOWN).y - _hit(Vector3(15, 7, -0.8), Vector3.DOWN).y  # 3rd floor - 2nd floor
 	check(absf(storey - 3.0) < 0.005, "floor-to-floor height is 3.0 m (%.3f)" % storey)
 
@@ -877,25 +897,42 @@ const FLOOR_LIGHTS := {
 	# beyond it), steady, hanging and stuttering, dying at the dead end.
 	0: {"name": "ground", "fitting": "tube", "warm": false,
 		"lamps": {"LobbyLight": "flicker", "Corridor0_6": "dead", "Corridor0_12": "steady", "Corridor0_18": "hanging",
-			"Corridor0_24": "dying", "Landing0": "steady"}},
+			"Corridor0_24": "dying", "Landing0": "steady", "Half0": "steady", "Desk": "steady", "Meters": "steady", "ServiceEnd": "dead"}},
 	# Looked after: dome lamps with a bulb in them, all of them working.
 	1: {"name": "1st", "fitting": "dome", "warm": true,
 		"lamps": {"Corridor1_6": "steady", "Corridor1_12": "steady", "Corridor1_18": "steady", "Corridor1_24": "steady",
-			"Landing1": "steady"}},
+			"Landing1": "steady", "Half1": "steady", "Family": "steady", "Laundry": "steady"}},
 	# Damp, the repairs given up: one tube stutters outside 203, the far half
 	# is out (one batten hangs), and the last batten, by the step ladder, has no tube in it.
 	2: {"name": "2nd", "fitting": "tube", "warm": false,
 		"lamps": {"Corridor2_6": "steady", "Corridor2_12": "stutter", "Corridor2_18": "hanging_dead", "Corridor2_24": "empty",
-			"Landing2": "steady"}},
+			"Landing2": "steady", "Half2": "steady", "Repair": "steady", "RepairExit": "stutter"}},
 	# Dark: only the tube outside 307 still comes on, and it flickers; one dead batten hangs.
 	3: {"name": "3rd", "fitting": "tube", "warm": false,
 		"lamps": {"Corridor3_6": "dead", "Corridor3_12": "hanging_dead", "Corridor3_18": "dead", "Corridor3_24": "flicker",
-			"Landing3": "steady"}},
+			"Landing3": "steady", "Dogleg": "flicker", "HiddenReturn": "hanging_dead"}},
 	# Abandoned, behind the grill gate: nothing works.
 	4: {"name": "4th", "fitting": "tube", "warm": false,
 		"lamps": {"Corridor4_6": "dead", "Corridor4_12": "dead", "Corridor4_18": "dead", "Corridor4_24": "dead",
 			"Landing4": "dead"}},
 }
+
+
+func _test_light_shafts() -> void:
+	var errors: PackedStringArray = []
+	var motes := _level.get_node("Building/Motes")
+	for cloud: AirborneDust in motes.get_children():
+		var motion := cloud.process_material as ParticleProcessMaterial
+		var speck := cloud.draw_pass_1 as QuadMesh
+		var lit := speck.material as StandardMaterial3D
+		var bounds := AABB(cloud.global_position - cloud.volume * 0.5, cloud.volume)
+		if not motion.emission_box_extents.is_equal_approx(cloud.volume * 0.5) \
+				or lit.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or lit.emission_enabled \
+				or cloud.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+				or bounds.intersects(AABB(Vector3(21.0, 9.0, 0.2), Vector3(6.0, 2.8, 8.0))):
+			errors.append(str(cloud.name))
+	check(motes.get_child_count() > 0 and errors.is_empty(), "dust only catches existing light and leaves 407's air clear",
+		", ".join(errors))
 
 
 func _test_building_lights() -> void:
@@ -936,7 +973,7 @@ func _test_building_lights() -> void:
 				misplaced.append("%s: is %s, where the design has a %s (%s)" % [lamp, fixture.scene_file_path.get_file(), floor_lights.fitting, state])
 			elif gap < -0.001 or gap > 0.01 or absf(box.end.y - ceiling.y) > 0.01:
 				misplaced.append("%s: %.3f m under the ceiling, its top %.3f m" % [lamp, gap, ceiling.y - box.end.y])
-			elif roundi((ceiling.y - 2.8) / 3.0) != storey:
+			elif absf(ceiling.y - (storey * 3.0 + 2.8 + (1.6 if lamp.begins_with("Half") else 0.0))) > 0.005:
 				misplaced.append("%s: under the ceiling at %.2f m, which is not the %s floor's" % [lamp, ceiling.y, floor_lights.name])
 			if state.begins_with("hanging"):
 				# Hangs from the ceiling at one end, its loose end well down, but
@@ -1122,25 +1159,7 @@ func _test_clutter() -> void:
 	check(floating.is_empty(), "every piece of clutter stands on the floor or on the piece under it", "; ".join(floating))
 	check(embedded.is_empty(), "no clutter is pushed into a wall, a door or another piece", "; ".join(embedded.slice(0, 4)))
 
-	# The walked middle of every corridor and landing he can reach is free for
-	# the player's capsule, from the landing to in front of the last doors.
-	var capsule := _player.get_node("CollisionShape3D") as CollisionShape3D
-	var sweep := PhysicsShapeQueryParameters3D.new()
-	sweep.shape = capsule.shape
-	sweep.collision_mask = 1
-	sweep.exclude = [_player.get_rid()]
-	var blocked: PackedStringArray = []
-	for storey in REACHABLE_STOREYS:
-		var a := Vector3(0.6, storey * 3.0, -0.8)
-		var b := Vector3(25.5, storey * 3.0, -0.8)
-		var steps := ceili(a.distance_to(b) / 0.1)
-		for t in steps + 1:
-			var at := a.lerp(b, float(t) / steps) + Vector3.UP * (capsule.position.y + 0.02)
-			sweep.transform = Transform3D(capsule.global_basis, at)
-			for hit: Dictionary in _space.intersect_shape(sweep, 1):
-				blocked.append("%s at %s" % [_level.get_path_to(hit.collider), _round(at)])
-	check(blocked.is_empty(), "the centre line of every reachable corridor and landing is clear for the player",
-		"; ".join(blocked.slice(0, 3)))
+	_test_floor_routes()
 
 	# Corridor rules, per floor: never narrower than 1 m up to the last doors
 	# (what stands beyond them is at a dead end), nothing against a wall in
@@ -1250,6 +1269,44 @@ func _test_clutter() -> void:
 				bad_pipes.append("%s/%s" % [run.name, mesh.name])
 	check(pipe_runs.size() == 5 and bad_pipes.is_empty(),
 		"every corridor has its plumbing along the top of the north wall, above 2.5 m (visual only)", ", ".join(bad_pipes.slice(0, 4)))
+
+
+## Independent plans. Probe each axis of both branches, not the old straight
+## line that now runs into walls on all but the lobby floor.
+func _test_floor_routes() -> void:
+	var plans := [
+		[0, []],
+		[0, [[17.7,-0.8],[17.7,-4.0],[23.6,-4.0],[23.6,-0.8]]],
+		[1, [[9.1,-0.8],[9.1,-2.47],[11.15,-2.47],[11.15,-0.8]]],
+		[1, [[9.1,-0.8],[9.1,-4.87],[11.38,-4.87],[11.14,-0.8]]],
+		[2, [[9.75,-0.8],[9.75,-5.04],[12.66,-5.04],[12.66,-2.85],[15.1,-2.85],[15.1,-0.8]]],
+		[3, [[3.95,-0.8],[3.95,2.7],[6.3,2.7],[6.3,-0.8]]],
+		[3, [[3.95,-0.8],[3.95,2.7],[2.04,2.7],[2.04,4.56],[7.99,4.56],[7.99,2.7],[6.3,2.7],[6.3,-0.8]]],
+	]
+	for plan: Array in plans:
+		var y := float(plan[0]) * 3.0
+		var points := [Vector3(0.6, y, -0.8)]
+		for p: Array in plan[1]:
+			points.append(Vector3(p[0], y, p[1]))
+		points.append(Vector3(25.5, y, -0.8))
+		var blocked := _blocked_along(points)
+		for i in points.size() - 1:
+			var a: Vector3 = points[i]
+			var b: Vector3 = points[i + 1]
+			var steps := ceili(a.distance_to(b) / 0.25)
+			for k in steps:
+				var mid := a.lerp(b, float(k) / steps) + Vector3.UP * 1.2
+				var portal: bool = (plan[0] < 3 and mid.z <= -1.558 and mid.z >= -1.842) or (plan[0] == 3 and mid.z >= -0.04 and mid.z <= 0.242)
+				var expected := 2.29 if portal else 2.8
+				var height := _hit_shell(mid, Vector3.UP).y - y
+				if absf(_hit_shell(mid, Vector3.DOWN).y - y) > 0.005 or absf(height - expected) > 0.005:
+					blocked.append("floor or ceiling missing at %s (height %.3f)" % [mid, height])
+		check(blocked.is_empty(), "%dF: all %d legs have a floor, a ceiling and capsule clearance" % [plan[0] + 1, points.size() - 1],
+			"; ".join(blocked.slice(0, 4)))
+	for n in [1, 2, 3]:
+		var x := _hit(Vector3(3.4, n * 3 + 1.3, -0.8), Vector3.RIGHT).x
+		check(absf(x - [0.0, 9.96, 10.86, 5.24][n]) < 0.05,
+			"%dF: the straight route ends at its own real return (x %.2f)" % [n + 1, x])
 
 
 func _body_rids(root: Node) -> Array[RID]:
@@ -1592,7 +1649,9 @@ const OPTIONAL_FLATS := {
 			["front room is 3.2 m wide", Vector3(13.4, 7.4, 7.0), Vector3.LEFT, Vector3.RIGHT, 3.2],
 			["front room runs 8 m from the corridor wall to the street wall", Vector3(14.6, 7.4, 4.0), Vector3.FORWARD, Vector3.BACK, 8.0],
 			["kitchen is 2.4 m wide", Vector3(10.4, 7.4, 1.2), Vector3.LEFT, Vector3.RIGHT, 2.4],
-			["kitchen is 3.8 m deep", Vector3(10.4, 7.4, 2.0), Vector3.FORWARD, Vector3.BACK, 3.8],
+			["kitchen is 3.8 m deep by the cupboard", Vector3(9.95, 7.4, 2.0), Vector3.FORWARD, Vector3.BACK, 3.8],
+			["through-door to the bedroom is 1 m wide", Vector3(10.9, 7.4, 4.1), Vector3.LEFT, Vector3.RIGHT, 1.0],
+			["the repair flat has a continuous 8 m sightline", Vector3(11.25, 7.4, 2.0), Vector3.FORWARD, Vector3.BACK, 8.0],
 			["bedroom is 2.4 m wide", Vector3(10.4, 7.4, 4.8), Vector3.LEFT, Vector3.RIGHT, 2.4],
 			["bedroom is 4 m deep", Vector3(9.5, 7.4, 6.0), Vector3.FORWARD, Vector3.BACK, 4.0],
 			["kitchen doorway is 1 m wide", Vector3(11.7, 7.0, 2.7), Vector3.FORWARD, Vector3.BACK, 1.0],
@@ -1643,7 +1702,8 @@ const OPTIONAL_FLATS := {
 		"shelved": {"RackCrate": "Rack", "RackCan": "Rack", "RackPot": "Rack", "RackBottle": "Rack", "RackBasket": "Rack",
 			"RackKettle": "Rack", "RackCarton": "Rack"},
 		# M2 (S4): the bedroom's frosted door, shut; the shape stands behind it.
-		"sliding": {"BedroomDoor": {"look": SlidingPanel.Look.FROSTED, "open": false, "doorway": Vector3(11.7, 6.0, 5.9)}},
+		"sliding": {"BedroomDoor": {"look": SlidingPanel.Look.FROSTED, "open": false, "doorway": Vector3(11.7, 6.0, 5.9)},
+			"KitchenLink": {"look": SlidingPanel.Look.FUSUMA, "open": false, "doorway": Vector3(10.9, 6.0, 4.1)}},
 	},
 	# Over 203, without the long partition: the kitchen recess, the space inside
 	# the door, and one hall across the whole bay on the street side.
@@ -1661,9 +1721,11 @@ const OPTIONAL_FLATS := {
 		"walk": [
 			["from the corridor", Vector3(13.5, 9.0, -0.8)],
 			["through its door, which stands ajar and swings open when walked into", Vector3(13.5, 9.0, 1.6)],
-			["towards the kitchen", Vector3(12.2, 9.0, 2.2)],
+			["towards the kitchen", Vector3(12.2, 9.0, 2.5)],
+			["around the kitchen partition", Vector3(11.05, 9.0, 2.5)],
 			["into the kitchen, along the cooking platform", Vector3(10.5, 9.0, 1.6)],
-			["out of the kitchen again", Vector3(12.2, 9.0, 2.2)],
+			["back around the partition", Vector3(11.05, 9.0, 2.5)],
+			["out of the kitchen again", Vector3(12.2, 9.0, 2.5)],
 			["past the bed to where the hall begins", Vector3(13.4, 9.0, 4.3)],
 			["along the east wall, behind the rocking chair, under the portraits", Vector3(14.45, 9.0, 4.95)],
 			["on to the street wall", Vector3(14.45, 9.0, 7.5)],
@@ -2189,6 +2251,7 @@ func _test_optional_flat_dressing() -> void:
 		var built_room: Rect2 = rooms[built_data.room]
 		var bad_built: PackedStringArray = []
 		var screen_data: Dictionary = flat.get("screen", {})
+		var returns := {"103": ["WindowReturn", "front room"], "303": ["KitchenFin", "entrance"], "305": ["DeskReturn", "front room"]}
 		var closet_data: Dictionary = flat.get("closet", {})
 		var closet_pieces: Array = closet_data.get("pieces", [])
 		var labels: Array = []
@@ -2196,6 +2259,8 @@ func _test_optional_flat_dressing() -> void:
 		labels.append_array(pipes)
 		if not screen_data.is_empty():
 			labels.append_array(SCREEN)
+		if returns.has(number):
+			labels.append(returns[number][0])
 		labels.append_array(closet_pieces)
 		if built == null:
 			bad_built.append("no Built node (a CSGCombiner3D) under Flat%s" % number)
@@ -2209,6 +2274,7 @@ func _test_optional_flat_dressing() -> void:
 				shape = built.get_node_or_null(label) as CSGPrimitive3D
 			var is_pipe := pipes.has(label)
 			var is_screen := SCREEN.has(label) and not screen_data.is_empty()
+			var is_return: bool = returns.has(number) and returns[number][0] == label
 			if shape == null or (is_pipe and not (shape is CSGCylinder3D or shape is CSGSphere3D)) or (not is_pipe and not shape is CSGBox3D):
 				bad_built.append("%s is missing or not what it should be" % label)
 				continue
@@ -2220,8 +2286,8 @@ func _test_optional_flat_dressing() -> void:
 						or box.position.y < floor_y - 0.001 or box.end.y > floor_y + 2.8 + 0.001:
 					bad_built.append("%s is not inside the %s: %s" % [label, closet_data.room, box])
 				continue
-			if is_screen:
-				var screen_room: Rect2 = rooms[screen_data.room]
+			if is_screen or is_return:
+				var screen_room: Rect2 = rooms[returns[number][1] if is_return else screen_data.room]
 				if box.position.x < screen_room.position.x - 0.001 or box.end.x > screen_room.end.x + 0.001 \
 						or box.position.z < screen_room.position.y - 0.001 or box.end.z > screen_room.end.y + 0.001 \
 						or box.end.y > floor_y + 2.2 or (label != "ScreenCap" and absf(box.position.y - floor_y) > 0.001):
@@ -2362,9 +2428,15 @@ func _test_optional_flat_dressing() -> void:
 			model_is_bare = not (model is CollisionObject3D) and model.find_children("*", "CollisionObject3D", true, false).is_empty()
 			model.free()
 		var things := 0
+		var stored: Array[PickupItem] = []
 		for node: Node in root.find_children("*", "", true, false):
-			if node is ExamineItem or node is PickupItem:
+			if node is ExamineItem:
 				things += 1
+			elif node is PickupItem:
+				stored.append(node)
+		var expected_pickup: String = {"203": "StairFuse", "305": "SpareKey307"}.get(number, "")
+		check(stored.is_empty() if expected_pickup.is_empty() else stored.size() == 1 and stored[0].name == expected_pickup
+			and not (stored[0].get_node("Interactable") as Interactable).enabled, "%s: expected drawer finds are inaccessible while shut" % number)
 		var clues: Dictionary = flat.get("clues", {})
 		var clues_ok := true
 		for clue_node: String in clues:
@@ -3727,10 +3799,28 @@ func _test_flooded_generator_room() -> void:
 	check(overhead.size() > 10 and misplaced_overhead.is_empty(),
 		"overhead pipes, brackets and a cable tray (%d pieces), out of reach over 3 m up, drawn only, wall to wall" % overhead.size(),
 		", ".join(misplaced_overhead.slice(0, 4)))
+	var cables := _level.get_node("Building/FloodCables") as OverheadCables
+	check(cables.loose_span_count() > 0 and cables.lowest_point() > floor_y + 2.1,
+		"even the sagging cables clear a standing player")
+	var fittings := _level.get_node("Building/FloodBatteries").get_children()
+	var seated := 0
+	for fitting: Node3D in fittings:
+		var out := fitting.global_basis.z
+		var wall := _hit(fitting.global_position + out * 0.2, -out)
+		if wall.distance_to(fitting.global_position) < 0.005 and _visual_aabb(fitting).position.y > floor_y + 2.2:
+			seated += 1
+	check(seated == 3, "the emergency pairs sit against the real column faces, above head height")
 
 	# The water: a surface 30 cm over the floor across the whole room, no
 	# collision, nothing dry where the unseen steps may land.
 	var room := _level.get_node("Building/FloodRoom") as FloodRoom
+	var wet := 0
+	for i in room.leaks.size():
+		var source := room.leaks[i]
+		var flange := _level.get_node("Building/GenRoomOverhead/Joint%d" % i) as MeshInstance3D
+		if _visual_aabb(flange).grow(0.005).has_point(source) and not room.is_dry(source.x, source.z):
+			wet += 1
+	check(wet == 3, "drips start under three real flanges and land in open water")
 	var water := room.get_node("Water") as MeshInstance3D
 	var surface := (water.mesh as PlaneMesh).size
 	var solid := room.find_children("*", "CollisionObject3D", true, false)
@@ -3983,7 +4073,7 @@ func _test_owner_list_10_dec() -> void:
 
 
 func _test_key_pickup_size() -> void:
-	var pickup := _level.get_node("Building/Investigation/SpareKey307") as PickupItem
+	var pickup := _level.find_child("SpareKey307", true, false) as PickupItem
 	var visual := pickup.get_node("Keys") as Node3D
 	var visible_bounds := _visual_aabb(visual)
 	var largest_side := maxf(visible_bounds.size.x, maxf(visible_bounds.size.y, visible_bounds.size.z))
@@ -3992,13 +4082,12 @@ func _test_key_pickup_size() -> void:
 	check(visual.scale.is_equal_approx(Vector3(2.5, 2.5, 2.5)) and largest_side > 0.19 and largest_side < 0.24
 		and box.size.is_equal_approx(Vector3(0.3, 0.26, 0.3)),
 		"the key ring is clearly visible at about 20 cm, with no giant stray mesh and the original pickup reach")
-	# Owner, 21 Dec 2026: it was sunk in 305's desk (the ring hung from its
-	# origin, under the desk top). It lies flat on the top.
-	var query := PhysicsRayQueryParameters3D.create(pickup.global_position + Vector3.UP * 0.4,
-		pickup.global_position + Vector3.DOWN * 0.4, 1)
-	var hit := pickup.get_world_3d().direct_space_state.intersect_ray(query)
-	var top := (hit.position as Vector3).y if not hit.is_empty() else -INF
-	check(not hit.is_empty() and visible_bounds.position.y > top - 0.001 and visible_bounds.position.y < top + 0.004
-		and visible_bounds.size.y < 0.03,
-		"407's spare key lies flat on 305's desk, on its top, not in it (%.1f mm up, %.1f cm thick)"
-			% [(visible_bounds.position.y - top) * 1000.0, visible_bounds.size.y * 100.0])
+	var desk := _level.get_node("Building/Flats/Flat305/Furniture/Desk") as OpenableParts
+	var in_drawer := false
+	for suffix: String in ["DrawerL1", "DrawerL2"]:
+		var drawer := desk.part_named(suffix)
+		if pickup.get_parent() == drawer.pivot:
+			var bounds := drawer.pivot.global_transform * drawer.box
+			var floor_y := 9.5626 if suffix == "DrawerL1" else 9.3996
+			in_drawer = bounds.encloses(visible_bounds) and absf(visible_bounds.position.y - floor_y - 0.0025) < 0.002
+	check(in_drawer and visible_bounds.size.y < 0.03, "407's spare key lies flat inside the selected desk drawer")

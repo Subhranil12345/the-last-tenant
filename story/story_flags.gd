@@ -122,6 +122,11 @@ const CARETAKER_LOG_READ := &"caretaker_log_read"
 ## (owner, 21 Dec 2026: "lead the user somehow to the corridor on the ground
 ## floor"): he finds the door (padlocked; silence).
 const KNOCKS_GROUND_FOUND := &"knocks_ground_found"
+## One comparison on each ascending corridor. Clear for all later visits.
+const CORRIDOR_1_CLEAR := &"corridor_1_clear"
+const CORRIDOR_2_CLEAR := &"corridor_2_clear"
+const CORRIDOR_3_CLEAR := &"corridor_3_clear"
+const CORRIDOR_4_CLEAR := &"corridor_4_clear"
 ## S2: walking back from it, the lift comes (lift_called, set by WayIn): its
 ## motor, the dial coming down, the lamps dipping, the chime; a figure in it,
 ## the lobby lamps drop out, it is gone, the dial climbs.
@@ -140,14 +145,13 @@ const RISER_KNOCKS_HEARD := &"riser_knocks_heard"
 ## S5: laughing on the half-landing, then Maya peeks round the corner above.
 const MAYA_LANDING := &"maya_landing"
 const MAYA_LANDING_SEEN := &"maya_landing_seen"
-## S6: in 303 (trigger Enter303): the deck plays, knocks travel, a figure in
-## the doorway; wet footprints to 305 (305 opens).
-## The way up to 4F (re-planned 18 Dec 2026, StairsUp): the stairs put him
-## back on 3F; Maya comes at him out of the dark as he searches; he answers
-## the door that knocks; the stairs go up.
+## S5: the stairs put him back on 3F until the stairwell circuit is restored.
 const STAIRS_WONT_GO_UP := &"stairs_wont_go_up"
 const MAYA_LUNGED := &"maya_lunged"
+const HAS_STAIR_FUSE := &"has_stair_fuse"
+const STAIR_FUSE_FITTED := &"stair_fuse_fitted"
 const STAIRS_FREED := &"stairs_freed"
+const TAPE_STOPPED := &"tape_stopped"
 ## S6: he takes the empty place in 303's ring (and it is at his face).
 const SAT_IN_THE_RING := &"sat_in_the_ring"
 ## S7: at 305's door, the door behind him (306) is battered from inside.

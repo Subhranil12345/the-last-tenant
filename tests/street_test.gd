@@ -43,6 +43,7 @@ func _ready() -> void:
 	section("Collision and surfaces")
 	_test_audits()
 	section("Boundaries")
+	_test_alley_ground()
 	_test_boundary_scan()
 	await _test_boundary_walks()
 	section("Kerbs")
@@ -86,6 +87,19 @@ func _test_thresholds_and_edges() -> void:
 			if not _space.intersect_ray(ray).is_empty():
 				joins.append(str(x + offset))
 	check(joins.is_empty(), "at least 1.76 m clear between back-road buildings above the boundary", ", ".join(joins))
+	var faults: PackedStringArray = []
+	var stacks := 0
+	var street := _level.get_node("Street")
+	for drain: CSGCylinder3D in street.find_children("Downpipe*", "CSGCylinder3D", true, false):
+		if drain.height < 1.0:
+			continue
+		var foot := drain.global_position - Vector3.UP * (drain.height * 0.5)
+		var hit := _ray_hit(foot + Vector3(0, 1.6, -0.09), foot + Vector3.UP * 1.6)
+		stacks += 1
+		if absf(foot.y + 0.02) > 0.002 or hit.is_empty() or absf(hit.position.z - foot.z + drain.radius) > 0.005:
+			faults.append(str(drain.get_path()))
+	check(stacks >= 12 and faults.is_empty(), "rain stacks are solid and reach the alley paving (%d)" % stacks,
+		", ".join(faults.slice(0, 4)))
 	var checked := 0
 	var open := []
 	for bay: Node in _level.find_children("*", "Node3D", true, false):
@@ -320,6 +334,28 @@ func _test_audits() -> void:
 	var distant := _level.get_node("Street/Geometry/Distant") as CSGShape3D
 	check(not distant.use_collision and distant.is_in_group(&"no_collision"),
 		"scenery beyond the gates and barricades is drawn only (no collision to bake)")
+
+
+func _test_alley_ground() -> void:
+	var holes: PackedStringArray = []
+	var samples: Array[Vector2] = []
+	for x: float in [-30, -18, -6, 4, 16, 28, 40, 52]:
+		for z: float in [65, 69, 70, 71.5]:
+			samples.append(Vector2(x, z))
+	for x: float in [-33, -11, -3, 23, 31, 40, 50]:
+		for z: float in [26, 30, 31.5, 32.8]:
+			samples.append(Vector2(x, z))
+	for x: float in [-24, 48]:
+		samples.append(Vector2(x, 4))
+	for p: Vector2 in [Vector2(-31, 36), Vector2(-33, 48), Vector2(-11, 45), Vector2(1, 42),
+			Vector2(22, 47), Vector2(-10, 51), Vector2(37, 1), Vector2(29, -17)]:
+		samples.append(p)
+	for p in samples:
+		var hit := _ray_hit(Vector3(p.x, 0.45, p.y), Vector3(p.x, -1, p.y))
+		if hit.is_empty() or absf(hit.position.y) > 0.02:
+			holes.append(str(p))
+	check(holes.is_empty(), "all %d alley samples have land, including the far ends and cross lanes" % samples.size(),
+		"missing at " + ", ".join(holes.slice(0, 8)))
 
 
 ## Sweeps a player-sized probe outward from inside the playable area every
@@ -889,6 +925,16 @@ func _test_props() -> void:
 		func(l: Node) -> bool: return String(l.name).begins_with("Streetlight"))
 	check(kinds.get("Streetlight_Lamp", 0) == street_lights.size(),
 		"every streetlight has a sodium lamp head (%d)" % street_lights.size())
+	var beam := _level.get_node("Street/Lights/WindowSpill") as SpotLight3D
+	var head := _level.get_node("Street/Props/Lamp3") as Node3D
+	var misses: PackedStringArray = []
+	for y: float in [4.5, 7.5, 10.5]:
+		var through := Vector3(13.5, y, 8.3) - beam.global_position
+		if rad_to_deg(through.angle_to(-beam.global_basis.z)) >= beam.spot_angle or through.length() + 2.0 >= beam.spot_range:
+			misses.append(str(y))
+	check(beam.global_position.distance_to(head.global_position) < 0.06 and beam.shadow_enabled
+		and beam.distance_fade_shadow >= beam.distance_fade_begin and misses.is_empty(),
+		"streetlight spill crosses all three front windows and never outlives its grille shadows", ", ".join(misses))
 	var vehicles: int = 0
 	for kind: String in ["Car_Covered", "Toto_ERickshaw", "Motorcycle_Commuter", "Scooter_Commuter"]:
 		vehicles += int(kinds.get(kind, 0))

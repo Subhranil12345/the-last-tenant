@@ -27,6 +27,8 @@ signal moved(open: bool)
 ## Which way along local X it runs into the wall: 1 or -1.
 @export var pocket_side: float = 1.0
 @export var start_open: bool = true
+## A held fire door: automatic release, not a player-operated panel.
+@export var release_flag: StringName = &""
 @export var open_seconds: float = 0.8
 @export var slide_sound: AudioStream
 ## Its stile hitting the jamb, shut hard or banged open.
@@ -62,6 +64,12 @@ func _ready() -> void:
 	_audio.position = Vector3(0.0, height * 0.5, 0.0)
 	add_child(_audio)
 	_set_openness(1.0 if start_open else 0.0)
+	if not release_flag.is_empty():
+		if GameState.has_flag(release_flag):
+			_set_openness(1.0)
+		GameState.flag_changed.connect(func(key: StringName, value: bool) -> void:
+			if key == release_flag and value:
+				slide(true))
 
 
 ## Where the panel's middle is at `amount` open (0 shut, 1 in the wall).
@@ -111,7 +119,7 @@ func _set_openness(amount: float) -> void:
 	if panel:
 		panel.position = panel_at(amount)
 	if _interactable:
-		_interactable.enabled = amount < 0.01
+		_interactable.enabled = release_flag.is_empty() and amount < 0.01
 
 
 func _play(stream: AudioStream, volume_db: float) -> void:

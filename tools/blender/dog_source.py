@@ -151,7 +151,8 @@ JOINTS = {
 # hand-made dog's and its tail hangs, so the pelvis drops further and tips up
 # more (rump on the ground, shoulders where they stand), the hocks lie on the
 # ground, the front paws step back under the shoulders, the head comes level.
-SIT = {"front": (0, -0.06, 0), "hind": (0, 0.10, -0.115), "hind_rot": 118,
+# World-space pitch at each hock: the two sole meshes are not symmetric.
+SIT = {"front": (0, -0.06, 0), "hind": (0, 0.10, -0.115), "hind_rot": {"L": 76.4, "R": 73.4},
        "hips_loc": (0, 0.04, -0.33), "hips_rot": 40, "spine": 0, "chest": -4, "neck": -28, "head": 2,
        "tail_lift": -60}
 MOUTH_Z = 0.553          # the lips meet here; below it, in front of the hinge, is the lower jaw

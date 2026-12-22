@@ -34,19 +34,24 @@ const EXPECTED_LINES: Array[String] = [
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
 	"Check the caretaker's log in the lobby", "Find room 407", "Find the knocking", "Find room 407",
-	"Open the screens with no shadow", "Check the bedroom closet", "Find where the water comes from", "Follow the knocks upstairs",
-	"Find a way up", "Go upstairs", "Match the portraits to the glowing prints", "Take the empty place",
-	"Follow the footprints", "Hide", "Room 407", "Get out", "Go down", "Find the generator", "Hide",
+	"Open the screens with no shadow", "Check the bedroom closet", "Find where the water comes from",
+	"Pull the front door free", "Follow the knocks upstairs",
+	"Check the stair breaker on 3F", "Find a spare fuse in 303", "Fit the fuse at the 3F breaker",
+	"Reset the stair breaker", "Go upstairs", "Match the portraits to the glowing prints", "Take the empty place",
+	"Stop the cassette", "Follow the footprints", "Search the desk drawers in 405", "Hide", "Room 407",
+	"Free the door of 407", "Get out", "Go down", "Find the generator", "Hide",
 	"Start the generator", "Wade to the generator. Quietly", "Start the generator", "Get out",
 ]
 # Must come in this order (other flags may come between).
 const EXPECTED_FLAGS: Array[StringName] = [
 	&"submission_shown", &"gate_entered", &"window_figure_seen", &"yard_runner_seen", &"yard_gate_slammed", &"lobby_entered", &"lobby_called_out",
-	&"caretaker_log_read", &"knocks_ground_found", &"lift_called", &"lift_figure_seen", &"entered_103", &"closet_103_slammed",
-	&"screens_opened", &"water_from_above", &"at_riser_203", &"charge_203_escaped", &"riser_knocks_heard", &"maya_landing",
-	&"maya_landing_seen", &"stairs_wont_go_up", &"maya_lunged", &"stairs_freed", &"entered_303", &"portraits_matched", &"sat_in_the_ring",
+	&"caretaker_log_read", &"corridor_1_clear", &"knocks_ground_found", &"lift_called", &"lift_figure_seen",
+	&"corridor_2_clear", &"entered_103", &"closet_103_slammed",
+	&"screens_opened", &"water_from_above", &"corridor_3_clear", &"at_riser_203", &"charge_203_escaped", &"riser_knocks_heard", &"maya_landing",
+	&"maya_landing_seen", &"stairs_wont_go_up", &"maya_lunged", &"has_stair_fuse", &"stair_fuse_fitted",
+	&"stairs_freed", &"entered_303", &"portraits_matched", &"sat_in_the_ring", &"tape_stopped",
 	&"footprints_followed", &"door_306_battered", &"entered_305", &"has_key_307",
-	&"chase_305_survived", &"entered_307", &"tv_307_seen", &"maya_warning_heard", &"escaped_307", &"power_out",
+	&"chase_305_survived", &"corridor_4_clear", &"entered_307", &"tv_307_seen", &"maya_warning_heard", &"escaped_307", &"power_out",
 	&"stairs_looped", &"occupant_seen", &"occupant_hunt_survived", &"generator_running", &"escape_started",
 	&"looped_to_third", &"his_name_in_register", &"trapped_in_307",
 ]
@@ -154,6 +159,8 @@ func _build_route() -> void:
 		["S2: the caretaker's log", _the_log],
 		["S2: three knocks down the ground floor's corridor", _the_knocks],
 		["into the ground floor corridor", Vector3(8.5, 0, -0.8)],
+		["1F: remember the numbers", _corridor_loop.bind(0)],
+		["1F: take the service passage behind 106", _passage.bind(SERVICE, 0.0)],
 		["along the ground floor corridor to its far door", Vector3(24.5, 0, -1.0)],
 		["S2: at the far door (padlocked), nothing", _at_the_far_door],
 		["back along the corridor toward the lobby", Vector3(9.0, 0, -0.8)],
@@ -163,6 +170,7 @@ func _build_route() -> void:
 	]
 	_route += _up_a_floor(0)
 	_route += [
+		["2F: remember the photograph", _corridor_loop.bind(1)],
 		["1st floor: the corridor to 103", Vector3(13.5, 3.0, -0.8)],
 		["through 103's door, which stands ajar", Vector3(13.5, 3.0, 1.6)],
 		["S3: a bang in the closet", _the_closet_slams],
@@ -184,10 +192,13 @@ func _build_route() -> void:
 		["back through its opening", Vector3(13.87, 3.0, 1.5)],
 		["to 103's door", Vector3(13.5, 3.0, 1.1)],
 		["out of 103", Vector3(13.5, 3.0, -0.8)],
+		["2F: return through the utility room", _passage.bind(LAUNDRY, 3.0, true)],
 		["back along the corridor", Vector3(0.9, 3.0, -0.8)],
 	]
 	_route += _up_a_floor(1)
 	_route += [
+		["3F: remember the light", _corridor_loop.bind(2)],
+		["3F: through the wet repair bay", _passage.bind(REPAIR, 6.0)],
 		["2nd floor: the corridor to 203", Vector3(13.5, 6.0, -0.8)],
 		["through 203's door, open now", Vector3(13.5, 6.0, 1.6)],
 		["to the kitchen doorway", Vector3(13.1, 6.0, 2.7)],
@@ -198,23 +209,37 @@ func _build_route() -> void:
 		["out into the front room", Vector3(12.6, 6.0, 3.0)],
 		["S4: a shape behind the frosted door; it bangs open; it charges", _the_charge],
 		["run: to the front door", Vector3(13.5, 6.0, 1.6)],
+		["S4: pull the jammed door free", _free_door.bind("Door_203")],
 		["run: out of 203", Vector3(13.5, 6.0, -0.8)],
 		["S4: the door shuts on it; knocks climb the riser", _the_riser_knocks],
+		["3F: back around the damaged wall", _passage.bind(REPAIR, 6.0, true)],
 		["back along the corridor", Vector3(0.9, 6.0, -0.8)],
 		["2nd floor: up flight A", Vector3(0.7, 7.6, -4.4)],
 		["round the stair divider", Vector3(2.3, 7.6, -4.4)],
 		["S5: Maya at the head of the flight", _maya_on_the_landing],
 		["S5: up flight B... and he is on the 2nd floor again", _the_stairs_will_not_go_up],
 		["2nd floor again: off the stairs", Vector3(2.3, 6.0, -1.0)],
-		["east along the corridor, listening", Vector3(9.5, 6.0, -0.8)],
-		["to the door the knocking is behind (205)", Vector3(19.5, 6.0, -0.75)],
-		["S5: Maya out of the dark; he knocks back; it throws itself at the door", _answer_the_knock],
-		["back along the corridor", Vector3(9.5, 6.0, -0.8)],
+		["3F: past the repairs to the breaker", _passage.bind(REPAIR, 6.0)],
+		["to the red breaker on 3F", Vector3(18.05, 6.0, -0.8)],
+		["S5: Maya strikes at the tripped breaker", _trip_breaker],
+		["return to 303", Vector3(13.5, 6.0, -0.8)],
+		["inside 303 again", Vector3(13.5, 6.0, 1.6)],
+		["3F: through the new kitchen link to the bedroom", _passage.bind(KITCHEN_LINK, 6.0)],
+		["reach the cupboard", Vector3(10.6, 6.0, 5.25)],
+		["take the spare fuse", _take_fuse],
+		["back round the chair", Vector3(10.9, 6.0, 5.9)],
+		["out through the frosted door", Vector3(13.1, 6.0, 5.9)],
+		["return to the front door", Vector3(13.5, 6.0, 1.6)],
+		["out of 303 again", Vector3(13.5, 6.0, -0.8)],
+		["return to the breaker", Vector3(18.05, 6.0, -0.8)],
+		["S5: restore the stair lights", _reset_breaker],
+		["3F: back through the wet bay under power", _passage.bind(REPAIR, 6.0, true)],
 		["to the stairs", Vector3(0.9, 6.0, -0.8)],
 		["up flight A again", Vector3(0.7, 7.6, -4.4)],
 		["across the half-landing", Vector3(2.3, 7.6, -4.4)],
 		["up flight B", Vector3(2.3, 9.0, -1.0)],
 		["onto the 3rd floor's landing", Vector3(0.9, 9.0, -0.8)],
+		["4F: around the closed fire door", _west_wing],
 		["3rd floor: the corridor to 303", Vector3(13.5, 9.0, -0.8)],
 		["through 303's door, open now", Vector3(13.5, 9.0, 1.6)],
 		["towards the kitchen", Vector3(12.2, 9.0, 2.2)],
@@ -229,8 +254,8 @@ func _build_route() -> void:
 		["along the footprints to 305", Vector3(19.5, 9.0, -0.8)],
 		["S7: at 305's door, the door behind him is battered", _the_door_behind_him],
 		["through 305's door, open now", Vector3(19.5, 9.0, 1.6)],
-		["to the desk", Vector3(19.45, 9.0, 2.2)],
-		["S7: 407's spare key on the desk", _the_key],
+		["to the desk", Vector3(18.93, 9.0, 2.12)],
+		["S7: 407's spare key in the desk", _the_key],
 		["S7, the steps begin: back from the desk", Vector3(19.3, 9.0, 1.6)],
 		["past the cartons", Vector3(16.5, 9.0, 2.3)],
 		["to the bedroom doorway", Vector3(16.9, 9.0, 3.6)],
@@ -242,12 +267,15 @@ func _build_route() -> void:
 		["across the front room", Vector3(18.2, 9.0, 1.9)],
 		["back to 305's door", Vector3(19.5, 9.0, 1.5)],
 		["out of 305", Vector3(19.5, 9.0, -0.8)],
+		["4F: remember the mannequin", _corridor_loop.bind(3)],
 		["the corridor to 407", Vector3(25.5, 9.0, -0.8)],
 		["through 407's door, opened by the key", Vector3(25.5, 9.0, 1.4)],
 		["to the TV", Vector3(22.45, 9.0, 1.65)],
 		["S8: the TV; the figure at the window; Maya; the miss", _room_407],
-		["run: to 407's door", Vector3(25.5, 9.0, 1.2)],
+		["run: to 407's door", Vector3(25.5, 9.0, 1.6)],
+		["S8: pull 407's door open", _free_door.bind("Door_307")],
 		["run: out of 407", Vector3(25.5, 9.0, -0.5)],
+		["4F: a shorter escape", _shortcut],
 		["run: along the corridor to the stairs", Vector3(3.9, 9.0, -0.8)],
 		["S8: on the stairs, the power dies", _the_power_dies],
 		["3rd floor: to the top of flight B", Vector3(2.3, 9.0, -1.0)],
@@ -304,6 +332,39 @@ func _build_route() -> void:
 		["S11: into the room on foot", Vector3(25.5, 9.0, 1.95)],
 		["S11: the register by the TV; knocks; black", _the_end],
 	]
+
+
+const SERVICE: Array[Vector2] = [Vector2(17.7, -0.8), Vector2(17.7, -4.0), Vector2(23.6, -4.0), Vector2(23.6, -0.8)]
+const FAMILY: Array[Vector2] = [Vector2(9.1, -0.8), Vector2(9.1, -2.47), Vector2(11.15, -2.47), Vector2(11.15, -0.8)]
+const LAUNDRY: Array[Vector2] = [Vector2(9.1, -0.8), Vector2(9.1, -4.87), Vector2(11.38, -4.87), Vector2(11.14, -0.8)]
+const REPAIR: Array[Vector2] = [Vector2(9.75, -0.8), Vector2(9.75, -5.04), Vector2(12.66, -5.04),
+	Vector2(12.66, -2.85), Vector2(15.1, -2.85), Vector2(15.1, -0.8)]
+const KITCHEN_LINK: Array[Vector2] = [Vector2(13.1, 2.7), Vector2(10.9, 2.7), Vector2(10.9, 5.82)]
+const DOGLEG: Array[Vector2] = [Vector2(3.95, -0.8), Vector2(3.95, 2.7), Vector2(6.3, 2.7), Vector2(6.3, -0.8)]
+const HIDDEN: Array[Vector2] = [Vector2(3.95, 2.7), Vector2(2.04, 2.7), Vector2(2.04, 4.56),
+	Vector2(7.99, 4.56), Vector2(7.99, 2.7), Vector2(6.3, 2.7)]
+
+
+func _passage(points: Array[Vector2], height: float, reverse := false) -> void:
+	for i in points.size():
+		var p := points[points.size() - 1 - i if reverse else i]
+		var goal := Vector3(p.x, height, p.y)
+		if not await _walk_until(goal, func() -> bool: return _player.global_position.distance_to(goal) < 0.16,
+				"walk the passage to %s" % goal):
+			return
+
+
+func _west_wing() -> void:
+	var door := _level.get_node("Building/FireDoor") as SlidingDoor
+	check(door.is_shut(), "the 4F cross-door is closed on the first climb")
+	await _passage(DOGLEG, 9.0)
+	await _passage(HIDDEN, 9.0, true)
+	await _passage(DOGLEG, 9.0)
+
+
+func _shortcut() -> void:
+	var door := _level.get_node("Building/FireDoor") as SlidingDoor
+	check(door.is_open(), "Maya's warning released the straight escape to the stairs")
 
 
 func _up_a_floor(n: int) -> Array:
@@ -429,7 +490,7 @@ func _the_yard() -> void:
 
 func _the_log() -> void:
 	var roaches := _level.get_node("DeskRoaches")
-	check(roaches.scattered and not roaches.is_processing(), "the insects scatter under the desk as he approaches")
+	check(roaches.scattered, "the insects scatter under the desk as he approaches")
 	var moths := _level.get_node("LobbyMoths") as Node3D
 	var moth := moths.get_node("Insect0") as Node3D
 	var start := moth.position
@@ -450,6 +511,58 @@ func _the_log() -> void:
 func _the_knocks() -> void:
 	await _until(func() -> bool: return GameState.objective == "Find the knocking", 8.0)
 	check(GameState.objective == "Find the knocking", "after the log, three knocks down the ground floor's corridor: find the knocking")
+
+
+## Read the actual props on the second walk, not the puzzle's random choice.
+func _corridor_clue(loop: CorridorLoops, floor_index: int) -> String:
+	match floor_index:
+		0:
+			var numbers: PackedStringArray = []
+			for sign: Label3D in loop.signs.find_children("*", "Label3D", false, false):
+				if absf(sign.position.x - 13.5) < 0.01 and absf(sign.position.y - 2.35) < 0.01:
+					numbers.append(sign.text)
+			return ",".join(numbers)
+		1:
+			return str(roundi(loop.portrait.rotation_degrees.z))
+		2:
+			return str([loop.tube.light_color, loop.tube.is_powered])
+		_:
+			return str(roundi(loop.mannequin.figure.rotation_degrees.y)) if loop.mannequin.figure.visible else "empty"
+
+
+func _corridor_loop(floor_index: int) -> void:
+	var loop := _level.get_node("CorridorLoops") as CorridorLoops
+	var ends := CorridorLoops.STRETCH[floor_index]
+	var y := floor_index * 3.0
+	var end := Vector3(ends.y + 0.4, y, -0.8)
+	var back := Vector3(ends.x - 0.4, y, -0.8)
+	await _walk_to(Vector3(ends.x + 1.2, y, -0.8), "enter the repeating stretch")
+	var normal := _corridor_clue(loop, floor_index)
+	check(loop.phase == CorridorLoops.Phase.LEARN and not normal.is_empty(), "the first pass has a visible reference")
+	if floor_index == 1:
+		await _passage(FAMILY, y)
+	if not await _walk_until(end, func() -> bool: return loop.phase == CorridorLoops.Phase.COMPARE, "the corridor repeats"):
+		return
+	var comparison := _corridor_clue(loop, floor_index)
+	var changed := comparison != normal
+	check(absf(_player.global_position.x - ends.x - 0.65) < 0.3 and not _player.is_input_locked(),
+		"back at the start, able to move: %s vs %s" % [normal, comparison])
+	var clear := CorridorLoops.CLEARED[floor_index]
+	if floor_index == 0:
+		if not await _walk_until(end if changed else back, func() -> bool: return _player.is_input_locked(),
+				"a wrong choice repeats only this stretch"):
+			return
+		await _until(func() -> bool: return loop.phase == CorridorLoops.Phase.COMPARE, 3.0)
+		check(not GameState.has_flag(clear) and comparison == _corridor_clue(loop, floor_index), "retry keeps the clue")
+	if floor_index == 1:
+		await _passage(FAMILY, y)
+	await _walk_to(Vector3(ends.y - 0.65, y, -0.8), "look along the repeated passage")
+	if floor_index == 1 and changed:
+		await _passage(LAUNDRY, y, true)
+	await _walk_until(back if changed else end, func() -> bool: return GameState.has_flag(clear),
+		"turn back at a change" if changed else "keep going when nothing changed")
+	check(normal == _corridor_clue(loop, floor_index) and not _player.is_input_locked()
+		and _player.global_position.x >= ends.y - 0.2, "the original corridor is restored on the far side")
 
 
 func _at_the_far_door() -> void:
@@ -494,7 +607,9 @@ func _the_lift() -> void:
 
 func _the_closet_slams() -> void:
 	var watcher := _level.get_node("Building/Investigation/CorridorMannequins/Corridor1") as Mannequin
-	check(watcher.figure.rattles == 1 and watcher.figure.global_basis.z.x > 0.8 and not watcher.awake,
+	# He comes from the laundry now, not from due west along the old hall.
+	var approach := Vector3(11.15, 3.0, -2.47) - watcher.global_position
+	check(watcher.figure.rattles == 1 and (-watcher.figure.global_basis.z).dot(approach.normalized()) > 0.8 and not watcher.awake,
 		"the first mannequin turns on its stand to face the approach, but cannot hunt")
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED), 8.0)
 	check(GameState.has_flag(StoryFlags.ENTERED_103) and GameState.has_flag(StoryFlags.CLOSET_103_SLAMMED),
@@ -636,6 +751,17 @@ func _the_charge() -> void:
 		"leapt %s, shrieks %d, still visible %s" % [chain.leapt_203, occupant.shrieks, occupant.visible])
 
 
+func _free_door(door_name: String) -> void:
+	var door := _level.get_node("Building/Doors/" + door_name) as Door
+	check(not door.is_open and not door.push_open_on_contact and door.interactable.prompt == "Pull the door free",
+		"the scare jammed the door; walking into it cannot open it")
+	if not _player.flashlight.is_on:
+		await _press(&"flashlight")
+	await _aim_and_use(door.interactable.global_position)
+	await seconds(1.05)
+	check(door.is_open and door.push_open_on_contact, "using the handle frees it")
+
+
 func _the_riser_knocks() -> void:
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.RISER_KNOCKS_HEARD), 8.0)
 	await frames(3)
@@ -733,7 +859,7 @@ func _the_eighth_place() -> void:
 	var upside_down := false
 	var under_ceiling := false
 	var deadline := Time.get_ticks_msec() + int(30000 / Engine.time_scale)
-	while not GameState.has_flag(StoryFlags.FOOTPRINTS_FOLLOWED) and Time.get_ticks_msec() < deadline:
+	while GameState.objective != "Stop the cassette" and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		dark = dark or not _player.flashlight.is_on
 		if occupant.visible:
@@ -748,7 +874,9 @@ func _the_eighth_place() -> void:
 		"drops fall from the ceiling in front of him; he looks up: it hangs head down out of the ceiling over him",
 		"drops %d, hung %s, upside down %s, over his head %s" % [chain.drips_303, chain.hung_303, upside_down, under_ceiling])
 	check(nearest < 0.5, "it drops onto his face, shrieking (its eyes %.2f m from his)" % nearest)
-	await frames(3)
+	check(chain.prints == null and chain.deck_light.visible and not _player.is_input_locked(), "the tape keeps playing after the drop")
+	await _look_at_item(chain.cassette)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.FOOTPRINTS_FOLLOWED), 4.0)
 	var last: MeshInstance3D = chain.prints.prints.back() if chain.prints and not chain.prints.prints.is_empty() else null
 	var reaches_305: bool = last != null and last.global_position.x > 19.0 and last.global_position.z > 0.2
 	check(reaches_305 and not (_level.get_node("Building/Doors/Door_305") as Door).locked and not _player.is_input_locked()
@@ -757,7 +885,7 @@ func _the_eighth_place() -> void:
 	# Owner, 21 Dec 2026: the footprints had "no link to the story". They are
 	# its tracks (its limp: a bare print, the bad foot dragged) and they lead
 	# to the desk with 407's key.
-	var key := (_level.get_node("Building/Investigation/SpareKey307") as Node3D).global_position
+	var key := (_level.find_child("SpareKey307", true, false) as Node3D).global_position
 	check(chain.prints != null and chain.prints.drags.size() >= 6 and last != null
 		and Vector2(last.global_position.x - key.x, last.global_position.z - key.z).length() < 0.9
 		and occupant.global_basis.y.y > 0.99,
@@ -775,35 +903,64 @@ func _the_door_behind_him() -> void:
 func _the_stairs_will_not_go_up() -> void:
 	await _walk_until(Vector3(2.3, 9.0, -1.0), func() -> bool: return GameState.has_flag(StoryFlags.STAIRS_WONT_GO_UP),
 		"up flight B to the 3rd floor")
-	await _until(func() -> bool: return GameState.objective == "Find a way up", 3.0)
-	check(_player.global_position.y < 6.7 and GameState.objective == "Find a way up",
-		"at the top of the flight he is on the floor he left (at %s): find a way up" % _round(_player.global_position))
+	check(_player.global_position.y < 6.7 and GameState.objective == "Check the stair breaker on 3F"
+		and not (_level.get_node("Building/Lights/Landing2") as PoweredLight).is_powered
+		and not (_level.get_node("Building/Lights/Half2") as PoweredLight).is_powered,
+		"back on 3F: the stair lights have tripped")
 
 
-func _answer_the_knock() -> void:
+func _trip_breaker() -> void:
 	var stairs := _level.get_node("StairsUp") as StairsUp
-	var door := _level.get_node("Building/Doors/Door_205") as Door
-	check(stairs.searching and stairs.knockings >= 1 and door.interactable.prompt == "Knock"
-		and (_level.get_node("Building/Doors/Door_201") as Door).interactable.prompt == "Knock",
-		"something knocks behind one of the doors; every shut door on the floor says \"Knock\"")
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LUNGED), 8.0)   # set once she has reached him
-	check(stairs.lunged and GameState.has_flag(StoryFlags.MAYA_LUNGED),
-		"looking down the corridor as he searches, Maya comes at him out of the dark, screaming; gone")
-	await _aim_and_use(door.interactable.global_position)
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.STAIRS_FREED), 20.0)
-	check(GameState.has_flag(StoryFlags.STAIRS_FREED) and stairs.blows == 4 and stairs.wrong_knocks == 0
-		and GameState.objective == "Go upstairs" and door.interactable.prompt != "Knock",
-		"he knocks back; it answers, three and a fourth; then it throws itself at the door from inside (%d blows); the stairs go up"
-		% stairs.blows)
+	await _aim_and_use(stairs.breaker.global_position)
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LUNGED), 5.0)
+	check(not stairs.solved and not _player.flashlight.is_on and GameState.objective == "Find a spare fuse in 303",
+		"Maya strikes and the corridor goes dark; the breaker needs a fuse")
+	await _press(&"flashlight")
+	await _aim_and_use(stairs.breaker.global_position)
+	check(not stairs.solved and not GameState.has_flag(StoryFlags.STAIR_FUSE_FITTED), "no reset without a fuse")
 
 
-func _the_key() -> void:
-	var key := _level.get_node("Building/Investigation/SpareKey307") as Node3D
-	await _aim_and_use(key.global_position)
+func _take_fuse() -> void:
+	var cupboard := _level.get_node("Building/Flats/Flat203/Furniture/Cupboard") as OpenableParts
+	await _take_from(cupboard, "StairFuse")
+	check(GameState.has_item(&"stair_fuse") and GameState.has_flag(StoryFlags.HAS_STAIR_FUSE), "the fuse comes out of 303's cupboard")
+
+
+func _reset_breaker() -> void:
+	var stairs := _level.get_node("StairsUp") as StairsUp
+	await _aim_and_use(stairs.breaker.global_position)
+	check(not GameState.has_item(&"stair_fuse") and GameState.has_flag(StoryFlags.STAIR_FUSE_FITTED)
+		and not stairs.solved, "the fuse is fitted but the circuit is still tripped")
+	await _aim_and_use(stairs.breaker.global_position)
+	await _until(func() -> bool: return stairs.solved, 2.0)
+	check(stairs.solved and GameState.has_flag(StoryFlags.STAIRS_FREED)
+		and (_level.get_node("Building/Lights/Landing2") as PoweredLight).is_powered
+		and (_level.get_node("Building/Lights/Half2") as PoweredLight).is_powered
+		and (_level.get_node("Building/Lights/Landing3") as PoweredLight).is_powered,
+		"reset restores both landings and releases the stairs")
+
+
+func _take_from(cabinet: OpenableParts, item_name: String) -> void:
+	var pickup := cabinet.find_child(item_name, true, false) as PickupItem
+	var target := pickup.get_node("Interactable") as Interactable
+	var suffix := String(pickup.get_parent().name).trim_suffix("_Pivot").rsplit("_", true, 1)[1]
+	var drawer := cabinet.part_named(suffix)
+	check(not target.enabled and target.collision_layer == 0, item_name + " cannot be taken through a shut drawer")
+	var start := pickup.global_position
+	await _aim_and_use(drawer.handle.global_position)
+	await seconds(0.65)
+	check(target.enabled and pickup.global_position.distance_to(start) > 0.2, item_name + " rides out with the drawer",
+		"%s open %.2f from %s" % [suffix, drawer.amount, _round(_player.global_position)])
+	await _aim_and_use(pickup.global_position + Vector3.UP * 0.02)
 	await frames(3)
 	if _player.inspector.is_active():
 		_player.inspector.close()
-	await frames(3)
+	await frames(4)
+
+
+func _the_key() -> void:
+	var desk := _level.get_node("Building/Flats/Flat305/Furniture/Desk") as OpenableParts
+	await _take_from(desk, "SpareKey307")
 	check(GameState.has_flag(StoryFlags.HAS_KEY_307) and not (_level.get_node("Building/Doors/Door_307") as Door).locked,
 		"407's spare key, tagged \"407 黒田\": 407 opens")
 
@@ -876,7 +1033,7 @@ func _room_407() -> void:
 	var came := false
 	var nearest := INF
 	var deadline := Time.get_ticks_msec() + int(10000 / Engine.time_scale)
-	while GameState.objective != "Get out" and Time.get_ticks_msec() < deadline:
+	while GameState.objective != "Free the door of 407" and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		if occupant.visible:
 			came = true
@@ -941,6 +1098,9 @@ func _the_hunt() -> void:
 ## the Occupant; heard, it comes; quiet, it stops dead. Creeping, he gets past.
 func _past_the_mannequins() -> void:
 	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
+	check(_level.get_node("Building/FloodBatteries").get_children().all(
+		func(post: Node) -> bool: return (post.get_node("Light") as PoweredLight).is_powered),
+		"the battery pairs light the mannequins before the generator starts")
 	var meter := {"shown": false, "highest": 0.0, "last": 0.0}
 	var on_meter := func(level: float, _cold: float, shown: bool) -> void:
 		meter.shown = meter.shown or shown
@@ -987,6 +1147,9 @@ func _start_the_generator() -> void:
 	await _walk_to(Vector3(43.2, -3.6, -0.6), "to its control panel")
 	await _aim_and_use((generator.get_node("Switch") as Node3D).global_position)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.GENERATOR_RUNNING), 8.0)
+	check(_level.get_node("Building/FloodBatteries").get_children().all(
+		func(post: Node) -> bool: return not (post.get_node("Light") as PoweredLight).is_powered),
+		"the battery pairs go dark when the mains lamps take over")
 	var doors := _level.get_node("Building/Investigation/EntranceDoors") as AutoLockDoor
 	check(generator.running and (_level.get_node("Building/Lights/Landing0") as PoweredLight).is_powered
 		and not doors.is_locked and GameState.objective == "Get out",

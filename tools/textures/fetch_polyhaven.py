@@ -120,6 +120,12 @@ TINTED = {
 BUILDING_ENVELOPE = ((-2.0, -3.4, -5.533), (27.2, 15.0, 8.4))   # Maya's building, world space
 MAYA = {"paint_color": (0.78, 0.66, 0.45), "envelope": BUILDING_ENVELOPE}   # same outside on every zone
 FLOOR = {**MAYA, "dado_enabled": False}
+FLOOD_CONCRETE = {
+    "plaster": "concrete_stained", "storey_height": 4.0, "normal_strength": 1.3,
+    "interior_color": (1.36, 1.44, 1.51), "dado_enabled": False, "interior_damp": 1.0,
+    "interior_peel": 0.2, "under_mix": 0.58, "under_relief": 0.72, "interior_grime": 0.46,
+    "interior_streaks": 1.0, "streak_length": 3.2, "mould": 0.58, "seepage": 0.92, "flood_depth": 0.30,
+}
 WEATHERED = {
     # Maya's building (tools/greybox/gen_building.py): faded ochre outside;
     # inside, each zone has its own finish. A box's material covers all its
@@ -203,11 +209,8 @@ WEATHERED = {
                       "dado_enabled": False, "interior_damp": 1.0, "seepage": 0.9, "interior_peel": 0.0},
     # The flood floor is at -4, not the hall's -3: no false storey seam above the water.
     # Lift the dark brown scan to the cool, pale cement of the stair approach.
-    "flood_concrete": {"plaster": "concrete_stained", "storey_height": 4.0, "normal_strength": 1.3,
-                       "interior_color": (1.36, 1.44, 1.51), "dado_enabled": False, "interior_damp": 1.0,
-                       "interior_peel": 0.2, "under_mix": 0.58, "under_relief": 0.72, "interior_grime": 0.46,
-                       "interior_streaks": 1.0, "streak_length": 3.2, "mould": 0.58, "seepage": 0.92,
-                       "flood_depth": 0.30},
+    "flood_concrete": FLOOD_CONCRETE,
+    "flood_column": {**FLOOD_CONCRETE, "warning_band": True},
     "basement_floor": {**FLOOR, "top": "concrete_floor_worn", "top_color": (0.85, 0.85, 0.83)},
     "yard_concrete": {"all_exterior": True, "top": "concrete_rough", "top_color": (0.85, 0.83, 0.8)},
     # Compound walls (building yard, neighbours' walls, gate pillars): 2 m

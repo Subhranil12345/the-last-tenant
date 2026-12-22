@@ -66,11 +66,15 @@ The `addons/kit_import` plugin does the linking/tagging on import, and
 
 ## Materials and textures
 
-- The generator room uses `flood_concrete` from `tools/textures/fetch_polyhaven.py`.
+- The generator room uses `flood_concrete` and `flood_column` from `tools/textures/fetch_polyhaven.py`.
   Its 4 m storey and 0.30 m flood depth match `tools/greybox/gen_building.py`.
   Its cast columns use one rounded CSG profile for both rendering and collision.
 - Maya's `Grin` and `Tangled` morphs are built by `tools/blender/build_maya.py`.
   They are used only for the first stair encounter and cleared when she vanishes.
+- Build the street dog with `tools/blender/build_dog.py -- --source art_source/incoming/dogs/dog-light.glb`
+  in Blender. The paw targets carry the feet's world orientation. Keep the
+  stance speeds in `props/dog/street_dog.gd` aligned with the clips; the unit
+  suite checks all four contacts at walk, trot and run and the `Pet` reaction.
 
 - Blender materials only need the right **name**. Export with images set to
   *None*; on import, `addons/kit_import` swaps each surface to the shared

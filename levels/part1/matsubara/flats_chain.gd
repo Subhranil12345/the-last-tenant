@@ -34,7 +34,7 @@ extends InvestigationBeat
 ##            the corner, hair hanging loose. The laugh stops. Her mouth
 ##            widens into a grin. "Stop." The lights die once, her
 ##            laugh at his ear; the light comes back on empty stairs. (Then
-##            the stairs will not take him up: StairsUp, the knocking door.)
+##            the stairs will not take him up: StairsUp, the tripped breaker.)
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
 ##            a television in another room, then his own voice from the
 ##            lobby, played back. Three knocks from the deck, from the wall
@@ -51,7 +51,7 @@ extends InvestigationBeat
 ##            its stiff right foot, from the empty place, out of the door,
 ##            along the corridor, into 305 and to the desk where 407's key
 ##            lies (305 opens); at 305's door the door behind him is battered.
-##   S7 305   407's spare key on the desk (407 opens). Footsteps at the head
+##   S7 305   407's spare key in a desk drawer (407 opens). Footsteps at the head
 ##            of the stairs: "Hide". The steel almirah in the bedroom. It
 ##            comes along the corridor, stops at 305's door and listens; comes
 ##            in, switches the bedroom's light on at the doorway, like the
@@ -206,6 +206,9 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 			_maya_on_the_landing()
 		StoryFlags.ENTERED_303:
 			_flat_303()
+		StoryFlags.ENTERED_305:
+			if not has(StoryFlags.HAS_KEY_307):
+				objective("Search the desk drawers in 405")
 		StoryFlags.HAS_KEY_307:
 			_pursuit_305()
 
@@ -326,11 +329,19 @@ func _flat_203() -> void:
 	await wait(0.6)
 	figure.vanish()
 	_backlight_203(false)
+	var trapped := player.global_position.z > 1.55 and player.global_position.x > 9.0 and player.global_position.x < 15.0
+	if trapped:
+		door_203.jam_shut()
+		player.flashlight.set_on(false, false)
+		objective("Pull the front door free")
+		hint("{flashlight} Relight your phone. Use the door handle to get out.", 6.0)
 	Events.screen_fade_requested.emit(false, 0.9)
 	leapt_203 = true
+	if trapped:
+		await door_203.opened
 	# Once he is out in the corridor, clear of the door's sweep (a door that
 	# shuts on him is pushed open again: now he can run, he is out sooner).
-	await until(func() -> bool: return player.global_position.z < -0.6 or player.global_position.y > 8.0, 15.0)
+	await until(func() -> bool: return player.global_position.z < -0.6 or player.global_position.y > 8.0)
 	if door_203:
 		door_203.slam_shut(false)
 	flag(StoryFlags.CHARGE_203_ESCAPED)
@@ -638,14 +649,26 @@ func _the_eighth_place() -> void:
 	await wait(0.7)
 	figure.vanish()
 	figure.rotation = Vector3.ZERO                                    # upright again for its next scene
-	_deck_light(false)
 	seat.queue_free()
 	player.head.position.y = stand
 	player.head.rotation.x = 0.0
 	player.flashlight.set_on(torch, false)
 	Events.screen_fade_requested.emit(false, 1.0)
 	player.unlock_input(SEATED)
-	await wait(1.0)
+	# The tape survived the drop. Taking it stops the voice and exposes the trail.
+	var handle := cassette.get_node("Interactable") as Interactable
+	var old_prompt := handle.prompt
+	handle.prompt = "Stop the cassette"
+	objective("Stop the cassette")
+	var playback := sound(tape_voice, deck, -1.0, false, 3.0)
+	playback.finished.disconnect(playback.queue_free)
+	playback.finished.connect(playback.play)
+	await cassette.examined
+	playback.stop()
+	playback.queue_free()
+	handle.prompt = old_prompt
+	_deck_light(false)
+	flag(StoryFlags.TAPE_STOPPED)
 
 
 ## S6: a drop from the ceiling, falling in front of him to the floor, and its

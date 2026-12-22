@@ -45,7 +45,7 @@ const SPOTS: Array[Dictionary] = [
 		"look": Vector3(16.0, 9.6, 6.0)},
 	{"name": "flat305_bedroom", "what": "305's bedroom", "feet": Vector3(16.9, 9.0, 4.9),
 		"look": Vector3(18.4, 9.8, 7.6)},
-	{"name": "flat307_front", "what": "307's front room: the TV on its table", "feet": Vector3(24.6, 9.0, 3.6),
+	{"name": "flat307_front", "what": "307's front room: the TV on its table", "feet": Vector3(24.6, 9.0, 2.53),
 		"look": Vector3(21.25, 9.65, 1.65), "tape": true},
 	{"name": "flat307_bedroom", "what": "307's bedroom", "feet": Vector3(22.6, 9.0, 5.0),
 		"look": Vector3(26.2, 9.2, 7.0)},

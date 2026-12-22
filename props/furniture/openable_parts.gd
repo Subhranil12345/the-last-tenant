@@ -61,6 +61,7 @@ class Part:
 	var travel: float           ## a drawer: metres out, fully open
 	var body: AnimatableBody3D
 	var handle: Interactable
+	var pickup: PickupItem
 	var amount: float = 0.0     ## 0 shut .. 1 open
 	var tween: Tween
 
@@ -76,6 +77,17 @@ func _ready() -> void:
 	for mesh: MeshInstance3D in found:
 		_add_part(mesh, found[mesh])
 	for child in get_children():
+		if child is PickupItem and child.has_meta(&"drawer_slots"):
+			var slots: Dictionary = child.get_meta(&"drawer_slots")
+			var suffix: String = slots.keys().pick_random()
+			var part := part_named(suffix)
+			if part == null or not part.drawer:
+				push_error("Invalid drawer %s on %s" % [suffix, get_path()])
+				continue
+			part.pickup = child
+			child.position = slots[suffix]
+			child.reparent(part.pivot)
+			_enable_pickup(part, false)
 		if child.has_meta(&"part"):
 			var into := part_named(String(child.get_meta(&"part")))
 			if into:
@@ -223,6 +235,7 @@ func _move(part: Part, to: float, seconds: float = -1.0) -> void:
 	if part.drawer or opening:
 		_play(_sound(part, opening), 0.0 if opening else -2.0)
 	part.handle.enabled = false
+	_enable_pickup(part, false)
 	part.tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	part.tween.tween_method(_apply.bind(part), part.amount, to, maxf(time, 0.05)) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if opening else Tween.EASE_IN)
@@ -230,8 +243,27 @@ func _move(part: Part, to: float, seconds: float = -1.0) -> void:
 	if not part.drawer and not opening:
 		_play(_sound(part, false), -2.0)
 	part.handle.enabled = true
+	_enable_pickup(part, opening and part.amount >= 0.5)
 	_set_prompt(part)
 	part_moved.emit(part.name, opening)
+
+
+func _enable_pickup(part: Part, enabled: bool) -> void:
+	if not is_instance_valid(part.pickup):
+		return
+	var target := part.pickup.get_node("Interactable") as Interactable
+	target.enabled = enabled and part.pickup.visible
+	target.collision_layer = Interactable.LAYER_INTERACTABLE if target.enabled else 0
+	if target.enabled:
+		# The kit's drawer collider is a solid box. Put the reach across its
+		# exposed opening, just above the rim, leaving the front free to close.
+		var reach := target.get_node("CollisionShape3D") as CollisionShape3D
+		var box := BoxShape3D.new()
+		var depth := part.travel * part.amount - HANDLE_DEPTH
+		box.size = Vector3(part.box.size.x - 0.025, 0.045, depth)
+		reach.shape = box
+		var centre := Vector3(part.box.get_center().x, part.box.end.y + 0.01, part.box.end.z - HANDLE_DEPTH - depth / 2.0)
+		target.global_transform = part.pivot.global_transform * Transform3D(Basis(), centre)
 
 
 func _apply(amount: float, part: Part) -> void:
@@ -243,7 +275,7 @@ func _set_prompt(part: Part) -> void:
 	var open := part.amount > 0.01
 	if part.drawer:            # shut, its front is the handle; out, all of it (he looks into it)
 		var reach := (part.handle.get_child(0) as CollisionShape3D).shape as BoxShape3D
-		var depth := part.box.size.z if open else minf(HANDLE_DEPTH, part.box.size.z)
+		var depth := part.box.size.z if open and not is_instance_valid(part.pickup) else minf(HANDLE_DEPTH, part.box.size.z)
 		reach.size = Vector3(part.box.size.x, part.box.size.y, depth) + Vector3.ONE * HANDLE_MARGIN * 2.0
 		part.handle.position = Vector3(part.box.get_center().x, part.box.get_center().y, part.box.end.z - depth * 0.5)
 	if part.slide:

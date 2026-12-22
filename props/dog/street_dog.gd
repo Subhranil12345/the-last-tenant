@@ -17,6 +17,7 @@ extends Node3D
 ##            growls, low, once (again only after GROWL_COOLDOWN)
 ##   wary     keeps a few metres from the player: if he walks up, it barks
 ##            once or twice and trots off
+##   calm     approaching at a creep lets him pet a settled dog
 ##   howl     sits, lifts its muzzle and howls (owner, 4 Dec 2026: "we can add
 ##            dog howling sounds too with the dogs but not too frequent"):
 ##            only when the night ambience starts it (levels/part1/
@@ -36,9 +37,9 @@ signal howled(dog: StreetDog)
 
 const GROUP := &"street_dogs"
 ## Ground speed of each gait's cycle (tools/blender/build_dog.py prints them).
-const WALK_SPEED := 0.94
-const TROT_SPEED := 2.44
-const RUN_SPEED := 5.0
+const WALK_SPEED := 0.825
+const TROT_SPEED := 1.6
+const RUN_SPEED := 3.0
 const TURN_RATE := 5.0                  # rad/s
 const BLEND := 0.25
 const WARY_DISTANCE := 3.5
@@ -58,7 +59,9 @@ const SIDESTEPS: Array[float] = [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]
 ## Seconds a wandering dog waits behind another before it gives up the walk.
 const BLOCKED_PATIENCE := 1.5
 
-enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL, WATCH }
+enum State { REST, WANDER, PLAY_BOW, CHASE, FLEE, BARK, WARY, HOWL, WATCH, CALM, PET }
+const PET_SOUND := preload("res://assets/audio/animals/dog_pet.wav")
+const PET_LOCK := &"pet_street_dog"
 
 ## Where the dog may go: x and z of the box on the ground (its y is ignored).
 @export var roam_area: AABB = AABB(Vector3(-2, 0, -2), Vector3(4, 1, 4))
@@ -92,6 +95,8 @@ var _bark_at := Vector3.ZERO
 var _chasing := false
 var _cooldown := 0.0
 var _blocked := 0.0
+var _hinted := false
+@onready var _pet_target: Interactable = $Pet
 
 
 func _ready() -> void:
@@ -99,6 +104,7 @@ func _ready() -> void:
 	_rng.seed = choice_seed
 	_anim = find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	_voice = $Voice
+	_pet_target.interacted.connect(_pet)
 	_anim.animation_finished.connect(_on_animation_finished)
 	for dog in get_tree().get_nodes_in_group(GROUP):
 		if dog != self:
@@ -110,10 +116,31 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_anim.speed_scale = 1.0
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	_growl_cooldown = maxf(_growl_cooldown - delta, 0.0)
 	var player := _player()
 	var gap := _flat(player.global_position - global_position).length() if player else INF
+	if state == State.PET:
+		return
+	var visitor := player as Player
+	if state == State.CALM:
+		if gap > GROWL_DISTANCE or visitor == null or visitor.is_sprinting:
+			_pet_target.enabled = false
+			_rest(1.0)
+		else:
+			_turn_toward(visitor.global_position, delta)
+			_pet_target.enabled = gap < 1.75 and not visitor.is_input_locked()
+			return
+	if visitor and gap < GROWL_DISTANCE and state in [State.REST, State.WANDER, State.WATCH] and not visitor.is_input_locked():
+		if visitor.is_creeping:
+			state = State.CALM
+			_voice.stop()
+			_anim.play(&"Idle", BLEND)
+			return
+		if not _hinted and gap > WARY_DISTANCE:
+			_hinted = true
+			Events.tutorial_prompt_shown.emit(InputHints.format("Hold {creep} to approach slowly. Look down to pet the dog."), 4.0)
 	if gap < WARY_DISTANCE and state not in [State.WARY, State.FLEE, State.BARK]:
 		_wary(player)
 	elif gap < GROWL_DISTANCE and state in [State.REST, State.WANDER] and _growl_cooldown <= 0.0:
@@ -146,6 +173,36 @@ func _physics_process(delta: float) -> void:
 		State.BARK:
 			_turn_toward(_bark_at, delta)
 	_follow_ground()
+
+
+func _pet(by: Node3D) -> void:
+	var player := by as Player
+	if state != State.CALM or player == null or player.is_input_locked():
+		return
+	state = State.PET
+	_pet_target.enabled = false
+	player.lock_input(PET_LOCK)
+	player.velocity = Vector3.ZERO
+	var height := player.head.position.y
+	var pitch := player.head.rotation.x
+	var kneel := create_tween().set_trans(Tween.TRANS_SINE)
+	kneel.tween_property(player.head, "position:y", 0.95, 0.44)
+	var muzzle := global_position - global_basis.z * 0.32 + Vector3.UP * 0.58
+	var distance := _flat(muzzle - player.global_position).length()
+	kneel.parallel().tween_property(player.head, "rotation:x", atan2(0.58 - 0.95, distance), 0.44)
+	await kneel.finished
+	_anim.play(&"Pet", 0.18)
+	_voice.stream = PET_SOUND
+	_voice.pitch_scale = 1.0
+	_voice.play()
+	await get_tree().create_timer(2.0, false).timeout
+	_anim.play(&"Idle", BLEND)
+	var rise := create_tween().set_trans(Tween.TRANS_SINE)
+	rise.tween_property(player.head, "position:y", height, 0.47)
+	rise.parallel().tween_property(player.head, "rotation:x", pitch, 0.47)
+	await rise.finished
+	player.unlock_input(PET_LOCK)
+	state = State.CALM
 
 
 ## Starts barking at `at`, `count` barks.
@@ -329,16 +386,19 @@ func _move_to(goal: Vector3, delta: float) -> bool:
 	var step := minf(_speed * delta, to.length())
 	var now := _gap_to_dogs(global_position, rotation.y)
 	for turn in SIDESTEPS:
-		var way := rotation.y + turn                   # where it steps
-		var facing := rotate_toward(rotation.y, way, TURN_RATE * delta)    # where it then faces
-		var next := _clamp_to_area(global_position + Vector3(-sin(way), 0.0, -cos(way)) * step)
+		var facing := rotate_toward(rotation.y, rotation.y + turn, TURN_RATE * delta)
+		var forward := Vector3(-sin(facing), 0.0, -cos(facing))
+		var next := _clamp_to_area(global_position + forward * step)
 		var gap := _gap_to_dogs(next, facing)
 		if gap >= GAP or gap > now + 0.001:          # clear, or at least moving apart
 			rotation.y = facing
+			# Slow the gait with the actual advance at a patch edge or while yielding.
+			_anim.speed_scale = clampf((next - global_position).dot(forward) / step, 0.0, 1.0)
 			global_position = next
 			_blocked = 0.0
 			return false
 	_blocked += delta
+	_anim.speed_scale = 0.0
 	return false
 
 

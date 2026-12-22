@@ -3,6 +3,16 @@
 	"model": "eleven_text_to_sound_v2",
 	"output_format": "wav_44100",
 	"sounds": {
+		"flies_close": {
+			"prompt": "Close natural field recording of a few houseflies buzzing around rubbish in a quiet room. Brief irregular zigzag passes near the microphone with short pauses, soft uneven wing tones, realistic insect foley, no music, no wind, no voices.",
+			"duration": 4.5, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"use": "Flies disturbed near rubbish and damp rooms"
+		},
+		"dog_pet": {
+			"prompt": "A friendly real dog being gently petted close to a microphone, a couple of soft happy nose snuffles with quiet fur rustling strokes and a relaxed sigh, one intimate foley sound, no barking, no humans speaking, no background music.",
+			"duration": 2.0, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"dir": "animals", "use": "The optional pet interaction on the street"
+		},
 		"moth_flutter": {
 			"prompt": "Macro nature recording, two large moths fluttering against a paper lamp, close delicate dry papery wing flaps, a few tiny taps, short erratic bursts with pauses, quiet isolated foley, no hum or music",
 			"duration": 3.5, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
@@ -285,7 +295,7 @@
 			"use": "The flooded generator room's ambience (props/water/flood_room.gd), owner 6 Dec 2026"
 		},
 		"dog_bark_1": {
-			"prompt": "One single sharp alarmed bark of a medium-sized street dog, outdoors at night in a narrow lane between concrete apartment buildings, a little echo off the walls, nothing else, no people, no traffic",
+			"prompt": "Field recording of a real medium mixed-breed dog giving ONE clipped alert bark. Immediate attack, short breathy tail, natural open-air perspective from three metres away. Isolated, no other dogs, no music, no speech.",
 			"duration": 1.0,
 			"loop": false,
 			"prompt_influence": 0.6,
@@ -295,7 +305,7 @@
 			"use": "a street dog's bark (props/dog/street_dog.tscn barks; owner, 11 Dec 2026: 'we need better bark sounds'); replaces the synthesised placeholder of the same name"
 		},
 		"dog_bark_2": {
-			"prompt": "One single deep gruff bark of a big rough street dog, outdoors at night in a narrow lane between concrete apartment buildings, a little echo off the walls, nothing else, no people, no traffic",
+			"prompt": "A single full-bodied low woof from an adult street dog. One abrupt resonant chest bark with a slightly rough ending, outdoors, short natural reflection off a concrete wall. Clean location sound, no ambience or voices.",
 			"duration": 1.0,
 			"loop": false,
 			"prompt_influence": 0.6,
@@ -305,7 +315,7 @@
 			"use": "a street dog's bark (props/dog/street_dog.tscn barks; owner, 11 Dec 2026: 'we need better bark sounds'); replaces the synthesised placeholder of the same name"
 		},
 		"dog_bark_3": {
-			"prompt": "One single high nervous bark of a young skinny street dog, outdoors at night in a narrow lane between concrete apartment buildings, a little echo off the walls, nothing else, no people, no traffic",
+			"prompt": "One quick questioning bark from a young street dog, slightly higher and lighter than an adult, a natural rising inflection, immediate onset. Dry isolated animal recording, no whimper, no other sounds.",
 			"duration": 0.8,
 			"loop": false,
 			"prompt_influence": 0.6,
@@ -315,7 +325,7 @@
 			"use": "a street dog's bark (props/dog/street_dog.tscn barks; owner, 11 Dec 2026: 'we need better bark sounds'); replaces the synthesised placeholder of the same name"
 		},
 		"dog_bark_4": {
-			"prompt": "One single hoarse rasping bark of an old street dog, outdoors at night in a narrow lane between concrete apartment buildings, a little echo off the walls, nothing else, no people, no traffic",
+			"prompt": "One wary hoarse bark from a real mongrel dog on a quiet street. A sudden raspy woof, a soft exhale and a very short outdoor echo, then silence. No second bark, no growl, no music, no people.",
 			"duration": 1.0,
 			"loop": false,
 			"prompt_influence": 0.6,

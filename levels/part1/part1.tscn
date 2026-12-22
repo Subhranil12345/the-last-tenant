@@ -18,6 +18,7 @@
 
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/stairs_up.gd" id="g5_stairs_up"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/corridor_loops.gd" id="corridor_loops"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/door_pound.wav" id="g6_pound"]
 
@@ -538,6 +539,43 @@ position = Vector3(13.62, 3, 3.86)
 player = NodePath("../Player")
 escape = Vector3(0.98, 0, -0.26)
 
+[node name="WallRoaches" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(12.2, 7.31, -1.398)
+rotation = Vector3(1.570796, 0, 0)
+player = NodePath("../Player")
+escape = Vector3(-0.1, 0, 1.13)
+
+[node name="CupboardRoaches" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(10.82, 6, 5.46)
+player = NodePath("../Player")
+escape = Vector3(-0.97, 0, -0.8)
+
+[node name="TrashRoaches" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(20.96, 6, -0.74)
+player = NodePath("../Player")
+escape = Vector3(0.25, 0, 0.55)
+
+[node name="TrashFlies" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(21.34, 6.81, -0.52)
+player = NodePath("../Player")
+flies = true
+
+[node name="DripFlies" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(14.15, 6.61, 4.88)
+player = NodePath("../Player")
+flies = true
+
+[node name="FloodFlies" type="Node3D" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("house_insects")
+position = Vector3(28.8, -3.19, -2.7)
+player = NodePath("../Player")
+flies = true
+
 [node name="WayIn" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "window_glow", "figure", "compound_gate", "caretaker_log", "intercom", "bicycle", "shaft", "landing_gate", "lift_dial", "lobby_lamps")]
 script = ExtResource("m1_way_in")
 player = NodePath("../Player")
@@ -561,6 +599,14 @@ chime = ExtResource("m8_chime")
 lines_who = Array[ExtResource("8_line")]([SubResource("L_jp_who")])
 lines_what_was_that = Array[ExtResource("8_line")]([SubResource("L_jp_what")])
 metadata/_doc = "S0-S2 of Matsubara Heights (the Japanese conversion, approved 13 Dec 2026): the lit window, the yard, the caretaker's log, the figure at the lift (levels/part1/matsubara/way_in.gd)."
+
+[node name="CorridorLoops" type="Node" parent="." node_paths=PackedStringArray("player", "signs", "portrait", "tube", "mannequin")]
+script = ExtResource("corridor_loops")
+player = NodePath("../Player")
+signs = NodePath("../Building/Signs")
+portrait = NodePath("../Building/Frames/F1_Family")
+tube = NodePath("../Building/Lights/Corridor2_6")
+mannequin = NodePath("../Building/Investigation/CorridorMannequins/Corridor3")
 
 [node name="FlatsChain" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "figure", "maya", "lights", "cassette", "door_203", "closet_103", "fusuma_103", "photo_103", "frosted_203", "picture_303", "almirah_305", "door_306", "tube_305")]
 script = ExtResource("m2_flats")
@@ -594,21 +640,19 @@ lines_gone = Array[ExtResource("8_line")]([SubResource("L_jp_gone")])
 lines_stop = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stop")])
 metadata/_doc = "S3-S7: the flats on the chain to 407 (levels/part1/matsubara/flats_chain.gd)."
 
-[node name="StairsUp" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "lights", "maya", "doors")]
+[node name="StairsUp" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "lights", "maya", "breaker")]
 script = ExtResource("g5_stairs_up")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 lights = NodePath("../Building/Lights")
 maya = NodePath("../MayaGhost")
-doors = NodePath("../Building/Doors")
-knock = ExtResource("i14_knock")
-pound = ExtResource("g6_pound")
-shriek = ExtResource("g8_shriek")
+breaker = NodePath("../Building/Investigation/StairBreaker")
 lines_loop = Array[ExtResource("8_line")]([SubResource("L_jp_third")])
-metadata/_doc = "The way up to 4F (re-planned 18 Dec 2026): the stairs put him back on 3F until he answers the door that knocks (levels/part1/matsubara/stairs_up.gd)."
+metadata/_doc = "The stairs put him back on 3F until he repairs the stair light circuit."
 
-[node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition")]
+[node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition", "front_door")]
 script = ExtResource("m3_room")
+front_door = NodePath("../Building/Doors/Door_307")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 tv = NodePath("../Building/Props/TV")

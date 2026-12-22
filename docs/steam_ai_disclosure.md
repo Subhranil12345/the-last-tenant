@@ -16,7 +16,8 @@ the game makes while it is played (**live-generated**).
     Maya's three takes play spatially from her character. Made with
     ElevenLabs text-to-speech, model `eleven_v4`.
   - Sound effects include breathing, doors, the Occupant, voices without
-    words, heavy rain, moth wings and insects scattering under furniture.
+    words, heavy rain, moth wings, flies, roaches scattering under furniture,
+    dog barks and the dog's response to being petted.
     Made with ElevenLabs text-to-sound,
     model `eleven_text_to_sound_v2`.
   - All of it was made on the owner's paid ElevenLabs plan (Starter,

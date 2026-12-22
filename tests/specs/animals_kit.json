@@ -7,6 +7,7 @@
 	"collision_tolerance_m": 0.01,
 	"pieces": {
 		"Dog_Street": {
+			"_gait": "World-locked paws. Walk, trot and run stance tested on the imported skeleton at StreetDog's actual gait speeds. Pet is a two-second head nuzzle and tail wag.",
 			"objects": [
 				"Dog_Street_Detail",
 				"Dog_Street_Rig"

@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interaction/interactable.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/kit/metal_paint_worn.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/kit/lift_steel_greasy.tres" id="3"]
+
+[sub_resource type="BoxMesh" id="Case"]
+size = Vector3(0.46, 0.6, 0.085)
+material = ExtResource("2")
+
+[sub_resource type="BoxShape3D" id="Solid"]
+size = Vector3(0.46, 0.6, 0.085)
+
+[sub_resource type="BoxMesh" id="Plate"]
+size = Vector3(0.365, 0.49, 0.012)
+material = ExtResource("3")
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.07, 0.065, 0.055, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Socket"]
+size = Vector3(0.21, 0.21, 0.013)
+material = SubResource("Dark")
+
+[sub_resource type="BoxMesh" id="Lever"]
+size = Vector3(0.136, 0.055, 0.065)
+material = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+resource_local_to_scene = true
+albedo_color = Color(0.32, 0.1, 0.03, 1)
+emission_enabled = true
+emission = Color(1, 0.1, 0.02, 1)
+emission_energy_multiplier = 0.0
+
+[sub_resource type="SphereMesh" id="Lens"]
+radius = 0.023
+height = 0.046
+
+[sub_resource type="StandardMaterial3D" id="Ceramic"]
+albedo_color = Color(0.96, 0.76, 0.36, 1)
+
+[sub_resource type="CylinderMesh" id="Fuse"]
+height = 0.14
+top_radius = 0.02
+bottom_radius = 0.02
+material = SubResource("Ceramic")
+
+[sub_resource type="BoxShape3D" id="Reach"]
+size = Vector3(0.5, 0.64, 0.19)
+
+[node name="StairBreaker" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.0425)
+mesh = SubResource("Case")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0, 0.0425)
+shape = SubResource("Solid")
+
+[node name="Plate" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0, 0, 0.091)
+mesh = SubResource("Plate")
+
+[node name="Socket" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0.035, -0.04, 0.1035)
+mesh = SubResource("Socket")
+
+[node name="Lever" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0.035, 0.014, 0.14)
+mesh = SubResource("Lever")
+
+[node name="Fuse" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(-0.127, -0.04, 0.118)
+mesh = SubResource("Fuse")
+visible = false
+
+[node name="Indicator" type="MeshInstance3D" parent="." groups=["visual_only"]]
+position = Vector3(0, 0.16, 0.105)
+mesh = SubResource("Lens")
+material_override = SubResource("Amber")
+cast_shadow = 0
+
+[node name="Glow" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.16, 0.16)
+light_color = Color(1, 0.14, 0.02, 1)
+light_energy = 0.16
+omni_range = 1.25
+visible = false
+
+[node name="Use" type="Area3D" parent="."]
+position = Vector3(0, 0, 0.095)
+script = ExtResource("1")
+prompt = "Check the stair breaker"
+enabled = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Use"]
+shape = SubResource("Reach")

@@ -125,6 +125,7 @@ uniform float puddles : hint_range(0.0, 1.0) = 0.0;
 uniform float interior_grime : hint_range(-1.0, 1.0) = -1.0;
 // Positive only on the generator room's cast concrete.
 uniform float flood_depth = 0.0;
+uniform bool warning_band = false;
 
 varying vec3 world_pos;
 varying vec3 world_nrm;
@@ -372,6 +373,15 @@ void fragment() {
 			nm = decode_normal(texture(top_normal, tuv));
 		}
 		albedo *= top_color.rgb * mix(0.85, 1.1, fbm(nuv * 0.2 + 29.0));   // uneven wear and staining
+		if (facing == 1 && !outside) {
+			// Polished patches crossed by fine, broken cleaning scratches.
+			vec2 grain = mat2(vec2(0.8, -0.6), vec2(0.6, 0.8)) * nuv;
+			float traffic = smoothstep(0.28, 0.72, vnoise(grain * vec2(0.7, 1.2)));
+			float scuff = smoothstep(0.71, 0.9, vnoise(grain * vec2(4.0, 185.0)));
+			scuff *= 1.0 - smoothstep(0.002, 0.009, fwidth(grain.y));
+			albedo *= 1.0 - traffic * (0.07 + scuff * 0.24);
+			orm.g = mix(orm.g, max(0.24, orm.g * 0.65), traffic * (1.0 - scuff));
+		}
 		if (puddles > 0.0 && facing == 1 && !outside) {
 			// Water standing in the low parts of the floor. A pool has a
 			// shoreline, not a gradient: its edge is under a centimetre wide
@@ -438,6 +448,18 @@ void fragment() {
 			albedo = base * dado_color.rgb * 1.6 * mix(0.9, 1.05, fbm(nuv * 0.5 + 83.0));
 			albedo *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.025, dado_height - h));
 			orm.g *= 0.55;
+		}
+		if (!outside && facing == 0 && flood_depth == 0.0) {
+			// Chipped skirting, rubbed paint and the shadow of the slab above.
+			float chip = vnoise(nuv * vec2(36.0, 73.0));
+			float baseboard = 1.0 - smoothstep(0.095, 0.105, h + chip * 0.004);
+			float scuffs = smoothstep(0.6, 0.84, vnoise(nuv * vec2(3.6, 64.0)));
+			float rub = scuffs * (1.0 - smoothstep(0.06, 0.27, abs(h - 0.87))) * dirt;
+			float edge = (1.0 - smoothstep(0.0, 0.006, abs(h - 0.1))) * (1.0 - chip);
+			float shadow = smoothstep(storey_height - 0.43, storey_height - 0.2, h);
+			albedo *= 1.0 - baseboard * (0.55 - 0.2 * chip) - edge * 0.24 - rub * 0.37 - shadow * 0.19;
+			orm.g = mix(orm.g, 0.43 + 0.18 * chip, baseboard);
+			nm.y += edge * 0.48;
 		}
 	}
 
@@ -550,6 +572,21 @@ void fragment() {
 				vec2 edge = 0.5 * bay - q;
 				float seam = 1.0 - smoothstep(0.001, 0.007, min(edge.x, edge.y));
 				albedo *= 1.0 - 0.32 * seam * (0.6 + 0.4 * grain);
+				if (warning_band && h > 0.92 && h < 1.52) {
+					// Wrap the same worn paint around the post, including the eased corners.
+					float run = p.x + p.z;
+					float y = h + 0.014 * (grain - 0.5);
+					float band = smoothstep(0.945, 0.952, y) * (1.0 - smoothstep(1.48, 1.487, y));
+					float wear = fbm(vec2(run * 8.0, h * 12.0)) + 0.25 * grain;
+					float cover = band * smoothstep(0.39, 0.65, wear) * 0.84;
+					float stripe = smoothstep(-0.07, 0.07, sin(19.0 * (run + y)));
+					vec3 paint = mix(vec3(0.014, 0.017, 0.015), vec3(0.54, 0.32, 0.055), stripe);
+					albedo = mix(albedo, paint * (0.3 + 2.4 * dot(albedo, LUMA)), cover);
+					orm.g = mix(orm.g, 0.52, cover);
+				}
+				float wobble = vnoise(p.xz * 3.1 + vec2(0.27, -0.19) * TIME);
+				float bounce = sin(19.0 * shore + 8.0 * wobble + 1.65 * TIME);
+				albedo *= 1.0 + 0.32 * bounce * (1.0 - smoothstep(0.12, 1.45, shore));
 			}
 			if (interior_streaks > 0.0) {
 				// Leaks from the ceiling line: the same uneven washes and broken

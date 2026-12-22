@@ -111,6 +111,12 @@ func _be_plastic() -> void:
 	(_body.get_node("Shape") as CollisionShape3D).disabled = false
 
 
+## The fourth-floor anomaly leaves the metal stand behind, not an invisible body.
+func set_empty_stand(empty: bool) -> void:
+	figure.visible = not empty
+	(_body.get_node("Shape") as CollisionShape3D).disabled = empty
+
+
 ## It wakes: the black comes down it from the head, its limbs draw out, its
 ## head drops over, a rattle in it; then it is the Occupant (its own surfaces,
 ## its smoke), off its stand. `woke` when it is.

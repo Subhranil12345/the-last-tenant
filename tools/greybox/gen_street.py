@@ -92,6 +92,8 @@ MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
 # Compound walls and gate pillars: monsoon-weathered plaster (rain streaks
 # from the coping, damp and moss at the foot; tools/textures/fetch_polyhaven.py).
 MAT["wall"] = ext_id("Material", "res://assets/materials/kit/compound_wall.tres")
+MAT["drain"] = ext_id("Material", "res://assets/materials/kit/iron_painted_rusty.tres")
+MAT["collar"] = ext_id("Material", "res://assets/materials/kit/metal_paint_worn.tres")
 # The street kit's own (world-triplanar) materials, so the drawn-only ground
 # beyond the gates/barricades matches the kit tiles seamlessly.
 MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
@@ -436,19 +438,32 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
             if side in faces or (along_x and edge in (XW, XE)):
                 continue
             end = edge + (setback + 0.015) * (1 if side in ("w", "n") else -1)
-            # The original pavement stops at the lot line. Carry the ground
-            # into the gap, so looking over the low wall never shows the void.
-            ground = (plane, plane + inward * 5.0)
-            apron = (edge, edge + (setback if side in ("w", "n") else -setback))
-            xs, zs = (apron, ground) if along_x else (ground, apron)
-            # The east neighbour's southern alley already stands on the flood-room roof.
-            if not (name == "EastNeighbour" and side == "s"):
-                box(m, "AlleyFloor", *xs, BASE, 0.0, *zs, "pavers")
-            for part, bottom, top, depth, thick in (("Boundary", 0, 1.14, 0.02, 0.16),
+            for part, bottom, top, depth, thick in (("Boundary", -0.02, 1.14, 0.02, 0.16),
                                                      ("BoundaryCap", 1.14, 1.21, -0.005, 0.21)):
                 across = (plane + inward * depth, plane + inward * (depth + thick))
                 xs, zs = ((edge, end), across) if along_x else (across, (edge, end))
                 box(m, part, *xs, bottom, top, *zs, "wall")
+            if setback < 1.1:
+                continue  # retain 1.76 m clear between stacks
+            # Rainwater stacks against the blank returns, inside the low
+            # boundary. Stagger the depth on either side of the alley.
+            deep = plane + inward * (0.84 + 0.32 * (zlib.crc32((name + side).encode()) % 5))
+            near = end + (-0.13 if side in ("w", "n") else 0.13)
+            x, z = (near, deep) if along_x else (deep, near)
+            top = height - 0.32
+            for h, length, r, mat in [(top / 2 - 0.01, top + 0.02, 0.059, "drain"),
+                                      (top - 0.14, 0.28, 0.093, "collar"),
+                                      (0.36, 0.74, 0.082, "collar")]:
+                node(uniq(m, "Downpipe"), "CSGCylinder3D", m, [
+                    f"position = {v3(x, h, z)}", f"radius = {r}", f"height = {length}", "sides = 12",
+                    f'material = ExtResource("{MAT[mat]}")'])
+            lo, hi = sorted((near, end))
+            xs, zs = ((lo - 0.04, hi + 0.04), (deep - 0.04, deep + 0.04))
+            if not along_x:
+                xs, zs = zs, xs
+            for level in range(1, int(top), 3):
+                box(m, "PipeClip", *xs, level - 0.042, level + 0.042, *zs, "collar")
+            box(m, "Hopper", *xs, top - 0.18, top + 0.04, *zs, "drain")
     if "w" not in faces and x0 != XW:
         x0 += setback
     if "e" not in faces and x1 != XE:
@@ -458,7 +473,7 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     if "s" not in faces:
         z1 -= setback
     MAP_BLOCKS.append((x0, x1, z0, z1))
-    box(m, "Mass", x0, x1, 0.0, height, z0, z1, f"plaster_{colour.lower()}")
+    box(m, "Mass", x0, x1, -0.02, height, z0, z1, f"plaster_{colour.lower()}")
     BLOCKS.append({"name": name, "m": m, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "h": height, "faces": faces,
                    "mat": f"plaster_{colour.lower()}"})
     tx = None
@@ -605,6 +620,23 @@ def soften_blocks():
                         a["mat"])
                 stats["bands"] += 1
 
+
+# A continuous surface under each city block, not just an apron at the mouth
+# of each alley. Leave the roads, the side yard and the generator roof to
+# their own solids (gen_building.py: SIDE_YARD and GenRoomCeilingTop).
+lots = combiner("Lots", SOLID)
+# Recess the paving behind the kerb without covering the bottom of the facade kit.
+lot_y = PAVE_Y - 0.006
+for a, b in ((XW, WL[0]), (WL[3], EL[0]), (EL[3], XE)):
+    box(lots, "Inner", a, b, BASE, lot_y, MAIN[3], BACK[0], "pavers")
+box(lots, "South", XW, XE, BASE, lot_y, BACK[3], 82.0, "pavers")
+for a, b, front, back in ((XW, -6.2, -36, 14), (-6.2, 35, -36, -16),
+                          (-6.2, 21, -16, -6.2), (21, 27.2, -16, -8.2),
+                          (-6.2, -2, -6.2, 8.2), (35, XE, -36, -8.2),
+                          (45.4, XE, -8.2, 4.2), (35, XE, 4.2, 14)):
+    box(lots, "North", a, b, BASE, lot_y, front, back, "pavers")
+box(lots, "SouthBoundary", XW, XE, lot_y, 2.1, 79.8, 80)
+box(lots, "NorthBoundary", XW, XE, lot_y, 2.1, -35, -34.8)
 
 combiner("Blocks", SOLID)
 # West block (x -42..-24): main road, west lane, back road.
@@ -772,6 +804,9 @@ for z in (34.0, 50.0):
 
 # --- Beyond the gates and the barricades (no collision) ---------------------------------
 d = combiner("Ground", DISTANT)
+for a, b in ((FAR_W, XW), (XE, FAR_E)):
+    for front, back in ((-36, MAIN[0]), (MAIN[3], BACK[0]), (BACK[3], 82.0)):
+        box(d, "DistantLot", a, b, BASE, PAVE_Y, front, back, "pavers")
 for road, name in ((MAIN, "Main"), (BACK, "Back")):
     road_ground(d, f"{name}W", road, FAR_W, XW)
     road_ground(d, f"{name}E", road, XE, FAR_E)
@@ -932,6 +967,16 @@ for i, ((x, y, z, shadow), lamp_name) in enumerate(zip(lights, light_names)):
             f'lamp_head = NodePath("../../Props/Lamp{i}")'] if fault else []),
         ' node_paths=PackedStringArray("lamp_head")' if fault else "")
 assert set(STREET_LAMP_FAULTS) <= set(light_names), "a faulty lamp that is not in the street"
+# The reflector of the lamp across from the family flats. The grille and
+# mullions cut its light; fade the shadows with the beam, never before it.
+x, y, z, _ = lights[MAIN_POLES.index(15.5)]
+node("WindowSpill", "SpotLight3D", "Lights", [
+    f"position = {v3(x, y, z)}", f"rotation = {v3(0.03, math.atan2(x - 12.0, z - 8.4), 0.0)}",
+    "light_color = Color(1, 0.68, 0.4, 1)", "light_energy = 4.6", "light_size = 0.075",
+    "light_volumetric_fog_energy = 0.35", "shadow_enabled = true", "shadow_blur = 1.2",
+    "spot_range = 18.5", "spot_angle = 29", "spot_angle_attenuation = 0.85", "spot_attenuation = 0.85",
+    "distance_fade_enabled = true", "distance_fade_begin = 18.5", "distance_fade_shadow = 18.5",
+    "distance_fade_length = 3.5"])
 for road, name in ((MAIN, "RoadworksLampMain"), (BACK, "RoadworksLampBack")):  # amber warning lamps
     node(name, "OmniLight3D", "Lights", [f"position = {v3(XE + 0.3, 1.3, (road[1] + road[2]) / 2)}",
          "light_color = Color(1, 0.55, 0.1, 1)", "light_energy = 1.2", "omni_range = 5.0"])

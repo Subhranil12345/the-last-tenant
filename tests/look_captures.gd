@@ -17,6 +17,13 @@ const LIT: Array[Array] = [
 	["street_gate", "The compound gate and Matsubara Heights' facade", Vector3(5.0, -0.1, 21.5), Vector3(4.0, 3.2, 8.4)],
 	["street_puddles", "Rain on the back road's puddles, looking down at them", Vector3(-6.0, -0.12, 61.2), Vector3(-9.0, -0.4, 61.0)],
 	["lobby_lit", "The lobby by its lamps, from the entrance", Vector3(4.0, 0.0, 7.4), Vector3(8.0, 1.0, 1.0)],
+	["alley", "Drainage and setbacks off the back road", Vector3(-7.65, -0.12, 60.5), Vector3(-5.7, 3.0, 65.6)],
+	["meters", "1F: the meter bank behind 106", Vector3(17.56, 0, -4.13), Vector3(21.32, 1.34, -3.3)],
+	["laundry", "2F: the short and long ways around the island", Vector3(9.02, 3, -2.06), Vector3(10.14, 4.2, -4.3)],
+	["repair", "3F: repair bay, looking back toward the stairs", Vector3(12.78, 6, -4.94), Vector3(9.66, 7.22, -4.32)],
+	["pipework", "3F: through the staggered returns", Vector3(11.78, 6, -3.16), Vector3(14.4, 7.36, -2.48)],
+	["dogleg", "4F: around the fire door", Vector3(3.94, 9, 1.66), Vector3(6.04, 10.23, 2.85)],
+	["stair_rail", "Both flights from the half landing", Vector3(1.63, 4.6, -4.98), Vector3(1.91, 6.11, -1.85)],
 	["corridor_2_lit", "2nd-floor corridor by its lamps", Vector3(4.6, 6.0, -0.8), Vector3(27.0, 7.2, -0.8)],
 ]
 ## By his torch, after the power cut.
@@ -27,7 +34,10 @@ const TORCH: Array[Array] = [
 	["flat203_kitchen_torch", "203's kitchen and its opened riser, by torch", Vector3(11.0, 6.0, 3.2), Vector3(10.3, 6.6, 0.4)],
 	["flat303_torch", "303's ring of seats, by torch", Vector3(13.5, 9.0, 0.9), Vector3(10.0, 9.6, 6.0)],
 	["flat305_torch", "305's bedroom, by torch", Vector3(16.9, 9.0, 4.9), Vector3(18.4, 9.8, 7.6)],
-	["flat407_torch", "407's front room and the TV, by torch", Vector3(24.6, 9.0, 3.6), Vector3(21.25, 9.65, 1.65)],
+	["flat407_torch", "407's front room and the TV, by torch", Vector3(24.6, 9.0, 2.53), Vector3(21.25, 9.65, 1.65)],
+	["return_torch", "4F: behind the timber screen", Vector3(2.11, 9, 4.48), Vector3(6.51, 10.14, 4.73)],
+	["window_203", "203: spill through the grilles", Vector3(12.72, 3, 6.85), Vector3(13.57, 3.58, 4.1)],
+	["window_403", "403: the street lamp behind the chairs", Vector3(13.28, 9, 3.35), Vector3(11.9, 10.1, 7.38)],
 	["basement_torch", "The basement hall, by torch", Vector3(4.0, -3.0, -0.8), Vector3(21.0, -2.0, -1.0)],
 	["flood_room_torch", "The flooded generator room from its landing, by torch", Vector3(22.0, -3.0, -2.0), Vector3(44.0, -3.6, -2.0)],
 	["flood_column", "The rounded concrete column and water mark", Vector3(25.7, -4.0, -0.6), Vector3(27, -2.7, 1)],
@@ -158,7 +168,7 @@ func _limp_shots(occupant: Occupant) -> void:
 
 
 ## The scares reworked on 21 Dec 2026: 203's figure standing in the opened
-## frosted door before it leaps; 407's spare key on 305's desk.
+## frosted door before it leaps; 407's spare key in a drawer.
 func _reworked_scares(occupant: Occupant) -> void:
 	if _wanted("occupant_203_doorway"):
 		var frosted := _level.get_node("Building/Flats/Flat203/BedroomDoor") as SlidingDoor
@@ -204,11 +214,14 @@ func _reworked_scares(occupant: Occupant) -> void:
 		await _seconds(0.6)
 		await _take("tracks_303", "Its tracks along the 3rd-floor corridor, by torch: a bare left print, the drag of its stiff right foot")
 		tracks.queue_free()
-	if _wanted("key_on_desk"):
-		var key := (_level.get_node("Building/Investigation/SpareKey307") as Node3D).global_position
-		await _stand(Vector3(19.3, 9.0, 2.2), key)
+	if _wanted("key_in_desk"):
+		var desk := _level.get_node("Building/Flats/Flat305/Furniture/Desk") as OpenableParts
+		var key := desk.find_child("SpareKey307", true, false) as PickupItem
+		desk.open_part("DrawerL1" if desk.part_named("DrawerL1").pickup == key else "DrawerL2")
 		await _seconds(0.6)
-		await _take("key_on_desk", "407's spare key lying on 305's desk, by torch")
+		await _stand(Vector3(18.95, 9.0, 2.12), key.global_position)
+		await _seconds(0.6)
+		await _take("key_in_desk", "407's spare key inside the open desk drawer, by torch")
 
 
 ## The HUD's words over the lit lobby wall and in the dark: the controls card,

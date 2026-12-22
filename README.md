@@ -16,15 +16,30 @@ starts on the street outside Matsubara Heights. The Phase 0 test room is still a
 |---|---|
 | Move | WASD / arrows |
 | Look | Mouse |
-| Interact / open doors / slide screens / turn portraits | E or left mouse |
+| Interact / open doors and drawers / use the breaker / pet a calm dog | E or left mouse |
+| Approach a stray quietly / wade silently | Hold Ctrl |
 | Phone messages | Tab |
 | Phone light | F |
 | Sprint | Shift |
 | Pause / settings | Esc |
 
-The paper screens in 203 and the portrait sequence in 403 use light and
-shadow as clues. Neither requires the camcorder. Dialogue is in Japanese
-with English subtitles.
+On the way up, memorise each repeating corridor. Continue if the second
+pass matches, or turn back if it has changed. Wrong choices repeat only
+that stretch. The screen and portrait puzzles, the 3F stair circuit and
+the drawer finds all work without the camcorder. Approach a stray slowly
+and look down to pet it. Dialogue is in Japanese with English subtitles.
+
+The floor plans change around the same lift and stairs. On 1F a service
+passage loops behind the meters; on 2F both sides of the laundry island
+lead to the family photograph. On 3F the repair bay interrupts the hall,
+and a second bedroom entrance opens inside 303. On 4F take the dogleg
+or explore behind the timber screen. The fire door opens for the escape.
+
+The lighting uses Forward+: the phone projects a soft-edged beam, the street
+lamp shines through the window grilles, and dust catches light in occupied
+spaces. Run `tests/look_captures.tscn` for player-camera views and
+`tests/frame_time_check.tscn -- --stage=local --size=1920x1080 --torch`
+to measure the route with the phone light.
 
 **Tests:** one command runs everything (Blender asset audit, GLB import,
 collision, gameplay unit tests, story regression) and prints the report:

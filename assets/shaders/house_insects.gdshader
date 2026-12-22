@@ -2,12 +2,13 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform bool moth = false;
+uniform bool fly = false;
 instance uniform float phase;
 instance uniform float scurry = 0.0;
 
 void vertex() {
-	if (moth) {
-		float beat = 0.34 + 0.93 * sin(TIME * (51.0 + phase) + phase);
+	if (moth || fly) {
+		float beat = 0.34 + 0.93 * sin(TIME * ((fly ? 123.0 : 51.0) + phase) + phase);
 		VERTEX.y += abs(VERTEX.x) * sin(beat);
 		VERTEX.x *= cos(beat);
 	}
@@ -22,7 +23,14 @@ void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float side = sign(p.x);
 	p.x = abs(p.x);
-	if (moth) {
+	if (fly) {
+		vec2 wing = p - vec2(0.5, 0.0);
+		wing.y -= wing.x * 0.68;
+		if (length(wing / vec2(0.47, 0.29)) > 1.0) { discard; }
+		ALBEDO = vec3(0.22, 0.27, 0.29);
+		ROUGHNESS = 0.24;
+		BACKLIGHT = vec3(0.42, 0.47, 0.5);
+	} else if (moth) {
 		// Two lobes, a scalloped margin, fine radial veins and a pair of eyespots.
 		float r = length(p);
 		float a = atan(p.y, p.x);

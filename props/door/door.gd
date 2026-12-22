@@ -134,9 +134,7 @@ var _tween: Tween
 ## He knocked on it (three knocks) while it answers_knocks.
 signal knocked
 
-## While set (by a beat), using this door knocks on it ("Knock") instead of
-## trying it: the stairs that will not go up (levels/part1/matsubara/
-## stairs_up.gd, 18 Dec 2026). A runtime switch, never saved.
+## While set by a beat, using this door knocks instead of trying it.
 var answers_knocks: bool = false:
 	set(value):
 		answers_knocks = value
@@ -315,6 +313,20 @@ func _breach() -> void:
 	_refresh_prompt()
 	breached.emit()
 	opened.emit()
+
+
+## After a scare he has to use the handle once, not just brush past it.
+func jam_shut() -> void:
+	var push := push_open_on_contact
+	var prompt := open_prompt
+	push_open_on_contact = false
+	open_prompt = "Pull the door free"
+	slam_shut(false)
+	if not slam_sound:
+		_play(preload("res://assets/audio/sfx/door_slam.wav"))
+	await opened
+	open_prompt = prompt
+	push_open_on_contact = push
 
 
 ## Three knocks on it, then `knocked`.

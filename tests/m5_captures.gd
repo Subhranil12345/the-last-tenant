@@ -44,8 +44,11 @@ func _tour() -> void:
 	await _shot("lobby_mailboxes", "集合ポスト: 40 letterboxes, the vacant ones taped", Vector3(1.9, 1.45, 4.9), Vector3(0.0, 1.1, 4.9), false)
 	await _shot("lobby_noticeboard", "掲示板: お知らせ, ゴミ出しのルール and a notice too faded to read", Vector3(1.4, 1.6, 2.6),
 		Vector3(0.0, 1.55, 2.6), false)
-	await _shot("key_305", "The readable spare key ring on 305's desk", Vector3(20.15, 10.55, 1.35),
-		Vector3(20.15, 9.84, 2.62), true)
+	var desk := _level.get_node("Building/Flats/Flat305/Furniture/Desk") as OpenableParts
+	var key := desk.find_child("SpareKey307", true, false) as PickupItem
+	desk.open_part("DrawerL1" if desk.part_named("DrawerL1").pickup == key else "DrawerL2")
+	await _seconds(0.6)
+	await _shot("key_305", "The spare key in 305's desk", Vector3(18.95, 10.55, 2.12), key.global_position, true)
 	await _shot("street_tenants_wanted", "入居者募集 on the compound wall past the name board", Vector3(7.4, 1.6, 15.8),
 		Vector3(8.05, 1.35, 14.2), true)
 	await _shot("yard_bicycle_parking", "自転車置場 on the yard side of the compound wall", Vector3(11.0, 1.6, 11.6),

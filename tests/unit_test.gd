@@ -35,6 +35,8 @@ func _ready() -> void:
 	await _occupant_state_tests()
 	await _ghost_character_tests()
 	await _limp_tests()
+	await _dog_gaits()
+	await _pet_dog()
 	await _mannequin_tests()
 	await _insect_tests()
 	await _old_leak_tests()
@@ -281,6 +283,14 @@ func _player_tests() -> void:
 		"walk and run are slow (%.2f and %.2f m/s)" % [_player.walk_speed, _player.sprint_speed])
 
 	var light := _player.flashlight
+	var lens := light.light_projector as GradientTexture2D
+	if check(lens != null and light.shadow_enabled and light.spot_angle > 40.0, "the phone projects a wide, shadowed beam"):
+		var profile := lens.gradient
+		var core := profile.sample(0.0).get_luminance()
+		var mid := profile.sample(0.55).get_luminance()
+		var spill := profile.sample(0.8).get_luminance()
+		check(core > mid and mid > spill and spill > 0.1 and profile.sample(1.0).get_luminance() < 0.01,
+			"its white core fades to spill and then to black, without a hard edge")
 	var was_on := light.is_on
 	await _press(&"flashlight")
 	check(light.is_on != was_on and light.visible == light.is_on, "flashlight key toggles the light")
@@ -1577,7 +1587,8 @@ func _ghost_character_tests() -> void:
 	var almirah := (load("res://props/almirah/almirah.tscn") as PackedScene).instantiate() as Almirah
 	_level.add_child(almirah)
 	almirah.global_position = Vector3(3, 0, -6)
-	await frames(2)
+	# Let the frame that loaded the model finish before starting its 180 ms idle tween.
+	await _settle()
 	var hinge := almirah.get_node("HingeR") as Node3D
 	var widest := 0.0
 	almirah.jolt()
@@ -1711,6 +1722,12 @@ func _mannequin_tests() -> void:
 	check(w.turns >= 1 and absf(w.figure.head.target.y - before) > 0.1,
 		"a corridor mannequin: out of his sight, its head has come round toward him (%.0f degrees)"
 			% rad_to_deg(absf(w.figure.head.target.y - before)))
+	w.set_empty_stand(true)
+	await frames(2)
+	check(not w.figure.visible and (w.get_node("Body/Shape") as CollisionShape3D).disabled, "no unseen body on the empty stand")
+	w.set_empty_stand(false)
+	await frames(2)
+	check(w.figure.visible and not (w.get_node("Body/Shape") as CollisionShape3D).disabled, "the figure and its collision return together")
 	w.queue_free()
 	# The flooded room's noise meter (owner, 21 Dec 2026): on the HUD, fed by Events.
 	var meter := get_tree().root.find_child("NoiseMeter", true, false) as NoiseMeter
@@ -1720,6 +1737,68 @@ func _mannequin_tests() -> void:
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	await seconds(0.8)
 	check(showing and meter._alpha < 0.05, "the HUD's noise meter shows how near he is to waking one and how cold he is, then goes")
+
+
+## Sample the imported paw pads, not the IK target curves left in Blender.
+func _dog_gaits() -> void:
+	section("Street dog foot plants")
+	var dog := (load("res://assets/models/animals/Dog_Street.glb") as PackedScene).instantiate() as Node3D
+	add_child(dog)
+	var anim := dog.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var skeleton := dog.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var paws := [&"Paw.L", &"Paw.R", &"Toe.L", &"Toe.R"]
+	for gait: Array in [[&"Walk", StreetDog.WALK_SPEED, 0.60, [0.25, 0.75, 0.0, 0.5]],
+			[&"Trot", StreetDog.TROT_SPEED, 0.45, [0.0, 0.5, 0.5, 0.0]],
+			[&"Run", StreetDog.RUN_SPEED, 0.30, [0.45, 0.55, 0.0, 0.08]]]:
+		anim.play(gait[0])
+		anim.pause()
+		var length := anim.get_animation(gait[0]).length
+		var slip := 0.0
+		var height := 0.0
+		for i in paws.size():
+			var bone := skeleton.find_bone(paws[i])
+			var rest := skeleton.global_transform * skeleton.get_bone_global_rest(bone)
+			var pad := rest.affine_inverse() * Vector3(rest.origin.x, 0.0, rest.origin.z - 0.025)
+			var first := Vector3.ZERO
+			for k in 5:
+				var phase := lerpf(0.075, float(gait[2]) - 0.075, k / 4.0)
+				anim.seek(fposmod(phase - float(gait[3][i]), 1.0) * length, true)
+				var at := skeleton.global_transform * skeleton.get_bone_global_pose(bone) * pad
+				at.z -= phase * length * float(gait[1])
+				if k == 0:
+					first = at
+				slip = maxf(slip, first.distance_to(at))
+				height = maxf(height, absf(at.y))
+		check(slip < 0.01 and height < 0.01, "%s: four planted paws stay within 1 cm of the same spot (%.1f mm slip, %.1f mm height)"
+			% [gait[0], slip * 1000.0, height * 1000.0])
+	dog.free()
+
+
+func _pet_dog() -> void:
+	section("Approach and pet a stray")
+	await _fresh_level()
+	await _place(Vector3(0, 0.02, 0), 0.0)
+	var dog := (load("res://props/dog/street_dog.tscn") as PackedScene).instantiate() as StreetDog
+	dog.position = Vector3(0, 0, -1.45)
+	dog.rotation.y = PI
+	Input.action_press(&"creep")
+	await frames(3)
+	_level.add_child(dog)
+	await frames(8)
+	var height := _player.head.position.y
+	await _player.look_toward(dog.global_position + Vector3.UP * 0.48, 0.0)
+	await frames(3)
+	var used := _player.interactor.try_interact(_player)
+	Input.action_release(&"creep")
+	await seconds(0.7)
+	var anim := dog.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	check(used and anim.current_animation == &"Pet" and _player.is_input_locked()
+		and _player.head.position.y < height - 0.4 and dog.barks_done == 0,
+		"a slow approach lets him kneel and pet the dog instead of provoking a bark",
+		"used %s, state %d, clip %s, height %.2f, barks %d" % [used, dog.state, anim.current_animation, _player.head.position.y, dog.barks_done])
+	await seconds(2.6)
+	check(not _player.is_input_locked() and is_equal_approx(_player.head.position.y, height)
+		and dog.state == StreetDog.State.CALM, "he stands back up and the dog stays calm")
 
 
 func _insect_tests() -> void:
@@ -1741,6 +1820,19 @@ func _insect_tests() -> void:
 	check(bugs._bugs.all(func(bug: Node3D) -> bool: return not bug.visible and bug.position.z < -1.0)
 		and not bugs._sound.playing, "under cover, no lingering bodies or looping footsteps",
 		"audio playing %s; first insect %s, visible %s" % [bugs._sound.playing, bugs._bugs[0].position, bugs._bugs[0].visible])
+	bugs.position.z = -6.0
+	await seconds(6.5)
+	check(not bugs.scattered and bugs._bugs[0].visible, "after he leaves the roaches come back out")
+	var flies := preload("res://props/fx/house_insects.gd").new()
+	flies.flies = true
+	flies.player = _player
+	flies.position = Vector3(0, 0.8, -1.1)
+	_level.add_child(flies)
+	await seconds(0.65)
+	check(flies._bugs[0].position.y > 0.2 and flies._sound.playing, "flies rise and buzz when disturbed")
+	flies.position.z = -5.0
+	await seconds(2.5)
+	check(flies._bugs[0].position.y < 0.22, "the swarm settles after he moves away")
 
 
 ## An old leak (CeilingDrip with autostart): dripping from the start, already
@@ -2569,14 +2661,21 @@ func _flood_tests() -> void:
 	room.phantom_every = Vector2(1000.0, 1000.0)         # none until his own steps are counted
 	room.dry = [Rect2(-9.0, -6.0, 3.0, 3.0)]
 	room.posts = PackedVector2Array([-2.5, -8.0])
+	room.leaks = PackedVector3Array([Vector3(1.0, 3.0, -4.0)])
 	_level.add_child(room)
 	room.global_position = Vector3(-2.5, 0.3, -3.0)
+	var motes := room.get_node("Dust") as AirborneDust
+	check(motes.volume.x == room.size.x and motes.volume.z == room.size.y
+		and motes.position.y - motes.volume.y * 0.5 > 0.0, "the dust fills the room above, not under, the water")
 	await _place(Vector3(-2.5, 0.02, -0.6), 0.0)      # 9 m of clear lobby ahead (-Z)
 	await frames(4)
 	check(room.in_room and room.wading and is_equal_approx(_player.wade_scale, room.wade_speed),
 		"in the water he is wading (%.0f%% of his pace)" % (room.wade_speed * 100.0))
 	check(night_fog > 0.0 and is_zero_approx(env.volumetric_fog_density) and room.get_node("Ambience").get(&"playing") == true,
 		"the night's fog is taken out while he is in the room (only its own shows), and its drips and lapping play")
+	await seconds(1.15)
+	check(room.live_ripples() > 0 and room.phantom_count == 0 and room.wake_ripples == 0,
+		"a leaking joint disturbs the water without a step or a leg wake")
 
 	# Wading: slower, and every step splashes and rings the water.
 	var splashes: Array[AudioStream] = []

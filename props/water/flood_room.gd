@@ -52,6 +52,8 @@ signal phantom_step(at: Vector3)
 @export var dry: Array[Rect2] = []
 ## Columns in world X/Z.
 @export var posts: PackedVector2Array = PackedVector2Array()
+## Leaking pipe flanges in world space. Drops ripple the surface but do not count as footsteps.
+@export var leaks := PackedVector3Array()
 ## A battery lantern someone left (world position; INF: none): with the power
 ## out the one light in the room besides his torch, far off, the mannequins
 ## standing dark against it, its glow on the water.
@@ -91,6 +93,7 @@ var wading: bool = false
 var wake_ripples: int = 0
 var _wake_moved: float = 0.0
 var _floating: Array[MeshInstance3D] = []
+var _drops: Array[MeshInstance3D] = []
 ## The battery lantern's light (null without one).
 var lantern: OmniLight3D
 var _splashes: GPUParticles3D
@@ -141,6 +144,7 @@ func _ready() -> void:
 	_add_dust()
 	_add_floating()
 	_add_splashes()
+	_add_leaks()
 	if lantern_at != Vector3.INF:
 		_add_lantern()
 
@@ -179,10 +183,47 @@ func _process(delta: float) -> void:
 		piece.rotation.x = 0.04 * sin(t * 1.3)
 		piece.rotation.z = 0.04 * cos(t * 1.1)
 	if in_room:
+		_drip(delta)
 		_phantom_wait -= delta
 		if _phantom_wait <= 0.0:
 			_phantom_wait = randf_range(phantom_every.x, phantom_every.y)
 			_phantom_walk()
+
+
+func _add_leaks() -> void:
+	var bead := SphereMesh.new()
+	bead.radius = 0.008
+	bead.height = 0.044
+	bead.radial_segments = 8
+	bead.rings = 4
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.37, 0.5, 0.53)
+	water.roughness = 0.06
+	water.metallic = 0.5
+	bead.material = water
+	for source in leaks:
+		var drop := MeshInstance3D.new()
+		drop.name = "Leak%d" % _drops.size()
+		drop.add_to_group(&"visual_only")
+		drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		drop.mesh = bead
+		add_child(drop)
+		drop.global_position = source
+		_drops.append(drop)
+
+
+func _drip(delta: float) -> void:
+	for i in _drops.size():
+		var source := leaks[i]
+		var seconds := sqrt(2.0 * (source.y - global_position.y) / 9.8)
+		var period := seconds + 0.37 + i * 0.31
+		var t := fmod(_now + 0.45 * i, period)
+		var drop := _drops[i]
+		if t >= seconds and t - delta < seconds:
+			ripple(source, 0.34)
+		drop.visible = t < seconds
+		drop.global_position.y = source.y - 4.9 * t * t
+		drop.scale.y = 0.4 + 2.2 * t
 
 
 ## Rings the water at `at` (world), `strength` 0..1.
@@ -205,38 +246,11 @@ func live_ripples() -> int:
 ## Dust hanging in the air over the water: specks too small to see in the
 ## dark, lit by his torch (and the lamps) as they drift.
 func _add_dust() -> void:
-	var dust := GPUParticles3D.new()
+	var dust := AirborneDust.new()
 	dust.name = "Dust"
 	dust.amount = 900
-	dust.lifetime = 14.0
 	dust.preprocess = 14.0
-	dust.local_coords = false
-	dust.visibility_aabb = AABB(Vector3(-size.x / 2.0, 0.0, -size.y / 2.0), Vector3(size.x, 3.6, size.y))
-	var motion := ParticleProcessMaterial.new()
-	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	motion.emission_box_extents = Vector3(size.x / 2.0, 1.6, size.y / 2.0)
-	motion.direction = Vector3(0.3, 0.1, 0.2)
-	motion.spread = 180.0
-	motion.initial_velocity_min = 0.005
-	motion.initial_velocity_max = 0.03
-	motion.gravity = Vector3(0.0, -0.002, 0.0)
-	motion.turbulence_enabled = true
-	motion.turbulence_noise_strength = 0.4
-	motion.turbulence_noise_scale = 3.0
-	motion.scale_min = 0.5
-	motion.scale_max = 1.2
-	dust.process_material = motion
-	var speck := QuadMesh.new()
-	speck.size = Vector2(0.004, 0.004)
-	var lit := StandardMaterial3D.new()
-	lit.albedo_color = Color(0.85, 0.82, 0.74, 0.7)
-	lit.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	lit.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	lit.billboard_keep_scale = true
-	lit.roughness = 1.0
-	speck.material = lit
-	dust.draw_pass_1 = speck
-	dust.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	dust.volume = Vector3(size.x, 3.2, size.y)
 	dust.position = Vector3(0.0, 1.8, 0.0)
 	add_child(dust)
 
@@ -319,6 +333,7 @@ func _add_lantern() -> void:
 	glow.emission_energy_multiplier = 2.0
 	glass.material = glow
 	globe.mesh = glass
+	globe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	globe.position.y = 0.17
 	globe.add_to_group(&"visual_only")
 	lamp.add_child(globe)
