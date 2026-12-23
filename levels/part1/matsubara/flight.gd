@@ -5,10 +5,8 @@ extends InvestigationBeat
 ## sounds and sometimes teleporting in directions blocking one and thus telling
 ## us to run to thee other alternate direction").
 ##
-##   4F      a few metres down the corridor something makes him look back (a
-##           cut): against the end window it comes out of 407, straightens, and
-##           screams. It runs after him, over his own footsteps. The fire door
-##           slams across the corridor in front of him, and it is already
+##   4F      Maya peeks out of 407. She ducks behind the jamb and crawls out.
+##           The fire door slams in front of him and she is already
 ##           behind the glass, beating on it: round by the open flat instead.
 ##   stairs  half way down he looks back (a cut): it comes over the edge of the
 ##           landing above; the light fails; it is not there. It is standing on
@@ -23,9 +21,9 @@ extends InvestigationBeat
 ##   2F      out through the laundry's wall. It is in the nearer lane: the
 ##           other one, the corridor, the stairs. In the lobby the steps stop.
 ##
-## It follows the very way he went (his trail), upright or, wherever that way is an
-## air duct, on its hands and knees (owner, 23 Dec 2026: "it does not crawl if i crawl
-## through the wrong vent make it crawl"). BEHIND him while he runs, and every few
+## It follows his trail on all fours. The duct changes the pace and gap
+## independently of the pose, including the dead end in the store.
+## It stays BEHIND him while he runs, and every few
 ## seconds it SURGES up to CLOSE behind: its breath at his neck, a swipe that just
 ## misses (AtHisBack), and it stumbles and falls back. Within CATCH of him, or if he
 ## runs into it where it blocks the way: black, and he is back at the start of that
@@ -180,22 +178,32 @@ func _physics_process(delta: float) -> void:
 func _comes_out() -> void:
 	_busy = true
 	cuts += 1
-	occupant.seen_by(Occupant.Seen.EVERYONE)
-	occupant.appear(Vector3(25.5, 9.0, 0.45), Vector3(25.5, 9.0, -1.5))
+	# He may have shut 407 behind him. Open it during the turn.
+	var door := $"../Building/Doors/Door_307" as Door
+	door.open()
+	var jamb := door.global_position + Vector3.FORWARD * 0.1
+	occupant.vanish()
 	occupant.act(Occupant.State.MANIFEST, &"flight")
 	cutscene(true, HELD, 0.4)
-	sound(duct_land, Vector3(25.5, 9.6, 0.4), -2.0, false, 7.0)
+	sound(duct_land, jamb, -2.0, false, 7.0)
 	_music(-14.0, 0.8)
-	await player.look_toward(Vector3(25.3, 10.35, -0.75), 0.55)
-	await occupant.limp_to(Vector3(25.5, 9.0, -0.75))
-	occupant.face(player.global_position)
-	occupant.play(&"Idle")
-	await wait(0.55)
+	await player.look_toward(jamb + Vector3.UP * MayaGhost.LURK_EYES, 0.55)
+	maya.lurk(jamb, player.camera.global_position, Vector3.FORWARD, 0.12)
+	await maya.grin(1.05, 0.85)
+	await wait(0.42)
+	await maya.draw_back(0.26)
+	occupant.seen_by(Occupant.Seen.EVERYONE)
+	occupant.appear(Vector3(25.48, 9.0, 0.42), Vector3(25.48, 9.0, -0.8))
 	occupant.act(Occupant.State.PURSUE)
+	occupant.crawl_as_maya()
+	var emerge := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	emerge.tween_property(occupant, "global_position", Vector3(25.48, 9.0, -0.78), 0.89)
+	await player.look_toward(Vector3(25.44, 9.42, -0.55), 0.89)
+	occupant.face(player.global_position)
 	occupant.shriek()
 	sound(scare_hit, occupant.global_position + Vector3.UP, 0.0, false, 9.0)
 	Events.camera_shake_requested.emit(0.35)
-	await wait(0.6)
+	await wait(0.65)
 	_music(-5.0, 0.4)
 	await player.look_toward(player.camera.global_position + Vector3(-5.0, 0.0, 0.0), 0.32)
 	cutscene(false, HELD, 0.3)
@@ -215,7 +223,6 @@ func _blocks_the_corridor() -> void:
 	await wait(0.3)
 	_blink(Vector3(FIRE_DOOR_X - 0.55, 9.0, -0.8), &"fire_door")
 	_standing = false                                    # behind glass: it cannot have him
-	occupant.play(&"Pounce", 0.0, MayaGhost.POUNCE_LUNGE)
 	for i in 3:
 		sound(glass_bang, Vector3(FIRE_DOOR_X, 10.3, -0.8), 1.0, false, 8.0)
 		Events.camera_shake_requested.emit(0.3)
@@ -241,7 +248,7 @@ func _on_the_stairs() -> void:
 	var top := Vector3(2.3, 9.0, -1.35)
 	occupant.appear(top + Vector3(0.0, 0.0, 0.5), top + Vector3(0.0, 0.0, -3.0))
 	occupant.act(Occupant.State.PURSUE, &"flight")
-	occupant.go(&"Run", 0.0)
+	occupant.crawl_as_maya()
 	player.look_toward(top + Vector3.UP * 0.9, 0.45)
 	var over := create_tween()
 	over.tween_property(occupant, "global_position", top, 0.5)
@@ -329,7 +336,7 @@ func _drops_in() -> void:
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(SHAFT_FOOT, player.global_position)
 	occupant.act(Occupant.State.PURSUE, &"flight")
-	occupant.go(&"Crawl", 0.0)
+	occupant.crawl_as_maya()
 	await player.look_toward(SHAFT_FOOT + Vector3.UP * 0.42, 0.42)
 	# Hand over hand, its face up: the first of it slow.
 	var comes := create_tween()
@@ -434,10 +441,14 @@ func _run_after(from: Vector3) -> void:
 			nearest = i
 	_trail.assign(_went.slice(nearest))
 	occupant.seen_by(Occupant.Seen.EVERYONE)
-	var low := occupant.is_crawling()
-	occupant.appear(from, player.global_position)
+	var low := stage == Stage.DUCT
+	if occupant.is_crawling():
+		occupant.global_position = from
+		occupant.face(player.global_position)
+	else:
+		occupant.appear(from, player.global_position)
+		occupant.crawl_as_maya()
 	occupant.act(Occupant.State.PURSUE, &"flight")
-	occupant.go(&"Crawl" if low else &"Run", 0.0 if low else 0.2)
 	_out_by = 0.0 if low else INF
 	_running = true
 	_standing = false
@@ -458,7 +469,7 @@ func _blink(at: Vector3, way: StringName) -> void:
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(at, player.global_position)
 	occupant.act(Occupant.State.MANIFEST, &"flight")
-	occupant.play(&"Idle")
+	occupant.crawl_as_maya()
 
 
 func _stop() -> void:
@@ -503,7 +514,6 @@ func _follow(delta: float) -> void:
 	if Vector2(way.x, way.z).length() > 0.001:             # it turns into a corner, its length behind it
 		occupant.rotation.y = lerp_angle(occupant.rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-(5.0 if low else 14.0) * delta))
 	occupant.global_position = from
-	occupant.go(&"Crawl" if low else &"Run", 0.35 if low else 0.45)
 
 
 ## Is it on its hands and knees at `from`: in a duct, about to be, or not yet all out.
@@ -522,7 +532,7 @@ func _gets_down(from: Vector3) -> bool:
 	return false
 
 
-## How fast it runs, `gap` metres behind him along his way.
+## Its open-floor speed, `gap` metres behind him along his way.
 func _pace(gap: float, delta: float) -> float:
 	var his := Vector2(player.velocity.x, player.velocity.z).length()
 	_stumble = maxf(_stumble - delta, 0.0)
@@ -570,7 +580,7 @@ func _catch() -> void:
 	player.velocity = Vector3.ZERO
 	occupant.shriek()
 	sound(scare_hit, player.camera.global_position, 2.0, false, 6.0)
-	if player.is_crawling:
+	if player.is_crawling or occupant.is_crawling():
 		player.look_toward(occupant.face_at(), 0.2)
 		await wait(0.12)
 		await occupant.seize(player.camera, 0.24)

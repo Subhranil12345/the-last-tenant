@@ -421,6 +421,43 @@ func _outside() -> int:
 	return 1 if open_angle_degrees > 0.0 else -1
 
 
+## One breach for this attempt. The damaged leaf stays open on the return trip.
+func burst_in() -> void:
+	broken = true
+	_break_leaf()
+	if finish:
+		_apply_finish()
+	_breach()
+	interactable.enabled = false
+
+
+func reset_burst() -> void:
+	_kill_tween()
+	if broken:
+		var damaged := panel.get_node("Mesh")
+		panel.remove_child(damaged)
+		damaged.queue_free()
+		var whole := preload("res://assets/models/props/Door_Panelled.glb").instantiate()
+		whole.name = "Mesh"
+		panel.add_child(whole)
+		for child in panel.get_children():
+			if child is CollisionShape3D:
+				panel.remove_child(child)
+				child.queue_free()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = PANEL_SIZE
+		shape.shape = box
+		shape.name = "CollisionShape3D"
+		panel.add_child(shape)
+		if finish:
+			_apply_finish()
+	broken = false
+	locked = false
+	interactable.enabled = true
+	stand_shut()
+
+
 ## The broken leaf in place of the whole one, and four boxes round its hole
 ## in place of the one collider (their union is the leaf's box).
 func _break_leaf() -> void:

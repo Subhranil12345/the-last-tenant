@@ -7,7 +7,8 @@
 script = ExtResource("1_item")
 id = &"cassette_player_flat_303"
 display_name = "Cassette player"
-description = "A pocket cassette player, set on a stool in flat 303 with seven chairs turned to face it. A tape is in it. He presses play."
+description = "A strip of tape over the old label."
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.6
 inspect_rotation_degrees = Vector3(80, 0, 0)
+text_keys = Array[StringName]([&"doc.tape_label"])

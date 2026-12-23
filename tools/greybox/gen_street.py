@@ -929,7 +929,7 @@ street_props += [
     ("ParkedCar0", "Car_Covered", (-30.0, ROAD_Y, 22.1), 1.5708),
     ("ParkedCar1", "Car_Covered", (40.0, ROAD_Y, 17.3), -1.5708),
     ("ParkedCar2", "Car_Covered", (32.0, ROAD_Y, 62.3), 1.5708),
-    ("ParkedToto0", "Toto_ERickshaw", (-16.0, ROAD_Y, 17.0), 0.0),     # the battery e-rickshaw (owner, 3 Dec 2026)
+    ("ParkedScooter2", "Scooter_Commuter", (-16.0, ROAD_Y, 17.0), 0.1),
     ("ParkedBike0", "Motorcycle_Commuter", (-14.0, ROAD_Y, 62.7), 0.25),
     ("ParkedBike1", "Motorcycle_Commuter", (12.5, ROAD_Y, 40.0), 1.5708),
     ("ParkedBike2", "Motorcycle_Commuter", (-22.4, ROAD_Y, 51.0), -1.5708),
@@ -953,13 +953,16 @@ LAMP_SCRIPT = ext_id("Script", "res://levels/street/street_lamp.gd")
 node("Lights", "Node3D", ".")
 for i, ((x, y, z, shadow), lamp_name) in enumerate(zip(lights, light_names)):
     fault = STREET_LAMP_FAULTS.get(lamp_name)
+    # The two lamps framing the apartment and the wall lamps along the walk.
+    shadow = shadow or i in (3, 4)
     node(f"Streetlight{i}", "OmniLight3D", "Lights", [
         # Sodium, dimmed (owner, 3 Dec 2026: the night should read cool and
         # moonlit, foggy; the lamps are warm pools in it, not the whole picture).
         f"position = {v3(x, y, z)}", "light_color = Color(1, 0.6, 0.28, 1)", "light_energy = 1.7",
-        # Shadows only where a pole stands against a facade, never between a
-        # light and a facade the player looks at.
         f"shadow_enabled = {'true' if shadow else 'false'}", "omni_range = 17.0",
+        *(['light_size = 0.24', 'shadow_blur = 1.5', 'shadow_normal_bias = 0.75',
+           'distance_fade_enabled = true', 'distance_fade_shadow = 21.0',
+           'distance_fade_begin = 31.0', 'distance_fade_length = 8.0'] if shadow else []),
         # A small warm halo in the fog and the low mist; the moon lights the
         # rest of it (4 Dec 2026: at 1.1 the mist went brown, like smog).
         "light_volumetric_fog_energy = 0.6"]
@@ -972,7 +975,7 @@ assert set(STREET_LAMP_FAULTS) <= set(light_names), "a faulty lamp that is not i
 x, y, z, _ = lights[MAIN_POLES.index(15.5)]
 node("WindowSpill", "SpotLight3D", "Lights", [
     f"position = {v3(x, y, z)}", f"rotation = {v3(0.03, math.atan2(x - 12.0, z - 8.4), 0.0)}",
-    "light_color = Color(1, 0.68, 0.4, 1)", "light_energy = 4.6", "light_size = 0.075",
+    "light_color = Color(1, 0.68, 0.4, 1)", "light_energy = 4.6", "light_size = 0.24",
     "light_volumetric_fog_energy = 0.35", "shadow_enabled = true", "shadow_blur = 1.2",
     "spot_range = 18.5", "spot_angle = 29", "spot_angle_attenuation = 0.85", "spot_attenuation = 0.85",
     "distance_fade_enabled = true", "distance_fade_begin = 18.5", "distance_fade_shadow = 18.5",
@@ -1050,7 +1053,7 @@ for name, text, pos, yaw in SIGNS:
 # --- Street dogs (owner, 3 Dec 2026: "2-3 streetdogs playing around somewhere in the
 # streets and barking"; props/dog/street_dog.tscn) --------------------------------------
 # A pair on the main road east of the gate and one in view at the start. Each keeps to its
-# patch of road (clear of the parked car, the scooter and the toto) and to the
+# patch of road (clear of the parked car, the scooters) and to the
 # player's distance; no collision, so they never block the way.
 DOG = ext_id("PackedScene", "res://props/dog/street_dog.tscn")
 node("Dogs", "Node3D", ".")

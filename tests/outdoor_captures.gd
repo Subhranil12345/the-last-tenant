@@ -31,6 +31,8 @@ func _tour() -> void:
 	await _wait(1.5)
 	await _shot("back_road", "Scene 0 start: the back road, where the stroll begins (west)",
 		Vector3(-5.0, 1.5, 61.2), Vector3(-30.0, 2.0, 61.0), false)
+	await _shot("pharmacy", "The pharmacy near the start", Vector3(-10, 1.6, 62), Vector3(-5, 1.9, 58.2), false)
+	await _shot("gate_reverse", "Across from the gate", Vector3(3.5, 1.6, 16), Vector3(3.5, 2.2, 25), false)
 	await _shot("back_road_east", "The back road the other way (east), toward the east lane",
 		Vector3(-5.0, 1.5, 61.2), Vector3(30.0, 2.0, 61.0), false)
 	await _shot("east_lane", "Down the east lane toward the main road",

@@ -54,8 +54,20 @@ func _caught_on_the_way_down() -> void:
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	GameState.set_flag(StoryFlags.ESCAPED_307, false)
 	teleport(_player, Vector3(22.4, 9.02, -0.8), PI / 2.0)
+	var door := _level.get_node("Building/Doors/Door_307") as Door
+	door.locked = false
+	door.stand_shut()
 	GameState.set_flag(StoryFlags.MAYA_WARNING_HEARD)
+	await _until(func() -> bool: return flight.maya.visible, 3.0)
+	var fear := _level.get_node("FearAudio") as FearAudio
+	check(fear.sting.playing and not fear.sting.stream.loop and fear.sting.bus == &"Music", "one musical sting at the peek")
+	check(door.is_open and flight.maya.visible and not _occupant.visible and flight.maya.global_position.x > 24.8,
+		"Maya alone peeks out of 407")
 	await _until(func() -> bool: return flight.stage == Flight.Stage.CORRIDOR and not _player.is_input_locked(), 10.0)
+	check(_occupant.is_crawling() and _occupant.crawler.figure.visible and not flight.maya.visible,
+		"the same face comes out on all fours")
+	await frames(2)
+	check(fear.score.playing, "the pursuit music takes over from the sting")
 	check(flight.cuts == 1 and _occupant.visible, "he looks back: it is out of 407 and after him")
 	var behind := _level.get_node("AtHisBack") as AtHisBack
 	await _until(func() -> bool: return behind.misses > 0 or flight.deaths > 0, 5.0)
@@ -126,8 +138,10 @@ func _caught_in_a_duct(flight: Flight) -> void:
 	check(crawled_in[0] and not crawled_in[1] and flight.deaths == deaths + 1,
 		"it crawls in after him on its hands, the whole way, and has him in the dead end", "crawled %s, upright in there %s, deaths %d" % [crawled_in[0], crawled_in[1], flight.deaths])
 	await _until(func() -> bool: return not _player.is_input_locked(), 8.0)
-	check(flight.stage == Flight.Stage.BAY and not _player.is_crawling and _player.global_position.y > 5.9 and _occupant.is_running(),
-		"he is on his feet again on 3F, and it after him, upright")
+	check(flight.stage == Flight.Stage.BAY and not _player.is_crawling and _player.global_position.y > 5.9 and _occupant.is_crawling()
+		and _occupant.crawler.figure.is_visible_in_tree() and not _occupant.get_node("Figure").visible
+		and _occupant.face_at().y < 6.75,
+		"he is on his feet again on 3F, pursued by Maya on all fours")
 	deaths = flight.deaths
 	var cuts := flight.cuts
 	flight._stop()
@@ -164,13 +178,28 @@ func _the_hunt() -> void:
 	await _until(func() -> bool: return _chase.state != Chase.State.IDLE, 20.0)
 	check(_occupant.seen == Occupant.Seen.EVERYONE and GameState.has_flag(&"sprint_unlocked") and _occupant.global_position.y > -0.5,
 		"the pursuit starts on the stairs")
+	var door := _chase.basement_door
+	door.stand_open()
+	_player.global_position = Vector3(4.45, -3.0, -0.8)
+	await frames(2)
+	var slam := InputEventAction.new()
+	slam.action = &"interact"
+	slam.pressed = true
+	_chase._unhandled_input(slam)
+	check(_chase.barricaded and not door.is_open and door.locked, "he can slam the door without turning")
 	_player.global_position = Vector3(8.0, -3.0, -0.8)
+	await _until(func() -> bool: return _chase.blows >= 1, 10.0)
+	await seconds(2.0)
+	check(_chase.barricaded and _occupant.global_position.x < 3.1 and door.locked, "the blows buy time to hide")
+	await _until(func() -> bool: return door.broken, 5.0)
+	check(door.broken and door.is_open and _chase.blows == 4, "the fourth impact bursts the panel and opens the way")
 	await _until(func() -> bool: return _basement_lamps_lit() == 0, 5.0)
 	check(GameState.objective == "Hide" and _basement_lamps_lit() == 0, "only in the hall the lights die and he must hide")
 	await _until(func() -> bool: return _hunt.deaths == 1, 40.0)
 	check(_hunt.deaths == 1, "standing still in the hall, it catches him")
 	await _until(_back_at_the_start, 15.0)
 	await _check_restart("after being caught in the open")
+	check(not door.broken and door.interactable.enabled and not door.locked, "the next attempt has a working door")
 
 	section("Found in the almirah it opens")
 	_chase.forced_search = [2, 0]
@@ -201,6 +230,7 @@ func _the_hunt() -> void:
 	_chase.forced_search = []
 	var fear := _level.get_node("FearAudio") as FearAudio
 	await _until(func() -> bool: return fear.intensity > 0.95 and fear.steps.chase_gain_db < -7.0, 3.0)
+	check(fear.score.playing and fear.score.stream.loop and fear.score.bus == &"Music", "the pursuit score loops on Music")
 	check(fear.rate > 115.0 and fear.beats > 3 and fear.pant.playing and fear.intensity > 0.9 and fear.steps.chase_gain_db < -6.0,
 		"chased: his heart races (%.0f a minute) and his breath, his own steps under them" % fear.rate,
 		"intensity %.2f, %d beats, steps %.1f dB" % [fear.intensity, fear.beats, fear.steps.chase_gain_db])
@@ -214,10 +244,19 @@ func _the_hunt() -> void:
 	await _check_restart("after it saw him hide")
 
 	section("Safe in the drum")
+	door.stand_open()
+	_player.global_position = Vector3(4.45, -3.0, -0.8)
+	await frames(2)
+	_chase._unhandled_input(slam)
+	check(_chase.barricaded, "he can slam it again on a retry")
 	_chase.forced_search = [0, 1]
 	await _hide_in(drum, drum.global_position + drum.global_basis.z * 0.75)
 	await _until(func() -> bool: return _chase.state == Chase.State.SEARCH, 10.0)
 	await seconds(1.5)
+	check(_chase.barricaded, "he is already hidden when she reaches the door")
+	await _until(func() -> bool: return door.broken, 14.0)
+	check(door.broken and _chase.state == Chase.State.SEARCH, "even searching, she breaks through")
+	check(not fear.score.playing, "the pursuit score falls silent in hiding")
 	check(not _chase.saw_him_hide and fear.is_hiding() and fear.is_near() and fear.rate > 90.0
 		and fear.breath.volume_db < -10.0 and fear.pant.volume_db < -10.0,
 		"a flight behind, it did not see: in there he holds his breath, his heart goes on")
@@ -325,6 +364,8 @@ func _check_restart(when: String) -> void:
 	check(not _occupant.visible, "%s the stairs start clear" % when)
 	_player.global_position = HALF_LANDING
 	await _until(func() -> bool: return _chase.state == Chase.State.CHASE, 6.0)
+	check(_occupant.is_crawling() and _occupant.crawler.figure.is_visible_in_tree(),
+		"on the basement stairs the same double comes on all fours")
 
 
 func _back_at_the_start() -> bool:

@@ -57,10 +57,10 @@ func _tour() -> void:
 		Vector3(-9.5, 1.7, 21.0), Vector3(-3.6, 3.6, 12.0), false)
 	for pair: Array in [["ParkedBike0", "motorcycle", "Commuter motorcycle, remodelled in Blender (laced wheels, finned engine, shocks)"],
 			["ParkedScooter0", "scooter", "Step-through scooter, remodelled in Blender"],
-			["ParkedToto0", "toto", "Toto (battery e-rickshaw), modelled in Blender"]]:
+			["ParkedScooter2", "scooter_main", "The scooter by the shops"]]:
 		var n := _level.get_node("Street/Props/" + String(pair[0])) as Node3D
 		var fwd := n.global_basis.x.normalized()
-		var size := 3.6 if pair[1] == "toto" else 2.6
+		var size := 2.6
 		var target := n.global_position + Vector3.UP * 0.6
 		var from := target
 		for side: Vector3 in [n.global_basis.z.normalized(), -n.global_basis.z.normalized()]:

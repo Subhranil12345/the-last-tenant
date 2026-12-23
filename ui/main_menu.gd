@@ -30,6 +30,7 @@ var _time := 0.0
 @onready var _settings: Control = %Settings
 @onready var _black: ColorRect = $Black
 @onready var _loading: Label = $Black/Loading
+var _theme := AudioStreamPlayer.new()
 @onready var _rain_sound: AudioStreamPlayer = $RainSound
 
 
@@ -60,6 +61,13 @@ func _ready() -> void:
 	create_tween().tween_property(_black, "modulate:a", 0.0, 1.2)
 	_rain_sound.volume_db = -40.0
 	_rain_sound.play()
+	_theme.name = "MenuTheme"
+	_theme.stream = preload("res://assets/audio/music/menu.ogg")
+	_theme.bus = &"Music"
+	_theme.volume_linear = 0.0
+	add_child(_theme)
+	_theme.play()
+	create_tween().tween_property(_theme, "volume_linear", 0.42, 2.5)
 	create_tween().tween_property(_rain_sound, "volume_db", -9.0, 2.5)
 	_stutter()
 
@@ -143,6 +151,7 @@ func _start() -> void:
 		button.disabled = true
 	_black.mouse_filter = Control.MOUSE_FILTER_STOP
 	ResourceLoader.load_threaded_request(LEVEL)
+	create_tween().tween_property(_theme, "volume_linear", 0.0, 0.55)
 	create_tween().tween_property(_rain_sound, "volume_db", -40.0, 0.8)
 	var fade := create_tween()
 	fade.tween_property(_black, "modulate:a", 1.0, 0.6)

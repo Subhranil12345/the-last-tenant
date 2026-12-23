@@ -110,6 +110,7 @@ func _flats() -> void:
 	await seconds(Door.RELEASE_DURATION + 0.4)
 	await _test_optional_flat_walks()
 	await _test_optional_flat_finds()
+	await _test_room_diaries()
 	_test_closets_and_sliding_doors()
 	await _test_furniture_that_opens()
 
@@ -2766,6 +2767,29 @@ func _test_closets_and_sliding_doors() -> void:
 					problems.append("open, its edge still shows in the doorway")
 			check(problems.is_empty(), "%s: its %s slides in its doorway and runs into the wall (%s at the start)"
 				% [number, door_name, "open" if spec.open else "shut"], "; ".join(problems))
+
+
+func _test_room_diaries() -> void:
+	var clues := {203: "closet", 303: "pipe", 403: "cushion", 405: "drawer", 407: "TV"}
+	for number: int in clues:
+		var path := "Building/Flats/Flat305/Notebook" if number == 405 else "Apartments/Room%d/Notebook" % number
+		var diary := _level.get_node(path) as ExamineItem
+		var key := String(diary.item.text_keys[0])
+		check(not TextTable.ja(key).is_empty() and diary.item.full_description().contains(clues[number]),
+			"%d has a bilingual clue to the room" % number)
+		if number == 405: # already picked up and returned in the finds test
+			continue
+		var at := diary.global_position
+		await _teleport(at + Vector3(-1.0, -1.02, 0.45), 0.0)
+		_aim_at(at + Vector3.UP * 0.02)
+		await frames(4)
+		check(_player.interactor.current == diary.get_node("Interactable") and _player.interactor.try_interact(_player),
+			"%d notebook can be read from inside the doorway" % number)
+		await frames(3)
+		if _player.inspector.is_active():
+			_player.inspector.close()
+		await frames(3)
+		check(diary.times_examined == 1 and diary.held_visual.visible, "the notebook returns to its shelf")
 
 
 func _test_optional_flat_finds() -> void:

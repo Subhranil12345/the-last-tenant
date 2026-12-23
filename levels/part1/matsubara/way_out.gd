@@ -6,6 +6,8 @@ extends InvestigationBeat
 ## with the register").
 ##
 ##   the street  out of the entrance, across the yard, out of the gate: free.
+##               His own arrival plays out twice, first in front of him on
+##               the road, then through the gate without passing him.
 ##               Behind him 407's window lights up, somebody standing in it, and
 ##               his own voice calls out of it. He turns and looks up. (Out here,
 ##               where he first saw it: from the yard its reveal hides it.)
@@ -31,6 +33,12 @@ const LOCK := &"way_out"
 
 enum Stage { WAITING, ENTRANCE, STREET, ATTACK, WAKING, ROOM, DONE }
 var stage: Stage = Stage.WAITING
+enum Echo { NONE, ROAD, RECOGNITION, YARD, WINDOW }
+var echo: Echo = Echo.NONE
+var double: StandInMan
+const CHIME := preload("res://assets/audio/sfx/lift_chime.wav")
+const CHIRP := preload("res://assets/audio/sfx/camcorder_chirp.wav")
+const STEP := preload("res://assets/audio/sfx/footstep_heavy.wav")
 var _night: Environment
 var _eye_fov: float = NAN
 
@@ -81,12 +89,81 @@ func _physics_process(_delta: float) -> void:
 		_his_voice()
 
 
+## The lift chimes in the middle of the road. The man approaching is
+## dressed like him. At arm's length the recording starts from the beginning.
+func _arrival_again() -> void:
+	var road := Vector3(3.5, -0.15, 21.85)
+	double = StandInMan.new()
+	double.head_down = true
+	player.get_parent().add_child(double)
+	double.seen_by(1, true)
+	double.global_position = road
+	double.look_at(Vector3(player.global_position.x, road.y, player.global_position.z))
+	echo = Echo.ROAD
+	sound(CHIME, road + Vector3.UP, 1.0, false, 9.0)
+	caption("[The lift bell, out in the street]", 2.6)
+	_lean_in(0.74, 2.5)
+	await player.look_toward(road + Vector3.UP * 1.35, 1.0)
+	await wait(0.65)
+	await _walk_again(Vector3(player.global_position.x, road.y, 17.45))
+	echo = Echo.RECOGNITION
+	double.raise_head(0.65)
+	await player.look_toward(double.global_position + Vector3.UP * 1.52, 0.55)
+	sound(CHIRP, double.global_position + Vector3.UP, -6.0)
+	var intro := TextTable.en("line.he.intro")
+	var recording := VoiceIndex.lookup("", intro)
+	sound(recording, double.global_position + Vector3.UP * 1.4, -2.0, false, 6.0)
+	caption(intro, recording.get_length())
+	await wait(recording.get_length() + 0.55)
+	# A single blink. There is only room for one person in the gate.
+	Events.screen_fade_requested.emit(true, 0.13)
+	await wait(0.18)
+	double.global_position = Vector3(3.5, 0.0, 13.4)
+	double.rotation.y = 0.0
+	(doors.get_node("Gate_Compound") as Door).slam_shut()
+	Events.screen_fade_requested.emit(false, 0.22)
+	await wait(0.65)
+	echo = Echo.YARD
+	sound(knocks, double.global_position + Vector3.UP, -1.0, false, 7.0)
+	await player.look_toward(Vector3(3.5, 1.25, 11.5), 1.35)
+	await _walk_again(Vector3(3.5, 0.0, 9.05))
+	await wait(0.48)
+	double.head_down = true
+	await wait(0.65)
+	Events.screen_fade_requested.emit(true, 0.09)
+	await wait(0.13)
+	double.queue_free()
+	double = null
+	sound(DOOR, Vector3(3.5, 1.2, 8.4), 1.0, false, 9.0)
+	Events.screen_fade_requested.emit(false, 0.34)
+	echo = Echo.WINDOW
+
+
+func _walk_again(to: Vector3) -> void:
+	var seconds := double.global_position.distance_to(to) / StandInMan.WALK_SPEED
+	double.walking = true
+	var crossing := create_tween()
+	crossing.tween_property(double, "global_position", to, seconds)
+	var steps := create_tween()
+	steps.set_loops(maxi(1, floori(seconds / 0.41)))
+	steps.tween_callback(func() -> void:
+		if is_instance_valid(double):
+			sound(STEP, double.global_position, -8.0, false, 6.0))
+	steps.tween_interval(0.41)
+	await crossing.finished
+	double.walking = false
+
+
 func _his_voice() -> void:
 	player.lock_input(LOCK)
+	await _arrival_again()
 	var window := mark(&"WindowFigure").global_position + Vector3.UP * 1.5
 	await wait(0.8)
+	# From this grazing angle the reveal conceals the curtain. Bring the
+	# light to the glass, with the shadow just in front of it.
+	window_glow.position.z = 0.23
 	window_glow.visible = true
-	var spill := _spill(window)
+	var spill := _spill(window + Vector3.BACK * 0.4)
 	sound(knock, window, 1.0, false, 21.0)
 	_lean_in(LEANS_IN, 3.2)
 	await player.look_toward(window, 1.6)

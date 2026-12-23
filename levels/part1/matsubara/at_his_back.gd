@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 		_strings.stop()
 	_until_swipe = maxf(_until_swipe - delta, 0.0)
 	if after and _until_swipe <= 0.0 and not player.is_crawling and not player.is_input_locked() \
-			and distance() < REACH and _is_behind() and occupant.is_running():
+			and distance() < REACH and _is_behind() and (occupant.is_running() or occupant.is_crawling()):
 		_swipe()
 
 

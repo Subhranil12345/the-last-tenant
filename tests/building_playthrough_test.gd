@@ -1407,7 +1407,14 @@ func _out_of_the_entrance() -> void:
 	await _walk_to(Vector3(3.5, 0, 12.9), "across the yard to the gate")
 	check(way.stage == WayOut.Stage.ENTRANCE and not way.window_glow.visible, "the building lets him out into its yard")
 	await _walk_until(Vector3(3.5, 0, 16.2), func() -> bool: return way.stage == WayOut.Stage.STREET, "out of the gate, onto the street")
-	await _until(func() -> bool: return way.window_glow.visible, 3.0)
+	await _until(func() -> bool: return way.echo == WayOut.Echo.RECOGNITION, 6.0)
+	check(is_instance_valid(way.double) and way.double.global_position.z > 16.2 and not way.window_glow.visible,
+		"his double approaches in the road before the window lights")
+	await _until(func() -> bool: return way.echo == WayOut.Echo.YARD, 12.0)
+	check(is_instance_valid(way.double) and way.double.global_position.z < 14.0 and _player.is_input_locked(),
+		"another arrival through the gate while he is still outside")
+	await _until(func() -> bool: return way.window_glow.visible, 9.0)
+	check(way.echo == WayOut.Echo.WINDOW and not is_instance_valid(way.double), "the yard empties before his voice comes from 407")
 	check(_player.global_position.z > 14.3, "he is out of the compound", str(_player.global_position))
 	check(way.window_glow.visible and _player.global_position.y < 0.5, "407 lights up again, with him outside on the street")
 	await _until(func() -> bool: return way.stage == WayOut.Stage.ATTACK, 12.0)

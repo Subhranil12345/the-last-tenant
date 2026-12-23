@@ -979,7 +979,7 @@ func _sees_him() -> bool:
 ## almirah shut, and the steps begin again.
 func _caught_305() -> void:
 	figure.act(Occupant.State.PURSUE)
-	figure.play(&"Run")
+	figure.crawl_as_maya()
 	figure.shriek()
 	Events.camera_shake_requested.emit(0.45)
 	var way: Array[Vector3] = []

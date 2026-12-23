@@ -818,6 +818,9 @@ func _test_night_weather(env: Environment) -> void:
 	check(fog.b > fog.r * 1.4 and mist.b > mist.r and env.ambient_light_color.b > env.ambient_light_color.r * 1.5,
 		"the fog and the night's ambient light are cool, a little blue")
 	var moon := _level.get_node("Moonlight") as DirectionalLight3D
+	var frontage := _level.get_node("Street/Lights/Streetlight3") as OmniLight3D
+	check(moon.directional_shadow_blend_splits and frontage.shadow_enabled and frontage.light_size > 0.1
+		and frontage.distance_fade_enabled, "the balconies take filtered shadows near the gate and the cascades blend")
 	var in_fog := moon.light_energy * moon.light_volumetric_fog_energy
 	check(moon.light_color.b > moon.light_color.r * 1.4 and in_fog >= 0.7,
 		"the moon gives cool blue light, strong enough to light the fog (%.2f x %.2f in the fog)" % [moon.light_energy, moon.light_volumetric_fog_energy])
@@ -946,10 +949,10 @@ func _test_props() -> void:
 		and beam.distance_fade_shadow >= beam.distance_fade_begin and misses.is_empty(),
 		"streetlight spill crosses all three front windows and never outlives its grille shadows", ", ".join(misses))
 	var vehicles: int = 0
-	for kind: String in ["Car_Covered", "Toto_ERickshaw", "Motorcycle_Commuter", "Scooter_Commuter"]:
+	for kind: String in ["Car_Covered", "Motorcycle_Commuter", "Scooter_Commuter"]:
 		vehicles += int(kinds.get(kind, 0))
-	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and kinds.get("Toto_ERickshaw", 0) >= 1
-		and kinds.get("Scooter_Commuter", 0) >= 1, "covered cars, a toto (e-rickshaw), motorcycles and scooters line the kerbs (%s)" % [kinds])
+	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and not kinds.has("Toto_ERickshaw")
+		and kinds.get("Scooter_Commuter", 0) >= 3, "covered cars, motorcycles and scooters line the kerbs (%s)" % [kinds])
 	var urban := _level.get_node("Street/Props").get_children().filter(
 		func(p: Node) -> bool: return p.scene_file_path.begins_with("res://assets/models/urban/"))
 	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)

@@ -2,7 +2,9 @@ extends "res://tests/phase1_captures.gd"
 ## The owner's list of 23 Dec 2026, by eye: Maya already at the stairs, the
 ## store and its duct, the legs past the louvre, the gates across the stairs, what 407's dead set shows him
 ## (the feed itself and the set), its face, where it blocks his way, the pursuit in the laundry duct (`crawl`), the attack
-## outside the gate (`ending`) and his hand on a street dog (`petting`). It renders:
+## outside the gate (`ending`) and his hand on a street dog (`petting`).
+## Use `pursuit` for both chases in sequence, `flats` for room decor and
+## `reading` for the bilingual notebook in the inspector. It renders:
 ##
 ##   Godot_console.exe --path . res://tests/flight_captures.tscn -- --stage=<name> [--only=tv,face,...]
 ##
@@ -77,11 +79,71 @@ func _tour() -> void:
 		await _face(occupant)
 	if _want("ways"):
 		await _ways(occupant)
+	if _want("doorway"):
+		var flight := _level.get_node("Flight") as Flight
+		flight.process_mode = Node.PROCESS_MODE_INHERIT
+		flight.set_physics_process(false)
+		(_level.get_node("Building/Doors/Door_307") as Door).stand_open()
+		_player.global_position = Vector3(22.6, 9.02, -0.8)
+		_player.rotation.y = PI / 2
+		_player.flashlight.set_on(true, false)
+		_through_his_eyes(true)
+		flight._comes_out()
+		await _wait(1.4)
+		await RenderingServer.frame_post_draw
+		_save("peek407", "Maya in the doorway")
+		await _wait(2.1)
+		await RenderingServer.frame_post_draw
+		_save("out407", "Maya in the hall")
+		await _wait(1.0)
+		occupant.vanish()
+		_through_his_eyes(false)
+	if _want("pursuit"):
+		var start := Vector3(24.9, 9.0, -0.8)
+		occupant.appear(start, Vector3(19, 9, -0.8))
+		occupant.act(Occupant.State.PURSUE, &"flight")
+		occupant.crawl_as_maya()
+		await _shot("pursuit", "Maya at 407", Vector3(19.6, 10.4, -0.83), Vector3(24, 9.25, -0.8), true)
+		var crossing := create_tween()
+		crossing.tween_property(occupant, "global_position", Vector3(20.96, 9.0, -0.8), 1.65)
+		await _wait(1.52)
+		await RenderingServer.frame_post_draw
+		_save("pursuit_near", "The last reach")
+		await crossing.finished
+		occupant.vanish()
+		await _crawl(occupant)
+		_player.crawl(false, 0.0)
+	if _want("flats"):
+		await _shot("bedroom", "203", Vector3(11.35, 4.55, 4.86), Vector3(10.3, 4.15, 8.1), true)
+		await _shot("hall", "Inside 403", Vector3(12.7, 10.53, 3.47), Vector3(13.8, 10.4, 0.4), true)
+		await _shot("chairs", "The empty place", Vector3(13.86, 10.46, 4.48), Vector3(12, 10, 7.7), true)
+		await _shot("flat407", "407", Vector3(25.4, 10.58, 1.48), Vector3(22.2, 9.9, 2.41), true)
+		for n in [203, 303, 403, 407]:
+			var diary := _level.get_node("Apartments/Room%d/Notebook" % n) as ExamineItem
+			await _shot("diary_%d" % n, "The notebook", diary.global_position + Vector3(-0.98, 0.5, 0.57), diary.global_position, true)
+	if _want("reading"):
+		var book := _level.get_node("Apartments/Room403/Notebook") as ExamineItem
+		_player.global_position = Vector3(13.7, 9.02, 1.59)
+		_player.camera.current = true
+		_player.flashlight.set_on(true, false)
+		await _player.look_toward(book.global_position, 0.3)
+		book._on_interacted(_player)
+		await _wait(0.7)
+		await RenderingServer.frame_post_draw
+		_save("reading", "The chair room notebook")
+		_player.inspector.close()
+		await _wait(0.4)
+		_cam.current = true
 	if _want("ending"):
 		await _ending()
 	if _want("petting"):
 		await _petting()
 	if _want("crawl"):
+		occupant.appear(Vector3(24, 9, -0.8), Vector3(19, 9, -0.8))
+		occupant.act(Occupant.State.PURSUE, &"flight")
+		occupant.crawl_as_maya()
+		await _shot("corridor", "The double at 407", Vector3(21.5, 10.45, -0.72), Vector3(24, 9.45, -0.8), true)
+		occupant.vanish()
 		await _crawl(occupant)
 
 
@@ -152,11 +214,23 @@ func _ending() -> void:
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
 	var way := _level.get_node("WayOut") as WayOut
+	(_level.get_node("WayIn") as WayIn).resume()
+	(way.doors.get_node("Gate_Compound") as Door).stand_open()
+	_player.crawl(false, 0.0)
+	_player.head.rotation.x = 0.0
 	_player.global_position = Vector3(3.5, 0.02, 15.7)
 	_player.rotation.y = PI
 	_player.flashlight.set_on(true, false)
 	_through_his_eyes(true)
-	while way.stage != WayOut.Stage.ATTACK:
+	# This sequence depends on the HUD's blackouts and captions.
+	(get_node("/root/UI/HUD") as CanvasItem).visible = true
+	for phase in [WayOut.Echo.ROAD, WayOut.Echo.RECOGNITION, WayOut.Echo.YARD]:
+		while way.echo < phase:
+			await get_tree().process_frame
+		await _wait(2.15 if phase == WayOut.Echo.YARD else 1.2)
+		await RenderingServer.frame_post_draw
+		_save("echo_%s" % phase, "His own arrival")
+	while way.stage == WayOut.Stage.STREET:
 		if way.window_glow.visible and way.stage == WayOut.Stage.STREET:
 			await _wait(1.6)
 			await RenderingServer.frame_post_draw
@@ -174,6 +248,7 @@ func _ending() -> void:
 	await _wait(1.0)
 	await RenderingServer.frame_post_draw
 	_save("ending_register_read", "In his hands")
+	_player.inspector.close()
 	_through_his_eyes(false)
 
 

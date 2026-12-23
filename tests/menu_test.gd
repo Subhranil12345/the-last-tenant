@@ -51,6 +51,8 @@ func _without_a_save() -> void:
 	check(not _menu_button("ContinueButton").visible and _menu_button("NewGameButton").has_focus(),
 		"nothing to go on from: no Continue, New game is picked")
 	check((menu.get_node("%Place") as Label).text.begins_with("松原ハイツ"), "the building's name, in Japanese")
+	var theme := menu.get_node("MenuTheme") as AudioStreamPlayer
+	check(theme.playing and theme.bus == &"Music" and theme.stream.loop, "the menu theme loops on Music")
 	var settings := menu.get_node("%Settings") as Control
 	_menu_button("SettingsButton").pressed.emit()
 	var had := Settings.mouse_sensitivity

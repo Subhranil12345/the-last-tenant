@@ -138,6 +138,9 @@ var _gait_phase: float = -1.0
 var _was_at: Vector3
 var _pace: float = 0.0
 static var _takes: Dictionary[StringName, Array] = {}
+const Crawler := preload("res://props/occupant/maya_crawl.gd")
+var crawler: Crawler
+var _upright: AnimationPlayer
 var _anim: AnimationPlayer
 var _drip: CPUParticles3D
 var _until_rattle: float = 1.5
@@ -255,7 +258,38 @@ func appear(at: Vector3, point: Vector3) -> void:
 	_was_at = at                                         # put there, not walked there
 
 
+func crawl_as_maya() -> void:
+	if not crawler:
+		crawler = Crawler.new()
+		crawler.build(self, _anim.get_animation(&"Crawl"))
+		_upright = _anim
+	if _anim == crawler.anim and _anim.is_playing():
+		return
+	_upright.stop()
+	$Figure.visible = false
+	crawler.figure.visible = true
+	_anim = crawler.anim
+	go(&"Crawl", 0.0)
+	_anim.advance(0.0)
+
+
+func _restore_figure() -> void:
+	if crawler and _anim == crawler.anim:
+		crawler.anim.stop()
+		crawler.figure.visible = false
+		$Figure.visible = true
+		_anim = _upright
+		_breath.position.y = 1.5
+		_gait_phase = -1.0
+
+
+func play(animation: StringName, speed: float = 1.0, from: float = 0.0) -> void:
+	_restore_figure()
+	super.play(animation, speed, from)
+
+
 func vanish() -> void:
+	_restore_figure()
 	super.vanish()
 	act(State.HIDDEN)
 	_breath.stop()
@@ -450,7 +484,7 @@ func is_crawling() -> bool:
 
 ## Where its face is now.
 func face_at() -> Vector3:
-	var skeleton := find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var skeleton := crawler.rig if crawler and crawler.figure.visible else find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"head")).origin
 
 
@@ -485,7 +519,10 @@ func _keep_pace(delta: float) -> void:
 	if moved < 1.0:                                      # further in one tick: it was put there
 		var speed := moved / maxf(delta, 0.0001)
 		_pace = speed if _pace <= 0.0 else lerpf(_pace, speed, 1.0 - exp(-14.0 * delta))
-	_anim.speed_scale = clampf(_pace / (GAITS[gait] as float), PACE.x, PACE.y)
+	if crawler and _anim == crawler.anim:
+		_anim.speed_scale = clampf(_pace / (CRAWL_SPEED * Crawler.HIP_RATIO), 0.32, 2.65)
+	else:
+		_anim.speed_scale = clampf(_pace / (GAITS[gait] as float), PACE.x, PACE.y)
 
 
 ## Each thing it puts down is heard as it lands, on what it lands on.
@@ -500,7 +537,7 @@ func _gait_sounds() -> void:
 			if not _crossed(_gait_phase, phase, landing[0]):
 				continue
 			_tread.stream = (takes(landing[1]) as Array).pick_random() as AudioStream
-			_tread.volume_db = landing[2]
+			_tread.volume_db = landing[2] - (4.0 if crawler and _anim == crawler.anim else 0.0)
 			_tread.pitch_scale = randf_range(0.88, 1.0)
 			_tread.play()
 			if landing[3] > 0.0:

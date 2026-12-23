@@ -168,7 +168,8 @@ func _text_table_tests() -> void:
 	# The 3F stair breaker's 階段灯, 入 and 切 (22 Dec 2026). The store's 倉庫, the
 	# caretaker's rounds and the eight notes that are clues (23 Dec 2026). The
 	# notice on the gate across the stairs (the same night).
-	var expected := {"sign": 56, "document": 17, "graffiti": 7, "line": 11}
+	# The two street markings and eight handwritten room clues.
+	var expected := {"sign": 58, "document": 25, "graffiti": 7, "line": 11}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)

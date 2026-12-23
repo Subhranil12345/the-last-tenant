@@ -1,6 +1,20 @@
 {
 	"_about": "Every word the game shows or speaks in the world, Japanese with its English layer (the owner's Japanese brief, approved 13 Dec 2026). Read through story/text/text_table.gd. Every Japanese string is a DRAFT until a native speaker proofreads it (status 'draft'). Room numbers follow the Japanese convention (decision D3): the ground floor is 1F, so the story's room is 407. kind: sign (printed, the sign face), document and graffiti (by hand, the hand face), line (spoken; Japanese voice, English subtitle), ui.",
 	"strings": {
+		"sign.drinks": {
+			"kind": "sign",
+			"ja": "つめたい",
+			"en": "Cold drinks",
+			"where": "Vending machines",
+			"status": "draft"
+		},
+		"sign.stop": {
+			"kind": "sign",
+			"ja": "止まれ",
+			"en": "Stop",
+			"where": "At the ends of the two lanes",
+			"status": "draft"
+		},
 		"sign.building": {
 			"kind": "sign",
 			"ja": "松原ハイツ",
@@ -188,8 +202,8 @@
 		},
 		"doc.caretaker_rounds": {
 			"kind": "document",
-			"ja": "夜の見回り。一階の番号札が、また一枚ちがう。叩くと、中から返事がある。",
-			"en": "Night rounds. One of the number plates on 1F is wrong again. When I knock, something knocks back.",
+			"ja": "一階にまた四階の札。叩くと奥で三回。見に行って戻ると、誰も呼んでいないのにエレベーターが来た。",
+			"en": "A fourth-floor number on 1F again. I knocked and heard three knocks at the far end. On my way back the lift came. Nobody called it.",
 			"author": "The caretaker [name TBD]",
 			"where": "The caretaker's log, under its last entry (the clue to the false number)",
 			"status": "draft"
@@ -212,10 +226,66 @@
 			"where": "The register's 407 row, with her photo (D9)",
 			"status": "draft"
 		},
+		"doc.room_screens": {
+			"kind": "document",
+			"ja": "影のない方を二回開けたら、押入れを叩く音がした。今度は中から。",
+			"en": "I slid the empty side open twice. Then the knocking came from inside the bedroom closet.",
+			"where": "203, handwritten clue",
+			"status": "draft"
+		},
+		"doc.room_pipes": {
+			"kind": "document",
+			"ja": "台所の配管を見に行った。水が上に流れる。帰りに玄関を出ると、天井の向こうで三回。",
+			"en": "I went to check the kitchen pipe. The water ran up it. As I stepped outside the flat, three knocks came from above.",
+			"where": "303, handwritten clue",
+			"status": "draft"
+		},
+		"doc.room_seats": {
+			"kind": "document",
+			"ja": "テープが回り出すと、小さな写真が一枚ずつ光った。同じ額を起こすと、最後に私の座布団が出てきた。",
+			"en": "When the tape started, the little prints lit up one by one. I turned each matching frame upright. Then my cushion was there.",
+			"where": "403, handwritten clue",
+			"status": "draft"
+		},
+		"doc.room_spare": {
+			"kind": "document",
+			"ja": "四〇七の合鍵は机の引き出しに戻した。足音がしたら、寝室のロッカーで息を殺す。",
+			"en": "I put the spare for 407 back in the desk drawer. When I hear steps, I hold my breath in the bedroom locker.",
+			"where": "405, handwritten clue",
+			"status": "draft"
+		},
+		"doc.room_set": {
+			"kind": "document",
+			"ja": "テレビに近づくと、停電の晩の映像が流れる。玄関の鍵も地下の発電機も映っていた。",
+			"en": "When I get close to the TV, it plays the night the power went out. I saw the entrance lock and the generator downstairs.",
+			"where": "407, handwritten clue",
+			"status": "draft"
+		},
+		"doc.photo_back": {
+			"kind": "document",
+			"ja": "押入れを開けた晩から、台所の天井が濡れている。",
+			"en": "The kitchen ceiling has been wet since the night I opened the closet.",
+			"where": "203, handwritten clue",
+			"status": "draft"
+		},
+		"doc.work_order": {
+			"kind": "document",
+			"ja": "台所の立て管を点検。床から上へ水滴が移動。曇りガラスを叩く音あり。",
+			"en": "Check the kitchen riser. Drops travelling up from the floor. Tapping on the frosted glass.",
+			"where": "303, handwritten clue",
+			"status": "draft"
+		},
+		"doc.tape_label": {
+			"kind": "document",
+			"ja": "止めたら、濡れた足跡をたどって。",
+			"en": "Once the tape stops, follow the wet footprints.",
+			"where": "403, handwritten clue",
+			"status": "draft"
+		},
 		"doc.moving_list": {
 			"kind": "document",
-			"ja": "引越しリスト：段ボール、ガスの停止、鍵の返却",
-			"en": "Moving list: boxes, stop the gas, return the key",
+			"ja": "引越し前に、寝室のロッカーを空にする。中からも閉まるので注意。",
+			"en": "Before the move, empty the bedroom locker. Careful, it latches from the inside.",
 			"author": "The 405 tenant",
 			"where": "405 desk",
 			"status": "draft"
@@ -238,8 +308,8 @@
 		},
 		"doc.portrait_note": {
 			"kind": "document",
-			"ja": "二階の家族写真はまっすぐに。傾くと、奥の戸が開かない。",
-			"en": "Keep the family photograph on 2F straight. When it hangs crooked, the doors past it won't open.",
+			"ja": "一階でエレベーターの扉が閉まるたび、二階の家族写真が傾く。直すまで奥の戸が開かない。",
+			"en": "Every time the lift shuts on 1F, the family photograph on 2F turns. The door stays stuck until I straighten it.",
 			"author": "The caretaker [name TBD]",
 			"where": "A note on 2F, at the head of the stairs",
 			"status": "draft"

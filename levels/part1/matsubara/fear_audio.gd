@@ -49,6 +49,9 @@ const CHASED_STEPS := -8.0
 @onready var apparition: Occupant = $"../Apparition"
 @onready var at_his_back: AtHisBack = $"../AtHisBack"
 
+var score: AudioStreamPlayer
+var sting: AudioStreamPlayer
+var _cooldown := 0.0
 var heart: AudioStreamPlayer
 var breath: AudioStreamPlayer
 var pant: AudioStreamPlayer
@@ -71,6 +74,8 @@ func _ready() -> void:
 		_heart_takes[pace] = []
 		for n in range(1, TAKES + 1):
 			_heart_takes[pace].append(load(HEART % [pace, n]))
+	score = _channel(preload("res://assets/audio/music/pursuit.ogg"), &"Music")
+	sting = _channel(preload("res://assets/audio/music/fright.ogg"), &"Music")
 	heart = _channel(null)
 	heart.max_polyphony = 3
 	breath = _channel(FRIGHT)
@@ -83,10 +88,10 @@ func _ready() -> void:
 			(beat as InvestigationBeat).sighting.connect(startle)
 
 
-func _channel(clip: AudioStream) -> AudioStreamPlayer:
+func _channel(clip: AudioStream, bus := &"SFX") -> AudioStreamPlayer:
 	var channel := AudioStreamPlayer.new()
 	channel.stream = clip
-	channel.bus = &"SFX"
+	channel.bus = bus
 	channel.volume_db = -80.0
 	add_child(channel)
 	return channel
@@ -99,6 +104,25 @@ func _on_state(_encounter: StringName, state: Occupant.State) -> void:
 
 func startle() -> void:
 	_hold = HOLD
+	if _cooldown <= 0.0 and not score.playing and not is_chased() and not is_hiding():
+		_cooldown = 16.0
+		sting.volume_linear = 0.52
+		sting.play()
+
+
+func _music(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
+	var running := flight.stage not in [Flight.Stage.WAITING, Flight.Stage.DONE] or chase.state == Chase.State.CHASE
+	if running:
+		if not score.playing:
+			score.play()
+		if sting.playing:
+			sting.volume_linear = move_toward(sting.volume_linear, 0.0, delta)
+	if score.playing:
+		var gain := move_toward(score.volume_linear, 0.46 if running else 0.0, delta * (0.65 if running else 0.4))
+		score.volume_linear = gain
+		if gain <= 0.0:
+			score.stop()
 
 
 ## It is after him.
@@ -120,6 +144,7 @@ func is_hiding() -> bool:
 
 
 func _process(delta: float) -> void:
+	_music(delta)
 	var chased := is_chased()
 	_hold = maxf(_hold - delta, 0.0)
 	var goal := 1.0 if chased else maxf(SIGHTING if _hold > 0.0 else 0.0, NEAR if is_near() else 0.0)

@@ -7,7 +7,8 @@
 script = ExtResource("1_item")
 id = &"photo_flat_103"
 display_name = "Old photograph"
-description = "People together in a yard, long ago: old couples at the back, small children sat on mats in front. The faces are too small and too faded to know anyone."
+description = "A family photograph. Someone wrote on the back."
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.0
 inspect_rotation_degrees = Vector3(11, 0, 0)
+text_keys = Array[StringName]([&"doc.photo_back"])

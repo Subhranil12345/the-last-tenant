@@ -67,6 +67,11 @@ var saw_him_hide: bool = false
 ## Getting in takes him under a second (almirah.gd, garbage_drum.gd).
 const SAW_FOR := 1.0
 
+const BLOW_TIMES := [0.25, 1.55, 2.35, 3.95]
+var barricaded := false
+var blows := 0
+var _pounding := 0.0
+var _offered := false
 var _since_seen: float = INF
 var _places: Dictionary[StringName, Vector3] = {}
 var _links: Dictionary[StringName, PackedStringArray] = {}
@@ -102,14 +107,61 @@ func _ready() -> void:
 		spot.hidden.connect(_on_hidden)
 
 
-## She comes, running.
+## From the hall side, he can reach back without having to turn around.
+func can_slam() -> bool:
+	if not basement_door or state != State.CHASE or player.is_input_locked() or barricaded or basement_door.broken:
+		return false
+	var here := basement_door.to_local(player.global_position)
+	return basement_door.is_open and absf(here.y) < 0.45 and absf(here.z + 0.5) < 1.1 \
+		and here.x > 0.48 and here.x < 3.2 and basement_door.to_local(ghost.global_position).x < -0.48
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"interact") and can_slam():
+		get_viewport().set_input_as_handled()
+		barricaded = true
+		_since_seen = INF
+		basement_door.slam_shut()
+		basement_door.interactable.enabled = false
+		Events.tutorial_prompt_hidden.emit()
+
+
+## Both a chasing and a searching ghost must get through the same door.
+func _held_back(delta: float) -> bool:
+	var at := basement_door.to_local(ghost.global_position)
+	if absf(at.y) > 0.55 or at.x < -0.72:
+		return false
+	ghost.face(basement_door.global_position + Vector3.FORWARD * 0.5)
+	_pounding += delta
+	if _pounding >= BLOW_TIMES[blows]:
+		blows += 1
+		if blows == BLOW_TIMES.size():
+			basement_door.burst_in()
+			barricaded = false
+		else:
+			basement_door.batter(basement_door.impact_sound)
+			Events.camera_shake_requested.emit(0.06 * blows)
+	return true
+
+
+func _pursue() -> void:
+	if ghost is Occupant:
+		(ghost as Occupant).crawl_as_maya()
+	else:
+		ghost.play(&"Run")
+
+
+## She comes down the stairs.
 func start() -> void:
 	_run_id += 1
 	opened.clear()
+	blows = 0
+	_pounding = 0.0
+	_offered = false
 	saw_him_hide = false
 	_since_seen = INF
 	ghost.appear(start_marker.global_position, player.global_position)
-	ghost.play(&"Run")
+	_pursue()
 	_path.clear()
 	state = State.CHASE
 	_act(Occupant.State.PURSUE)
@@ -120,6 +172,9 @@ func start() -> void:
 
 ## Gone, as before she came (a checkpoint restart).
 func stop() -> void:
+	if basement_door and (barricaded or basement_door.broken):
+		basement_door.reset_burst()
+	barricaded = false
 	_run_id += 1
 	state = State.IDLE
 	set_physics_process(false)
@@ -143,6 +198,9 @@ func is_hidden() -> bool:
 func _physics_process(delta: float) -> void:
 	_moved = false
 	if state == State.CHASE:
+		if not _offered and can_slam():
+			_offered = true
+			Events.tutorial_prompt_shown.emit(InputHints.format("{interact} Slam the door behind you"), 0.85)
 		_chase(delta)
 	_footsteps(delta)
 
@@ -163,7 +221,7 @@ func _chase(delta: float) -> void:
 			_path.append(player.global_position)
 			_replan = 0.4
 		_follow(run_speed, delta)
-	if _reached_player():
+	if not barricaded and _reached_player():
 		_got_him()
 
 
@@ -184,7 +242,8 @@ func _search() -> void:
 	var run := _run_id
 	state = State.SEARCH
 	_act(Occupant.State.SEARCH)
-	ghost.play(&"Walk")
+	if not barricaded:
+		ghost.play(&"Walk")
 	var picks: Array[int] = forced_search.duplicate()
 	if picks.is_empty():
 		var all: Array[int] = []
@@ -217,8 +276,6 @@ func _search() -> void:
 	_act(Occupant.State.WITHDRAW)
 	if not await _walk_to(exit_marker.global_position, run):
 		return
-	if basement_door:
-		basement_door.slam_shut(false)                   # behind her (none: it leaves the door as it was)
 	ghost.vanish()
 	_steps.stop()
 	state = State.IDLE
@@ -238,9 +295,14 @@ func _walk_to(goal: Vector3, run: int) -> bool:
 		if not is_hidden() and _sees_player():
 			state = State.CHASE
 			_act(Occupant.State.PURSUE)
-			ghost.play(&"Run")
+			_pursue()
 			return false
-		_follow(walk_speed, get_physics_process_delta_time())
+		# Even if he hid early, she runs to the slammed door before
+		# slowing down to inspect the hiding places on the far side.
+		var charging := barricaded
+		_follow(run_speed if charging else walk_speed, get_physics_process_delta_time())
+		if charging and not barricaded:
+			ghost.play(&"Walk")
 	return true
 
 
@@ -257,6 +319,8 @@ func _follow(speed: float, delta: float) -> void:
 ## A step toward `target` on the ground: on a flight she rises and falls with
 ## its slope (the stairs' ramps).
 func _step_toward(target: Vector3, speed: float, delta: float) -> void:
+	if barricaded and _held_back(delta):
+		return
 	var at := ghost.global_position
 	var to := Vector3(target.x - at.x, 0.0, target.z - at.z)
 	if to.length() < 0.001:
@@ -277,6 +341,8 @@ func _ground(p: Vector3, fallback: float) -> float:
 
 
 func _sees_player() -> bool:
+	if barricaded:
+		return false
 	var at := ghost.global_position
 	var him := player.global_position
 	if absf(him.y - at.y) > 0.9 or Vector2(him.x - at.x, him.z - at.z).length() > sight_distance:
