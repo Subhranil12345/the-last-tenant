@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://story/item_data.gd" id="1_item"]
+[ext_resource type="PackedScene" path="res://props/decor/note_paper.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"note_duct"
+display_name = "Electrician's note"
+description = "Stuck beside the cover of an air duct."
+placeholder = "[DRAFT: the Japanese is for a native speaker's review]"
+inspect_scene = ExtResource("2_model")
+inspect_scale = 1.35
+text_keys = Array[StringName]([&"doc.duct_note"])

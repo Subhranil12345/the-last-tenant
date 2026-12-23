@@ -95,6 +95,30 @@ func _test_the_file() -> void:
 	check(not repeated and known.all(func(id: String) -> bool: return saves.has(id)) and saves.size() == known.size()
 		and SavedGames.AFTER.keys().map(func(f: StringName) -> String: return String(f)) == known,
 		"every checkpoint has the playthrough's save, and its step in the playthrough")
+	_test_old_saves()
+
+
+## A game saved before 407 was rebuilt (at power_out, as the owner's was on 23
+## Dec 2026) goes on from 407's door, just as one saved there does.
+func _test_old_saves() -> void:
+	var at_the_door: Dictionary = SavedGames.all()[String(StoryFlags.CORRIDOR_4_CLEAR)]
+	var flags: Array[StringName] = []
+	for flag: String in at_the_door.flags:
+		flags.append(StringName(flag))
+	var before := flags.duplicate()
+	flags.append_array([&"entered_307", StoryFlags.TV_307_SEEN, StoryFlags.MAYA_WARNING_HEARD, StoryFlags.ESCAPED_307,
+		StoryFlags.POWER_OUT])
+	var items: Array[StringName] = [&"key_307"]
+	var old := {"checkpoint": StoryFlags.POWER_OUT, "place": "4F, the head of the stairs", "saved_at": "", "flags": flags, "items": items}
+	var now := Checkpoints.brought_up_to_date(old)
+	check(now.checkpoint == StoryFlags.CORRIDOR_4_CLEAR and now.flags == before and now.items == items
+		and old.checkpoint == StoryFlags.POWER_OUT and Checkpoints.brought_up_to_date(now) == now,
+		"a save from before 407 was rebuilt goes on from its door", str(now.checkpoint))
+	var missing: Array[StringName] = []
+	for gone: StringName in Checkpoints.RETIRED:
+		if Checkpoints.index_of(gone) >= 0 or Checkpoints.index_of(Checkpoints.RETIRED[gone].to as StringName) < 0:
+			missing.append(gone)
+	check(missing.is_empty(), "every retired checkpoint leads to one that is there", str(missing))
 
 
 func _put(file: String, text: String) -> void:
@@ -134,7 +158,7 @@ func _test_checkpoint(index: int) -> void:
 		for figure: String in ["Occupant", "Apparition", "MayaGhost"]:
 			if (_level.get_node(figure) as Node3D).visible:
 				seen.append(figure)
-		check(seen.is_empty(), "no figure stands about", ", ".join(seen))
+		check(seen == STANDING.get(id, [] as Array[String]), "no figure stands about but who should (%s)" % ", ".join(seen))
 	await _can_walk()
 	_the_building(index)
 	check(SaveGame.read().checkpoint == id, "and the save is still that one")
@@ -155,6 +179,15 @@ func _can_walk() -> void:
 	check(far > 0.25, "he can walk (%.2f m)" % far)
 
 
+## Who is there as he goes on: Maya, already looking round the wall over the stairs.
+const STANDING: Dictionary[StringName, Array] = {StoryFlags.RISER_KNOCKS_HEARD: ["MayaGhost"]}
+
+## The checkpoints after which a sound of the building's leads him on, if he is lost (Nudges).
+const LED_ON: Array[StringName] = [StoryFlags.LOBBY_ENTERED, StoryFlags.LIFT_FIGURE_SEEN, StoryFlags.CORRIDOR_2_CLEAR,
+	StoryFlags.WATER_FROM_ABOVE, StoryFlags.CORRIDOR_3_CLEAR, StoryFlags.RISER_KNOCKS_HEARD, StoryFlags.MAYA_LUNGED,
+	StoryFlags.STAIRS_FREED, StoryFlags.FOOTPRINTS_FOLLOWED, StoryFlags.ESCAPED_307, StoryFlags.OCCUPANT_HUNT_SURVIVED]
+
+
 ## What the story had changed by then, and not what it had yet to change.
 func _the_building(index: int) -> void:
 	var done := func(flag: StringName) -> bool: return index >= Checkpoints.index_of(flag)
@@ -164,7 +197,7 @@ func _the_building(index: int) -> void:
 			wrong.append(what)
 	var chain := {"Door_103": StoryFlags.CORRIDOR_2_CLEAR, "Door_203": StoryFlags.CORRIDOR_3_CLEAR,
 		"Door_303": StoryFlags.RISER_KNOCKS_HEARD, "Door_305": StoryFlags.FOOTPRINTS_FOLLOWED,
-		"Door_307": StoryFlags.CORRIDOR_4_CLEAR, "Door_Basement": StoryFlags.POWER_OUT}
+		"Door_307": StoryFlags.CORRIDOR_4_CLEAR, "Door_Basement": StoryFlags.MAYA_WARNING_HEARD}
 	for door_name: String in chain:
 		expect.call("%s locked is not %s" % [door_name, not done.call(chain[door_name])],
 			(_level.get_node("Building/Doors/" + door_name) as Door).locked != done.call(chain[door_name]))
@@ -198,9 +231,9 @@ func _the_building(index: int) -> void:
 	expect.call("the stairs' lamp by the breaker and the power", stair_lamp.is_powered == (stair_lamp.should_be_lit() and not tripped))
 	var key := _level.get_node("Building").find_child("SpareKey307", true, false)
 	expect.call("407's key in the drawer", (key != null) != done.call(StoryFlags.CHASE_305_SURVIVED))
-	expect.call("the 4F fire door", (_level.get_node("Building/FireDoor") as SlidingDoor).is_open() == done.call(StoryFlags.POWER_OUT))
+	expect.call("the 4F fire door", (_level.get_node("Building/FireDoor") as SlidingDoor).is_open() == done.call(StoryFlags.MAYA_WARNING_HEARD))
 	var world := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
-	var out: bool = done.call(StoryFlags.POWER_OUT) and not done.call(StoryFlags.GENERATOR_RUNNING)
+	var out: bool = done.call(StoryFlags.MAYA_WARNING_HEARD) and not done.call(StoryFlags.GENERATOR_RUNNING)
 	expect.call("the dark of the power cut", (world.ambient_light_energy < 0.05) == out)
 	var entrance := _level.get_node("Building/Investigation/EntranceDoors") as AutoLockDoor
 	expect.call("the entrance", entrance.is_locked == out)
@@ -208,6 +241,13 @@ func _the_building(index: int) -> void:
 	expect.call("the generator", generator.running == done.call(StoryFlags.GENERATOR_RUNNING)
 		and (generator.get_node("Hum") as AudioStreamPlayer3D).playing == generator.running
 		and (generator.get_node("Valve") as Interactable).enabled != generator.running)
+	var maya := _level.get_node("MayaGhost") as MayaGhost
+	expect.call("Maya past the wall's end by the stairs", maya.visible == (done.call(StoryFlags.RISER_KNOCKS_HEARD) and not done.call(StoryFlags.MAYA_LANDING_SEEN)))
+	expect.call("what comes after him out of 407", ((_level.get_node("Flight") as Flight).stage == Flight.Stage.DONE) == done.call(StoryFlags.ESCAPED_307)
+		and not (_level.get_node("Occupant") as Occupant).visible)
+	var nudges := _level.get_node("Nudges") as Nudges
+	var lost := nudges.looking_for()
+	expect.call("the sound that leads him on", (lost >= 0 and nudges.place(lost).y > -4.0) == (Checkpoints.TABLE[index].flag in LED_ON))
 	var hunt := _level.get_node("MannequinHunt") as MannequinHunt
 	expect.call("the mannequins", hunt.armed == done.call(StoryFlags.OCCUPANT_HUNT_SURVIVED) and hunt.done == done.call(StoryFlags.GENERATOR_RUNNING))
 	expect.call("his phone keeps the tip, read", (_level.get_node("Phone") as Phone).messages.size() == 1

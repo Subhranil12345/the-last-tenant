@@ -52,6 +52,7 @@ FLATS_X = [(0.0, 9.0), (9.0, 15.0), (15.0, 21.0), (21.0, 27.0)]  # per side
 DOOR_OFFSET_FROM_EAST = 2.0   # door opening starts 2 m before the flat's east wall
 STOREYS = range(-1, 5)        # basement .. 4th floor
 CORRIDOR_STOREYS = range(0, 5)
+LINING = 0.2          # how deep the corridor walls are lined (see "Narrower corridors")
 # Street numbers 1F..4F. Portal cuts are shared with the corridor wall linings.
 SIDE_PORTALS = {
     (0, "north"): ((16.9, 18.5), (22.8, 24.4)),
@@ -109,7 +110,8 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
                          ("corridor_floor", "corridor_floor"), ("stair_wall", "stair_wall"), ("stair", "stair_stone"),
                          ("lobby_wall", "lobby_wall"), ("lobby_floor", "lobby_floor"), ("flat_wall", "flat_wall"),
                          ("flat_floor", "flat_floor"), ("basement_wall", "basement_wall"),
-                         ("basement_floor", "basement_floor"), ("lift_shaft", "basement_wall"))})
+                         ("basement_floor", "basement_floor"), ("lift_shaft", "basement_wall"),
+                         ("duct", "duct_galvanised"))})
 # Corridor walls by storey (decided 2 Dec 2026): 1st warm yellow and
 # looked-after, 2nd cream over a teal dado and damp, 3rd dark and grimy, 4th
 # (behind the grill gate) abandoned blue. Materials: fetch_polyhaven.WEATHERED.
@@ -344,7 +346,7 @@ def shaft_lining(g, y0, y1, door):
 
 ramps = []      # (name, lane, start_z, dir, base_y, risers)
 doors = []      # (name, label, hinge(x,y,z), yaw, open_angle, props)
-labels = []     # (text, pos, yaw, size)
+plates = []     # enamel number plates: (words, the wall point behind its middle, yaw)
 
 
 # Japanese numbering (decision D3 of the Japanese conversion, approved
@@ -456,14 +458,104 @@ def handrail(g, wall, side, first_y, first_z, direction, treads):
         box(g, "RailFoot", wall, wall + side * 0.014, by - 0.067, by + 0.067, bz - 0.044, bz + 0.044, "enamel")
 
 
+# --- Air ducts (owner, 23 Dec 2026: "we can introduce some vents to the game which
+# helps the player to access some parts of the game") -------------------------------
+# Sheet-metal ducts in the void north of the corridors, wide enough to crawl
+# (Player.crawl). Two of them:
+#   STORE  from the repair bay on 3F round the back of the corridor, past a
+#          louvre that looks out at the stair breaker, into a store that has no
+#          other way in: the one behind the padlocked door that reads 306
+#          (Door_206). The breaker's spare fuse is kept there.
+#   SHAFT  from under a grating in the repair bay's floor down to 2F and out
+#          through the laundry's east wall: the way out when the thing from 407
+#          stands in his way (S8b).
+# Their covers are props/vent/vent.tscn (VENTS, further down).
+DUCT_SILL, DUCT_W, DUCT_H, DUCT_T = 0.12, 0.80, 0.72, 0.04
+LOUVRE = (17.3, 17.9, 0.20, 0.62)                          # x0, x1, and up from 3F's floor
+HATCH = (14.5, 15.3, -5.3, -4.5)                           # x0, x1, z0, z1 in the repair bay's floor
+STORE = (18.3, 21.4, -4.9)                                 # x of its west and east faces, z of its back one
+STORE_RACK = (20.72, -4.9 + 0.02 + 0.25)                   # its steel shelves' middle (x, z)
+# Inside plans (x0, x1, z0, z1), end to end; an end that opens into a room
+# stands 12 mm proud of that room's wall.
+DUCT_STORE = ((16.138, 17.6, -4.3, -3.5), (16.8, 17.6, -4.3, -2.0), (16.8, 18.312, -2.8, -2.0))
+DUCT_SHAFT = ((13.0, 15.3, -5.3, -4.5), (13.0, 13.8, -5.3, -3.9), (12.238, 13.8, -4.7, -3.9))
+DUCT_MOUTHS = {(1, "bay_east"): (-4.7, -3.9), (2, "bay_east"): (-4.3, -3.5), (2, "store_west"): (-2.8, -2.0)}
+
+
+def duct_opening(n, key):
+    """The hole a duct leaves in a wall along Z: a centimetre smaller all round
+    than the sheet metal, which is let into it."""
+    if (n, key) not in DUCT_MOUTHS:
+        return []
+    a, b = DUCT_MOUTHS[(n, key)]
+    y = n * STOREY + DUCT_SILL
+    return [(a - 0.02, b + 0.02, y - 0.02, y + DUCT_H + 0.02)]
+
+
+def duct(g, name, solids, hollows):
+    """A combiner of its own: the outside solid, then the inside taken out of
+    it. Each is (x0, x1, y0, y1, z0, z1)."""
+    path = f"{g}/{name}"
+    node(name, "CSGCombiner3D", g)
+    for label, boxes, cut in (("Sheet", solids, False), ("Inside", hollows, True)):
+        for x0, x1, y0, y1, z0, z1 in boxes:
+            node(uniq(path, label), "CSGBox3D", path, [
+                f"position = Vector3({(x0 + x1) / 2:.4f}, {(y0 + y1) / 2:.4f}, {(z0 + z1) / 2:.4f})",
+                f"size = Vector3({x1 - x0:.4f}, {y1 - y0:.4f}, {z1 - z0:.4f})",
+                *(["operation = 2"] if cut else []), f'material = ExtResource("{MAT["duct"]}")'])
+
+
+def ducts(g, n, y):
+    """The sheet metal on storey n (1: under the shaft; 2: to the store)."""
+    y0, y1 = y + DUCT_SILL, y + DUCT_SILL + DUCT_H
+    t = DUCT_T
+    if n == 2:
+        a, b, c = DUCT_STORE
+        lx0, lx1, ly0, ly1 = LOUVRE
+        south, face = c[3], CORR_N + LINING                       # the duct's south side, the corridor's face
+        duct(g, "DuctStore",
+             [(a[0], a[1] + t, y0 - t, y1 + t, a[2] - t, a[3] + t), (b[0] - t, b[1] + t, y0 - t, y1 + t, b[2] - t, b[3] + t),
+              (c[0] - t, c[1], y0 - t, y1 + t, c[2] - t, c[3] + t),
+              (lx0 - t, lx1 + t, y + ly0 - t, y + ly1 + t, south, face)],
+             [(a[0] - 0.1, a[1], y0, y1, a[2], a[3]), (b[0], b[1], y0, y1, b[2], b[3]),
+              (c[0], c[1] + 0.1, y0, y1, c[2], c[3]),
+              (lx0, lx1, y + ly0, y + ly1, south - 0.1, face + 0.1)])
+    else:
+        a, b, c = DUCT_SHAFT
+        hx0, hx1, hz0, hz1 = HATCH
+        top = y + STOREY - SLAB
+        duct(g, "DuctShaft",
+             [(a[0] - t, a[1] + t, y0 - t, y1 + t, a[2] - t, a[3] + t), (b[0] - t, b[1] + t, y0 - t, y1 + t, b[2] - t, b[3] + t),
+              (c[0], c[1] + t, y0 - t, y1 + t, c[2] - t, c[3] + t),
+              (hx0 - t, hx1 + t, y0 - t, top + 0.03, hz0 - t, hz1 + t)],     # let into the slab over it
+             [(a[0], a[1], y0, y1, a[2], a[3]), (b[0], b[1], y0, y1, b[2], b[3]),
+              (c[0] - 0.1, c[1], y0, y1, c[2], c[3]), (hx0, hx1, y0, top + 0.1, hz0, hz1)])
+
+
+def louvre_hole(y):
+    """The louvre's hole through 3F's north wall and its lining (as duct_opening())."""
+    x0, x1, y0, y1 = LOUVRE
+    return x0 - 0.02, x1 + 0.02, y + y0 - 0.02, y + y1 + 0.02
+
+
+def store_306(g, y, finish):
+    """The store behind Door_206: its three walls (the corridor's own is the
+    fourth), bare; the slabs under and over it are the storeys'."""
+    west, east, back = STORE
+    cap = y + STOREY - SLAB
+    wall_z(g, "StoreWest", CORR_N - T, back - T, y, cap, west - T, west, duct_opening(2, "store_west"), "basement_wall")
+    box(g, "StoreEast", east, east + T, y, cap, back - T, CORR_N - T, "basement_wall")
+    box(g, "StoreBack", west, east, y, cap, back - T, back, "basement_wall")
+
+
 def side_rooms(g, n, y, finish):
     """The north side was a shell. These are enclosed extensions, with a
     slab under each room and one over it, not doorways into the shell."""
     cap = y + STOREY - SLAB
     if n < 3:
         west, east, back = ((16.7, 24.6, -5.0), (8.15, 12.25, -5.65), (8.55, 16.15, -5.95))[n]
-        for x in (west - T, east):
-            box(g, "BaySide", x, x + T, y, cap, back - T, CORR_N - T, finish)
+        box(g, "BaySide", west - T, west, y, cap, back - T, CORR_N - T, finish)
+        wall_z(g, "BaySide", back - T, CORR_N - T, y, cap, east, east + T, duct_opening(n, "bay_east"), finish)
         box(g, "BayBack", west, east, y, cap, back - T, back, finish)
         box(g, "BayBase", west, east, y, y + 0.13, back, back + 0.016, "stair")
         box(g, "BayCap", west, east, cap - 0.16, cap, back, back + 0.11, "basement_wall")
@@ -592,8 +684,14 @@ for n in STOREYS:
         box(g, "CorridorSlab", CORE_X1, END_X + T, y - SLAB, y, 0.2, CORR_N - T,
             CORRIDOR_SLAB.get(n, "corridor_floor"))
         if n <= 3:
-            box(g, "ServiceSlab", CORE_X1 + T, END_X + T, y - SLAB, y, -6.2, CORR_N - T,
-                CORRIDOR_SLAB.get(n, "corridor_floor"))
+            finish, (hx0, hx1, hz0, hz1) = CORRIDOR_SLAB.get(n, "corridor_floor"), HATCH
+            if n == 2:                                       # the shaft's hole in the repair bay's floor
+                box(g, "ServiceSlab", CORE_X1 + T, hx0, y - SLAB, y, -6.2, CORR_N - T, finish)
+                box(g, "ServiceSlab", hx1, END_X + T, y - SLAB, y, -6.2, CORR_N - T, finish)
+                box(g, "ServiceSlab", hx0, hx1, y - SLAB, y, -6.2, hz0, finish)
+                box(g, "ServiceSlab", hx0, hx1, y - SLAB, y, hz1, CORR_N - T, finish)
+            else:
+                box(g, "ServiceSlab", CORE_X1 + T, END_X + T, y - SLAB, y, -6.2, CORR_N - T, finish)
         if n == 1:
             box(g, "LobbyCeiling", -T, 9.0 + T, y - SLAB, y, 0.2, SOUTH_FACADE + T, "ceiling")
         if n in (3, 4):  # 307's floor and ceiling
@@ -652,9 +750,9 @@ for n in STOREYS:
         if n < 3:
             handrail(g, LANE_A[1], -1, y + RISE, LANDING_Z, -1, FLIGHT1_STEPS)
             handrail(g, LANE_B[0], 1, y + 1.6 + RISE, MID_Z0, 1, FLIGHT2_STEPS)
-    # The painted floor number, beside the lift gate at eye level (the floor
-    # dial is over the doorway).
-    labels.append((shown_floor(n), (0.01, y + 1.75, -0.12), math.pi / 2, 64))
+    # The floor's enamel plate, beside the lift gate at eye level, over its
+    # call button (the floor dial is over the doorway).
+    plates.append((shown_floor(n).split()[-1], (0.0, y + 1.72, -1.5), math.pi / 2))     # ("地下 B1": its plate reads B1)
 
     # Corridor storeys: corridor walls, flat doors, facades.
     if n in CORRIDOR_STOREYS:
@@ -690,9 +788,14 @@ for n in STOREYS:
         assert placed + len(rest) == len(south_openings), f"storey {n}: a door straddles a room's edge"
         wall_x(g, "CorridorNorthWall", CORE_X1 + T, END_X + T, y, top, CORR_N, CORR_N - T,
                [(a, b, y, y + DOOR_H) for a, b, _ in north_doors if a > CORE_X1 + T]
-               + [(a, b, y, y + 2.32) for a, b in SIDE_PORTALS.get((n, "north"), ())], corr)
+               + [(a, b, y, y + 2.32) for a, b in SIDE_PORTALS.get((n, "north"), ())]
+               + ([louvre_hole(y)] if n == 2 else []), corr)
         if n < 4:
             side_rooms(g, n, y, corr)
+        if n == 2:
+            store_306(g, y, corr)
+        if n in (1, 2):
+            ducts(g, n, y)
         if n == 0:
             # The fixed 1F leaves are 980 x 2080 in a 1000 x 2100 opening.
             # A rebated stop just behind the leaf closes the sightline at an angle too.
@@ -709,13 +812,13 @@ for n in STOREYS:
         for a, b, num in south_doors:
             label = f"{prefix}{num}" if n == 0 else f"{n}0{num}"
             doors.append((f"Door_{label}", label, (a, y, 0.1), -math.pi / 2, -100.0, "south"))
-            labels.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.25, -0.01), math.pi, 64))
+            plates.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.22, 0.0), math.pi))
         for a, b, num in north_doors:
             if a <= CORE_X1 + T:
                 continue
             label = f"{prefix}{num}" if n == 0 else f"{n}0{num}"
             doors.append((f"Door_{label}", label, (a, y, CORR_N - 0.1), -math.pi / 2, 100.0, "north"))
-            labels.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.25, CORR_N + 0.01), 0.0, 64))
+            plates.append((shown_number(label), (a + 0.5, y + DOOR_H + 0.22, CORR_N), 0.0))
 
         # Street facade with two windows per flat (and the entrance on ground).
         windows = []
@@ -817,7 +920,6 @@ for n in STOREYS:
         # It stands open into the hall; she pulls it shut as she leaves.
         wall_z(g, "HallDoorWall", 0.2, CORR_N, y, top, CORE_X1, CORE_X1 + T, [(-0.3, -1.3, y, y + DOOR_H)], "basement_wall")
         doors.append(("Door_Basement", "", (CORE_X1 + T / 2, y, -0.3), 0.0, -100.0, "basement"))
-        labels.append((tt.ja("sign.generator_room"), (20.98, y + 2.35, -2.0), -math.pi / 2, 48))
         flooded_generator_room(g)
 
     # Locked grill gate stopping the climb above the 3rd floor.
@@ -1086,12 +1188,12 @@ north("F2_Cement1", "Cement_Bag", 6.2, 6.0, SIDEWAYS)
 stack("F2_Cement2", "Cement_Bag", "F2_Cement1")
 stack("F2_Cement3", "Cement_Bag", "F2_Cement2")
 north("F2_Crate", "Crate_Plastic", 11.5, 6.0)
-north("F2_LPG", "LPG_Cylinder", 17.4, 6.0, math.pi)
+north("F2_LPG", "LPG_Cylinder", 22.4, 6.0, math.pi)          # clear of the duct's louvre and the mannequin
 north("F2_Stool", "Stool_Painted", 23.4, 6.0)
 against("F2_Plaster", "Cement_Bag", 6.0, SIDEWAYS, x=11.64, n=-5.95)
 stack("F2_PlasterTop", "Cement_Bag", "F2_Plaster", 0.05, n=-5.95)
 against("F2_Trestle", "Ladder_Wooden", 6.0, SIDEWAYS, w=8.55, z=-3.13)
-against("F2_Supply", "Crate_Plastic", 6.0, x=14.4, n=-5.95)
+against("F2_Supply", "Crate_Plastic", 6.0, w=13.86, n=-5.95)     # clear of the grating in the floor
 against("F2_Waste", "Trashbag", 6.0, 0.35, e=16.15, n=-5.95)
 against("F2_Waste2", "Trashbag", 6.0, 0.2, e=16.15, z=-4.65)
 
@@ -1201,7 +1303,6 @@ against("B_Spill2", "Trashbag", -3.0, -0.3, x=19.85, z=0.55)
 # (Scenes 2-3, east of LINING_STAGE_X) is not lined. Part of each storey's CSG
 # body (collision and no z-fighting for free). tests/building_test.gd works the
 # widths out from the scene itself.
-LINING = 0.2
 LINING_TOP = 2.45
 DOOR_ALCOVE = 0.5
 LINING_X0 = 4.4
@@ -1251,7 +1352,9 @@ for n in CORRIDOR_STOREYS:
     for a, b in LINING_RUNS[(n, "south")]:
         box(body, "CorridorLiningSouth", a, b, n * STOREY, n * STOREY + LINING_TOP, 0.0, -LINING, finish)
     for a, b in LINING_RUNS[(n, "north")]:
-        box(body, "CorridorLiningNorth", a, b, n * STOREY, n * STOREY + LINING_TOP, CORR_N, CORR_N + LINING, finish)
+        hole = louvre_hole(n * STOREY)
+        wall_x(body, "CorridorLiningNorth", a, b, n * STOREY, n * STOREY + LINING_TOP, CORR_N, CORR_N + LINING,
+               [hole] if n == 2 and a < hole[0] and hole[1] < b else [], finish)
 
 tail.append('[node name="Clutter" type="Node3D" parent="."]\n')
 for name, piece, (x, y, z), yaw in clutter:
@@ -1846,19 +1949,35 @@ for i, (n, k, cx, sill) in enumerate(street_windows):
         tail.append("\n".join([f'[node name="Curtain{where}" parent="Windows" instance=ExtResource("{CURTAIN_307}")]',
                                pos, ""]))
 
-# Painted signs: flat numbers over the doors, floor numbers by the lift, the
-# generator room. Paint, not light (owner, 3 Dec 2026: the signs "are glowing
-# which should not be the case"): shaded, so they are only as bright as the
-# lamps or the torch on them; one-sided; no outline. building_test checks it.
+# Numbers (owner, 23 Dec 2026: "the text written on the elevator and the doors to
+# each room for ex 1F and all that need to improved it does not go well"; they
+# were flat painted words): an enamel plate over every door and by the lift
+# (props/signs/number_plate.gd), and the floor's number stencilled big on the
+# wall he faces as he comes off the stairs, worn (FLOOR_PAINT, a decal like the
+# graffiti). Neither glows (owner, 3 Dec 2026). building_test checks them.
 LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
 SIGN_FONT = ext_id("FontVariation", tt.SIGN_FONT)
+NUMBER_PLATE = ext_id("Script", "res://props/signs/number_plate.gd")
 tail.append('[node name="Signs" type="Node3D" parent="."]\n')
-for i, (text, (x, y, z), yaw, size) in enumerate(labels):
+for words, (x, y, z), yaw in plates:
     tail.append("\n".join([
-        f'[node name="Sign{i:02d}" type="Label3D" parent="Signs"]',
+        f'[node name="Plate{words}" type="MeshInstance3D" parent="Signs"]',
         f"position = {v3(x, y, z)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-        "pixel_size = 0.004", f'text = "{tt.escape(text)}"', f'font = ExtResource("{SIGN_FONT}")', f"font_size = {size}",
-        *LABEL_PAINT, "modulate = Color(0.78, 0.74, 0.62, 1)", ""]))
+        f'script = ExtResource("{NUMBER_PLATE}")', f'text = "{words}"', ""]))
+FLOOR_PAINT = 0.95         # the stencil's square (m), its number 0.52 of it tall
+tail.append('[node name="FloorPaint" type="Node3D" parent="."]\n')
+for n in STOREYS:
+    # 1F: the lobby's west wall, between the lift and the noticeboard; elsewhere
+    # the landing's south wall.
+    (x, z), (nx, nz) = ((0.0, 1.12), (1, 0)) if n == 0 else ((1.05, 0.0), (0, -1))
+    words = shown_floor(n).split()[-1]
+    tail.append("\n".join([
+        f'[node name="Floor{words}" type="Decal" parent="FloorPaint"]',
+        f"position = {v3(x, n * STOREY + 1.72, z)}", f"rotation = Vector3({math.pi / 2:.6f}, {math.atan2(nx, nz):.6f}, 0)",
+        f"size = Vector3({FLOOR_PAINT:g}, 0.12, {FLOOR_PAINT:g})",
+        f'texture_albedo = ExtResource("{ext_id("Texture2D", f"res://assets/textures/signs/floor_{words.lower()}.png")}")',
+        "normal_fade = 0.5", "upper_fade = 0.05", "lower_fade = 0.05",
+        "distance_fade_enabled = true", "distance_fade_begin = 16.0", "distance_fade_length = 4.0", ""]))
 
 # Japanese signs (the Japanese conversion, M5; their words are the text
 # table's): printed on a plate (paper, plastic or the green exit sign), the
@@ -1899,6 +2018,12 @@ LEAK_SIGN_X = 10.62        # beside the riser (RISER_X 10.3, below; its pipe sta
 jp_sign("WaterLeak203", tt.ja("sign.water_leak"), (LEAK_SIGN_X, 2 * STOREY + 1.55, 0.2 + 0.001), 0.0, (0.3, 0.1),
         "SignPaper",
         size=34)
+# 発電機室 by the basement's steel door, 倉庫 by the store's padlocked one.
+jp_sign("GeneratorRoom", tt.ja("sign.generator_room"), (21.0, -STOREY + 2.33, -2.0), -math.pi / 2, (0.5, 0.15), "SignPlastic",
+        ink=(0.42, 0.05, 0.03), size=44)
+jp_sign("Basement", tt.ja("sign.basement"), (0.0, -STOREY + 1.86, -1.5), math.pi / 2, (0.16, 0.08), "SignPlastic", size=30)
+jp_sign("StoreRoom", tt.ja("sign.store"), (20.0 + NAMEPLATE_OFF + 0.04, 2 * STOREY + NAMEPLATE_UP, CORR_N), 0.0, (0.2, 0.09),
+        "SignPlastic", size=34)
 # 立入禁止 on a rope across the flight above the 3rd floor (the top floor stays shut).
 NO_ENTRY_ROPE = (STAIR3 + 1.31, LANDING_Z - 0.06)    # its middle (y, z); 12 mm thick, wall to wall and into both
 # The paper folded over the rope: its top edge at the rope's middle, 1 mm in front of it.
@@ -1927,8 +2052,8 @@ for name, text, (x, y, z), yaw, (pw, ph), material, ink, size, parent, hang in J
         ahead = (math.sin(yaw), 0.0, math.cos(yaw))      # the plate faces its +Z after the yaw
         tail.append("\n".join([
             f'[node name="{name}" type="MeshInstance3D" parent="{parent}" groups=["visual_only"]]',
-            f"position = {v3(x + ahead[0] * 0.001, y, z + ahead[2] * 0.001)}", f"rotation = Vector3(0, {yaw:.6f}, 0)",
-            f'mesh = SubResource("{mesh_id}")', "cast_shadow = 0", "",
+            f"position = Vector3({x + ahead[0] * 0.001:.4f}, {y:.4f}, {z + ahead[2] * 0.001:.4f})",
+            f"rotation = Vector3(0, {yaw:.6f}, 0)", f'mesh = SubResource("{mesh_id}")', "cast_shadow = 0", "",
             f'[node name="Text" type="Label3D" parent="{parent}/{name}"]', "position = Vector3(0, 0, 0.001)", *words]))
         continue
     assert float(v3(x, y, z).split("(")[1].split(",")[1]) == round(y, 6), f"{name}: v3() would move it"
@@ -3566,9 +3691,95 @@ tail.append("\n".join([
     drawer_slots("Desk_Metal", ("DrawerL1", "DrawerL2"), 0.275), "rotation = Vector3(0, 1.570796, 0)",
     f'item = ExtResource("{ext_id("Resource", "res://story/items/key_307.tres")}")',
     'flag_on_pickup = &"has_key_307"', "",
-    f'[node name="StairFuse" parent="Flats/Flat203/Furniture/Cupboard" instance=ExtResource("{FUSE_PICKUP}")]',
-    drawer_slots("Cabinet_Painted", ("Drawer",), 0.13), ""]))
+    '[node name="Store306" type="Node3D" parent="."]', "",
+    # The spare fuse on the store's shelves, at the height of his chest.
+    f'[node name="StairFuse" parent="Store306" instance=ExtResource("{FUSE_PICKUP}")]',
+    f"position = Vector3({STORE_RACK[0] + 0.16:.4f}, {2 * STOREY + SHELF_BOARDS[2] + 0.001:.4f}, {STORE_RACK[1] + 0.12:.4f})", ""]))
 inv_item("MovingList305", EXAMINE_SHEET, "moving_list_305", (20.36, 3 * STOREY + 0.7875, 3.25), -0.2)
+# The store that reads 306: spares on steel shelves, and somebody has been
+# sleeping in it, by candlelight, with the door locked.
+STORE_FLOOR = 2 * STOREY
+for name, piece, (x, y, z), yaw in (
+    ("Rack", "Shelves_Steel", (STORE_RACK[0], 0.0, STORE_RACK[1]), 0.0),
+    ("RackTools", "Toolbox_Metal", (STORE_RACK[0] - 0.26, SHELF_BOARDS[2], STORE_RACK[1]), 0.08),
+    ("RackCrate", "Crate_Plastic", (STORE_RACK[0] - 0.22, SHELF_BOARDS[1], STORE_RACK[1]), 0.0),
+    ("RackBasket", "Basket_Wicker", (STORE_RACK[0] + 0.24, SHELF_BOARDS[1], STORE_RACK[1] + 0.03), 0.3),
+    ("RackBleach", "Bottle_Bleach", (STORE_RACK[0] + 0.3, SHELF_BOARDS[3], STORE_RACK[1] + 0.05), 0.4),
+    ("RackKettle", "Kettle_Old", (STORE_RACK[0] - 0.2, SHELF_BOARDS[3], STORE_RACK[1]), 2.2),
+    ("Bed", "Futon_Folded_Indigo", (STORE[1] - WALL_GAP - 0.36, 0.0, -2.55), SIDEWAYS),
+    ("Pillow", "Pillow_Soba", (STORE[1] - 0.36, KIT_SPEC["Futon_Folded_Indigo"][1][1][2], -2.24), SIDEWAYS + 0.2),
+    ("Seat", "Crate_Plastic", (20.36, 0.0, -2.16), 0.1),
+    ("Candles", "Candles_Matches", (20.46, KIT_SPEC["Crate_Plastic"][1][1][2] + 0.001, -2.14), 0.7),
+    ("Thermos", "Thermos_Plastic", (20.56, 0.0, -2.72), 0.0),
+    ("Lantern", "Lantern_Kerosene", (20.5, 0.0, -3.05), 0.5),
+    ("CartonLow", "Carton", (18.62, 0.0, -4.56), SIDEWAYS),
+    ("CartonTop", "Carton", (18.6, KIT_SPEC["Carton"][1][1][2] + 0.001, -4.58), SIDEWAYS + 0.12),
+    ("Cement", "Cement_Bag", (19.3, 0.0, -4.5), 0.06),
+):
+    tail.append(kit_instance("Store306", name, piece, (x, STORE_FLOOR + y, z), yaw))
+tail.append("\n".join([
+    f'[node name="Tube" parent="Store306" instance=ExtResource("{ext_id("PackedScene", "res://props/lights/tube_light_dead.tscn")}")]',
+    f"position = Vector3(19.6, {STORE_FLOOR + CEIL - TUBE_GAP:.4f}, -3.4)", ""]))
+
+# The covers of the ducts (props/vent/vent.gd; DUCT_* and HATCH above).
+VENT = ext_id("PackedScene", "res://props/vent/vent.tscn")
+GRILLE, LOUVRE_KIND, HATCH_KIND = 0, 1, 2
+VENTS = [  # name, the opening's bottom middle on its wall's face, yaw, what it is told
+    ("BayGrille", (16.15, 2 * STOREY + DUCT_SILL, -3.9), -math.pi / 2, [f"kind = {GRILLE}", 'open_flag = &"store_vent_open"']),
+    ("StoreGrille", (STORE[0], 2 * STOREY + DUCT_SILL, -2.4), math.pi / 2,
+     [f"kind = {GRILLE}", "falls = true", "bolted = true", 'open_flag = &"store_vent_out"']),
+    ("StairLouvre", ((LOUVRE[0] + LOUVRE[1]) / 2, 2 * STOREY + LOUVRE[2], CORR_N + LINING), 0.0, [f"kind = {LOUVRE_KIND}"]),
+    ("BayHatch", ((HATCH[0] + HATCH[1]) / 2, 2 * STOREY, HATCH[2]), 0.0,
+     [f"kind = {HATCH_KIND}", "bolted = true", 'open_flag = &"bay_hatch_open"']),
+    ("LaundryGrille", (12.25, STOREY + DUCT_SILL, -4.3), -math.pi / 2,
+     [f"kind = {GRILLE}", "falls = true", "bolted = true", 'open_flag = &"laundry_vent_open"']),
+]
+tail.append('[node name="Vents" type="Node3D" parent="."]\n')
+for name, (x, y, z), yaw, props in VENTS:
+    tail.append("\n".join([f'[node name="{name}" parent="Vents" instance=ExtResource("{VENT}")]',
+                            f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)", *props, ""]))
+
+# Clues he finds instead of being told (owner, 23 Dec 2026: "leave some clues here
+# and there in the building for the player to find it dont make it so
+# probable"): notes on the walls (props/decor/paper_note.tscn), each on bare
+# wall at reading height. building_test _test_paper_notes.
+NOTE = ext_id("PackedScene", "res://props/decor/paper_note.tscn")
+NOTES = [  # item, the wall point behind its middle, yaw
+    ("note_portrait", (3.55, STOREY + 1.5, 0.0), math.pi),                           # 2F, the stairs' head
+    ("note_shadow", (15.0, STOREY + 1.35, 1.35), -math.pi / 2),                       # 203, inside its door
+    ("note_relay", (10.86, 2 * STOREY + 1.5, -2.72), -math.pi / 2),                    # beside the three buttons
+    ("note_fuse", (17.5, 2 * STOREY + 1.5, corridor_face(2, "south", 17.4, 17.6)), math.pi),
+    ("note_duct", (16.15, 2 * STOREY + 1.4, -3.3), -math.pi / 2),
+    ("note_quiet", (STORE[1], 2 * STOREY + 1.0, -2.6), -math.pi / 2),
+    ("note_doll", (15.05, 3 * STOREY + 1.5, corridor_face(3, "north", 14.9, 15.2)), 0.0),
+    ("note_power", (5.62, 1.5, SOUTH_FACADE), math.pi),
+]
+tail.append(f'[node name="Notes" type="Node3D" parent="{INV}"]\n')
+for item, (x, y, z), yaw in NOTES:
+    tail.append("\n".join([
+        f'[node name="{"".join(w.capitalize() for w in item.split("_"))}" parent="{INV}/Notes" instance=ExtResource("{NOTE}")]',
+        f"position = Vector3({x:.4f}, {y:.4f}, {z:.4f})", f"rotation = Vector3(0, {yaw:.6f}, 0)",
+        f'item = ExtResource("{ext_id("Resource", f"res://story/items/{item}.tres")}")', ""]))
+
+# What the floor sounds like under him (player/footsteps.gd; owner, 23 Dec 2026):
+# tiles everywhere but here.
+FLOOR_SURFACE = ext_id("Script", "res://props/floor/floor_surface.gd")
+_metal = [(a[0], a[1], n, a[2], a[3]) for n, plan in ((2, DUCT_STORE), (1, DUCT_SHAFT)) for a in plan]
+FLOOR_SURFACES = [  # name, surface, (x0, x1, y0, y1, z0, z1), everywhere but there
+    ("Street", "wet", (-2.0, 27.2, -4.4, 15.0, -6.4, SOUTH_FACADE + T), True),
+    ("Flat303Water", "wet", (*BAY_INSIDE[1], 2 * STOREY - 0.1, 2 * STOREY + 0.5, 0.2, SOUTH_FACADE), False),
+    ("RepairBay", "wet", (8.55, 13.58, 2 * STOREY - 0.1, 2 * STOREY + 0.5, -5.95, -1.8), False),
+    ("Corridor3F", "wet", (13.9, 16.6, 2 * STOREY - 0.1, 2 * STOREY + 0.5, -1.6, 0.0), False),
+    *[(f"Duct{i}", "metal", (x0, x1, n * STOREY + DUCT_SILL - 0.05, n * STOREY + DUCT_SILL + DUCT_H, z0, z1), False)
+      for i, (x0, x1, n, z0, z1) in enumerate(_metal)],
+]
+tail.append('[node name="FloorSurfaces" type="Node3D" parent="."]\n')
+for name, surface, (x0, x1, y0, y1, z0, z1), outside in FLOOR_SURFACES:
+    tail.append("\n".join([
+        f'[node name="{name}" type="Node3D" parent="FloorSurfaces"]',
+        f"position = Vector3({(x0 + x1) / 2:.4f}, {(y0 + y1) / 2:.4f}, {(z0 + z1) / 2:.4f})",
+        f'script = ExtResource("{FLOOR_SURFACE}")', f'surface = &"{surface}"',
+        f"size = Vector3({x1 - x0:.4f}, {y1 - y0:.4f}, {z1 - z0:.4f})", *(["outside = true"] if outside else []), ""]))
 # Mannequins (owner, 21 Dec 2026: "add some mannequins in the generator room
 # and in some of the corridors"): a closed shop's stock stored in the
 # basement, standing in the flooded room among the columns, clear of the
@@ -3632,12 +3843,7 @@ for name, (x, storey), flag in (("Enter103", (13.5, 1), "entered_103"), ("Enter3
     trigger(name, (x, storey * STOREY + 1.2, 1.0), (1.2, 2.4, 1.0), [f'set_flags = Array[StringName]([&"{flag}"])'])
 # S4: 203's kitchen, by its opened riser.
 trigger("Riser203", (10.4, 2 * STOREY + 1.2, 1.4), (2.2, 2.4, 2.2), ['set_flags = Array[StringName]([&"at_riser_203"])'])
-# S5: the half-landing up to the 3rd floor, once the knocks have climbed.
-trigger("MayaLanding", ((LANE_A[0] + LANE_A[1]) / 2, 2 * STOREY + 1.6 + 1.0, (MID_Z0 + MID_Z1) / 2),
-        (LANE_A[1] - LANE_A[0] + LANE_B[1] - LANE_B[0], 2.0, MID_Z0 - MID_Z1), [
-    'required_flags = Array[StringName]([&"riser_knocks_heard"])',
-    'blocking_flags = Array[StringName]([&"maya_landing_seen"])',
-    'set_flags = Array[StringName]([&"maya_landing"])'])
+# S5: no trigger: Maya is already at the stairs (FlatsChain._maya_peeks).
 trigger("BasementHall", (12.0, -STOREY + 1.2, -2.0), (14.0, 2.4, 8.0), [
     'set_flags = Array[StringName]([&"in_basement_hall"])'])
 trigger("GeneratorRoom", ((GEN_X0 + GEN_X1) / 2, GEN_FLOOR + 1.2, (GEN_Z0 + GEN_Z1) / 2),
@@ -3666,8 +3872,9 @@ INV_MARKS = {
     "Riser203": ((10.3, 2 * STOREY, 0.45), 0.0),
     "Shape203": ((11.0, 2 * STOREY, 5.9), -math.pi / 2),
     "Charge203": ((13.3, 2 * STOREY, 3.9), 0.0),
-    # S5: Maya at the head of flight B, looking down it at him.
-    "MayaLanding": ((CORE_X1, 3 * STOREY, LANDING_Z), math.pi),  # inside edge of the corridor return
+    # S5: the end of the wall between the flights, on the half-landing over
+    # 3F (its west edge): she looks round it down flight A at him.
+    "MayaPeek": ((LANE_A[1], 2 * STOREY + 1.6, MID_Z0), 0.0),
     # S6: 303's doorway (inside), the footprints from its door to 305's.
     "Doorway303": ((13.5, 3 * STOREY, 0.55), math.pi),
     "Prints303": ((13.5, 3 * STOREY, 0.6), 0.0),
@@ -3687,8 +3894,6 @@ INV_MARKS = {
     "Checkpoint305": ((16.9, 3 * STOREY, 5.6), math.pi / 2),
     # S8: 307: the figure at its bedroom window; Maya between him and it; the
     # genkan the Occupant comes through.
-    "Window307": ((23.15, F307_FLOOR, 7.8), 0.0),        # by the west window, clear of the chair under it
-    "Maya307": ((22.7, F307_FLOOR, 3.4), 0.0),
     "Genkan307": ((25.5, F307_FLOOR, 0.6), math.pi),
     "Aside307": ((24.0, F307_FLOOR, 3.4), 0.0),          # off his way from the TV to the door
     # S10: the hunt's start (the hall's stairs end, between him and the way

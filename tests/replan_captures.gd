@@ -3,7 +3,7 @@ extends "res://tests/room_captures.gd"
 ## well planned starting from the point I get to the 2nd floor ... the ghost
 ## makes no screaming sound ... make its character better") as he sees them,
 ## by his phone's torch: the Occupant's head hung over and the water off it,
-## Maya at the head of the stairs, 305's almirah and the view out of it with
+## 305's almirah and the view out of it with
 ## the Occupant at its doors. For checking by eye. It renders, so it needs a
 ## window:
 ##
@@ -32,7 +32,6 @@ func _tour() -> void:
 	_player.camera.current = true
 	_player.flashlight.set_on(true, false)
 	var occupant := _level.get_node("Occupant") as Occupant
-	var maya := _level.get_node("MayaGhost") as MayaGhost
 
 	# The Occupant, close, in a lit corridor (3rd floor): its head hanging over.
 	occupant.appear(Vector3(9.0, 9.0, -0.8), Vector3(6.6, 9.0, -0.8))
@@ -49,17 +48,6 @@ func _tour() -> void:
 	await _take("occupant_pursue", "Coming at him: its head dropped forward")
 	occupant.vanish()
 
-	# Maya at the head of flight B, peeking round the corner.
-	var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
-	await _stand(Vector3(2.3, 8.31, -2.9), landing + Vector3.UP * 1.33)
-	GameState.set_flag(StoryFlags.MAYA_LANDING)
-	await maya.visibility_changed
-	await _seconds(1.65)
-	_save("maya_landing_peek", "S5: hair and one eye, before the laugh stops")
-	await _seconds(2.9)
-	_save("maya_landing_stop", "S5: \"Stop!\": the grin")
-	while not GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN):
-		await GameState.flag_changed
 
 	# 305: the almirah in the bedroom, and the view out of it.
 	var almirah := _level.get_node("Building/Flats/Flat305/Almirah") as Almirah

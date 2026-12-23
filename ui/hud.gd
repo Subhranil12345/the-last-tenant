@@ -55,6 +55,12 @@ const LENS := preload("res://ui/lens.gdshader")
 var saved_notice: Label
 const SAVED_SECONDS := 2.2
 var _saved_tween: Tween
+## A cutscene's bars, over and under the picture (Events.letterbox_requested):
+## under the words. The checklist and the crosshair go while they are there.
+var letterbox: Array[ColorRect] = []
+const LETTERBOX_HEIGHT := 0.115
+var _letterbox_tween: Tween
+var _cutscene: bool = false
 
 
 func _ready() -> void:
@@ -88,6 +94,16 @@ func _ready() -> void:
 		keyed.add_theme_constant_override(&"text_highlight_v_padding", KEYCAP_PADDING.y)
 	Events.screen_fade_requested.connect(_on_screen_fade_requested)
 	Events.screen_blur_requested.connect(_on_screen_blur_requested)
+	for low in [false, true]:
+		var bar := ColorRect.new()
+		bar.name = "LetterboxLow" if low else "LetterboxHigh"
+		bar.color = Color.BLACK
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bar)
+		move_child(bar, _blackout.get_index())
+		letterbox.append(bar)
+	_set_letterbox(0.0)
+	Events.letterbox_requested.connect(_on_letterbox_requested)
 	Events.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 	Events.subtitle_shown.connect(_on_subtitle_shown)
 	Events.subtitles_cleared.connect(_on_subtitles_cleared)
@@ -128,6 +144,11 @@ func clear() -> void:
 	if _blur_tween:
 		_blur_tween.kill()
 	_blur.visible = false
+	_cutscene = false
+	if _letterbox_tween:
+		_letterbox_tween.kill()
+	_set_letterbox(0.0)
+	objectives.modulate.a = 1.0
 	(_blur.material as ShaderMaterial).set_shader_parameter(&"amount", 0.0)
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	objectives.clear()
@@ -322,6 +343,32 @@ func _on_screen_fade_requested(to_black: bool, seconds: float) -> void:
 		_blackout.modulate.a = target
 		return
 	_fade_to(_blackout, target, seconds)
+
+
+func _on_letterbox_requested(shown: bool, seconds: float) -> void:
+	_cutscene = shown
+	_fade(objectives, not shown)
+	if _letterbox_tween and _letterbox_tween.is_valid():
+		_letterbox_tween.kill()
+	_letterbox_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_letterbox_tween.tween_method(_set_letterbox, letterbox[0].anchor_bottom / LETTERBOX_HEIGHT, 1.0 if shown else 0.0,
+			maxf(seconds, 0.01))
+
+
+## How far the bars are in (0 out of the picture, 1 all the way).
+func _set_letterbox(amount: float) -> void:
+	for i in letterbox.size():
+		var bar := letterbox[i]
+		bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+		if i == 0:
+			bar.anchor_bottom = LETTERBOX_HEIGHT * amount
+		else:
+			bar.anchor_top = 1.0 - LETTERBOX_HEIGHT * amount
+		bar.offset_left = 0.0
+		bar.offset_right = 0.0
+		bar.offset_top = 0.0
+		bar.offset_bottom = 0.0
+		bar.visible = amount > 0.0
 
 
 ## Blurs the view (the rect over the 3D view, under the HUD's text) to

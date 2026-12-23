@@ -23,7 +23,7 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "B"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62
 
 [node name="MarkG" type="Label3D" parent="Marks"]
 position = Vector3(-0.07494, 0.08323, 0.0085)
@@ -34,7 +34,7 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "1"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62
 
 [node name="Mark1" type="Label3D" parent="Marks"]
 position = Vector3(-0.02710, 0.10867, 0.0085)
@@ -45,7 +45,7 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "2"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62
 
 [node name="Mark2" type="Label3D" parent="Marks"]
 position = Vector3(0.02710, 0.10867, 0.0085)
@@ -56,7 +56,7 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "3"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62
 
 [node name="Mark3" type="Label3D" parent="Marks"]
 position = Vector3(0.07494, 0.08323, 0.0085)
@@ -67,7 +67,7 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "4"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62
 
 [node name="Mark4" type="Label3D" parent="Marks"]
 position = Vector3(0.10525, 0.03831, 0.0085)
@@ -78,4 +78,4 @@ modulate = Color(0.09, 0.08, 0.07, 1)
 outline_size = 0
 text = "5"
 font = ExtResource("4_font")
-font_size = 48
+font_size = 62

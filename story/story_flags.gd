@@ -165,14 +165,12 @@ const FOOTPRINTS_FOLLOWED := &"footprints_followed"
 const ENTERED_305 := &"entered_305"
 const HAS_KEY_307 := &"has_key_307"
 const CHASE_305_SURVIVED := &"chase_305_survived"
-## S8: the TV comes on by itself; a figure at the window; Maya, laughing, then
-## "You can't stay here." and "Get out!"; the Occupant in the genkan lunges,
-## shrieking, and misses; on the stairs the power dies.
+## S8 (remade 23 Dec 2026): the TV comes on by itself, tears and dies; the
+## Occupant is at his face; the power goes; the dead set shows him the way out,
+## and Maya on it: "You can't stay here." "Get out!" Then the way down, chased.
 const TV_307_SEEN := &"tv_307_seen"
 const MAYA_WARNING_HEARD := &"maya_warning_heard"
 const ESCAPED_307 := &"escaped_307"
-## S9: the stairs run on further down than the building allows.
-const STAIRS_LOOPED := &"stairs_looped"
 ## S11: out through the entrance: the 3rd floor's corridor again.
 const LOOPED_TO_THIRD := &"looped_to_third"
 const HIS_NAME_IN_REGISTER := &"his_name_in_register"

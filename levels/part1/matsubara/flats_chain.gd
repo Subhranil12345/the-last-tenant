@@ -29,12 +29,12 @@ extends InvestigationBeat
 ##            (owner, 21 Dec 2026: no walking at him there, "it should just
 ##            jump on us"). Out of the flat, the front door slams behind him.
 ##            Three knocks climb the riser through the ceiling (303 opens).
-##   S5 stair the empty rail ticks, a woman laughs above him. A closer
-##            answer, then silence. Only her head comes round
-##            the corner, hair hanging loose. Her mouth
-##            widens into a grin. "Stop." The lights die once, her
-##            laugh at his ear; the light comes back on empty stairs. (Then
-##            the stairs will not take him up: StairsUp, the tripped breaker.)
+##   S5 stair she is already there when he reaches the stairs: half her
+##            face past the end of the wall between the flights, still, not a
+##            sound but a bare foot settling. Looked at, she smiles a little
+##            and draws back; round the wall nobody; "Stop.", under her
+##            breath, from the dark above. (Then the stairs will not take him
+##            up: StairsUp, the tripped breaker.)
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
 ##            a television in another room, then his own voice from the
 ##            lobby, played back. Three knocks from the deck, from the wall
@@ -109,8 +109,9 @@ extends InvestigationBeat
 
 ## S6: the seats of 303's ring, round from the east (gen_building.py dress_303).
 const RING_SEATS: Array[StringName] = [&"SeatE", &"SeatSE", &"SeatS", &"SeatSW", &"SeatW", &"SeatNW", &"SeatN"]
-const HELD_BY_MAYA := &"held_by_maya"
-const RAIL := preload("res://assets/audio/sfx/stair_rail.wav")
+## S5: how long he looks at her before she goes (s), or how near he comes (m).
+const PEEK_LOOKED := 1.9
+const PEEK_NEAR := 2.3
 ## S6: the drops before it (how many, the wait after each), and where its eyes
 ## hang: m in front of his, m above them, m to his left (clear of the hall's
 ## fan over the ring, whose lamp drowned it right overhead).
@@ -152,7 +153,8 @@ var prints: WetFootprints
 var drip: CeilingDrip
 ## S4: the water that runs to 203's riser and climbs it.
 var creep: WaterCreep
-var laughed_at_his_ear: bool = false
+## S5: how long he has looked at Maya past the wall (s).
+var peek_looked: float = 0.0
 ## S6: drops fallen before it, and it hung from the ceiling over him (tests).
 var drips_303: int = 0
 var hung_303: bool = false
@@ -163,8 +165,6 @@ var backlight: SpotLight3D
 ## S6: the cassette player's light.
 var deck_light: OmniLight3D
 var photo_looked: bool = false
-## S5: her laugh was heard before she was seen (tests).
-var laughed_unseen: bool = false
 ## S6: the empty place's cushion, its "Sit", and whether he sat.
 var cushion: MeshInstance3D
 var seat: Interactable
@@ -204,14 +204,12 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 		StoryFlags.AT_RISER_203:
 			_flat_203()
 		StoryFlags.RISER_KNOCKS_HEARD:
-			_empty_stairs()
-		StoryFlags.MAYA_LANDING:
-			_maya_on_the_landing()
+			_maya_peeks()
 		StoryFlags.ENTERED_303:
 			_flat_303()
 		StoryFlags.ENTERED_305:
 			if not has(StoryFlags.HAS_KEY_307):
-				objective("Search the desk drawers in 405")
+				objective("Find a way into 407")
 		StoryFlags.HAS_KEY_307:
 			_pursuit_305()
 
@@ -226,8 +224,8 @@ func resume() -> void:
 		creep.set_progress(1.0)
 		frosted_203.stand_open()
 		door_203.stand_shut()
-	if has(StoryFlags.RISER_KNOCKS_HEARD) and not has(StoryFlags.MAYA_LANDING):
-		_empty_stairs()
+	if has(StoryFlags.RISER_KNOCKS_HEARD) and not has(StoryFlags.MAYA_LANDING_SEEN):
+		_maya_peeks()
 	if has(StoryFlags.PORTRAITS_MATCHED):
 		puzzles.stand_matched(picture_303.get_parent() as Node3D)
 	if has(StoryFlags.TAPE_STOPPED):
@@ -245,14 +243,14 @@ func resume() -> void:
 
 func _flat_103() -> void:
 	_remind_torch()
-	objective("Open the screens with no shadow")
+	objective("Find a way through")
 	await wait(3.0)
 	# Something inside the bedroom's closet throws a panel against its stop.
 	closet_103.rattle(2)
 	caption("[A bang, from the bedroom closet]", 2.2)
 	flag(StoryFlags.CLOSET_103_SLAMMED)
 	await until_flag(StoryFlags.SCREENS_OPENED)
-	objective("Check the bedroom closet")
+	objective("Find what made that noise")
 	# At the bedroom's doorway, looking at it: it bangs again, in front of him.
 	var doorway := fusuma_103.global_position
 	# (The half that opens, toward the doorway: the one seen through it.)
@@ -367,8 +365,8 @@ func _flat_203() -> void:
 	if trapped:
 		door_203.jam_shut()
 		player.flashlight.set_on(false, false)
-		objective("Pull the front door free")
-		hint("{flashlight} Relight your phone. Use the door handle to get out.", 6.0)
+		objective("Get out")
+		hint("{flashlight} Light", 5.0)
 	Events.screen_fade_requested.emit(false, 0.9)
 	leapt_203 = true
 	if trapped:
@@ -385,7 +383,7 @@ func _flat_203() -> void:
 		await wait(0.75)
 	caption("[Three knocks, climbing the pipe]", 3.0)
 	flag(StoryFlags.RISER_KNOCKS_HEARD)
-	objective("Follow the knocks upstairs")
+	objective("Follow the knocking")
 
 
 ## The wet trail: in from the front room through the kitchen's doorway,
@@ -441,110 +439,41 @@ func _backlight_203(on: bool) -> void:
 
 # --- S5 ------------------------------------------------------------------------------
 
-## He still controls the approach. A sound on the empty rail draws him
-## toward the turn, before the laugh in the storey above.
-func _empty_stairs() -> void:
-	await until(func() -> bool:
+## She is there before he is: half a face past the end of the wall between the
+## flights, over the half-landing he has to climb to, watching the way he
+## comes from (owner, 23 Dec 2026: "she should be already peeking when we
+## reach there with minimal sound when we just get to the staircase on the third
+## floor"). Nothing announces her, nothing takes his controls: a bare foot
+## settling on stone, once. Looked at, or come near, she smiles a little and
+## draws back; round the wall there is nobody. From the dark above, under her
+## breath: "Stop."
+func _maya_peeks() -> void:
+	var corner := mark(&"MayaPeek").global_position
+	var landing := corner.y - 1.6
+	maya.lurk(corner, Vector3(0.8, landing + 1.62, -1.0), Vector3.LEFT)
+	var on_landing := func() -> bool:
 		var feet := player.global_position
-		return has(StoryFlags.MAYA_LANDING) or (feet.x < 4.0 and absf(feet.y - 6.0) < 0.45))
-	if has(StoryFlags.MAYA_LANDING):
-		return
-	sound(RAIL, Vector3(1.3, 8.1, -3.6), 4.0)
-	caption("[Something brushes the handrail above]", 2.0)
-	(lights.get_node("Half2") as PoweredLight).burst(0.55)
-
-
-func _maya_on_the_landing() -> void:
-	var at := mark(&"MayaLanding").global_position
-	# Above him, before anything is seen: a woman laughing, soft, then out
-	# of control, the stairwell carrying it down.
-	var start := at + Vector3.RIGHT * 0.55 + Vector3.BACK * 0.3
-	maya.global_position = start
-	maya.laugh(maya.laugh_sound, 6.0)
-	caption("[A woman laughing, upstairs]", 3.0)
-	# From the first flight the dividing wall hides her. Let him round it
-	# himself, but catch a sprint before the next stair loop.
+		return feet.x < 1.9 and feet.z < 0.2 and feet.y > landing - 0.3
+	await until(on_landing)
+	sound(steps[0] if not steps.is_empty() else null, corner, -17.0, false, 4.0)
+	flag(StoryFlags.MAYA_LANDING)
+	var face := maya.global_position + Vector3.UP * 1.42
+	peek_looked = 0.0
 	await until(func() -> bool:
-		var feet := player.global_position
-		return (feet.x > 1.8 and feet.x < 3.0 and feet.y > 8.0 and feet.y < 9.2
-			and feet.z > -2.95 and feet.z < -1.6))
-	player.lock_input(HELD_BY_MAYA)
-	player.velocity = Vector3.ZERO
-	await player.look_toward(at + Vector3.UP * 1.33, 1.15)
-	maya.hush()
-	await wait(0.32)
-	maya.global_position = at + Vector3(-0.15, -0.1, 0.06)
-	maya.laugh(maya.answer, -5.0)
-	caption("[The laugh answers from just around the corner]", 1.65)
-	await wait(1.55)
-	laughed_unseen = not maya.visible and maya.is_laughing()
-	maya.hush()
-	for lamp in _lamps_near(at, 6.0):
-		lamp.burst(0.4)
-	Events.flashlight_flicker_requested.emit(0.35)
-	await wait(0.95)
-	var fov := player.camera.fov
-	var focus := create_tween().set_trans(Tween.TRANS_SINE)
-	focus.tween_property(player.camera, "fov", fov * 0.65, 3.3)
-	# A little of the landing tube's spill reaches her face even with the phone off.
-	var spill := OmniLight3D.new()
-	spill.light_color = Color(0.78, 0.89, 0.93)
-	spill.light_energy = 0.23
-	spill.omni_range = 1.1
-	spill.shadow_enabled = true
-	add_child(spill)
-	spill.global_position = at + Vector3(-0.37, 1.45, -0.38)
-	await maya.peek(at, player.camera.global_position)
-	await wait(0.65)
-	await maya.grin()
-	await wait(0.7)
-	maya.cry(maya_stop, 0.0)
-	Events.camera_shake_requested.emit(0.25)
-	await say(lines_stop)
-	await _empty_landing(at, spill, fov)
-	player.unlock_input(HELD_BY_MAYA)
+		if looking_at(face) > 0.86 and in_sight(face + Vector3.LEFT * 0.06):
+			peek_looked += get_process_delta_time()
+		return peek_looked > PEEK_LOOKED or player.global_position.distance_to(corner) < PEEK_NEAR)
+	if peek_looked > PEEK_LOOKED:
+		await maya.grin(0.9, 0.7)
+	await maya.draw_back(0.55)
 	flag(StoryFlags.MAYA_LANDING_SEEN)
-
-
-## Only her voice gets closer. Her feet never jump down the stairs.
-func _empty_landing(from: Vector3, spill: OmniLight3D, fov: float) -> void:
-	var lamps := _lamps_near(player.global_position, 12.0)
-	var torch := player.flashlight.is_on
-	await wait(1.2)
-	_dark(lamps, true, torch)
-	spill.queue_free()
-	await wait(0.3)
-	maya.vanish()
-	player.camera.fov = fov
-	var ear := player.camera.global_position + player.camera.global_basis.x * 0.35 + player.camera.global_basis.z * 0.2
-	maya.global_position = ear - Vector3.UP * 1.5                     # her voice rides 1.5 m up on her
-	maya.laugh(maya.ear, 6.0)
-	laughed_at_his_ear = true
-	await wait(1.3)
-	maya.hush()
-	_dark(lamps, false, torch)
-	if torch:
-		player.flashlight.flicker(0.6)
-	maya.global_position = from
-
-
-## The building's working lamps within `metres` of `point`.
-func _lamps_near(point: Vector3, metres: float) -> Array[PoweredLight]:
-	var near: Array[PoweredLight] = []
-	if lights:
-		for node: Node in lights.find_children("*", "Light3D", true, false):
-			var lamp := node as PoweredLight
-			if lamp and lamp.is_powered and lamp.global_position.distance_to(point) < metres:
-				near.append(lamp)
-	return near
-
-
-## Those lamps and his torch (if it was on) out, or back as they were.
-func _dark(lamps: Array[PoweredLight], out: bool, torch: bool) -> void:
-	for lamp in lamps:
-		lamp.set_powered(false if out else lamp.should_be_lit())
-	if torch:
-		player.flashlight.set_on(not out, false)
+	# Round the corner, nobody; her voice is a flight ahead of him.
+	await until(func() -> bool:
+		var feet := player.global_position
+		return feet.y > corner.y - 0.2 and feet.x > 1.5)
+	maya.global_position = Vector3(2.3, landing + 3.0, -0.9)
+	maya.cry(maya_stop, -13.0)
+	await say(lines_stop)
 
 
 # --- S6 ------------------------------------------------------------------------------
@@ -592,8 +521,7 @@ func _flat_303() -> void:
 	await figure.limp_to(mark(&"PrintsCorridor303").global_position)
 	figure.vanish()
 	puzzles.show_prints(picture_303.get_parent() as Node3D)
-	objective("Match the portraits to the glowing prints")
-	hint("Turn the upside-down photographs in the order shown on the screen.", 7.0)
+	objective("Somebody turned the photographs")
 	await until_flag(StoryFlags.PORTRAITS_MATCHED)
 	await _the_eighth_place()
 	_lay_prints()
@@ -629,11 +557,11 @@ func _the_eighth_place() -> void:
 	_deck_light(true)
 	_lay_cushion(place)
 	caption("[The tape runs on]", 3.0)
-	objective("Take the empty place")
+	objective("There is a place for you")
 	var nudge := get_tree().create_timer(30.0, false)
 	nudge.timeout.connect(func() -> void:
 		if not sat:
-			hint("Sit in the empty place in the ring ({interact})", 6.0))
+			sound(creak, place.global_position, 0.0, false, 5.0))
 	await until(func() -> bool: return sat)
 	# Down onto the cushion, facing the stool and the tape.
 	player.lock_input(SEATED)
@@ -717,7 +645,7 @@ func _the_eighth_place() -> void:
 	var handle := cassette.get_node("Interactable") as Interactable
 	var old_prompt := handle.prompt
 	handle.prompt = "Stop the cassette"
-	objective("Stop the cassette")
+	objective("Make it stop")
 	var playback := sound(tape_voice, deck, -1.0, false, 3.0)
 	playback.finished.disconnect(playback.queue_free)
 	playback.finished.connect(playback.play)
@@ -891,7 +819,7 @@ func _comes_for_him_305(first: bool) -> void:
 	await wait(1.2)
 	objective("Hide")
 	if first:
-		hint("Hide: the almirah in the bedroom ({interact})", 6.0)
+		hint("Get out of sight ({interact})", 6.0)
 	figure.seen_by(Occupant.Seen.EVERYONE)
 	figure.appear(head, door)
 	figure.act(Occupant.State.STALK, &"305")

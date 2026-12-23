@@ -1,0 +1,142 @@
+extends "res://tests/phase1_captures.gd"
+## The owner's list of 23 Dec 2026, by eye: Maya already at the stairs, the
+## store and its duct, the legs past the louvre, what 407's dead set shows him
+## (the feed itself and the set), its face, and where it blocks his way. It renders:
+##
+##   Godot_console.exe --path . res://tests/flight_captures.tscn -- --stage=<name> [--only=tv,face,...]
+##
+## Writes docs/snapshots/flight/<stage>/. The whole of it as it moves:
+## building_playthrough_test -- --from-save=corridor_4_clear --film=<folder>.
+
+var _only: PackedStringArray = []
+
+
+func _default_out() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--stage="):
+			_stage = arg.trim_prefix("--stage=")
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=").split(",")
+	return "res://docs/snapshots/flight/%s/" % _stage
+
+
+func _index_heading() -> String:
+	return "# The peek, the vents, 407 and the way down: %s" % _stage
+
+
+func _want(part: String) -> bool:
+	return _only.is_empty() or _only.has(part)
+
+
+func _tour() -> void:
+	get_window().unfocusable = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var maya := _level.get_node("MayaGhost") as MayaGhost
+	var occupant := _level.get_node("Occupant") as Occupant
+	for beat: String in ["Flight", "Room407", "StairsUp", "Nudges", "Descent"]:
+		_level.get_node(beat).process_mode = Node.PROCESS_MODE_DISABLED
+	_player.global_position = Vector3(2.3, 0.0, -0.8)
+	if _want("peek"):
+		var corner := (_level.get_node("Building/Investigation/Marks/MayaPeek") as Node3D).global_position
+		maya.lurk(corner, Vector3(0.8, 7.62, -1.0), Vector3.LEFT)
+		await _wait(0.5)
+		await _shot("peek_corridor", "As he turns the corner to the stairs on 3F", Vector3(1.7, 7.6, -0.75), corner + Vector3.UP * 0.9, true)
+		await _shot("peek_foot", "At the foot of the flight", Vector3(0.8, 7.6, -1.0), corner + Vector3.UP * 1.3, true)
+		await _shot("peek_near", "Half way up", Vector3(0.6, 8.4, -2.5), corner + Vector3.UP * 1.4, true)
+		await maya.grin(0.3, 0.7)
+		await _shot("peek_grin", "Looked at, she smiles a little", Vector3(0.6, 8.4, -2.5), corner + Vector3.UP * 1.4, true)
+		maya.vanish()
+	if _want("vents"):
+		await _shot("vent_bay", "The grating in the repair bay's wall", Vector3(14.3, 7.5, -3.0), Vector3(16.15, 6.5, -3.9), true)
+		await _shot("vent_hatch", "The grating in its floor", Vector3(13.4, 7.6, -3.6), Vector3(14.9, 6.0, -4.9), true)
+		(_level.get_node("Building/Vents/BayGrille") as Vent).open(true)
+		(_level.get_node("Building/Vents/BayHatch") as Vent).open(true)
+		await _wait(0.2)
+		await _shot("vent_open", "Both off", Vector3(13.6, 7.6, -3.3), Vector3(15.6, 6.1, -4.5), true)
+		await _shot("duct", "In the duct, on hands and knees", Vector3(16.6, 6.55, -3.9), Vector3(17.4, 6.5, -3.0), true)
+		(_level.get_node("Building/Vents/StoreGrille") as Vent).open(true)
+		await _shot("store", "The store that reads 306", Vector3(18.7, 7.6, -2.3), Vector3(20.8, 6.7, -4.7), true)
+		await _shot("store_shelf", "Its shelves, and the fuse", Vector3(20.3, 7.5, -3.6), (_level.get_node("Building/Store306/StairFuse") as Node3D).global_position, true)
+	if _want("louvre"):
+		occupant.appear(StairsUp.LOUVRE_STOP, StairsUp.LOUVRE_ON)
+		await _wait(0.5)
+		await _shot("louvre", "Through the louvre: its legs", Vector3(17.6, 6.55, -2.45), Vector3(17.6, 6.4, -0.7), true)
+		await _shot("louvre_near", "Nearer", Vector3(17.6, 6.45, -1.95), Vector3(17.6, 6.38, -0.7), true)
+		occupant.vanish()
+	if _want("notes"):
+		for note: PaperNote in _level.get_node("Building/Investigation/Notes").get_children():
+			await _shot(String(note.name).to_snake_case(), "A clue on a wall", note.global_position + note.global_basis.z * 0.75 + Vector3.UP * 0.1,
+				note.global_position, true)
+	if _want("tv"):
+		await _tv(maya)
+	if _want("face"):
+		await _face(occupant)
+	if _want("ways"):
+		await _ways(occupant)
+
+
+func _tv(maya: MayaGhost) -> void:
+	var tv := _level.get_node("Building/Props/TV") as HauntedTV
+	var apparition := _level.get_node("Apparition") as Occupant
+	(_player.get_node("Body") as Node3D).visible = false
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	tv.set_on(true, false)
+	await _wait(0.8)
+	var lamp := Room407.make_lamp()
+	tv.feed_camera().add_child(lamp)
+	tv.show_feed(600.0, 1.0)
+	maya.appear(Room407.SHE_STANDS, Room407.SHE_STANDS + Vector3.LEFT)
+	maya.play(&"Talk")
+	apparition.appear(Room407.IT_STANDS, tv.global_position)
+	InvestigationBeat.show_to(apparition, CameraLayers.bit(CameraLayers.BODY))
+	var near := tv.screen_middle() + tv.global_basis.z * 0.5
+	for which: StringName in Room407.PICTURES:
+		Room407.point(tv.feed_camera(), lamp, which)
+		await _wait(0.7)
+		tv.feed_camera().get_viewport().get_texture().get_image().save_jpg(_out + "feed_%s.jpg" % which, 0.9)
+		await _shot("tv_%s" % which, "What the set shows him: %s" % which, near, tv.screen_middle(), false)
+	tv.set_on(false, false)
+	maya.vanish()
+	apparition.vanish()
+	lamp.queue_free()
+
+
+func _face(occupant: Occupant) -> void:
+	_player.global_position = Vector3(22.45, 9.0, 1.65)
+	_player.rotation.y = PI / 2.0
+	_player.flashlight.set_on(false, false)
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	var room := _level.get_node("Room407") as Room407
+	room.process_mode = Node.PROCESS_MODE_INHERIT
+	_cam.current = false
+	_player.camera.current = true
+	await _wait(0.6)
+	room._at_his_face()
+	while not occupant.visible:
+		await get_tree().process_frame
+	for i in 14:
+		await RenderingServer.frame_post_draw
+		_save("face_%02d" % i, "The scare, every tenth of a second")
+		await _wait(0.07)
+	await _wait(1.0)
+	_player.camera.current = false
+	_cam.current = true
+	Events.screen_fade_requested.emit(false, 0.0)
+
+
+func _ways(occupant: Occupant) -> void:
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	occupant.appear(Flight.BLOCKS_STAIRS, Vector3(2.3, 6.0, 0.0))
+	await _wait(0.4)
+	await _shot("way_stairs", "On the next flight down", Vector3(1.6, 7.6, -0.7), Flight.BLOCKS_STAIRS + Vector3.UP * 1.1, true)
+	occupant.appear(Flight.BLOCKS_BAY, Vector3(13.0, 6.0, -3.0))
+	await _wait(0.4)
+	await _shot("way_bay", "In the bay's other doorway", Vector3(13.6, 7.6, -3.3), Flight.BLOCKS_BAY + Vector3.UP * 1.1, true)
+	occupant.appear(Flight.BLOCKS_LANE, Vector3(11.5, 3.0, -4.2))
+	await _wait(0.4)
+	await _shot("way_lane", "In the laundry's nearer lane", Vector3(11.8, 4.6, -4.0), Flight.BLOCKS_LANE + Vector3.UP * 1.1, true)
+	occupant.vanish()
+
+
+func _wait(duration: float) -> void:
+	await get_tree().create_timer(duration, false).timeout

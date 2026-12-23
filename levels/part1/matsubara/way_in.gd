@@ -223,7 +223,7 @@ func _yard() -> void:
 
 func _on_log(_item: ItemData) -> void:
 	flag(StoryFlags.CARETAKER_LOG_READ)
-	objective("Find the false room number on 1F")
+	objective("Something on this floor is wrong")
 	_knocks_down_the_corridor()
 
 
@@ -233,7 +233,6 @@ func _on_log(_item: ItemData) -> void:
 ## door, padlocked, and nothing; walking back, the lift comes.
 func _knocks_down_the_corridor() -> void:
 	await until(func() -> bool: return not player.inspector.is_active())
-	hint("Look above the doors. Knock on the number that doesn't belong on 1F.")
 	await until_flag(StoryFlags.CORRIDOR_1_CLEAR)
 	await wait(0.8)
 	var door := mark(&"KnocksG8").global_position
@@ -297,4 +296,4 @@ func _lift() -> void:
 	await wait(1.2)
 	await say(lines_what_was_that)
 	if not has(StoryFlags.CORRIDOR_2_CLEAR):
-		objective("Straighten the family portrait on 2F")
+		objective("Find a way up to 407")

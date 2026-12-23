@@ -33,6 +33,7 @@ func _enter_tree() -> void:
 	_saved = SaveGame.take_pending()
 	if _saved.is_empty():
 		return
+	_saved = Checkpoints.brought_up_to_date(_saved)
 	_checkpoint = Checkpoints.index_of(_saved.checkpoint as StringName)
 	if _checkpoint < 0:
 		push_warning("The saved game's checkpoint is not in this level: %s" % _saved.checkpoint)

@@ -80,6 +80,7 @@ const LIMP_FOOTFALL := 0.3
 const LIMP_DRAG := 0.45
 
 const SMOKE := preload("res://assets/shaders/occupant_smoke.gdshader")
+const SMOKE_DENSITY := 0.85
 ## Its clothes' wetness and sheen (people_cloth.gdshader) when menace is on.
 const SOAKED := 0.6
 const SOAKED_SPECULAR := 0.16
@@ -138,6 +139,7 @@ func _darken() -> void:
 func _soak_and_smoke() -> void:
 	smoke = ShaderMaterial.new()
 	smoke.shader = SMOKE
+	smoke.set_shader_parameter(&"density", SMOKE_DENSITY)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.get_surface_override_material_count():
 			var own := mesh.get_active_material(i)

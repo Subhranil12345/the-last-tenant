@@ -169,8 +169,8 @@ func _show_meter() -> void:
 func _begin() -> void:
 	active = true
 	_until_shiver = SHIVER_EVERY.x
-	objective("Wade to the generator. Quietly")
-	hint("Hold {creep} to creep. The water carries every step", 8.0)
+	objective("Get to the generator")
+	hint("Hold {creep} to move without a sound. The water carries every step", 8.0)
 
 
 ## The mannequin in front of him, nearest first (any near one if none is).

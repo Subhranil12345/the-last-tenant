@@ -1,0 +1,83 @@
+{
+	"_comment": "Expected values for the ventilation covers (tools/blender/build_vents.py; owner, 23 Dec 2026: 'we can introduce some vents to the game'), written from the design, NOT generated from the assets. Vent_Grille: the frame laps 5 cm over the wall round an opening 0.80 x 0.72 m, 20 mm thick, its screw heads 3.8 mm more, their slots matte black (as the stair breaker's); louvres 40 mm wide leaning 38 degrees reach 16 mm into the opening. Vent_Louvre: the same frame round 0.60 x 0.42 m, louvres 30 mm wide leaning 24 degrees. Both pivot at the middle of the opening's bottom edge on the wall's face. Vent_Hatch: a grating 0.86 m square, 14 mm thick, lying on the floor, its pivot the middle of its hinge side. Each collides as its box. Blender axes (X width, Y depth, Z up), metres; front -Y (Godot +Z).",
+	"blend": "art_source/blender/vents/vents.blend",
+	"glb_dir": "res://assets/models/vents",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Vent_Grille": {
+			"objects": [
+				"Vent_Grille",
+				"Vent_Grille_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.45,
+					-0.0238,
+					-0.05
+				],
+				[
+					0.45,
+					0.0162,
+					0.77
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty",
+				"steel_stainless",
+				"vehicle_black_matte"
+			],
+			"max_tris": 3200
+		},
+		"Vent_Louvre": {
+			"objects": [
+				"Vent_Louvre",
+				"Vent_Louvre_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.35,
+					-0.0238,
+					-0.05
+				],
+				[
+					0.35,
+					0.014,
+					0.47
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty",
+				"steel_stainless",
+				"vehicle_black_matte"
+			],
+			"max_tris": 2400
+		},
+		"Vent_Hatch": {
+			"objects": [
+				"Vent_Hatch",
+				"Vent_Hatch_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.43,
+					-0.86,
+					0.0004
+				],
+				[
+					0.43,
+					0.0,
+					0.014
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty"
+			],
+			"max_tris": 2600
+		}
+	}
+}

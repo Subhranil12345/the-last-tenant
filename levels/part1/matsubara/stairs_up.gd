@@ -1,7 +1,10 @@
 class_name StairsUp
 extends InvestigationBeat
 ## After Maya's warning the climb returns him to 3F. The stair circuit stays
-## dark until he finds the fuse in 303, fits it and resets the breaker.
+## dark until he finds a fuse (in the store that reads 306, by the air duct: the
+## notes by the breaker and in the repair bay say so), fits it and resets the
+## breaker. Crawling back with it, past the louvre: a dragging step in the
+## corridor, and a pair of legs that comes along it and stops.
 
 const LOCK := &"stairs_breaker"
 const TRIP := preload("res://assets/audio/sfx/drawer_metal_shut.wav")
@@ -13,12 +16,21 @@ const RESTORED := Color(0.22, 1.0, 0.46)
 @export var lights: Node3D
 @export var maya: MayaGhost
 @export var breaker: StairBreaker
+@export var occupant: Occupant
+@export var beaten: AudioStream
 @export var lines_loop: Array[DialogueLine] = []
+## Where it stops, in front of the louvre, and where it has come from and goes.
+const LOUVRE_STOP := Vector3(17.6, 6.0, -0.72)
+const LOUVRE_FROM := Vector3(20.3, 6.0, -0.72)
+const LOUVRE_ON := Vector3(16.0, 6.0, -0.72)
 
 var armed := false
 var solved := false
 var loops := 0
 var _jumping := false
+## The legs have been past the louvre; and he was in the duct to see them (tests).
+var legs_passed := false
+var legs_seen := false
 @onready var _use := breaker.get_node("Use") as Interactable
 
 
@@ -55,6 +67,9 @@ func resume() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not legs_passed and player.is_crawling and has(StoryFlags.HAS_STAIR_FUSE) \
+			and player.global_position.y > 5.5 and player.global_position.x < 18.25:
+		_legs_go_by()
 	if not armed or solved or _jumping or player.is_input_locked() or not has(StoryFlags.MAYA_LANDING_SEEN):
 		return
 	var at := player.global_position
@@ -86,8 +101,30 @@ func _loop() -> void:
 		breaker.trip()
 		breaker.light_lamp(TRIPPED)
 		_use.enabled = true
-		objective("Check the stair breaker on 3F")
-	hint("Look for the red light beside 305.", 6.0)
+		objective("Get the stair lights back on")
+
+
+## The louvre is at the height of its shins.
+func _legs_go_by() -> void:
+	legs_passed = true
+	occupant.seen_by(Occupant.Seen.EVERYONE)
+	occupant.appear(LOUVRE_FROM, LOUVRE_STOP)
+	occupant.act(Occupant.State.STALK, &"duct")
+	await occupant.limp_to(LOUVRE_STOP)
+	occupant.play(&"Idle")
+	occupant.act(Occupant.State.SEARCH)
+	await wait(1.7)
+	if player.is_crawling:                             # it knows
+		legs_seen = true
+		var louvre := Vector3(LOUVRE_STOP.x, 6.42, -1.45)
+		sound(beaten, louvre, 3.0, false, 6.0)
+		Events.camera_shake_requested.emit(0.5)
+		player.add_trauma(0.35)
+		player.flashlight.flicker(0.6)
+		await wait(1.1)
+	occupant.act(Occupant.State.WITHDRAW)
+	await occupant.limp_to(LOUVRE_ON)
+	await gone(occupant, 0.1)
 
 
 func _operate(_by: Node3D) -> void:
@@ -109,7 +146,7 @@ func _operate(_by: Node3D) -> void:
 			lamp.burst(0.5)
 		solved = true
 		flag(StoryFlags.STAIRS_FREED)
-		objective("Go upstairs")
+		objective("Go up")
 	elif GameState.has_item(&"stair_fuse"):
 		GameState.remove_item(&"stair_fuse")
 		breaker.fit_fuse()
@@ -124,11 +161,10 @@ func _operate(_by: Node3D) -> void:
 func _need_fuse() -> void:
 	if GameState.has_item(&"stair_fuse"):
 		_use.prompt = "Fit the spare fuse"
-		objective("Fit the fuse at the 3F breaker")
+		objective("Get the stair lights back on")
 	else:
 		_use.prompt = "Fuse missing"
-		objective("Find a spare fuse in 303")
-		hint("Search the bedroom cupboard in 303.", 7.0)
+		objective("The breaker needs a fuse")
 
 
 func _lunge() -> void:

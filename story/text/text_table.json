@@ -145,6 +145,14 @@
 			"where": "Lift doors, after the lobby sighting",
 			"status": "draft"
 		},
+		"sign.store": {
+			"kind": "sign",
+			"ja": "倉庫",
+			"reading": "そうこ",
+			"en": "Store",
+			"where": "Beside the padlocked door that reads 306",
+			"status": "draft"
+		},
 		"doc.tip": {
 			"kind": "document",
 			"ja": "松原ハイツ407号室。夜になると、ノックが三回。",
@@ -168,6 +176,14 @@
 			"en": "Typhoon night. Ms Kuroda of 407 went to the entrance with her bags. Haven't seen her since.",
 			"author": "The caretaker [name TBD]",
 			"where": "Caretaker's log, lobby desk",
+			"status": "draft"
+		},
+		"doc.caretaker_rounds": {
+			"kind": "document",
+			"ja": "夜の見回り。一階の番号札が、また一枚ちがう。叩くと、中から返事がある。",
+			"en": "Night rounds. One of the number plates on 1F is wrong again. When I knock, something knocks back.",
+			"author": "The caretaker [name TBD]",
+			"where": "The caretaker's log, under its last entry (the clue to the false number)",
 			"status": "draft"
 		},
 		"doc.register_title": {
@@ -210,6 +226,70 @@
 			"en": "407 Kuroda",
 			"author": "The caretaker [name TBD]",
 			"where": "The spare key's tag, 405 desk",
+			"status": "draft"
+		},
+		"doc.portrait_note": {
+			"kind": "document",
+			"ja": "二階の家族写真はまっすぐに。傾くと、奥の戸が開かない。",
+			"en": "Keep the family photograph on 2F straight. When it hangs crooked, the doors past it won't open.",
+			"author": "The caretaker [name TBD]",
+			"where": "A note on 2F, at the head of the stairs",
+			"status": "draft"
+		},
+		"doc.shadow_note": {
+			"kind": "document",
+			"ja": "かげのいないほうを、あけること。",
+			"en": "Open the side with no shadow.",
+			"author": "Somebody who lived in 203, a child's hand",
+			"where": "203, inside the front door",
+			"status": "draft"
+		},
+		"doc.relay_card": {
+			"kind": "document",
+			"ja": "漏水のあとは、三つの灯をよく見て、点いた順に押すこと。",
+			"en": "After a leak: watch the three lamps, then press them in the order they lit.",
+			"author": "The electrician",
+			"where": "3F repair bay, beside the three buttons",
+			"status": "draft"
+		},
+		"doc.fuse_note": {
+			"kind": "document",
+			"ja": "ヒューズの予備は倉庫。鍵は錠の中で折れたまま。",
+			"en": "Spare fuses are in the store. The key is still broken off in its lock.",
+			"author": "The electrician",
+			"where": "3F, beside the stair breaker",
+			"status": "draft"
+		},
+		"doc.duct_note": {
+			"kind": "document",
+			"ja": "戸が開かないので、ここから入った。中は廊下の裏を通っている。",
+			"en": "The door won't open, so I went in this way. It runs behind the corridor.",
+			"author": "The electrician",
+			"where": "3F repair bay, beside the duct's cover",
+			"status": "draft"
+		},
+		"doc.quiet_note": {
+			"kind": "document",
+			"ja": "音をたてないで。すぐ外を通る。",
+			"en": "Don't make a sound. It passes right outside.",
+			"author": "Whoever slept in the store; a small, hesitant hand",
+			"where": "The store that reads 306, over the bedding",
+			"status": "draft"
+		},
+		"doc.doll_note": {
+			"kind": "document",
+			"ja": "人形の前は、そっと歩いて。聞いている。",
+			"en": "Walk softly past the doll. It is listening.",
+			"author": "Whoever slept in the store; a small, hesitant hand",
+			"where": "4F corridor, before the mannequin",
+			"status": "draft"
+		},
+		"doc.power_note": {
+			"kind": "document",
+			"ja": "停電のとき、玄関の錠は開かない。地下の発電機を回すこと。",
+			"en": "In a power cut the entrance stays locked. Start the generator in the basement.",
+			"author": "The caretaker [name TBD]",
+			"where": "The lobby, beside the entrance doors",
 			"status": "draft"
 		},
 		"graffiti.go_home": {

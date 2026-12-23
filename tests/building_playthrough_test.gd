@@ -18,6 +18,8 @@ extends TestSuite
 ## flags change on purpose, `-- --write-saves` writes that file again.
 ## `-- --from-save=<flag>` starts from that save instead and walks on to the
 ## end (or to `--to=<flag>`): run it for a checkpoint whose beat has changed.
+## `--film=<folder>` (run without --headless) keeps a small picture of what he
+## sees every FILM_EVERY game seconds, named by the time and where he stands.
 
 const LEVEL := preload("res://levels/part1/part1.tscn")
 const REACHED := 0.35          # metres, horizontal
@@ -39,17 +41,12 @@ const EXPECTED_LINES: Array[String] = [
 	"Get out!",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Check the caretaker's log in the lobby", "Find the false room number on 1F", "Find the knocking",
-	"Straighten the family portrait on 2F", "Enter room 203",
-	"Open the screens with no shadow", "Check the bedroom closet", "Find where the water comes from",
-	"Copy the lights in the 3F repair bay", "Trace the water in 303",
-	"Pull the front door free", "Follow the knocks upstairs",
-	"Check the stair breaker on 3F", "Find a spare fuse in 303", "Fit the fuse at the 3F breaker",
-	"Reset the stair breaker", "Go upstairs", "Match the portraits to the glowing prints", "Take the empty place",
-	"Stop the cassette", "Follow the footprints", "Search the desk drawers in 405", "Hide", "Room 407",
-	"Slip past the mannequin to 407", "Back away to 405", "Slip past the mannequin to 407", "Room 407",
-	"Free the door of 407", "Get out", "Go down", "Find the generator", "Hide",
-	"Start the generator", "Wade to the generator. Quietly", "Start the generator", "Get out",
+	"Look for the caretaker", "Something on this floor is wrong", "Find the knocking", "Find a way up to 407",
+	"Find what unlocked", "Find a way through", "Find what made that noise", "Find where the water comes from",
+	"Get out", "Follow the knocking", "Get the stair lights back on", "The breaker needs a fuse",
+	"Get the stair lights back on", "Reset the stair breaker", "Go up", "Somebody turned the photographs",
+	"There is a place for you", "Make it stop", "Follow the footprints", "Find a way into 407", "Hide", "Room 407",
+	"Get out", "Run", "Get the power back", "Hide", "Get the power back", "Get to the generator", "Get out",
 ]
 # Must come in this order (other flags may come between).
 const EXPECTED_FLAGS: Array[StringName] = [
@@ -57,11 +54,11 @@ const EXPECTED_FLAGS: Array[StringName] = [
 	&"caretaker_log_read", &"corridor_1_clear", &"knocks_ground_found", &"lift_called", &"lift_figure_seen",
 	&"corridor_2_clear", &"entered_103", &"closet_103_slammed",
 	&"screens_opened", &"water_from_above", &"corridor_3_clear", &"at_riser_203", &"charge_203_escaped", &"riser_knocks_heard", &"maya_landing",
-	&"maya_landing_seen", &"stairs_wont_go_up", &"maya_lunged", &"has_stair_fuse", &"stair_fuse_fitted",
+	&"maya_landing_seen", &"stairs_wont_go_up", &"maya_lunged", &"store_vent_open", &"store_vent_out", &"has_stair_fuse", &"stair_fuse_fitted",
 	&"stairs_freed", &"entered_303", &"portraits_matched", &"sat_in_the_ring", &"tape_stopped",
 	&"footprints_followed", &"door_306_battered", &"entered_305", &"has_key_307",
-	&"chase_305_survived", &"corridor_4_clear", &"entered_307", &"tv_307_seen", &"maya_warning_heard", &"escaped_307", &"power_out",
-	&"stairs_looped", &"occupant_seen", &"occupant_hunt_survived", &"generator_running", &"escape_started",
+	&"chase_305_survived", &"corridor_4_clear", &"entered_307", &"tv_307_seen", &"power_out", &"maya_warning_heard",
+	&"bay_hatch_open", &"laundry_vent_open", &"escaped_307", &"occupant_seen", &"occupant_hunt_survived", &"generator_running", &"escape_started",
 	&"looped_to_third", &"his_name_in_register", &"trapped_in_307",
 ]
 # The Investigation's camcorder and playback flags: nothing may wait on one.
@@ -95,6 +92,23 @@ var _figures_seen: Dictionary = {}
 var _longest_stare: Dictionary = {}
 
 
+const FILM_EVERY := 0.4
+
+
+func _film(folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var shot := 0
+	get_window().unfocusable = true                          # whoever is at the computer keeps their mouse
+	get_tree().process_frame.connect(func() -> void: Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
+	while is_inside_tree():
+		await get_tree().create_timer(FILM_EVERY, false).timeout
+		await RenderingServer.frame_post_draw
+		var picture := get_viewport().get_texture().get_image()
+		picture.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+		picture.save_jpg("%s/%04d_%s.jpg" % [folder, shot, _round(_player.global_position).replace(" ", "")], 0.85)
+		shot += 1
+
+
 func _ready() -> void:
 	Engine.time_scale = 3.0
 	Voice.line_started.connect(func(line: DialogueLine) -> void: _lines.append(line.text))
@@ -116,6 +130,8 @@ func _ready() -> void:
 			SavedGames.go_on_from(_from)
 		elif arg.begins_with("--to="):
 			_to = StringName(arg.trim_prefix("--to="))
+		elif arg.begins_with("--film="):
+			_film.call_deferred(arg.trim_prefix("--film="))
 	_level = LEVEL.instantiate()
 	(_level.get_node("Arrival") as Arrival).cold_open_intro = false  # this test walks the street route with player control
 	add_child(_level)
@@ -123,6 +139,8 @@ func _ready() -> void:
 	_cam = _player.camcorder
 	_phone = _level.get_node("Phone") as Phone
 	await frames(5)
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--film=")):
+		await get_tree().create_timer(12.0).timeout           # the GPU builds its shaders first
 	_build_route()
 	# The hunt's search is at random; here it opens the two almirahs against
 	# the north wall nearest the stairs, and he hides in the one on the south wall.
@@ -255,23 +273,22 @@ func _build_route() -> void:
 		["S4: the door shuts on it; knocks climb the riser", _the_riser_knocks],
 		["3F: back around the damaged wall", _passage.bind(REPAIR, 6.0, true)],
 		["back along the corridor", Vector3(0.9, 6.0, -0.8)],
+		["S5: Maya is there already, past the end of the wall", _maya_on_the_landing],
 		["2nd floor: up flight A", Vector3(0.7, 7.6, -4.4)],
-		["round the stair divider", Vector3(2.3, 7.6, -4.4)],
-		["S5: Maya at the head of the flight", _maya_on_the_landing],
+		["round the stair divider: nobody", Vector3(2.3, 7.6, -4.4)],
 		["S5: up flight B... and he is on the 2nd floor again", _the_stairs_will_not_go_up],
 		["2nd floor again: off the stairs", Vector3(2.3, 6.0, -1.0)],
 		["3F: past the repairs to the breaker", _passage.bind(REPAIR, 6.0)],
 		["to the red breaker on 3F", Vector3(18.05, 6.0, -0.8)],
 		["S5: Maya strikes at the tripped breaker", _trip_breaker],
-		["return to 303", Vector3(13.5, 6.0, -0.8)],
-		["inside 303 again", Vector3(13.5, 6.0, 1.6)],
-		["3F: through the new kitchen link to the bedroom", _passage.bind(KITCHEN_LINK, 6.0)],
-		["reach the cupboard", Vector3(10.6, 6.0, 5.25)],
-		["take the spare fuse", _take_fuse],
-		["back round the chair", Vector3(10.9, 6.0, 5.9)],
-		["out through the frosted door", Vector3(13.1, 6.0, 5.9)],
-		["return to the front door", Vector3(13.5, 6.0, 1.6)],
-		["out of 303 again", Vector3(13.5, 6.0, -0.8)],
+		["3F: back to the bay's doorway", Vector3(15.1, 6.0, -0.8)],
+		["into the bay", Vector3(15.1, 6.0, -2.85)],
+		["to the grating in its wall", Vector3(15.5, 6.0, -3.9)],
+		["S5: off with the grating, and through the duct", _through_the_duct],
+		["S5: the store that reads 306: the fuse", _take_fuse],
+		["S5: back along the duct; legs go by the louvre", _back_past_the_louvre],
+		["back to the bay's doorway", Vector3(15.1, 6.0, -2.85)],
+		["out of the bay", Vector3(15.1, 6.0, -0.8)],
 		["return to the breaker", Vector3(18.05, 6.0, -0.8)],
 		["S5: restore the stair lights", _reset_breaker],
 		["3F: back through the wet bay under power", _passage.bind(REPAIR, 6.0, true)],
@@ -312,31 +329,10 @@ func _build_route() -> void:
 		["the corridor to 407", Vector3(25.5, 9.0, -0.8)],
 		["through 407's door, opened by the key", Vector3(25.5, 9.0, 1.4)],
 		["to the TV", Vector3(22.45, 9.0, 1.65)],
-		["S8: the TV; the figure at the window; Maya; the miss", _room_407],
+		["S8: the TV fails; it is at his face; what the dead set shows him", _room_407],
 		["run: to 407's door", Vector3(25.5, 9.0, 1.6)],
-		["S8: pull 407's door open", _free_door.bind("Door_307")],
 		["run: out of 407", Vector3(25.5, 9.0, -0.5)],
-		["4F: a shorter escape", _shortcut],
-		["run: along the corridor to the stairs", Vector3(3.9, 9.0, -0.8)],
-		["S8: on the stairs, the power dies", _the_power_dies],
-		["3rd floor: to the top of flight B", Vector3(2.3, 9.0, -1.0)],
-		["down flight B", Vector3(2.3, 7.6, -4.4)],
-		["across the half-landing", Vector3(0.7, 7.6, -4.4)],
-		["down flight A to the 2nd floor", Vector3(0.7, 6.0, -1.0)],
-		["2nd floor: to the top of flight B", Vector3(2.3, 6.0, -1.0)],
-		["down flight B", Vector3(2.3, 4.6, -4.4)],
-		["across the half-landing", Vector3(0.7, 4.6, -4.4)],
-		["S9: down flight A to the 1st floor... and he is on the 2nd again", _the_same_floor],
-	]
-	for n: int in [2, 1]:
-		var y := n * 3.0
-		_route += [
-			["floor %d: to the top of flight B" % n, Vector3(2.3, y, -1.0)],
-			["floor %d: down flight B" % n, Vector3(2.3, y - 1.4, -4.4)],
-			["floor %d: across the half-landing" % n, Vector3(0.7, y - 1.4, -4.4)],
-			["floor %d: down flight A" % n, Vector3(0.7, y - 3.0, -1.0)],
-		]
-	_route += [
+		["S8b: down the building, it after him and in his way", _the_flight],
 		["ground floor: into the lobby", Vector3(3.6, 0, 0.6)],
 		["to the entrance", Vector3(4.0, 0, 7.4)],
 		["S9: the auto-lock doors are shut and dead", _the_doors_are_dead],
@@ -382,16 +378,22 @@ const REPAIR: Array[Vector2] = [Vector2(9.75, -0.8), Vector2(9.75, -5.04), Vecto
 	Vector2(12.66, -2.85), Vector2(15.1, -2.85), Vector2(15.1, -0.8)]
 const KITCHEN_LINK: Array[Vector2] = [Vector2(13.1, 2.7), Vector2(10.9, 2.7), Vector2(10.9, 5.82)]
 const DOGLEG: Array[Vector2] = [Vector2(3.95, -0.8), Vector2(3.95, 2.7), Vector2(6.3, 2.7), Vector2(6.3, -0.8)]
+## Under 3F's floor, from the hatch to the laundry's wall.
+const SHAFT: Array[Vector2] = [Vector2(13.4, -4.9), Vector2(13.4, -4.3), Vector2(12.95, -4.3)]
+## In the wall between the repair bay and the store.
+const STORE_DUCT: Array[Vector2] = [Vector2(17.2, -3.9), Vector2(17.2, -2.4), Vector2(17.95, -2.4)]
 const HIDDEN: Array[Vector2] = [Vector2(3.95, 2.7), Vector2(2.04, 2.7), Vector2(2.04, 4.56),
 	Vector2(7.99, 4.56), Vector2(7.99, 2.7), Vector2(6.3, 2.7)]
 
 
-func _passage(points: Array[Vector2], height: float, reverse := false) -> void:
+func _passage(points: Array[Vector2], height: float, reverse := false, sprint := false) -> void:
 	for i in points.size():
 		var p := points[points.size() - 1 - i if reverse else i]
 		var goal := Vector3(p.x, height, p.y)
-		if not await _walk_until(goal, func() -> bool: return _player.global_position.distance_to(goal) < 0.16,
-				"walk the passage to %s" % goal):
+		var near := 0.3 if sprint else 0.16
+		if not await _walk_until(goal, func() -> bool:
+					return Vector2(_player.global_position.x - goal.x, _player.global_position.z - goal.z).length() < near,
+				"%s the passage to %s" % ["run" if sprint else "walk", goal], sprint):
 			return
 
 
@@ -401,11 +403,6 @@ func _west_wing() -> void:
 	await _passage(DOGLEG, 9.0)
 	await _passage(HIDDEN, 9.0, true)
 	await _passage(DOGLEG, 9.0)
-
-
-func _shortcut() -> void:
-	var door := _level.get_node("Building/FireDoor") as SlidingDoor
-	check(door.is_open(), "Maya's warning released the straight escape to the stairs")
 
 
 func _up_a_floor(n: int) -> Array:
@@ -558,7 +555,7 @@ func _the_log() -> void:
 	await _look_at_item(_level.get_node("Building/Investigation/CaretakerLog") as Node3D)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.CARETAKER_LOG_READ), 3.0)
 	var log_item := (_level.get_node("Building/Investigation/CaretakerLog") as ExamineItem).item
-	check(GameState.has_flag(StoryFlags.CARETAKER_LOG_READ) and GameState.objective == "Find the false room number on 1F"
+	check(GameState.has_flag(StoryFlags.CARETAKER_LOG_READ) and GameState.objective == "Something on this floor is wrong"
 		and log_item.full_description().contains("407号室の黒田さん"),
 		"the caretaker's log: Ms Kuroda of 407 (in Japanese, with its English): find room 407")
 	check(GameState.has_flag(StoryFlags.LOBBY_ENTERED) and not _cam.available
@@ -574,10 +571,10 @@ func _the_knocks() -> void:
 ## Read the real numbers, photograph and pilot lights, not the puzzle's random choices.
 func _false_number() -> void:
 	await _walk_to(Vector3(13.5, 0, -0.8), "between the two 1F doors")
-	var fake: Label3D
-	var other: Label3D
-	for sign: Label3D in _level.get_node("Building/Signs").find_children("*", "Label3D", false, false):
-		if absf(sign.position.x - 13.5) < 0.01 and absf(sign.position.y - 2.35) < 0.01:
+	var fake: NumberPlate
+	var other: NumberPlate
+	for sign: NumberPlate in _level.get_node("Building/Signs").find_children("*", "NumberPlate", false, false):
+		if absf(sign.position.x - 13.5) < 0.01 and sign.position.y > 2.0 and sign.position.y < 2.8:
 			if sign.text == "407":
 				fake = sign
 			else:
@@ -646,9 +643,10 @@ func _silent_crossing() -> void:
 	var door := _level.get_node("Building/Doors/Door_307") as Door
 	var watcher := (_level.get_node("CorridorPuzzles") as CorridorPuzzles).mannequin
 	await _walk_to(Vector3(22, 9, -0.8), "approach the listener noisily")
-	check(door.locked and GameState.objective == "Back away to 405" and watcher.pivots == 1 and not watcher.awake,
+	check(door.locked and GameState.objective == "Room 407" and watcher.pivots == 1 and not watcher.awake,
 		"he was heard: 407 stays closed, but the display cannot hunt")
-	await _walk_to(Vector3(19.5, 9, -0.8), "back to 405 to try again")
+	check(not _hints.is_empty() and _hints.back().contains("Back away"), "and he is told to back away, not where to (%s)" % _hints.back())
+	await _walk_to(Vector3(19.5, 9, -0.8), "back away until it settles")
 	Input.action_press(&"creep")
 	await _walk_to(Vector3(24.75, 9, -0.8), "creep past the mannequin")
 	Input.action_release(&"creep")
@@ -870,35 +868,30 @@ func _the_riser_knocks() -> void:
 			GameState.has_flag(StoryFlags.CHARGE_203_ESCAPED), door_203.is_open, rad_to_deg(door_203.hinge.rotation.y),
 			(_level.get_node("Occupant") as Node3D).visible, _round(_player.global_position)])
 	check(GameState.has_flag(StoryFlags.RISER_KNOCKS_HEARD) and not door_303.locked
-		and GameState.objective == "Follow the knocks upstairs", "three knocks climb the riser: 303 opens")
+		and GameState.objective == "Follow the knocking", "three knocks climb the riser: 303 opens")
 
 
 func _maya_on_the_landing() -> void:
 	var maya := _level.get_node("MayaGhost") as MayaGhost
 	var chain := _level.get_node("FlatsChain") as FlatsChain
-	var fov := _player.camera.fov
-	await _walk_until(Vector3(2.3, 9.0, -1.0), func() -> bool: return _player.is_input_locked(),
-		"up flight B, close enough to see the corner")
-	var answer := await _until(func() -> bool: return not maya.visible and maya.laughs >= 2 and maya.is_laughing(), 4.0)
-	var quiet := await _until(func() -> bool: return not maya.visible and not maya.is_laughing(), 3.0)
-	await seconds(0.5)
-	check(answer and quiet and not maya.visible, "the near laugh cuts dead and the corner stays empty before the peek")
-	await _until(func() -> bool: return maya.visible, 4.0)
-	var figure := maya.get_node("Figure") as Node3D
-	var face := maya.get_node("Voice") as Node3D
-	var hidden := maya.visible and not chain.in_sight(face.global_position)
-	await _until(func() -> bool: return maya.cries > 0, 8.0)
-	var shoulder := figure.to_global(Vector3(0, 1.25, 0))
-	check(hidden and maya.visible and chain.in_sight(face.global_position) and not chain.in_sight(shoulder),
-		"only her head leans round the corner; the wall hides her shoulders",
-		"first hidden %s, face %s, shoulder %s" % [hidden, face.global_position, shoulder])
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 35.0)
-	check(chain.laughed_unseen and maya.laughs == 3, "the stair laugh, its answer, and a last breath by his ear")
-	check(not _player.is_input_locked() and is_equal_approx(_player.camera.fov, fov),
-		"she lets him go and his normal field of view returns")
-	check(chain.laughed_at_his_ear and GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible and maya.cries >= 1
-		and not maya.is_laughing(),
-		"the laugh stops dead; \"Stop!\" aloud; the torch falters and she is gone")
+	var face := (maya.get_node("Voice") as Node3D).global_position
+	var stood := maya.global_position
+	check(maya.visible and stood.distance_to(chain.mark(&"MayaPeek").global_position) < 1.0 and maya.cries == 0 and maya.laughs == 0
+		and not _player.is_input_locked(), "she is there before he is, without a word or a laugh, and nothing holds him")
+	var look := face - _player.head.global_position
+	_player.rotation.y = atan2(-look.x, -look.z)
+	_player.head.rotation.x = atan2(look.y, Vector2(look.x, look.z).length())
+	await frames(4)
+	var out := -_player.global_basis.x * 0.07
+	check(GameState.has_flag(StoryFlags.MAYA_LANDING) and maya.visible and maya.global_position.is_equal_approx(stood)
+		and chain.in_sight(face + out) and not chain.in_sight(face - out * 2.0)
+		and not chain.in_sight(maya.global_position + Vector3.UP * 0.9 - out * 2.0),
+		"half her face past the end of the wall; the rest of her is behind it",
+		"past it %s, behind it %s" % [chain.in_sight(face + out), chain.in_sight(face - out * 2.0)])
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 8.0)
+	_player.head.rotation.x = 0.0
+	check(GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN) and not maya.visible and maya.laughs == 0 and not _player.is_input_locked(),
+		"looked at, she draws back and is gone; nothing announced her")
 
 
 func _the_knocks_in_303() -> void:
@@ -918,7 +911,7 @@ func _the_knocks_in_303() -> void:
 	var in_door := occupant.visible and occupant.global_position.distance_to(
 		(_level.get_node("Building/Investigation/Marks/Doorway303") as Node3D).global_position) < 0.5
 	check(in_door, "the deck plays, knocks travel round him; a dark figure stands in the doorway")
-	await _until(func() -> bool: return GameState.objective == "Match the portraits to the glowing prints", 15.0)
+	await _until(func() -> bool: return GameState.objective == "Somebody turned the photographs", 15.0)
 	check(not occupant.visible and chain.seat == null and chain.puzzles.has_node("Print0"),
 		"the prints appear, not the cushion")
 
@@ -938,7 +931,7 @@ func _match_portraits() -> void:
 		await seconds(1.05)
 		check(used and absf(frame.rotation.z) < 0.02, frame_name + " hangs upright", "from %s" % _player.global_position)
 	await _walk_to(Vector3(13.6, 9.0, 4.7), "back to the empty place")
-	await _until(func() -> bool: return GameState.objective == "Take the empty place", 5.0)
+	await _until(func() -> bool: return GameState.objective == "There is a place for you", 5.0)
 	var occupant := _level.get_node("Occupant") as Occupant
 	check(not occupant.visible and chain.cushion != null and chain.cushion.visible and chain.seat != null
 		and chain.seat.prompt == "Sit", "it steps back out of sight; the tape runs on; a cushion lies in the ring's empty place")
@@ -960,7 +953,7 @@ func _the_eighth_place() -> void:
 	var upside_down := false
 	var under_ceiling := false
 	var deadline := Time.get_ticks_msec() + int(30000 / Engine.time_scale)
-	while GameState.objective != "Stop the cassette" and Time.get_ticks_msec() < deadline:
+	while GameState.objective != "Make it stop" and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
 		dark = dark or not _player.flashlight.is_on
 		if occupant.visible:
@@ -1004,7 +997,8 @@ func _the_door_behind_him() -> void:
 func _the_stairs_will_not_go_up() -> void:
 	await _walk_until(Vector3(2.3, 9.0, -1.0), func() -> bool: return GameState.has_flag(StoryFlags.STAIRS_WONT_GO_UP),
 		"up flight B to the 3rd floor")
-	check(_player.global_position.y < 6.7 and GameState.objective == "Check the stair breaker on 3F"
+	check((_level.get_node("MayaGhost") as MayaGhost).cries == 1, "her one word came from the dark ahead of him, with nobody there")
+	check(_player.global_position.y < 6.7 and GameState.objective == "Get the stair lights back on"
 		and not (_level.get_node("Building/Lights/Landing2") as PoweredLight).is_powered
 		and not (_level.get_node("Building/Lights/Half2") as PoweredLight).is_powered,
 		"back on 3F: the stair lights have tripped")
@@ -1015,17 +1009,68 @@ func _trip_breaker() -> void:
 	var stairs := _level.get_node("StairsUp") as StairsUp
 	await _aim_and_use(stairs.breaker.global_position)
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LUNGED), 5.0)
-	check(not stairs.solved and not _player.flashlight.is_on and GameState.objective == "Find a spare fuse in 303",
+	check(not stairs.solved and not _player.flashlight.is_on and GameState.objective == "The breaker needs a fuse",
 		"Maya strikes and the corridor goes dark; the breaker needs a fuse")
 	await _press(&"flashlight")
 	await _aim_and_use(stairs.breaker.global_position)
 	check(not stairs.solved and not GameState.has_flag(StoryFlags.STAIR_FUSE_FITTED), "no reset without a fuse")
 
 
+## The grating comes off in his hands; then in on hands and knees, round the
+## corner, and the store's own grating pushed out from inside.
+func _through_the_duct() -> void:
+	var bay := _level.get_node("Building/Vents/BayGrille") as Vent
+	var store := _level.get_node("Building/Vents/StoreGrille") as Vent
+	check(await _aim_and_use(bay.global_position + Vector3.UP * 0.36), "pull off the grating")
+	await _until(func() -> bool: return bay.is_open and not bay.busy, 3.0)
+	check(await _aim_and_use(bay.global_position + Vector3.UP * 0.36), "crawl in")
+	await _until(func() -> bool: return _player.is_crawling and not _player.is_input_locked(), 3.0)
+	check(_player.is_crawling, "on his hands and knees in the duct")
+	await _passage(STORE_DUCT, 6.13)
+	check(await _aim_and_use(store.global_position + Vector3.UP * 0.36), "push the other one out")
+	await _until(func() -> bool: return store.is_open and not store.busy, 3.0)
+	await _walk_until(Vector3(19.4, 6.0, -2.4), func() -> bool: return not _player.is_crawling, "out into the store")
+	await seconds(0.8)
+	check(_player.global_position.x > 18.3 and _player.head.position.y > 1.4 and (_level.get_node("Building/Doors/Door_206") as Door).locked,
+		"on his feet in a room whose door never opens")
+
+
 func _take_fuse() -> void:
-	var cupboard := _level.get_node("Building/Flats/Flat203/Furniture/Cupboard") as OpenableParts
-	await _take_from(cupboard, "StairFuse")
-	check(GameState.has_item(&"stair_fuse") and GameState.has_flag(StoryFlags.HAS_STAIR_FUSE), "the fuse comes out of 303's cupboard")
+	await _walk_to(Vector3(20.4, 6.0, -3.8), "to the shelves")
+	var fuse := _level.get_node("Building/Store306/StairFuse") as PickupItem
+	await _aim_and_use(fuse.global_position + Vector3.UP * 0.02)
+	await frames(3)
+	if _player.inspector.is_active():
+		_player.inspector.close()
+	await frames(4)
+	check(GameState.has_item(&"stair_fuse") and GameState.has_flag(StoryFlags.HAS_STAIR_FUSE), "the spare fuse, on the store's shelf")
+
+
+func _back_past_the_louvre() -> void:
+	var stairs := _level.get_node("StairsUp") as StairsUp
+	var store := _level.get_node("Building/Vents/StoreGrille") as Vent
+	var occupant := _level.get_node("Occupant") as Occupant
+	await _walk_to(Vector3(19.4, 6.0, -2.6), "back to the opening")
+	check(await _aim_and_use(store.global_position + Vector3.UP * 0.36), "crawl back in")
+	await _until(func() -> bool: return _player.is_crawling and not _player.is_input_locked(), 3.0)
+	await _passage([Vector2(17.45, -2.4)], 6.13)
+	_player.rotation.y = PI                                     # out through the louvre, into the corridor
+	await _until(func() -> bool: return occupant.visible and occupant.state == Occupant.State.SEARCH, 8.0)
+	var slats: Array[RID] = [_player.get_rid()]                   # he looks between the louvre's slats
+	for body: CollisionObject3D in _level.get_node("Building/Vents/StairLouvre").find_children("*", "CollisionObject3D", true, false):
+		slats.append(body.get_rid())
+	var sees := func(height: float) -> bool:
+		var ray := PhysicsRayQueryParameters3D.create(_player.camera.global_position, occupant.global_position + Vector3.UP * height, 1)
+		ray.exclude = slats
+		return _player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	check(occupant.visible and sees.call(0.36) and not sees.call(1.5)
+		and occupant.drags > 0, "through the louvre: a pair of legs, dragging, that stops in front of it",
+		"visible %s at %s, shin %s, chest %s" % [occupant.visible, _round(occupant.global_position), sees.call(0.36), sees.call(1.5)])
+	await _until(func() -> bool: return not occupant.visible, 12.0)
+	check(stairs.legs_seen and not occupant.visible, "it strikes the metal by his head, and limps on")
+	await _passage([Vector2(17.2, -2.4), Vector2(17.2, -3.9)], 6.13)
+	await _walk_until(Vector3(15.4, 6.0, -3.9), func() -> bool: return not _player.is_crawling, "out into the bay")
+	await seconds(0.8)
 
 
 func _reset_breaker() -> void:
@@ -1103,75 +1148,120 @@ func _hide_from_it() -> void:
 
 func _room_407() -> void:
 	var maya := _level.get_node("MayaGhost") as MayaGhost
+	var occupant := _level.get_node("Occupant") as Occupant
+	var apparition := _level.get_node("Apparition") as Occupant
+	var room := _level.get_node("Room407") as Room407
 	var tv := _level.get_node("Building/Props/TV") as HauntedTV
 	var look := tv.global_position - _player.head.global_position
 	_player.rotation.y = atan2(-look.x, -look.z)
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.TV_307_SEEN), 15.0)
-	var apparition := _level.get_node("Apparition") as Occupant
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.TV_307_SEEN) and apparition.visible, 15.0)
 	var on_screen := false
 	for mesh: MeshInstance3D in apparition.find_children("*", "MeshInstance3D", true, false):
 		on_screen = mesh.layers == CameraLayers.bit(CameraLayers.BODY)
 		break
 	check(tv.is_on and apparition.visible and on_screen,
-		"the TV comes on by itself: the room, him, and someone right behind him, on the screen")
-	var window := (_level.get_node("Building/Investigation/Marks/Window307") as Node3D).global_position
-	await _until(func() -> bool: return apparition.visible and apparition.global_position.distance_to(window) < 0.3, 8.0)
-	look = window + Vector3.UP * 1.2 - _player.head.global_position
-	_player.rotation.y = atan2(-look.x, -look.z)
-	check(apparition.visible and apparition.seen == Occupant.Seen.EVERYONE, "he turns: at the window, a figure, really there")
-	var cries := maya.cries
-	var laughs := maya.laughs
-	var near := (_level.get_node("Building/Investigation/Marks/Maya307") as Node3D).global_position
-	var snow := await _until(func() -> bool:
-		return (tv.is_on and not tv.is_glimpsing() and not maya.visible
-			and maya.is_laughing() and maya.global_position.is_equal_approx(window)), 10.0)
-	var walking := await _until(func() -> bool: return maya.visible and maya.global_position.z > 5.0, 6.0)
-	var doorway := await _until(func() -> bool: return maya.visible and absf(maya.global_position.z - 4.3) < 0.18, 3.0)
-	var reached := await _until(func() -> bool: return maya.visible and maya.global_position.distance_to(near) < 0.1, 3.0)
-	check(snow and walking and doorway and reached, "the TV returns to snow; her laugh draws near, then she walks through the bedroom door")
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD), 25.0)
-	check(GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD) and maya.laughs > laughs and maya.cries - cries == 2,
-		"Maya, close, laughing; then aloud: \"You can't stay here.\" and, screaming, \"Get out!\"")
-	var shrieks := (_level.get_node("Occupant") as Occupant).shrieks
-	var occupant := _level.get_node("Occupant") as Occupant
-	var came := false
-	var nearest := INF
-	var deadline := Time.get_ticks_msec() + int(10000 / Engine.time_scale)
-	while GameState.objective != "Free the door of 407" and Time.get_ticks_msec() < deadline:
+		"the TV comes on by itself: the room, him, and someone behind him, on the screen only")
+	var gaps: Array[float] = []
+	var torn := 0.0
+	var walked_in := false
+	var shrieks := occupant.shrieks
+	var deadline := Time.get_ticks_msec() + int(16000 / Engine.time_scale)
+	while not room.leapt and Time.get_ticks_msec() < deadline:
 		await get_tree().physics_frame
-		if occupant.visible:
-			came = true
-			nearest = minf(nearest, occupant.global_position.distance_to(_player.global_position))
-	check(came and nearest > 0.9 and not occupant.visible and not maya.visible and occupant.shrieks > shrieks,
-		"the Occupant comes through the genkan, lunges shrieking, misses him (%.1f m), and is gone; Maya too" % nearest)
-
-
-func _the_power_dies() -> void:
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.POWER_OUT), 3.0)
-	await frames(3)
+		torn = maxf(torn, tv.trouble)
+		var gap := snappedf(apparition.global_position.distance_to(_player.global_position), 0.1)
+		if apparition.visible and (gaps.is_empty() or gap < gaps.back() - 0.3):
+			gaps.append(gap)
+		for figure: MayaGhost in [maya, occupant]:
+			var anim := figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+			walked_in = walked_in or figure.visible and String(anim.current_animation) in ["Walk", "Run"]
+	check(gaps.size() == 3 and torn > 0.9, "the picture tears, and each time it holds the figure is nearer (%s m)" % [gaps])
+	check(room.leapt and occupant.shrieks > shrieks and not walked_in and not maya.visible,
+		"the set dies; in the dark it is at his face, screaming; nobody has walked in",
+		"leapt %s, shrieks %d, walked in %s" % [room.leapt, occupant.shrieks - shrieks, walked_in])
+	var bars := false
+	var held := true
+	var hud := get_tree().root.find_child("HUD", true, false)
+	deadline = Time.get_ticks_msec() + int(45000 / Engine.time_scale)
+	while not GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD) and Time.get_ticks_msec() < deadline:
+		await get_tree().physics_frame
+		held = held and (_player.is_input_locked() or GameState.has_flag(StoryFlags.MAYA_WARNING_HEARD))
+		bars = bars or (hud != null and (hud.letterbox as Array[ColorRect])[0].anchor_bottom > 0.1)
 	var doors := _level.get_node("Building/Investigation/EntranceDoors") as AutoLockDoor
-	check(GameState.has_flag(StoryFlags.ESCAPED_307) and GameState.has_flag(StoryFlags.POWER_OUT)
+	check(room.shown == 5 and bars and held, "on the floor, held, the dead set shows him five pictures between two bars",
+		"%d pictures, bars %s, held %s" % [room.shown, bars, held])
+	check(GameState.has_flag(StoryFlags.POWER_OUT) and doors.is_locked
 		and not (_level.get_node("Building/Lights/Landing0") as PoweredLight).is_powered
-		and doors.is_locked and not (_level.get_node("Building/Doors/Door_Basement") as Door).locked
-		and _phone.powered and _phone.can_open() and _player.held_phone.powered
-		and not _player.held_torch.visible and _player.flashlight.mount != _player.held_torch.led,
-		"at the stairs the power dies: his phone and its torch stay with him (no spare torch); the entrance locks and the basement opens")
+		and not (_level.get_node("Building/Doors/Door_Basement") as Door).locked
+		and (_level.get_node("Building/FireDoor") as SlidingDoor).release_flag == StoryFlags.MAYA_WARNING_HEARD,
+		"the power is gone: the entrance locks, the basement opens, 4F's fire door lets go")
+	await frames(3)
+	check(not _player.is_input_locked() and _player.flashlight.is_on and _player.camera.current and not tv.is_on
+		and not occupant.visible and not apparition.visible and not maya.visible and GameState.objective == "Get out"
+		and _phone.powered and not _player.held_torch.visible and _player.head.position.y > 1.4,
+		"he is on his feet with his phone's torch, and alone")
+
+
+## He runs; it follows his own way, over his footsteps, and is in front of him
+## three times. Run the other way each time, it never has him.
+func _the_flight() -> void:
+	var flight := _level.get_node("Flight") as Flight
+	var occupant := _level.get_node("Occupant") as Occupant
+	var maya := _level.get_node("MayaGhost") as MayaGhost
+	var fire_door := _level.get_node("Building/FireDoor") as SlidingDoor
+	var hatch := _level.get_node("Building/Vents/BayHatch") as Vent
+	var grille := _level.get_node("Building/Vents/LaundryGrille") as Vent
+	var run := func(to: Vector3, label: String) -> bool: return await _walk_to(to, "run: " + label, true)
+	check(fire_door.is_open(), "the fire door stands open again")
+	await run.call(Vector3(12.0, 9.0, -0.8), "along the corridor; he looks back, and it comes out of 407")
+	check(flight.cuts == 1 and flight.stage == Flight.Stage.CORRIDOR and occupant.visible and occupant.shrieks > 0
+		and GameState.objective == "Run", "a cut: it comes out, screams, and is after him",
+		"cuts %d, stage %d, visible %s" % [flight.cuts, flight.stage, occupant.visible])
+	await run.call(Vector3(7.2, 9.0, -0.8), "toward the stairs")
+	await _until(func() -> bool: return fire_door.is_shut() and flight.blocked.has(&"fire_door"), 2.0)
+	check(fire_door.is_shut() and occupant.visible and occupant.global_position.x < Flight.FIRE_DOOR_X,
+		"the fire door slams across the way, and it is already behind the glass")
+	await _passage(DOGLEG, 9.0, true, true)
+	await run.call(Vector3(2.3, 9.0, -1.0), "to the top of flight B")
+	await run.call(Vector3(2.3, 7.6, -4.4), "down flight B")
+	await run.call(Vector3(0.7, 7.6, -4.4), "across the half-landing")
+	await run.call(Vector3(0.7, 6.0, -1.0), "down flight A to 3F")
+	check(flight.cuts == 2 and flight.blocked.has(&"stairs") and occupant.visible
+		and occupant.global_position.distance_to(Flight.BLOCKS_STAIRS) < 2.0,
+		"he looks back once more; and it stands on the next flight down", "blocked %s, it is at %s" % [flight.blocked, _round(occupant.global_position)])
+	await run.call(Vector3(3.9, 6.0, -0.8), "along 3F instead")
+	await _passage(REPAIR.slice(0, 4), 6.0, false, true)
+	var maya_seen := maya.visible
+	await _walk_until(Vector3(14.2, 6.0, -3.3), func() -> bool: return hatch.is_open and not hatch.busy, "the grating in the floor is thrown open", true)
+	check((maya_seen or _figures_seen.has("MayaGhost")) and flight.blocked.has(&"bay") and occupant.visible,
+		"it stands in the bay's other doorway (Maya pointed him to the floor)")
+	await _walk_until(Vector3(14.9, 6.0, -4.9), func() -> bool: return _player.is_crawling, "down through the floor", true)
+	await _until(func() -> bool: return not _player.is_input_locked(), 3.0)
+	await _passage(SHAFT, 3.13)
+	check(await _aim_and_use(grille.global_position + Vector3.UP * 0.36), "push the laundry's grating out")
+	await _until(func() -> bool: return grille.is_open and not grille.busy, 3.0)
+	await _walk_until(Vector3(11.4, 3.0, -4.2), func() -> bool: return not _player.is_crawling, "out into the laundry on 2F")
+	check(flight.blocked.has(&"lane") and occupant.visible, "it is in the lane by the machines")
+	await run.call(Vector3(11.2, 3.0, -2.6), "the other lane")
+	await _passage([Vector2(9.1, -2.47), Vector2(9.1, -0.8)], 3.0, false, true)
+	await run.call(Vector3(2.3, 3.0, -1.0), "along 2F to the stairs")
+	await run.call(Vector3(2.3, 1.6, -4.4), "down flight B")
+	await run.call(Vector3(0.7, 1.6, -4.4), "across the half-landing")
+	await run.call(Vector3(0.7, 0.0, -1.0), "down flight A to 1F")
+	await _until(func() -> bool: return not occupant.visible, 2.0)
+	check(GameState.has_flag(StoryFlags.ESCAPED_307) and flight.deaths == 0 and not occupant.visible
+		and flight.blocked == [&"fire_door", &"stairs", &"bay", &"lane"],
+		"in the lobby the steps stop: never caught, and in his way four times",
+		"escaped %s, deaths %d, blocked %s" % [GameState.has_flag(StoryFlags.ESCAPED_307), flight.deaths, flight.blocked])
 
 
 # --- S9 to S11 ------------------------------------------------------------------------
-
-func _the_same_floor() -> void:
-	await _walk_until(Vector3(0.7, 3.0, -1.0), func() -> bool: return GameState.has_flag(StoryFlags.STAIRS_LOOPED),
-		"down flight A to the 1st floor")
-	await _until(func() -> bool: return not _player.is_input_locked(), 3.0)
-	check(_player.global_position.y > 5.5, "the landing he comes to is the floor he just left (at %s)" % _round(_player.global_position))
-
 
 func _the_doors_are_dead() -> void:
 	var doors := _level.get_node("Building/Investigation/EntranceDoors") as AutoLockDoor
 	await seconds(1.0)
 	await _aim_and_use(doors.global_position + Vector3.UP * 1.2)
-	check(doors.is_locked and doors.openness < 0.01 and GameState.objective == "Find the generator",
+	check(doors.is_locked and doors.openness < 0.01 and GameState.objective == "Get the power back",
 		"the auto-lock doors stay shut, dead: find the generator")
 
 
@@ -1194,7 +1284,7 @@ func _the_hunt() -> void:
 		"it opened two others (%s), not his, and went" % [chase.opened])
 	almirah.let_out()
 	await _until(func() -> bool: return almirah.occupant == null and not _player.is_input_locked(), 5.0)
-	check(GameState.objective == "Start the generator" and not maya.visible, "he steps out: start the generator")
+	check(GameState.objective == "Get the power back" and not maya.visible, "he steps out: start the generator")
 
 
 ## Owner, 21 Dec 2026: the flooded room's mannequins. Walking in the water is
@@ -1212,8 +1302,8 @@ func _past_the_mannequins() -> void:
 		meter.last = level
 	Events.noise_meter_changed.connect(on_meter)
 	await _walk_to(Vector3(26.8, -4.0, -2.0), "walking (heard) into the water")
-	check(hunt.active and GameState.objective == "Wade to the generator. Quietly"
-		and _hints.has(InputHints.format("Hold {creep} to creep. The water carries every step")),
+	check(hunt.active and GameState.objective == "Get to the generator"
+		and _hints.has(InputHints.format("Hold {creep} to move without a sound. The water carries every step")),
 		"wading in, he is told to go quietly: hold the creep key")
 	await _until(func() -> bool: return hunt.awake != null and hunt.awake.awake, 8.0)
 	var m := hunt.awake
@@ -1306,11 +1396,15 @@ const OCCUPANT_STORY := {
 	&"street": ["OBSERVE", "HIDDEN"],
 	&"lobby": ["MANIFEST", "WITHDRAW", "HIDDEN"],
 	&"203": ["MANIFEST", "PURSUE", "HIDDEN"],
+	# Its legs, past the louvre.
+	&"duct": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],
 	# The doorway; then, from the ring, at his face.
 	&"303": ["MANIFEST", "WITHDRAW", "HIDDEN", "MANIFEST", "PURSUE", "HIDDEN"],
 	&"305": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],
-	# The TV's picture and the window (the apparition), then the genkan.
-	&"407": ["MANIFEST", "HIDDEN", "MANIFEST", "HIDDEN", "MANIFEST", "PURSUE", "HIDDEN"],
+	# On the TV's picture (the apparition), at his face, and on the dead set's last picture.
+	&"407": ["MANIFEST", "HIDDEN", "PURSUE", "HIDDEN", "MANIFEST", "HIDDEN"],
+	# How often it comes on from where it blocks him depends on how long he looks.
+	&"flight": ["MANIFEST", "PURSUE", "HIDDEN", "MANIFEST", "HIDDEN", "PURSUE", "HIDDEN", "MANIFEST", "HIDDEN", "MANIFEST", "HIDDEN"],
 	&"basement": ["STALK", "PURSUE", "SEARCH", "WITHDRAW", "HIDDEN"],
 	&"way_out": ["OBSERVE", "HIDDEN"],
 }
@@ -1332,7 +1426,8 @@ func _occupant_log() -> void:
 		(by_encounter[encounter] as Array).append(Occupant.state_name(entry["state"]))
 	var wrong: Array[String] = []
 	for encounter: StringName in OCCUPANT_STORY:
-		if by_encounter.get(encounter, []) != OCCUPANT_STORY[encounter]:
+		var did: Array = by_encounter.get(encounter, [])
+		if not _in_order(OCCUPANT_STORY[encounter] as Array, did) if encounter == &"flight" else did != OCCUPANT_STORY[encounter]:
 			wrong.append("%s: %s" % [encounter, by_encounter.get(encounter, [])])
 	check(wrong.is_empty(), "in each encounter it did what the plan says, in order", "; ".join(wrong))
 	check(order == Array(OCCUPANT_STORY.keys(), TYPE_STRING_NAME, &"", null),
@@ -1381,8 +1476,10 @@ func _walk_to(target: Vector3, label: String, sprint := false) -> bool:
 
 
 ## Walks toward `target` until `arrived` (the building moved him somewhere else).
-func _walk_until(target: Vector3, arrived: Callable, label: String) -> bool:
+func _walk_until(target: Vector3, arrived: Callable, label: String, sprint := false) -> bool:
 	Input.action_press(&"move_forward")
+	if sprint:
+		Input.action_press(&"sprint")
 	var deadline := Time.get_ticks_msec() + int(15000 / Engine.time_scale)
 	while not arrived.call() and Time.get_ticks_msec() < deadline:
 		var to := target - _player.global_position
@@ -1390,6 +1487,7 @@ func _walk_until(target: Vector3, arrived: Callable, label: String) -> bool:
 			_player.rotation.y = atan2(-to.x, -to.z)
 		await get_tree().physics_frame
 	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
 	var ok := check(arrived.call(), label, "at %s" % _round(_player.global_position))
 	if not ok:
 		_stopped = true

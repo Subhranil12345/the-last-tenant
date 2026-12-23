@@ -30,8 +30,8 @@ SPECS = sorted(f"tests/specs/{p.name}" for p in (ROOT / "tests" / "specs").glob(
 REPORTS = ROOT / "test_reports"
 
 
-def godot_scene(scene):
-    return [GODOT, "--headless", "--path", str(ROOT), f"res://tests/{scene}.tscn"]
+def godot_scene(scene, part=None):
+    return [GODOT, "--headless", "--path", str(ROOT), f"res://tests/{scene}.tscn"] + (["--", f"--part={part}"] if part else [])
 
 
 def blender_audit(spec):
@@ -44,23 +44,31 @@ CATEGORIES = [
     ("GODOT IMPORT", [("project import", [GODOT, "--headless", "--path", str(ROOT), "--editor", "--quit"], 600)]),
     ("GLB IMPORT TESTS", [("glb import", godot_scene("glb_import_test"), 300)]),
     ("COLLISION TESTS", [("kit corridor", godot_scene("kit_architecture_test"), 300),
-                         # Both run ZFightAudit over building and street (2.6M triangles,
-                         # ~9 minutes alone since 10 Dec 2026: the flats' dressing, the
-                         # people, the door and window variants); the street then walks
-                         # its whole loop in real time.
-                         ("building", godot_scene("building_test"), 1200),
+                         # Its parts do not need one another (TestSuite.wanted()). The
+                         # audits run ZFightAudit over building and street (2.6M triangles).
+                         ("building: audits", godot_scene("building_test", "audits"), 1200),
+                         ("building: rooms", godot_scene("building_test", "rooms"), 600),
+                         ("building: walks", godot_scene("building_test", "walks"), 600),
+                         ("building: flats", godot_scene("building_test", "flats"), 600),
                          ("street (Scene 0)", godot_scene("street_test"), 1200)]),
-    ("GAMEPLAY UNIT TESTS", [("unit", godot_scene("unit_test"), 600),
+    ("GAMEPLAY UNIT TESTS", [("unit: him, the doors, the story", godot_scene("unit_test", "him"), 600),
+                             ("unit: figures, dogs, mannequins", godot_scene("unit_test", "figures"), 600),
+                             ("unit: things, sounds, the HUD", godot_scene("unit_test", "things"), 600),
                              ("phone + arrival (Scene 0)", godot_scene("prologue_test"), 600),
                              ("saved progress: every checkpoint", godot_scene("save_test"), 600),
                              ("main menu, pause menu and back", godot_scene("menu_test"), 300),
                              ("voices: every spoken line recorded",
                               [sys.executable, str(ROOT / "tools/audio/gen_voices.py"), "--check"], 120),
                              ("sound effects: made on a paid plan, picked take in the game",
-                              [sys.executable, str(ROOT / "tools/audio/gen_sfx.py"), "--check"], 120)]),
+                              [sys.executable, str(ROOT / "tools/audio/gen_sfx.py"), "--check"], 120),
+                             ("footsteps: every gait and surface, level and cut on the foot",
+                              [sys.executable, str(ROOT / "tools/audio/gen_steps.py"), "--check"], 120)]),
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
                           ("building playthrough", godot_scene("building_playthrough_test"), 600),
-                          ("the Occupant's hunt: dying and the restart", godot_scene("chase_test"), 600)]),
+                          ("405: caught, and hidden", godot_scene("chase_test", "305"), 600),
+                          ("the hunt in the basement: dying and the restart", godot_scene("chase_test", "basement"), 600),
+                          ("the flooded room: caught, and the cold", godot_scene("chase_test", "water"), 600),
+                          ("down from 407: caught, and the restart", godot_scene("chase_test", "flight"), 600)]),
 ]
 
 LINE = re.compile(r"^  (ok|FAIL|SKIP)  (.*)$")

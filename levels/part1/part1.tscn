@@ -113,6 +113,17 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/water_trickle.wav" id="m10_trickle"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/footstep_heavy.wav" id="m11_heavy"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/flight.gd" id="f0_flight"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/nudges.gd" id="f10_nudges"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tv_breaks_up.wav" id="f1_breaks_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scare_hit.wav" id="f2_scare_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lights_die.wav" id="f3_lights_die"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/locker_shut.wav" id="f4_lock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chase_drone_loop.wav" id="f5_drone"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/it_appears.wav" id="f6_appears"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/door_glass_bang.wav" id="f7_glass"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/duct_beaten.wav" id="f8_beaten"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/duct_land.wav" id="f9_land"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/tube_flicker_on.wav" id="p1_tube_on"]
 
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
@@ -646,8 +657,10 @@ lines_gone = Array[ExtResource("8_line")]([SubResource("L_jp_gone")])
 lines_stop = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stop")])
 metadata/_doc = "S3-S7: the flats on the chain to 407 (levels/part1/matsubara/flats_chain.gd)."
 
-[node name="StairsUp" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "lights", "maya", "breaker")]
+[node name="StairsUp" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "lights", "maya", "breaker", "occupant")]
 script = ExtResource("g5_stairs_up")
+occupant = NodePath("../Occupant")
+beaten = ExtResource("f8_beaten")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 lights = NodePath("../Building/Lights")
@@ -656,9 +669,9 @@ breaker = NodePath("../Building/Investigation/StairBreaker")
 lines_loop = Array[ExtResource("8_line")]([SubResource("L_jp_third")])
 metadata/_doc = "The stairs put him back on 3F until he repairs the stair light circuit."
 
-[node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition", "front_door")]
+[node name="Room407" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "tv", "maya", "occupant", "apparition", "entrance")]
 script = ExtResource("m3_room")
-front_door = NodePath("../Building/Doors/Door_307")
+entrance = NodePath("../Building/Investigation/EntranceDoors")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 tv = NodePath("../Building/Props/TV")
@@ -666,11 +679,39 @@ maya = NodePath("../MayaGhost")
 occupant = NodePath("../Occupant")
 apparition = NodePath("../Apparition")
 knocks = ExtResource("i13_knocks")
-lunge_sound = ExtResource("m11_heavy")
+fall_sound = ExtResource("m11_heavy")
+breaks_up = ExtResource("f1_breaks_up")
+scare_hit = ExtResource("f2_scare_hit")
+power_dies = ExtResource("f3_lights_die")
+lock_sound = ExtResource("f4_lock")
 lines_maya = Array[ExtResource("8_line")]([SubResource("L_jp_maya_stay"), SubResource("L_jp_maya_out")])
 maya_cant_stay = ExtResource("g2_maya_stay")
 maya_get_out = ExtResource("g3_maya_out")
-metadata/_doc = "S8: 407 (the building's 307): the TV, the figure at the window, Maya's warning, the miss, the power cut (levels/part1/matsubara/room_407.gd)."
+metadata/_doc = "S8: 407 (the building's 307): the TV fails, the thing at his face, and the dead set's picture of what to do (levels/part1/matsubara/room_407.gd)."
+
+[node name="Flight" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "fire_door", "hatch", "laundry_grille")]
+script = ExtResource("f0_flight")
+player = NodePath("../Player")
+marks = NodePath("../Building/Investigation/Marks")
+occupant = NodePath("../Occupant")
+maya = NodePath("../MayaGhost")
+fire_door = NodePath("../Building/FireDoor")
+hatch = NodePath("../Building/Vents/BayHatch")
+laundry_grille = NodePath("../Building/Vents/LaundryGrille")
+drone = ExtResource("f5_drone")
+appears = ExtResource("f6_appears")
+scare_hit = ExtResource("f2_scare_hit")
+glass_bang = ExtResource("f7_glass")
+beaten = ExtResource("f8_beaten")
+duct_land = ExtResource("f9_land")
+steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
+metadata/_doc = "S8b: out of 407 and down the stairs, it after him and in his way (levels/part1/matsubara/flight.gd)."
+
+[node name="Nudges" type="Node" parent="." node_paths=PackedStringArray("player", "marks")]
+script = ExtResource("f10_nudges")
+player = NodePath("../Player")
+marks = NodePath("../Building/Investigation/Marks")
+metadata/_doc = "Lost for a while, he hears what he is looking for (levels/part1/matsubara/nudges.gd)."
 
 [node name="Descent" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "chase", "almirahs", "drums", "lights", "emergency")]
 script = ExtResource("m4_descent")

@@ -49,6 +49,13 @@ const SCREEN_LAYER := 1 << 19
 @export var switchable: bool = true
 
 var is_on: bool = false
+## 0..1: how badly the set is failing now (Room407): the picture tears and
+## rolls and its light jumps, on top of what it does by itself.
+var trouble: float = 0.0
+## Added to its light: a burst of white (Room407).
+var glare: float = 0.0
+const CLEAR_SIZE := Vector2i(480, 360)
+var _feed_size: Vector2i
 
 var _playback: AudioStreamGeneratorPlayback
 var _hiss: float = 0.0
@@ -83,6 +90,8 @@ func _ready() -> void:
 	_screen.material_override = _material
 	_screen.layers = SCREEN_LAYER
 	_feed_camera.cull_mask &= ~SCREEN_LAYER
+	_light.light_specular = 0.0                          # its own light is not a lamp mirrored in its glass
+	_feed_size = _feed_viewport.size
 	_feed_camera.global_transform = global_transform * Transform3D(Basis.IDENTITY, feed_offset)
 	_feed_camera.look_at(global_transform * feed_look_at)
 	_feed_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -109,6 +118,8 @@ func _process(delta: float) -> void:
 		return
 	_fill_static()
 	_update_glimpse(delta)
+	if trouble > 0.0:
+		_crackle = maxf(_crackle, trouble * randf_range(0.55, 1.0))
 	if _crackle > 0.7 and _vhold <= 0.0 and randf() < 0.3:
 		_vhold = 0.001                                    # the picture rolls once
 	if _vhold > 0.0:
@@ -118,7 +129,7 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"crackle", _crackle)
 	_material.set_shader_parameter(&"vhold", _vhold)
 	_material.set_shader_parameter(&"feed_amount", _feed)
-	_light.light_energy = (0.45 + randf_range(0.0, 0.15) + 0.8 * _crackle) * (1.0 - 0.35 * _feed) * _power
+	_light.light_energy = (0.45 + glare + randf_range(0.0, 0.15) + 0.8 * _crackle) * (1.0 - 0.35 * _feed) * _power
 	_rattle_timer -= delta
 	if _rattle_timer <= 0.0:
 		_rattle_timer = randf_range(0.04, 0.1)
@@ -160,13 +171,44 @@ func is_glimpsing() -> bool:
 
 
 ## The snow clears onto the room for `seconds` (it must be on).
-func show_feed(seconds: float) -> void:
+## On or off all at once, without the tube's warming up or dying away.
+func slam(value: bool) -> void:
+	if value != is_on:
+		set_on(value, false)
+	_power = 1.0 if value else 0.0
+
+
+## `clear`: how well the set holds the picture (0 the usual glimpse through
+## snow; 1: what it shows is meant to be read).
+func show_feed(seconds: float, clear: float = 0.0) -> void:
 	if not is_on:
 		return
+	_material.set_shader_parameter(&"clear_picture", clear)
+	_feed_viewport.size = CLEAR_SIZE if clear > 0.0 else _feed_size
+	_feed_camera.environment = _clear_air() if clear > 0.0 else null
+	_light.light_volumetric_fog_energy = 0.0 if clear > 0.0 else 1.0     # no glow in the haze before the glass
 	_glimpsing = true
 	_crackle = maxf(_crackle, 0.6)
 	_feed_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_glimpse_timer = seconds
+
+
+## What a clear picture is filmed in: no haze, and light enough to see by, as a
+## cheap camera's gain lifts a dark room.
+func _clear_air() -> Environment:
+	var air := Environment.new()
+	air.background_mode = Environment.BG_COLOR
+	air.background_color = Color.BLACK
+	air.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	air.ambient_light_color = Color(0.8, 0.88, 1.0)
+	air.ambient_light_energy = 0.5
+	air.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	return air
+
+
+## The middle of the picture, in the room.
+func screen_middle() -> Vector3:
+	return _screen.global_transform * _screen.get_aabb().get_center()
 
 
 ## The camera the feed is filmed with (to point it somewhere else).

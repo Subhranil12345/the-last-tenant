@@ -5,22 +5,39 @@
 	"sounds": {
 		"flies_close": {
 			"prompt": "Close natural field recording of a few houseflies buzzing around rubbish in a quiet room. Brief irregular zigzag passes near the microphone with short pauses, soft uneven wing tones, realistic insect foley, no music, no wind, no voices.",
-			"duration": 4.5, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"duration": 4.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
 			"use": "Flies disturbed near rubbish and damp rooms"
 		},
 		"dog_pet": {
 			"prompt": "A friendly real dog being gently petted close to a microphone, a couple of soft happy nose snuffles with quiet fur rustling strokes and a relaxed sigh, one intimate foley sound, no barking, no humans speaking, no background music.",
-			"duration": 2.0, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
-			"dir": "animals", "use": "The optional pet interaction on the street"
+			"duration": 2.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"dir": "animals",
+			"use": "The optional pet interaction on the street"
 		},
 		"moth_flutter": {
 			"prompt": "Macro nature recording, two large moths fluttering against a paper lamp, close delicate dry papery wing flaps, a few tiny taps, short erratic bursts with pauses, quiet isolated foley, no hum or music",
-			"duration": 3.5, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"duration": 3.5,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
 			"use": "Moths orbiting a lit stairwell lamp"
 		},
 		"roach_scatter": {
 			"prompt": "Foley close up of a little group of cockroaches suddenly skittering away across gritty wooden floorboards. Rapid tiny irregular clicks and scratchy rustling insect feet, scurry then stop. No music, no voices, no room tone.",
-			"duration": 1.6, "loop": false, "prompt_influence": 0.55, "variants": 1, "pick": 1,
+			"duration": 1.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
 			"use": "Cockroaches scattering under furniture when approached"
 		},
 		"breath_heavy_loop": {
@@ -631,6 +648,96 @@
 			"variants": 3,
 			"pick": 1,
 			"use": "305's bedroom: the Occupant switches the dead tube on as it comes in, like the tenant coming home (levels/part1/matsubara/flats_chain.gd switch_on; its first click alone switches it off)"
+		},
+		"vent_pull": {
+			"prompt": "Foley, close: a rusty sheet metal ventilation grille pulled off a wall by hand, screws tearing out of plaster, a short scrape and a rattle of thin tin. No music, no voices.",
+			"duration": 1.8,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "a vent's grille pulled off (props/vent/vent.gd)"
+		},
+		"vent_clang": {
+			"prompt": "A thin steel ventilation grille dropping flat onto a hard tile floor, one loud clang and a short rattle as it settles, indoors. No music, no voices.",
+			"duration": 1.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "a vent's grille, or the floor grating, thrown down (props/vent/vent.gd)"
+		},
+		"duct_land": {
+			"prompt": "A man dropping down inside a sheet metal air shaft and landing hard on hands and knees, one deep hollow metal boom that rings briefly. No music, no voices.",
+			"duration": 1.8,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "he lands at the foot of the shaft under 3F's repair bay (props/vent/vent.gd)"
+		},
+		"duct_beaten": {
+			"prompt": "Something heavy beating on the outside of a sheet metal air duct, three violent irregular hollow bangs, the tin buckling, heard from inside the duct. No music, no voices.",
+			"duration": 2.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "it beats on the shaft over him (levels/part1/matsubara/flight.gd)"
+		},
+		"tv_breaks_up": {
+			"prompt": "Loud violent television static burst, harsh crackling white noise surging and cutting in and out, electrical buzzing and screeching feedback, broken CRT TV, very loud, close up.",
+			"duration": 4.0,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "407's TV malfunctions (levels/part1/matsubara/room_407.gd)"
+		},
+		"scare_hit": {
+			"prompt": "Horror film jump scare sting: an instant violent orchestral string shriek and a massive low impact at the very start, distorted, then a fast dark decay. No voices.",
+			"duration": 2.6,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "the face in 407 (room_407.gd)"
+		},
+		"it_appears": {
+			"prompt": "Horror sound design: a fast sucking reversed whoosh that ends in one heavy low thud, close, dry. No voices, no music.",
+			"duration": 1.4,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "the dark figure is suddenly ahead of him (flight.gd)"
+		},
+		"chase_drone_loop": {
+			"prompt": "Dark horror chase ambience loop: a deep pulsing sub bass throb like a racing heartbeat, scraping bowed metal and low detuned drones, relentless and menacing, steady tempo, no melody. No voices.",
+			"duration": 12.0,
+			"loop": true,
+			"prompt_influence": 0.5,
+			"variants": 1,
+			"pick": 1,
+			"use": "under the flight down from 407 (flight.gd)"
+		},
+		"lights_die": {
+			"prompt": "A row of old fluorescent tubes bursting one after another down a corridor: sharp electrical pops and tinkling glass coming closer, four pops, then a dead power-down hum. No music, no voices.",
+			"duration": 3.2,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "the corridor's lamps die toward him as it comes out of 407 (flight.gd)"
+		},
+		"door_glass_bang": {
+			"prompt": "A body thrown against a big wooden sliding door with frosted glass panes, a violent boom and the glass rattling in its frame, twice. No music, no voices.",
+			"duration": 1.8,
+			"loop": false,
+			"prompt_influence": 0.55,
+			"variants": 1,
+			"pick": 1,
+			"use": "it throws itself at 4F's fire door (flight.gd)"
 		}
 	}
 }

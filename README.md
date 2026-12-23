@@ -20,17 +20,22 @@ one save, `user://saved_game.json`. The Phase 0 test room is still at
 | Move | WASD / arrows |
 | Look | Mouse |
 | Interact / open doors and drawers / use the breaker / pet a calm dog | E or left mouse |
-| Approach a stray quietly / wade silently | Hold Ctrl |
+| Approach a stray quietly / wade or walk silently / crawl into a duct | Hold Ctrl |
 | Phone messages | Tab |
 | Phone light | F |
 | Sprint | Shift |
 | Pause / settings | Esc |
 
-On 1F, knock on the door whose number belongs upstairs. On 2F, turn the
+The objective says what he needs, not where it is. Notes on the walls,
+things out of place and, if he is lost for a while, a sound from the right
+direction say the rest. The answers, for testing: on 1F, knock on the door whose number belongs upstairs. On 2F, turn the
 family photograph upright. On 3F, watch the three lights in the repair bay
 and press them in order once they go dark. The pattern repeats if you wait
 or make a mistake. On 4F, hold Ctrl from 405's doorway until you pass the
-mannequin. If it hears you, back away to 405 and try again. No puzzle
+mannequin. If it hears you, back away to 405 and try again. The stair
+breaker's fuse is in the locked store on 3F: take the grating off the wall of
+the repair bay and crawl through the duct. In 407, watch the television; then
+run, and when one way is blocked take the other. No puzzle
 teleports you or needs the camcorder. Approach a stray slowly and look
 down to pet it. Dialogue is in Japanese with English subtitles.
 

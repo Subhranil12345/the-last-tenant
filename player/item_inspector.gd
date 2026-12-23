@@ -37,6 +37,8 @@ func open(item: ItemData) -> void:
 	_model = item.inspect_scene.instantiate() as Node3D
 	_model.rotation_degrees = item.inspect_rotation_degrees
 	add_child(_model)
+	if _model is NotePaper:
+		(_model as NotePaper).write(item)
 	visible = true
 	_opened_at_msec = Time.get_ticks_msec()
 	if _player:

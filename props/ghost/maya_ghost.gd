@@ -10,6 +10,9 @@ signal reached
 ## (18 Dec 2026) caught both figures in that T at the lens. A pounce starts
 ## here (build_maya.py / build_occupant.py `lunge`).
 const POUNCE_LUNGE := 8.0 / 30.0
+## lurk(): how high her eyes are over the floor, and how far she leans out (degrees).
+const LURK_EYES := 1.42
+const LURK_LEAN := 22.0
 
 ## Her broken cry at the breaker.
 @export var scream: AudioStream
@@ -30,6 +33,7 @@ var cries: int = 0
 var _laugh_id: int = 0
 var _laugh_take: AudioStream
 var _peeking := false
+var _out := Vector3.ZERO
 @onready var _rest_figure := ($Figure as Node3D).transform
 
 @onready var _voice: AudioStreamPlayer3D = $Voice
@@ -41,11 +45,11 @@ func _ready() -> void:
 
 ## Appears at `from` and rushes at `camera`, reaching it in `seconds` (she
 ## speeds up all the way), screaming. Emits `reached` with her face at his.
-func pounce(from: Vector3, camera: Camera3D, seconds: float) -> void:
+func pounce(from: Vector3, camera: Camera3D, seconds: float, start: float = POUNCE_LUNGE) -> void:
 	global_position = from
 	face(camera.global_position)
 	visible = true
-	play(&"Pounce", 1.0, POUNCE_LUNGE)
+	play(&"Pounce", 1.0, start)
 	if scream:
 		_voice.stream = scream
 		_voice.volume_db = -4.0
@@ -116,9 +120,39 @@ func peek(corner: Vector3, eye: Vector3) -> void:
 	await lean.finished
 
 
-func grin() -> void:
+## Already there, half her face past a wall's edge, not moving (owner, 23 Dec
+## 2026: "she should be already peeking when we reach there with minimal
+## sound"). `corner`: the foot of the edge; `eye`: where he will see her from;
+## `open`: which way the edge opens, across his view. `shown`: how far the
+## middle of her face stands past the edge (m).
+func lurk(corner: Vector3, eye: Vector3, open: Vector3, shown: float = 0.06) -> void:
+	_peeking = true
+	play(&"Talk", 0.0)
+	rotation = Vector3.ZERO
+	var along := ((corner - eye) * Vector3(1, 0, 1)).normalized()
+	_out = (open - along * open.dot(along)).normalized()
+	var middle := corner + along * 0.15 + Vector3.UP * LURK_EYES + _out * shown
+	# Her head leans out past the edge, the rest of her upright behind it.
+	var lean := deg_to_rad(LURK_LEAN) * signf(_out.dot(along.cross(Vector3.UP)))
+	var figure := $Figure as Node3D
+	var pose := Basis.looking_at(eye - middle) * Basis(Vector3.BACK, lean) * _rest_figure.basis
+	figure.transform = Transform3D(pose, _voice.position - pose * Vector3(0.01, 1.445, 0.093))
+	global_position = middle - _voice.position
+	_expression(0.55, &"Tangled")
+	visible = true
+
+
+## Back behind the edge, all of her, and gone.
+func draw_back(seconds: float) -> void:
+	var back := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	back.tween_property(self, "global_position", global_position - _out * 0.32, seconds)
+	await back.finished
+	vanish()
+
+
+func grin(seconds: float = 1.55, amount: float = 1.0) -> void:
 	var smile := create_tween().set_trans(Tween.TRANS_SINE)
-	smile.tween_method(_expression.bind(&"Grin"), 0.0, 1.0, 1.55)
+	smile.tween_method(_expression.bind(&"Grin"), 0.0, amount, seconds)
 	await smile.finished
 
 

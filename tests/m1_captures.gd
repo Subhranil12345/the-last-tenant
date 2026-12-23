@@ -1,4 +1,7 @@
 extends "res://tests/room_captures.gd"
+## Retired 23 Dec 2026: S5, S8 and the way down are no longer staged like this
+## (tests/flight_captures.gd has them); it fails if run. Kept for its pictures' record.
+##
 ## The Japanese conversion's M1 beats as he sees them (greybox placeholders):
 ## each staged where he would stand and photographed through his own camera,
 ## for the owner's review of the route and for checking the placeholders by

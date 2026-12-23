@@ -93,19 +93,13 @@ func _tour() -> void:
 		await _take("occupant_lit", "The Occupant close, under a corridor lamp (MANIFEST)")
 		occupant.vanish()
 	_player.flashlight.set_on(true, false)
-	if _wanted("maya_landing") or _wanted("maya_approach"):
-		var landing := (_level.get_node("Building/Investigation/Marks/MayaLanding") as Node3D).global_position
-		await _stand(Vector3(2.3, 8.31, -2.9), landing + Vector3.UP * 1.33)
-		GameState.set_flag(StoryFlags.MAYA_LANDING)
-		await maya.visibility_changed
-		await _seconds(1.65)
-		if _wanted("maya_approach"):
-			_save("maya_approach", "S5: hair and one eye round the stair wall")
-		await _seconds(2.9)
-		if _wanted("maya_landing"):
-			_save("maya_landing", "Maya's grin, only her head visible")
-		while not GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN):
-			await GameState.flag_changed
+	if _wanted("maya_peek"):
+		var corner := (_level.get_node("Building/Investigation/Marks/MayaPeek") as Node3D).global_position
+		maya.lurk(corner, Vector3(0.8, 7.62, -1.0), Vector3.LEFT)
+		await _stand(Vector3(0.6, 6.85, -2.5), corner + Vector3.UP * 1.4)
+		await _seconds(1.0)
+		_save("maya_peek", "S5: Maya, already looking round the wall over the stairs to 4F")
+		maya.vanish()
 
 	await _reworked_scares(occupant)
 	await _hud_words()
@@ -237,7 +231,7 @@ func _hud_words() -> void:
 			continue
 		await _stand(pass_[1], pass_[2])
 		GameState.set_objective("Find where the water comes from")
-		GameState.set_objective("Follow the knocks upstairs")
+		GameState.set_objective("Follow the knocking")
 		Events.tutorial_prompt_shown.emit(InputHints.format(pass_[3]), 30.0)
 		Events.interaction_prompt_changed.emit("Hide in the almirah")
 		Events.subtitle_shown.emit("", "[On a cassette: a kitchen, a television in another room, and under it a voice saying something about the rain that will not stop]", 30.0)

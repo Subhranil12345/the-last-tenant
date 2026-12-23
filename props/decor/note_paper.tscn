@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/decor/note_paper.gd" id="1"]
+
+[node name="NotePaper" type="Node3D"]
+script = ExtResource("1")

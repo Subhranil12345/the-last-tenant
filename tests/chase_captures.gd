@@ -84,7 +84,7 @@ func _tour() -> void:
 func _displays() -> void:
 	var puzzles := _level.get_node("CorridorPuzzles") as CorridorPuzzles
 	GameState.set_flag(StoryFlags.CARETAKER_LOG_READ)
-	for plate: Label3D in puzzles.signs.find_children("*", "Label3D", false, false):
+	for plate: NumberPlate in puzzles.signs.find_children("*", "NumberPlate", false, false):
 		if plate.text == "407" and plate.position.y < 3.0:
 			await _shot("false_floor", "407 on 1F", Vector3(12.6, 1.6, -0.8), plate.global_position, true)
 	GameState.set_flag(StoryFlags.LIFT_FIGURE_SEEN)

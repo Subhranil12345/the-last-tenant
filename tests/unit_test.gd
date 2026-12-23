@@ -20,43 +20,49 @@ var _player: Player
 
 func _ready() -> void:
 	Engine.time_scale = 3.0
-	await _player_tests()
-	await _interaction_tests()
-	await _examine_tests()
-	await _story_tests()
-	await _prop_tests()
-	await _door_tests()
-	await _padlock_tests()
-	await _door_flag_tests()
-	await _lift_tests()
-	await _scare_prop_tests()
-	await _openable_tests()
-	await _sight_tests()
-	await _occupant_state_tests()
-	await _ghost_character_tests()
-	await _limp_tests()
-	await _dog_gaits()
-	await _pet_dog()
-	await _dog_not_stuck()
-	await _mannequin_tests()
-	await _relay_tests()
-	await _breaker_tests()
-	await _insect_tests()
-	await _old_leak_tests()
-	await _knocking_door_tests()
-	await _flag_reveal_tests()
-	await _flood_tests()
-	_zfight_audit_tests()
-	await _voice_tests()
-	await _camcorder_tests()
-	await _objective_list_tests()
-	await _hud_text_tests()
-	await _look_tests()
-	await _spared_work_tests()
-	_plaster_noise_tests()
-	_dust_tests()
-	_fullscreen_tests()
-	_text_table_tests()
+	if wanted("him"):
+		await _player_tests()
+		await _footstep_tests()
+		await _interaction_tests()
+		await _examine_tests()
+		await _story_tests()
+		await _prop_tests()
+		await _door_tests()
+		await _padlock_tests()
+		await _door_flag_tests()
+		await _lift_tests()
+		await _scare_prop_tests()
+		await _knocking_door_tests()
+		await _flag_reveal_tests()
+	if wanted("figures"):
+		await _sight_tests()
+		await _occupant_state_tests()
+		await _ghost_character_tests()
+		await _limp_tests()
+		await _dog_gaits()
+		await _pet_dog()
+		await _dog_not_stuck()
+		await _mannequin_tests()
+	if wanted("things"):
+		_plate_and_note_tests()
+		await _letterbox_tests()
+		await _openable_tests()
+		await _relay_tests()
+		await _breaker_tests()
+		await _insect_tests()
+		await _old_leak_tests()
+		await _flood_tests()
+		_zfight_audit_tests()
+		await _voice_tests()
+		await _camcorder_tests()
+		await _objective_list_tests()
+		await _hud_text_tests()
+		await _look_tests()
+		await _spared_work_tests()
+		_plaster_noise_tests()
+		_dust_tests()
+		_fullscreen_tests()
+		_text_table_tests()
 	finish()
 
 
@@ -79,8 +85,9 @@ func _text_table_tests() -> void:
 	# line, the street's three closure notices (M5), the intercom's 呼出 (M2
 	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026),
 	# his "...Third floor?" and the lift gate's "Still no power...".
-	# The 3F stair breaker's 階段灯, 入 and 切 (22 Dec 2026).
-	var expected := {"sign": 54, "document": 8, "graffiti": 7, "line": 11}
+	# The 3F stair breaker's 階段灯, 入 and 切 (22 Dec 2026). The store's 倉庫, the
+	# caretaker's rounds and the eight notes that are clues (23 Dec 2026).
+	var expected := {"sign": 55, "document": 17, "graffiti": 7, "line": 11}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)
@@ -231,6 +238,101 @@ func _press(action: StringName) -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	await frames(1)
+
+
+# --- Footsteps, plates, notes, bars (owner, 23 Dec 2026) -------------------------
+
+## "Subtle footsteps ... for the usual walk for the focussed slow walk and the
+## running note that it should match the timing of the corresponding animation":
+## in each gait a step is heard at the lowest point of his bob, never between.
+func _footstep_tests() -> void:
+	section("His footsteps")
+	await _fresh_level()
+	var feet := _player.find_children("*", "Footsteps", true, false)[0] as Footsteps
+	var camera := _player.camera
+	var cadence := {}
+	var loud := {}
+	for gait: Array in [["walk", [&"move_forward"], 3.0], ["creep", [&"move_forward", &"creep"], 5.0], ["run", [&"move_forward", &"sprint"], 2.0]]:
+		await _fresh_level()
+		feet = _player.find_children("*", "Footsteps", true, false)[0] as Footsteps
+		camera = _player.camera
+		GameState.set_flag(&"sprint_unlocked")
+		var heights: Array[float] = []
+		var steps: Array[int] = []
+		var streams: Array[String] = []
+		var heard := func(_sprinting: bool) -> void:
+			steps.append(heights.size())
+			streams.append(feet.stream.resource_path.get_file() if feet.stream else "")
+		for action: StringName in gait[1]:
+			Input.action_press(action)
+		await frames(25)
+		_player.footstep.connect(heard)
+		var tick := Engine.time_scale / Engine.physics_ticks_per_second
+		for i in roundi(float(gait[2]) / tick):
+			await get_tree().physics_frame
+			heights.append(camera.position.y)
+		_player.footstep.disconnect(heard)
+		for action: StringName in gait[1]:
+			Input.action_release(action)
+		var late: Array[int] = []
+		for s in steps:
+			if s < 4 or s > heights.size() - 5:
+				continue
+			var lowest := s
+			for k in range(s - 3, s + 4):
+				if heights[k] < heights[lowest]:
+					lowest = k
+			if absi(lowest - s) > 1:
+				late.append(lowest - s)
+		var right := streams.all(func(f: String) -> bool: return f.contains("_%s_" % gait[0]))
+		var repeated := false
+		for i in range(1, streams.size()):
+			repeated = repeated or streams[i] == streams[i - 1]
+		cadence[gait[0]] = float(steps.size() - 1) / maxf((steps.back() - steps.front()) * tick, 0.01) if steps.size() > 1 else 0.0
+		loud[gait[0]] = feet.volume_db
+		check(steps.size() >= 3 and late.is_empty() and right and not repeated,
+			"%s: each of %d steps is heard as his head is lowest, its own sound, never the same foot twice" % [gait[0], steps.size()],
+			"ticks off %s, sounds %s" % [late, streams])
+	check(cadence.creep < cadence.walk and cadence.walk < cadence.run and loud.creep < loud.walk and loud.walk < loud.run and loud.walk <= -10.0,
+		"creeping is slower and softer than walking, running quicker and louder; walking is quiet (%.1f / %.1f / %.1f a second, %d / %d / %d dB)"
+		% [cadence.creep, cadence.walk, cadence.run, loud.creep, loud.walk, loud.run])
+
+
+func _plate_and_note_tests() -> void:
+	section("Number plates and notes")
+	var plate := NumberPlate.new()
+	plate.text = "407"
+	add_child(plate)
+	var before := plate.mesh
+	plate.text = "103"
+	check(before != null and plate.mesh != before and NumberPlate.plate("103") == plate.mesh,
+		"a plate's number can change while the game runs, and each is drawn once")
+	check(NumberPlate.cell("407") == Rect2(6.0 / 8.0, 3.0 / 5.0, 1.0 / 8.0, 0.2) and NumberPlate.cell("B1").size.x > 0.0
+		and NumberPlate.cell("999").size == Vector2.ZERO and NumberPlate.cell("4F").position.x > NumberPlate.cell("3F").position.x,
+		"each number has its own place on the atlas, and one that is not painted has none")
+	plate.queue_free()
+	var bad: PackedStringArray = []
+	for key in TextTable.keys():
+		if TextTable.kind(key) != "document" or not key.ends_with("_note"):
+			continue
+		for line in NotePaper.lines_of(TextTable.ja(key)).split("\n"):
+			if line.is_empty() or line.length() > NotePaper.TO_A_LINE + 2 or NotePaper.NEVER_FIRST.contains(line[0]):
+				bad.append("%s: '%s'" % [key, line])
+	check(bad.is_empty(), "every note breaks into lines that fit the pad, none beginning with a mark that may not", "; ".join(bad))
+
+
+func _letterbox_tests() -> void:
+	section("A cutscene's bars")
+	var hud := get_tree().root.find_child("HUD", true, false)
+	var bars := hud.letterbox as Array[ColorRect]
+	Events.letterbox_requested.emit(true, 0.2)
+	await seconds(0.5)
+	check(bars.size() == 2 and bars[0].visible and is_equal_approx(bars[0].anchor_bottom, hud.LETTERBOX_HEIGHT)
+		and is_equal_approx(bars[1].anchor_top, 1.0 - hud.LETTERBOX_HEIGHT) and bars[0].get_index() < hud.get_node("Subtitles").get_index()
+		and hud.objectives.modulate.a < 0.05, "they come in over and under the picture, under the words; the checklist goes")
+	Events.letterbox_requested.emit(false, 0.2)
+	await seconds(0.8)
+	check(not bars[0].visible and not bars[1].visible and hud.objectives.modulate.a > 0.95, "and go, and it comes back")
 
 
 # --- Player ------------------------------------------------------------------

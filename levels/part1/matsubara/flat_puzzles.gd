@@ -52,7 +52,6 @@ func _slide(_by: Node3D, row: Node3D, panel: SlidingPanel, clear: bool, travel: 
 		return
 	if not clear:
 		_play(panel, BANG)
-		Events.tutorial_prompt_shown.emit("Someone is behind that one.", 2.5)
 		return
 	_moving = true
 	for leaf: SlidingPanel in row.get_children():
@@ -131,7 +130,6 @@ func _turn(_by: Node3D, index: int) -> void:
 		var tilt := frame.rotation.z
 		turn.tween_property(frame, "rotation:z", tilt + 0.15, 0.08)
 		turn.tween_property(frame, "rotation:z", tilt, 0.2)
-		Events.tutorial_prompt_shown.emit("Match the glowing print on the screen.", 3.0)
 	else:
 		_play(frame, CLICK)
 		(frame.get_node("Use") as Interactable).enabled = false

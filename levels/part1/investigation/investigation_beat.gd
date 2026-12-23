@@ -72,6 +72,17 @@ func objective(text: String) -> void:
 	GameState.set_objective(text)
 
 
+## The game shows him something: his hands off the keys, bars over and under the
+## picture. `reason` is the one lock_input() is given.
+func cutscene(on: bool, reason: StringName, seconds: float = 0.6) -> void:
+	if on:
+		player.lock_input(reason)
+		player.velocity = Vector3.ZERO
+	else:
+		player.unlock_input(reason)
+	Events.letterbox_requested.emit(on, seconds)
+
+
 func has(flag: StringName) -> bool:
 	return GameState.has_flag(flag)
 

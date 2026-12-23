@@ -13,6 +13,7 @@ uniform float crackle : hint_range(0.0, 1.0) = 0.0;        // interference burst
 uniform float vhold : hint_range(0.0, 1.0) = 0.0;          // vertical-hold slip (picture rolls)
 uniform float feed_amount : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D feed : source_color, filter_linear, repeat_disable;
+uniform float clear_picture : hint_range(0.0, 1.0) = 0.0;  // how well the set holds the feed: 1 = to be read
 uniform float seed = 0.0;
 uniform vec4 tint : source_color = vec4(0.8, 0.9, 1.0, 1.0);
 
@@ -50,8 +51,9 @@ void fragment() {
 
 	// The feed: grey, contrasty, with snow still crawling over it.
 	vec3 fd = texture(feed, clamp(puv, vec2(0.0), vec2(1.0))).rgb;
-	float fl = smoothstep(0.015, 0.55, dot(fd, vec3(0.3, 0.59, 0.11)));
-	float pic = mix(snow * 0.85, fl * 1.05 + (snow - 0.3) * 0.18, feed_amount);
+	float held = clear_picture * (1.0 - smoothstep(0.35, 0.9, crackle));
+	float fl = smoothstep(mix(0.015, 0.004, held), mix(0.55, 0.42, held), dot(fd, vec3(0.3, 0.59, 0.11)));
+	float pic = mix(snow * 0.85, fl * mix(1.05, 0.8, held) + (snow - 0.3) * mix(0.18, 0.05, held), feed_amount);
 
 	float bar = 0.8 + 0.2 * smoothstep(0.05, 0.4, abs(fract(puv.y * 0.85 - t * 0.11) - 0.5));
 	float scan = 0.8 + 0.2 * sin(puv.y * 6.28318 * 150.0);

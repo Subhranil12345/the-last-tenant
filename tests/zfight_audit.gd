@@ -36,62 +36,97 @@ enum {OWNER, POLY, RECT, NORMAL, OFFSET, FIRST_CELL}
 
 const SHARED := -1
 const NO_AREA := -1
+const PARTS := 48
+const PARALLEL := 6       # of the laptop's threads: other suites run beside it
 const CELLS := 1 << 24    # more than there are cells along one direction, either way (8 km)
 
 
 ## Returns one line per overlapping pair (grouped by plane); empty = clean.
+##
+## Only surfaces that face the same way can clash, so the facings are dealt out
+## to PARTS and those run side by side (PARALLEL at a time).
 static func run(root: Node) -> PackedStringArray:
 	var meshes := _collect_meshes(root)
-	var faced_by := {}   # facing -> the one mesh facing that way, or SHARED
-	var facings: Array[PackedInt64Array] = []   # each mesh's triangles, in order
+	var corners_of := {}   # mesh -> its triangles' corners (read here: the threads touch no resource)
+	for entry: Array in meshes:
+		if not corners_of.has(entry[1]):
+			var all := PackedVector3Array()
+			for s in (entry[1] as Mesh).get_surface_count():
+				all.append_array(_corners(entry[1] as Mesh, s))
+			corners_of[entry[1]] = all
+	var solids := []       # [transform, corners, name, the way each triangle faces]
+	var faced_by := {}     # facing -> the one mesh facing that way, or SHARED
 	for m in meshes.size():
-		facings.append(_facings(meshes[m][0] as Transform3D, meshes[m][1] as Mesh))
-		for facing in facings[m]:
-			if facing != NO_AREA and faced_by.get_or_add(facing, m) != m:
-				faced_by[facing] = SHARED
+		var ways := _facings(meshes[m][0] as Transform3D, corners_of[meshes[m][1]] as PackedVector3Array)
+		solids.append([meshes[m][0], corners_of[meshes[m][1]], meshes[m][2], ways])
+		for way in ways:
+			if way != NO_AREA and faced_by.get_or_add(way, m) != m:
+				faced_by[way] = SHARED
+	var dealt := []        # each part's triangles: mesh, triangle, mesh, triangle, ...
+	for k in PARTS:
+		dealt.append(PackedInt32Array())
+	for m in solids.size():
+		var ways: PackedInt64Array = solids[m][3]
+		for at in ways.size():
+			if ways[at] != NO_AREA and faced_by[ways[at]] == SHARED:
+				var part: PackedInt32Array = dealt[ways[at] * 7919 % PARTS]
+				part.append(m)
+				part.append(at)
+				dealt[ways[at] * 7919 % PARTS] = part
+	var found: Array[PackedStringArray] = []
+	found.resize(PARTS)
+	var lock := Mutex.new()
+	var task := WorkerThreadPool.add_group_task(func(k: int) -> void:
+		var problems := _part(solids, dealt[k] as PackedInt32Array)
+		lock.lock()
+		found[k] = problems
+		lock.unlock(), PARTS, PARALLEL, true, "ZFightAudit")
+	WorkerThreadPool.wait_for_group_task_completion(task)
+	var problems := PackedStringArray()
+	for part in found:
+		problems.append_array(part)
+	return problems
 
+
+## The clashes among some triangles: all there are of the ways they face.
+static func _part(solids: Array, triangles: PackedInt32Array) -> PackedStringArray:
 	var reached_by := {}   # facing and cell -> the one mesh with a triangle there, or SHARED
 	var cells := {}        # "nx,ny,nz,cell" -> Array of triangles
 	for keeping: bool in [false, true]:
-		for m in meshes.size():
-			var xform: Transform3D = meshes[m][0]
-			var mesh: Mesh = meshes[m][1]
-			var owner_name: String = meshes[m][2]
-			var at := -1
-			for s in mesh.get_surface_count():
-				var corners := _corners(mesh, s)
-				for t in range(0, corners.size(), 3):
-					at += 1
-					var way := facings[m][at]
-					if way == NO_AREA or faced_by[way] != SHARED:
-						continue
-					var a := xform * corners[t]
-					var b := xform * corners[t + 1]
-					var c := xform * corners[t + 2]
-					var n := (b - a).cross(c - a).normalized()
-					var rounded := (n * FACING_STEPS).round()
-					var along := rounded.normalized()
-					var heights := Vector3(along.dot(a), along.dot(b), along.dot(c))
-					var first := floori(heights[heights.min_axis_index()] / PLANE_EPSILON)
-					var last := floori(heights[heights.max_axis_index()] / PLANE_EPSILON) + 1
-					if not keeping:
-						for cell in range(first, last + 1):
-							var place := way * CELLS + cell
-							if reached_by.get_or_add(place, m) != m:
-								reached_by[place] = SHARED
-						continue
-					var triangle := []
-					for cell in range(first, last + 1):
-						if reached_by[way * CELLS + cell] != SHARED:
-							continue
-						if triangle.is_empty():
-							var poly := _project([a, b, c], along)
-							var rect := Rect2(poly[0], Vector2.ZERO).expand(poly[1]).expand(poly[2])
-							triangle = [owner_name, poly, rect, n, n.dot(a), first]
-						var key := "%d,%d,%d,%d" % [int(rounded.x), int(rounded.y), int(rounded.z), cell]
-						if not cells.has(key):
-							cells[key] = []
-						cells[key].append(triangle)
+		for i in range(0, triangles.size(), 2):
+			var m := triangles[i]
+			var at := triangles[i + 1]
+			var solid: Array = solids[m]
+			var xform: Transform3D = solid[0]
+			var corners: PackedVector3Array = solid[1]
+			var way := (solid[3] as PackedInt64Array)[at]
+			var a := xform * corners[at * 3]
+			var b := xform * corners[at * 3 + 1]
+			var c := xform * corners[at * 3 + 2]
+			var n := (b - a).cross(c - a).normalized()
+			var rounded := (n * FACING_STEPS).round()
+			var along := rounded.normalized()
+			var heights := Vector3(along.dot(a), along.dot(b), along.dot(c))
+			var first := floori(heights[heights.min_axis_index()] / PLANE_EPSILON)
+			var last := floori(heights[heights.max_axis_index()] / PLANE_EPSILON) + 1
+			if not keeping:
+				for cell in range(first, last + 1):
+					var place := way * CELLS + cell
+					if reached_by.get_or_add(place, m) != m:
+						reached_by[place] = SHARED
+				continue
+			var triangle := []
+			for cell in range(first, last + 1):
+				if reached_by[way * CELLS + cell] != SHARED:
+					continue
+				if triangle.is_empty():
+					var poly := _project([a, b, c], along)
+					var rect := Rect2(poly[0], Vector2.ZERO).expand(poly[1]).expand(poly[2])
+					triangle = [solid[2], poly, rect, n, n.dot(a), first]
+				var key := "%d,%d,%d,%d" % [int(rounded.x), int(rounded.y), int(rounded.z), cell]
+				if not cells.has(key):
+					cells[key] = []
+				cells[key].append(triangle)
 
 	# A single mesh can't z-fight with itself here (CSG roots are unions; kit
 	# pieces are checked for duplicate geometry in Blender), so only triangles
@@ -109,14 +144,33 @@ static func run(root: Node) -> PackedStringArray:
 		var cell := int(key.get_slice(",", 3))
 		var along := _direction(key)
 		var owners := by_owner.keys()
+		# Most meshes in a plane are metres apart: where their outlines do not
+		# meet, none of their triangles do.
+		var outlines: Array[Rect2] = []
+		for owner_name: String in owners:
+			outlines.append(_outline(by_owner[owner_name] as Array))
 		for oi in owners.size():
 			for oj in range(oi + 1, owners.size()):
+				if not outlines[oi].intersects(outlines[oj]):
+					continue
+				var others: Array = (by_owner[owners[oj]] as Array).filter(
+					func(tj: Array) -> bool: return outlines[oi].intersects(tj[RECT] as Rect2))
 				for ti: Array in by_owner[owners[oi]]:
-					for tj: Array in by_owner[owners[oj]]:
+					if not outlines[oj].intersects(ti[RECT] as Rect2):
+						continue
+					for tj: Array in others:
 						# Two triangles may share several cells: they are compared in the first.
 						if maxi(ti[FIRST_CELL], tj[FIRST_CELL]) == cell:
 							_compare(ti, tj, key, along, reported, problems)
 	return problems
+
+
+## What some triangles cover between them, in their plane.
+static func _outline(triangles: Array) -> Rect2:
+	var all: Rect2 = triangles[0][RECT]
+	for triangle: Array in triangles:
+		all = all.merge(triangle[RECT] as Rect2)
+	return all
 
 
 ## The corners of a surface's triangles, three by three.
@@ -134,18 +188,16 @@ static func _corners(mesh: Mesh, surface: int) -> PackedVector3Array:
 
 
 ## The way each triangle of a mesh faces, to three decimals, as one number.
-static func _facings(xform: Transform3D, mesh: Mesh) -> PackedInt64Array:
+static func _facings(xform: Transform3D, corners: PackedVector3Array) -> PackedInt64Array:
 	var out := PackedInt64Array()
-	for s in mesh.get_surface_count():
-		var corners := _corners(mesh, s)
-		for t in range(0, corners.size(), 3):
-			var a := xform * corners[t]
-			var n := (xform * corners[t + 1] - a).cross(xform * corners[t + 2] - a)
-			if n.length_squared() < 1e-12:
-				out.append(NO_AREA)
-				continue
-			var way := Vector3i((n.normalized() * FACING_STEPS).round()) + Vector3i.ONE * 1000
-			out.append((way.x * 2001 + way.y) * 2001 + way.z)
+	for t in range(0, corners.size(), 3):
+		var a := xform * corners[t]
+		var n := (xform * corners[t + 1] - a).cross(xform * corners[t + 2] - a)
+		if n.length_squared() < 1e-12:
+			out.append(NO_AREA)
+			continue
+		var way := Vector3i((n.normalized() * FACING_STEPS).round()) + Vector3i.ONE * 1000
+		out.append((way.x * 2001 + way.y) * 2001 + way.z)
 	return out
 
 

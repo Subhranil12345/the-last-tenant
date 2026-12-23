@@ -31,7 +31,57 @@ func _ready() -> void:
 	_hunt = _level.get_node("Descent") as Descent
 	_occupant = _level.get_node("Occupant") as Occupant
 	await frames(5)
-	await _hide_in_305()
+	if wanted("305"):
+		await _hide_in_305()
+	if wanted("basement"):
+		await _the_hunt()
+	if wanted("water"):
+		GameState.set_flag(StoryFlags.POWER_OUT)
+		GameState.set_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED)
+		await _caught_by_a_mannequin()
+		await _the_cold()
+	if wanted("flight"):
+		await _caught_on_the_way_down()
+	finish()
+
+
+## Out of 407 (Flight): standing still it has him, and he is back at the
+## start of that stretch with it behind him; back up the stairs, it is there.
+func _caught_on_the_way_down() -> void:
+	section("Caught on the way down from 407")
+	var flight := _level.get_node("Flight") as Flight
+	var fire_door := _level.get_node("Building/FireDoor") as SlidingDoor
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	GameState.set_flag(StoryFlags.ESCAPED_307, false)
+	teleport(_player, Vector3(22.4, 9.02, -0.8), PI / 2.0)
+	GameState.set_flag(StoryFlags.MAYA_WARNING_HEARD)
+	await _until(func() -> bool: return flight.stage == Flight.Stage.CORRIDOR and not _player.is_input_locked(), 10.0)
+	check(flight.cuts == 1 and _occupant.visible, "he looks back: it is out of 407 and after him")
+	for part: Array in [[Flight.Stage.CORRIDOR, Vector3.INF, "the 4F corridor"], [Flight.Stage.BAY, Vector3(6.0, 6.02, -0.8), "3F"],
+			[Flight.Stage.LAUNDRY, Vector3(11.4, 3.02, -3.7), "the laundry"]]:
+		var stage := part[0] as Flight.Stage
+		var deaths := flight.deaths
+		if (part[1] as Vector3).is_finite():
+			flight.stage = stage
+			teleport(_player, part[1] as Vector3, PI / 2.0)
+			flight._run_after((Flight.AGAIN[stage] as Array)[2] as Vector3)
+		await _until(func() -> bool: return flight.deaths > deaths, 14.0)
+		await _until(func() -> bool: return not _player.is_input_locked(), 8.0)
+		var again := Flight.AGAIN[stage] as Array
+		check(flight.deaths == deaths + 1 and flight.stage == stage and _player.global_position.distance_to(again[0] as Vector3) < 0.5
+			and _occupant.visible and _occupant.global_position.distance_to(_player.global_position) > 1.5,
+			"standing still on %s it catches him: black, and he starts that stretch again, it behind him" % part[2],
+			"deaths %d, stage %d, he is at %s, it at %s" % [flight.deaths, flight.stage, _player.global_position, _occupant.global_position])
+	check(fire_door.is_open(), "the fire door is open again for the next try")
+	flight.stage = Flight.Stage.BAY
+	flight._stop()
+	teleport(_player, Vector3(0.7, 6.62, -2.4), 0.0)
+	await _until(func() -> bool: return flight.blocked.has(&"turned_back"), 3.0)
+	check(flight.blocked.has(&"turned_back") and _occupant.visible and _occupant.global_position.y > 7.0,
+		"back up the stairs is no way out: it stands on the half-landing over him")
+
+
+func _the_hunt() -> void:
 	# Where the story stands when he comes down into the basement hall: the
 	# power out after 407 (the stage is set by hand: no stairs to walk here).
 	GameState.set_flag(StoryFlags.POWER_OUT)
@@ -92,11 +142,8 @@ func _ready() -> void:
 	out.pressed = false
 	Input.parse_input_event(out)
 	check(drum.occupant == null and not _player.is_input_locked(), "he climbs out")
-	await _until(func() -> bool: return GameState.objective == "Start the generator", 10.0)
-	check(GameState.objective == "Start the generator", "then: start the generator")
-	await _caught_by_a_mannequin()
-	await _the_cold()
-	finish()
+	await _until(func() -> bool: return GameState.objective == "Get the power back", 10.0)
+	check(GameState.objective == "Get the power back", "then: the power")
 
 
 ## The flooded room's mannequins (owner, 21 Dec 2026: it kills; a restart at

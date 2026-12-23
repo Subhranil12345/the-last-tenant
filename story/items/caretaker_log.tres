@@ -12,4 +12,4 @@ placeholder = "[DRAFT]"
 inspect_scene = ExtResource("2_model")
 inspect_scale = 1.2
 inspect_rotation_degrees = Vector3(78, 0, 0)
-text_keys = Array[StringName]([&"doc.caretaker_log_title", &"doc.caretaker_log"])
+text_keys = Array[StringName]([&"doc.caretaker_log_title", &"doc.caretaker_log", &"doc.caretaker_rounds"])

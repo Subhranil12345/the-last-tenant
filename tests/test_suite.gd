@@ -38,6 +38,16 @@ func finish() -> void:
 	get_tree().quit(failures)
 
 
+## A slow suite is made of parts that do not need one another: `-- --part=<name>`
+## runs one of them, and tools/run_tests.py lists each, so they can run side by
+## side. Without it the suite does them all.
+func wanted(part: String) -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--part="):
+			return arg.trim_prefix("--part=") == part
+	return true
+
+
 func frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame

@@ -7,7 +7,8 @@ extends Node
 ## its `text_key`; when he looks at one near enough to read, facing him, with
 ## nothing between, its words go to the HUD in Japanese and English
 ## (Events.sign_read), and go again shortly after he looks away. Papers he
-## picks up show theirs in the inspector already (ItemData.text_keys).
+## picks up show theirs in the inspector already (ItemData.text_keys); a note
+## pinned to a wall (PaperNote) is read where it hangs, too.
 ##
 ## A child of the Player; it reads through his camera.
 
@@ -38,7 +39,7 @@ var _away: float = 0.0
 func _ready() -> void:
 	_player = get_parent() as Player
 	for key in TextTable.keys():
-		if TextTable.kind(key) in ["sign", "graffiti"]:
+		if TextTable.kind(key) in ["sign", "graffiti", "document"]:
 			_index[_plain(TextTable.ja(key))] = key
 	get_tree().node_added.connect(_on_node_added)
 	_gather.call_deferred()

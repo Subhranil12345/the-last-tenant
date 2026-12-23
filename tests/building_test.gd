@@ -23,7 +23,7 @@ func _ready() -> void:
 	# The story's beats inside the building are the playthrough's to test: here
 	# walking the flats would set them off (203's charge slams its door behind
 	# him). WayIn stays: it lights 307's window, which is checked here.
-	for beat: String in ["CorridorPuzzles", "FlatsChain", "Room407", "Descent", "WayOut"]:
+	for beat: String in ["CorridorPuzzles", "FlatsChain", "Nudges", "Room407", "Flight", "Descent", "WayOut"]:
 		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -35,8 +35,20 @@ func _ready() -> void:
 	# (building_playthrough_test walks the sequence).
 	(_level.get_node("Building/Triggers/StairsGhost") as Area3D).monitoring = false
 
-	_test_collision_audit()
-	_test_no_z_fighting()
+	if wanted("audits"):
+		_test_collision_audit()
+		_test_no_z_fighting()
+	if wanted("rooms"):
+		await _rooms()
+	if wanted("walks"):
+		await _walks()
+	if wanted("flats"):
+		await _flats()
+	finish()
+
+
+## What stands where, and what it is.
+func _rooms() -> void:
 	_test_spawn_is_clear()
 	_test_dimensions()
 	_test_door_layout()
@@ -50,6 +62,9 @@ func _ready() -> void:
 	_test_flooded_generator_room()
 	_test_signs_are_paint()
 	await _test_japanese_signs()
+	_test_number_plates()
+	_test_paper_notes()
+	await _test_vents()
 	_test_graffiti()
 	_test_water_stains()
 	_test_exit_signs()
@@ -72,18 +87,30 @@ func _ready() -> void:
 	_test_sighting_setting()
 	_test_owner_list_10_dec()
 	_test_key_pickup_size()
+
+
+## What works, and what he can walk: in this order (the story chain first:
+## walking the stairs would fire its triggers).
+func _walks() -> void:
 	await _test_lamp_states()
-	await _test_story_chain()      # first: walking the stairs would fire these triggers
+	await _test_story_chain()
 	_test_opened_doors_collision()
 	await _test_every_flight()
 	await _test_upper_gate_blocks()
 	await _test_lift_gate_blocks()
+
+
+## Every flat walked, what is in it found, and what opens opened: with the
+## chain's doors unlocked and the power out, as the story leaves them.
+func _flats() -> void:
+	for number: String in CHAIN_DOORS:
+		GameState.set_flag(CHAIN_DOORS[number])
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	await seconds(Door.RELEASE_DURATION + 0.4)
 	await _test_optional_flat_walks()
 	await _test_optional_flat_finds()
 	_test_closets_and_sliding_doors()
 	await _test_furniture_that_opens()
-
-	finish()
 
 
 ## The owner's sounds (5 Dec 2026: "we need to change the heavy breathing
@@ -2437,7 +2464,7 @@ func _test_optional_flat_dressing() -> void:
 				things += 1
 			elif node is PickupItem:
 				stored.append(node)
-		var expected_pickup: String = {"203": "StairFuse", "305": "SpareKey307"}.get(number, "")
+		var expected_pickup: String = {"305": "SpareKey307"}.get(number, "")
 		check(stored.is_empty() if expected_pickup.is_empty() else stored.size() == 1 and stored[0].name == expected_pickup
 			and not (stored[0].get_node("Interactable") as Interactable).enabled, "%s: expected drawer finds are inaccessible while shut" % number)
 		var clues: Dictionary = flat.get("clues", {})
@@ -3062,7 +3089,7 @@ func _test_signs_are_paint() -> void:
 	for label: Label3D in labels:
 		if not label.shaded or label.double_sided or label.outline_size > 0:
 			glowing.append("%s (%s)" % [label.name, label.text])
-	check(labels.size() >= 46 and glowing.is_empty(),
+	check(labels.size() >= 20 and glowing.is_empty(),
 		"every sign in the building is paint, lit only by the lamps and torch on it (%d labels: shaded, one-sided, no outline)"
 		% labels.size(), ", ".join(glowing.slice(0, 6)))
 
@@ -3079,6 +3106,8 @@ func _test_japanese_signs() -> void:
 	var wrong_face: PackedStringArray = []
 	var undrawn: PackedStringArray = []
 	for label: Label3D in labels:
+		if label.get_parent() is NotePaper:
+			continue                      # written by hand (_test_paper_notes)
 		if label.font == null or label.font.resource_path != "res://assets/fonts/noto_sans_jp/sign_bold.tres":
 			wrong_face.append("%s (%s)" % [label.name, label.text])
 		elif not TextTable.missing_chars(label.font, label.text).is_empty():
@@ -3634,6 +3663,116 @@ func _test_lobby_of_a_japanese_block() -> void:
 				faults.append("%s: not the table's %s" % [paper.name, key])
 	check(faults.is_empty() and board.get_child_count() >= 3,
 		"the noticeboard hangs on the lobby wall, its papers on the felt in the text table's words", "; ".join(faults))
+
+
+## The numbers (owner, 23 Dec 2026: "the text written on the elevator and the
+## doors to each room ... need to improved it does not go well"): an enamel
+## plate over every flat's door with its painted number, one storey's by the
+## lift on each floor, screwed flat to the wall; and the storey's mark in worn
+## paint by the stairs.
+func _test_number_plates() -> void:
+	var plates := {}
+	for plate: NumberPlate in _level.get_node("Building/Signs").find_children("*", "NumberPlate", false, false):
+		plates[plate.text] = plate
+	var faults: PackedStringArray = []
+	var doors := 0
+	for door: Node in _level.get_node("Building/Doors").get_children():
+		var number := String(door.name).trim_prefix("Door_").replace("G-", "0").to_int()
+		if number == 0 or number % 100 > 8:
+			continue
+		doors += 1
+		var shown := str(number + 100)
+		var plate: NumberPlate = plates.get(shown)
+		var at := (door as Node3D).global_position
+		if plate == null or absf(plate.global_position.x - at.x) > 1.05 or plate.global_position.y - at.y < 2.1 \
+				or plate.global_position.y - at.y > 2.6 or absf(plate.global_position.z - at.z) > 0.3:
+			faults.append("%s has no %s over it" % [door.name, shown])
+	for floor_name: String in NumberPlate.FLOORS.slice(0, 5):
+		if not plates.has(floor_name):
+			faults.append("no %s by the lift" % floor_name)
+	for words: String in plates:
+		var plate: NumberPlate = plates[words]
+		var out := plate.global_basis.z
+		var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(plate.global_position + out * 0.05,
+			plate.global_position - out * 0.02, 1))
+		var off := 9.0 if hit.is_empty() else (plate.global_position - (hit.position as Vector3)).dot(out)
+		if NumberPlate.cell(words).size == Vector2.ZERO or plate.mesh == null:
+			faults.append("%s is not on the atlas" % words)
+		if absf(off) > 0.002:
+			faults.append("%s is %.1f mm off its wall" % [words, off * 1000.0])
+	check(doors >= 36 and faults.is_empty(), "an enamel plate over each of %d doors and a storey's by the lift on every floor, flat on the wall"
+		% doors, "; ".join(faults.slice(0, 8)))
+	var marks := _level.get_node("Building/FloorPaint").get_children()
+	check(marks.size() >= 5 and marks.all(func(d: Node) -> bool:
+			return d is Decal and (d as Decal).texture_albedo != null and is_equal_approx((d as Decal).size.x, (d as Decal).size.z)),
+		"and each storey's mark in worn paint by the stairs (%d)" % marks.size())
+
+
+## The clues (owner, 23 Dec 2026: "leave some clues here and there in the
+## building for the player to find it"): on a wall, at a height to be read,
+## nothing in front, in ink, by hand, every character drawn; they can be taken
+## down; and the English is there for the HUD.
+const NOTES: Array[String] = ["NotePortrait", "NoteShadow", "NoteRelay", "NoteFuse", "NoteDuct", "NoteQuiet", "NoteDoll", "NotePower"]
+
+func _test_paper_notes() -> void:
+	var faults: PackedStringArray = []
+	for note_name in NOTES:
+		var note := _level.get_node_or_null("Building/Investigation/Notes/" + note_name) as PaperNote
+		if note == null:
+			faults.append(note_name + " is missing")
+			continue
+		var out := note.global_basis.z
+		var at := note.global_position
+		var hit := _space.intersect_ray(PhysicsRayQueryParameters3D.create(at + out * 0.05, at - out * 0.03, 1))
+		if hit.is_empty() or absf((at - (hit.position as Vector3)).dot(out)) > 0.004:
+			faults.append("%s is not on its wall" % note_name)
+		if not _space.intersect_ray(PhysicsRayQueryParameters3D.create(at + out * 0.01, at + out * 0.55, 1)).is_empty():
+			faults.append("%s has something in front of it" % note_name)
+		var words := note.find_children("Words", "Label3D", true, false)
+		if words.is_empty() or (words[0] as Label3D).font != NotePaper.HAND \
+				or not TextTable.missing_chars(NotePaper.HAND, (words[0] as Label3D).text).is_empty():
+			faults.append("%s is not written, or not wholly" % note_name)
+		else:
+			var written := words[0] as Label3D
+			var on_sheet := written.transform * written.get_aabb()     # the sheet's middle is the origin
+			var sheet := Rect2(-NotePaper.SIZE / 2.0, NotePaper.SIZE).grow(-0.004)
+			if on_sheet.size.x < 0.03 or not sheet.encloses(Rect2(on_sheet.position.x, on_sheet.position.y, on_sheet.size.x, on_sheet.size.y)):
+				faults.append("%s: its words run off the paper (%s)" % [note_name, on_sheet])
+		if TextTable.en(String(note.item.text_keys[0])).is_empty():
+			faults.append("%s has no English" % note_name)
+	check(faults.is_empty(), "%d notes hang where they can be read, written by hand, nothing in front" % NOTES.size(), "; ".join(faults))
+
+
+## The ducts (owner, 23 Dec 2026: "introduce some vents"); the playthrough
+## crawls them. Here: what covers them is where the hole is, a shut hatch
+## carries him, a bolted grating does not come off, and each opening is a hole.
+func _test_vents() -> void:
+	var vents := _level.get_node("Building/Vents")
+	var through := func(at: Vector3, to: Vector3) -> bool:
+		return _space.intersect_ray(PhysicsRayQueryParameters3D.create(at, to, 1)).is_empty()
+	var faults: PackedStringArray = []
+	for vent: Vent in vents.get_children():
+		if vent.kind == Vent.Kind.LOUVRE:
+			continue
+		var middle := vent.global_position + vent.global_basis.z * 0.43 if vent.kind == Vent.Kind.HATCH \
+				else vent.global_position + Vector3.UP * 0.36
+		var out := Vector3.UP if vent.kind == Vent.Kind.HATCH else vent.global_basis.z
+		if through.call(middle + out * 0.4, middle - out * 0.4):
+			faults.append("%s covers nothing" % vent.name)
+		if vent.bolted:
+			vent.use.interact(_player)
+			await frames(2)
+			if vent.is_open:
+				faults.append("%s is bolted and came off" % vent.name)
+		vent.open(true)
+		await frames(3)
+		if not through.call(middle + out * 0.4, middle - out * 0.4):
+			faults.append("%s: no way through once it is off" % vent.name)
+	check(vents.get_child_count() == 5 and faults.is_empty(), "five vents: shut, each covers its hole; bolted, it stays; off, there is a way through",
+		"; ".join(faults))
+	var store := _level.get_node("Building/Store306/StairFuse") as Node3D
+	check((_level.get_node("Building/Doors/Door_206") as Door).padlocked and store.global_position.x > 18.3 and store.global_position.x < 21.4,
+		"the spare fuse is in the store whose door never opens")
 
 
 ## Every sign of the text table (but the shop names, which are a pool) is

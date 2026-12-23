@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/signs/note_paper.jpg" id="1"]
+
+[resource]
+resource_name = "note_paper"
+albedo_color = Color(0.46, 0.44, 0.4, 1)
+albedo_texture = ExtResource("1")
+metallic_specular = 0.25
+roughness = 0.92
