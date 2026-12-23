@@ -39,6 +39,7 @@ func _ready() -> void:
 		await _occupant_state_tests()
 		await _ghost_character_tests()
 		await _limp_tests()
+		await _gait_tests()
 		await _dog_gaits()
 		await _pet_dog()
 		await _dog_not_stuck()
@@ -1892,6 +1893,82 @@ func _limp_tests() -> void:
 	tall.free()
 
 
+## Its run and its crawl (owner, 23 Dec 2026: "the footsteps of the ghost does not go
+## well it does not crawl if i crawl ... make it crawl"; tools/blender/mh_gait.py):
+## what is planted stays put, however fast it is moved each step is heard as it lands,
+## and on its hands and knees it fits an air duct.
+func _gait_tests() -> void:
+	section("The Occupant runs and crawls")
+	await _fresh_level()
+	var it := (load("res://props/occupant/occupant.tscn") as PackedScene).instantiate() as Occupant
+	_level.add_child(it)
+	await frames(2)
+	var anim := it.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var skeleton := it.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	it.appear(Vector3.ZERO, Vector3(0, 0, -5))
+	# Its bones as they are drawn: its arms are drawn out after the clip (Elongate).
+	var drawn: Dictionary[StringName, Vector3] = {}
+	var bones: Array[StringName] = [&"ball_l", &"ball_r", &"hand_l", &"hand_r", &"lowerarm_l", &"lowerarm_r", &"head", &"middle_03_l"]
+	skeleton.skeleton_updated.connect(func() -> void:
+		for bone in bones:
+			drawn[bone] = it.to_local(skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin))
+	it.set_physics_process(false)
+	var at := func(clip: StringName, u: float) -> Dictionary:
+		anim.play(clip)
+		anim.seek(u * anim.get_animation(clip).length, true)
+		anim.pause()
+		await frames(2)
+		return drawn.duplicate()
+	var run := anim.get_animation(&"Run")
+	var crawl := anim.get_animation(&"Crawl")
+	check(run != null and crawl != null and run.loop_mode == Animation.LOOP_LINEAR and crawl.loop_mode == Animation.LOOP_LINEAR,
+		"it has a run and a crawl, looping")
+	var a: Dictionary = await at.call(&"Run", 0.06)
+	var b: Dictionary = await at.call(&"Run", 0.24)
+	var slide: float = (b[&"ball_l"].z - a[&"ball_l"].z) / (0.18 * run.length)
+	check(absf(slide - Occupant.RUN_SPEED) < 0.12, "run at its pace (%.1f m/s) the foot it stands on stays put (%.2f)" % [Occupant.RUN_SPEED, slide])
+	a = await at.call(&"Crawl", 0.1)
+	b = await at.call(&"Crawl", 0.5)
+	slide = (b[&"hand_l"].z - a[&"hand_l"].z) / (0.4 * crawl.length)
+	check(absf(slide - Occupant.CRAWL_SPEED) < 0.05 and absf(a[&"hand_l"].y - b[&"hand_l"].y) < 0.02,
+		"crawling (%.1f m/s) so does the hand it leans on (%.2f)" % [Occupant.CRAWL_SPEED, slide])
+	var wide := 0.0
+	var widest := ""
+	var tall := 0.0
+	for i in 8:
+		a = await at.call(&"Crawl", i / 8.0)
+		for bone: StringName in [&"hand_l", &"hand_r", &"lowerarm_l", &"lowerarm_r", &"head"]:
+			if absf(a[bone].x) > wide:
+				wide = absf(a[bone].x)
+				widest = "%s at %d/8" % [bone, i]
+			tall = maxf(tall, a[bone].y)
+	check(wide < 0.40 and tall + 0.14 < 0.72, "down on its hands it fits an air duct, 80 by 72 cm (elbows %.0f cm out, head %.0f cm up)" % [wide * 100.0, tall * 100.0], widest)
+	it.set_physics_process(true)
+	# Moved at any pace, its clip keeps up and every step is heard.
+	for part: Array in [[&"Run", 3.3, 5.8], [&"Run", 2.0, 3.6], [&"Crawl", 0.75, 2.4]]:
+		it.appear(Vector3(0, 0, 4), Vector3(0, 0, -5))
+		it.act(Occupant.State.PURSUE, &"test")
+		it.go(part[0] as StringName, 0.0)
+		var pace := part[1] as float
+		var heard := it.landed[part[0]]
+		var for_s := 2.0
+		var move := it.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+		move.tween_property(it, "global_position", it.global_position + Vector3.FORWARD * pace * for_s, for_s)
+		await move.finished
+		var steps := it.landed[part[0]] - heard
+		var due := for_s * pace / ((Occupant.GAITS[part[0]] as float) * anim.get_animation(part[0]).length) * (2.0 if part[0] == &"Run" else 3.0)
+		check(absf(anim.speed_scale - pace / (Occupant.GAITS[part[0]] as float)) < 0.12 and absf(steps - due) <= 2.0,
+			"%s at %.2f m/s: its legs keep that pace and its steps are heard as they land (%d of %.1f)" % [part[0], pace, steps, due],
+			"clip at x%.2f" % anim.speed_scale)
+	check((it.get_node("Breath") as AudioStreamPlayer3D).playing and it.is_crawling(), "after him, its breath is heard from where it is")
+	it.vanish()
+	await frames(2)
+	check(not (it.get_node("Breath") as AudioStreamPlayer3D).playing and is_equal_approx(anim.speed_scale, 1.0), "gone, its breath with it")
+	for id: StringName in [&"it_run", &"it_scuff", &"it_crawl", &"it_claw"]:
+		check(Occupant.takes(id).size() >= 4, "%s: %d takes, no two steps alike" % [id, Occupant.takes(id).size()])
+	it.queue_free()
+
+
 ## A mannequin (owner, 21 Dec 2026): the Occupant's bare body in pale plastic
 ## on its stand, held in a shop pose; woken, black down it from the head and
 ## drawn out into the Occupant; plastic again; in a corridor its head comes
@@ -2129,21 +2206,28 @@ func _pet_dog() -> void:
 		"a slow approach lets him kneel and pet the dog instead of provoking a bark",
 		"used %s, state %d, clip %s, height %.2f, barks %d" % [used, dog.state, anim.current_animation, _player.head.position.y, dog.barks_done])
 	var hand := dog.get_node_or_null("PettingArm") as Node3D
-	await seconds(0.25)
 	if check(hand != null and hand.find_child("Protagonist_Body", true, false) is MeshInstance3D
 		and hand.find_children("*", "MeshInstance3D", true, false).size() >= 2, "he reaches with his own hand and sleeve"):
-		var first := hand.global_position
 		var rig := hand.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var knuckle := rig.find_bone("middle_01_l")
+		var upper := rig.find_bone("lowerarm_l")
+		var wrist := rig.find_bone("hand_l")
+		var rest := rig.get_bone_global_rest(upper).origin.distance_to(rig.get_bone_global_rest(wrist).origin)
 		var index := rig.find_bone("index_01_l")
 		var before := rig.get_bone_pose_rotation(index)
-		await seconds(0.32)
-		check(not before.is_equal_approx(rig.get_bone_pose_rotation(index)), "his fingers flex independently of the wrist")
-		var glow := hand.find_children("*", "OmniLight3D", true, false)
-		check(glow.size() == 1 and (glow[0] as OmniLight3D).light_energy > 0.2, "enough light on it to see it by at night")
+		await seconds(0.6)
+		check(before.angle_to(rig.get_bone_pose_rotation(index)) > 0.05, "his fingers open from the loose reach to lie against the dog's head")
+		var glow := hand.find_children("*", "SpotLight3D", true, false)
+		check(glow.size() == 1 and (glow[0] as SpotLight3D).light_energy > 0.2, "enough light on it to see it by at night")
+		var posed := rig.get_bone_global_pose(upper).origin.distance_to(rig.get_bone_global_pose(wrist).origin)
+		check(absf(posed - rest) < 0.001, "the forearm keeps its length as the wrist turns")
 		var crown := dog.global_position - dog.global_basis.z * 0.36 + Vector3.UP * 0.72
-		check(first.distance_to(hand.global_position) > 0.012 and hand.global_position.distance_to(crown) < 0.24
-			and _player.camera.is_position_in_frustum(hand.global_position), "a visible stroke across the dog's head")
-	await seconds(2.0)
+		var first := rig.global_transform * rig.get_bone_global_pose(knuckle).origin
+		await seconds(0.36)
+		var palm := rig.global_transform * rig.get_bone_global_pose(knuckle).origin
+		check(first.distance_to(palm) > 0.012 and palm.distance_to(crown) < 0.24
+			and _player.camera.is_position_in_frustum(palm), "a visible stroke across the dog's head")
+	await seconds(3.2)
 	check(not dog.has_node("PettingArm") and is_zero_approx(_player.head.position.z)
 		and is_equal_approx(_player.flashlight.light_energy, _player.flashlight.on_energy)
 		and not _player.is_input_locked() and is_equal_approx(_player.head.position.y, height)
@@ -2435,6 +2519,12 @@ func _voice_tests() -> void:
 		and effects.has("AudioEffectLowPassFilter") and effects.has("AudioEffectReverb"),
 		"VoiceDistant muffles (low-pass), adds the room (reverb) and sends into Voice, so the voice volume covers it",
 		"effects %s" % [effects])
+	var has_limiter := false
+	for i in AudioServer.get_bus_effect_count(0):
+		var limiter := AudioServer.get_bus_effect(0, i) as AudioEffectHardLimiter
+		if limiter and AudioServer.is_bus_effect_enabled(0, i) and limiter.ceiling_db <= -1.0:
+			has_limiter = true
+	check(has_limiter, "overlapping screams, footfalls and heartbeat leave headroom on the master bus")
 	var compressed_bus := AudioServer.get_bus_index(&"Voice")
 	var squeeze: AudioEffectCompressor = null
 	if compressed_bus >= 0:

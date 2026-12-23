@@ -40,6 +40,10 @@ func _ready() -> void:
 
 	section("Spawn")
 	_test_spawn()
+	# All three begin on seeded walks. Check that movement before the route
+	# can interrupt them with barks, long rests or a play session.
+	section("Street dogs")
+	await _test_street_dogs()
 	section("Collision and surfaces")
 	_test_audits()
 	section("Boundaries")
@@ -62,8 +66,6 @@ func _ready() -> void:
 	section("Signs and trees")
 	_test_signs_are_paint()
 	_test_tree_wind()
-	section("Street dogs")
-	await _test_street_dogs()
 	section("The spooky night (wet ground, mist, failing lamps)")
 	await _test_spooky_night()
 	section("Street doors and shutters, building edges")
@@ -223,9 +225,8 @@ func _test_street_dogs() -> void:
 	var grounded := true
 	for dog: StreetDog in dogs:
 		starts[dog] = dog.global_position
-	# Rests, barks and play bows can follow one another: up to 24 s without a
-	# step in 80 simulated minutes (23 Dec 2026). Done as soon as all have moved.
-	for step in 160:
+	# A seeded walk covers this distance in a few seconds.
+	for step in 40:
 		if moved.size() == dogs.size():
 			break
 		await seconds(0.25)
@@ -233,7 +234,12 @@ func _test_street_dogs() -> void:
 			if dog.global_position.distance_to(starts[dog]) > 0.8:
 				moved[dog] = true
 			grounded = grounded and absf(dog.global_position.y - ROAD_Y) < 0.03
-	check(moved.size() == 3 and grounded, "the dogs move across the road surface (%d moved)" % moved.size())
+	var still: Array[String] = []
+	for dog: StreetDog in dogs:
+		if not moved.has(dog):
+			still.append("%s at %s (%s)" % [dog.name, dog.global_position, StreetDog.State.keys()[dog.state]])
+	check(moved.size() == 3 and grounded, "the dogs move across the road surface (%d moved)" % moved.size(),
+		"grounded %s, still %s" % [grounded, still])
 
 
 func _test_signs_are_paint() -> void:

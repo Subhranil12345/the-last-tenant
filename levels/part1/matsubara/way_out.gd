@@ -35,7 +35,6 @@ var _night: Environment
 var _eye_fov: float = NAN
 
 const HIT := preload("res://assets/audio/sfx/scare_hit.wav")
-const STEP := preload("res://assets/audio/sfx/footstep_heavy.wav")
 const FALL := preload("res://assets/audio/sfx/occupant_footfall.wav")
 const DRAGGED := preload("res://assets/audio/sfx/body_dragged.wav")
 const DOOR := preload("res://assets/audio/sfx/door_close.wav")
@@ -161,9 +160,7 @@ func _attack(spill: Node3D) -> void:
 	caption("[Footsteps behind you]", 1.1)
 	var rush := create_tween()
 	rush.tween_property(occupant, "global_position", feet + behind * 0.45, RUSH)
-	for i in 4:
-		sound(STEP, occupant.global_position, -3.0 + i * 1.5)
-		await wait(RUSH / 4.0)
+	await wait(RUSH)                                    # its own feet are heard coming (occupant.gd)
 	occupant.shriek()
 	sound(HIT, player.camera.global_position + behind * 0.4, -5.0)
 	player.add_trauma(0.9)

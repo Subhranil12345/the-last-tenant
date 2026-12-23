@@ -57,6 +57,11 @@ func _caught_on_the_way_down() -> void:
 	GameState.set_flag(StoryFlags.MAYA_WARNING_HEARD)
 	await _until(func() -> bool: return flight.stage == Flight.Stage.CORRIDOR and not _player.is_input_locked(), 10.0)
 	check(flight.cuts == 1 and _occupant.visible, "he looks back: it is out of 407 and after him")
+	var behind := _level.get_node("AtHisBack") as AtHisBack
+	await _until(func() -> bool: return behind.misses > 0 or flight.deaths > 0, 5.0)
+	check(behind.misses == 1 and behind.closeness > 0.5 and flight.deaths == 0,
+		"before it catches him there is a swipe from behind as the sound builds",
+		"misses %d, closeness %.2f, deaths %d" % [behind.misses, behind.closeness, flight.deaths])
 	for part: Array in [[Flight.Stage.CORRIDOR, Vector3.INF, "the 4F corridor"], [Flight.Stage.BAY, Vector3(6.0, 6.02, -0.8), "3F"],
 			[Flight.Stage.LAUNDRY, Vector3(11.4, 3.02, -3.7), "the laundry"]]:
 		var stage := part[0] as Flight.Stage
@@ -73,12 +78,75 @@ func _caught_on_the_way_down() -> void:
 			"standing still on %s it catches him: black, and he starts that stretch again, it behind him" % part[2],
 			"deaths %d, stage %d, he is at %s, it at %s" % [flight.deaths, flight.stage, _player.global_position, _occupant.global_position])
 	check(fire_door.is_open(), "the fire door is open again for the next try")
+	await _caught_in_a_duct(flight)
 	flight.stage = Flight.Stage.BAY
 	flight._stop()
 	teleport(_player, Vector3(0.7, 6.62, -2.4), 0.0)
 	await _until(func() -> bool: return flight.blocked.has(&"turned_back"), 3.0)
 	check(flight.blocked.has(&"turned_back") and _occupant.visible and _occupant.global_position.y > 7.0,
 		"back up the stairs is no way out: it stands on the half-landing over him")
+
+
+## The two holes in the repair bay's corner (owner, 23 Dec 2026: "it does not crawl if
+## i crawl through the wrong vent make it crawl"). Into the store's duct, a dead end: it
+## goes down on its hands and comes in after him. Down the shaft: it drops in behind.
+## Lying still in either, it has him, and he starts again from where he can choose.
+func _caught_in_a_duct(flight: Flight) -> void:
+	var wrong := _level.get_node("Building/Vents/BayGrille") as Vent
+	var deaths := flight.deaths
+	flight._stop()
+	flight.stage = Flight.Stage.BAY
+	flight._done_here[&"bay"] = true
+	wrong.open(true)
+	teleport(_player, Vector3(12.0, 6.02, -3.9), -PI / 2.0)
+	await frames(3)
+	teleport(_player, Vector3(15.2, 6.02, -3.9), -PI / 2.0)
+	await frames(3)
+	flight._run_after(Vector3(12.0, 6.0, -3.9))
+	wrong.enter()
+	await _until(func() -> bool: return _player.is_crawling and not _player.is_input_locked(), 4.0)
+	var crawled_in := [false, false]
+	# On round its corners, as he would, and out into the store: there is no way on.
+	var way: Array[Vector2] = [Vector2(17.2, -3.9), Vector2(17.2, -2.4), Vector2(17.95, -2.4)]
+	Input.action_press(&"move_forward")
+	await _until(func() -> bool:
+		if not way.is_empty() and not _player.is_input_locked():
+			var to := way[0] - Vector2(_player.global_position.x, _player.global_position.z)
+			_player.rotation.y = atan2(-to.x, -to.y)
+			if to.length() < 0.12:
+				way.pop_front()
+				if way.is_empty():
+					Input.action_release(&"move_forward")
+		var inside := _occupant.visible and _occupant.global_position.x > 16.3 and _occupant.global_position.x < 18.2
+		crawled_in[0] = crawled_in[0] or inside and _occupant.is_crawling()
+		crawled_in[1] = crawled_in[1] or inside and not _occupant.is_crawling()
+		return flight.deaths > deaths, 16.0)
+	Input.action_release(&"move_forward")
+	check(way.is_empty(), "he crawls the wrong duct to its end", "still to go %s, he is at %s" % [way, _player.global_position])
+	check(crawled_in[0] and not crawled_in[1] and flight.deaths == deaths + 1,
+		"it crawls in after him on its hands, the whole way, and has him in the dead end", "crawled %s, upright in there %s, deaths %d" % [crawled_in[0], crawled_in[1], flight.deaths])
+	await _until(func() -> bool: return not _player.is_input_locked(), 8.0)
+	check(flight.stage == Flight.Stage.BAY and not _player.is_crawling and _player.global_position.y > 5.9 and _occupant.is_running(),
+		"he is on his feet again on 3F, and it after him, upright")
+	deaths = flight.deaths
+	var cuts := flight.cuts
+	flight._stop()
+	teleport(_player, (Flight.AGAIN[Flight.Stage.DUCT] as Array)[0] as Vector3, PI / 2.0)
+	_player.crawl(true, 0.0)
+	flight.stage = Flight.Stage.DUCT
+	flight._in_the_duct()
+	await seconds(0.5)
+	teleport(_player, Vector3(13.55, 3.14, -4.9), PI / 2.0)
+	await _until(func() -> bool: return flight.cuts > cuts and _occupant.visible, 6.0)
+	await _until(func() -> bool: return not _player.is_input_locked(), 5.0)
+	check(flight.cuts == cuts + 1 and _occupant.is_crawling() and _occupant.global_position.distance_to(_player.global_position) > 1.0,
+		"down the shaft: he looks back, and it is in the duct behind him, down on its hands", "it is at %s" % _occupant.global_position)
+	await _until(func() -> bool: return flight.deaths > deaths, 9.0)
+	await _until(func() -> bool: return not _player.is_input_locked(), 8.0)
+	check(flight.deaths == deaths + 1 and flight.stage == Flight.Stage.DUCT and _player.is_crawling
+		and _player.global_position.distance_to((Flight.AGAIN[Flight.Stage.DUCT] as Array)[0] as Vector3) < 0.5,
+		"lying still there it has him: back at the foot of the shaft", "stage %d at %s" % [flight.stage, _player.global_position])
+	_player.crawl(false, 0.0)
 
 
 func _the_hunt() -> void:
@@ -133,8 +201,9 @@ func _the_hunt() -> void:
 	_chase.forced_search = []
 	var fear := _level.get_node("FearAudio") as FearAudio
 	await _until(func() -> bool: return fear.intensity > 0.95 and fear.steps.chase_gain_db < -7.0, 3.0)
-	check(fear.heart.playing and fear.pant.playing and fear.intensity > 0.9 and fear.steps.chase_gain_db < -6.0,
-		"chased: his heart and his breath, his own steps under them", "intensity %.2f, steps %.1f dB" % [fear.intensity, fear.steps.chase_gain_db])
+	check(fear.rate > 115.0 and fear.beats > 3 and fear.pant.playing and fear.intensity > 0.9 and fear.steps.chase_gain_db < -6.0,
+		"chased: his heart races (%.0f a minute) and his breath, his own steps under them" % fear.rate,
+		"intensity %.2f, %d beats, steps %.1f dB" % [fear.intensity, fear.beats, fear.steps.chase_gain_db])
 	var before_him := almirah.global_position + almirah.global_basis.z * 0.85
 	_occupant.global_position = before_him + Vector3(-3.5, 0.0, almirah.global_basis.z.z * 0.4)
 	await _hide_in(almirah, before_him)
@@ -149,7 +218,7 @@ func _the_hunt() -> void:
 	await _hide_in(drum, drum.global_position + drum.global_basis.z * 0.75)
 	await _until(func() -> bool: return _chase.state == Chase.State.SEARCH, 10.0)
 	await seconds(1.5)
-	check(not _chase.saw_him_hide and fear.is_hiding() and fear.is_near() and fear.heart.playing
+	check(not _chase.saw_him_hide and fear.is_hiding() and fear.is_near() and fear.rate > 90.0
 		and fear.breath.volume_db < -10.0 and fear.pant.volume_db < -10.0,
 		"a flight behind, it did not see: in there he holds his breath, his heart goes on")
 	# The search can now start a whole staircase farther away.

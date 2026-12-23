@@ -16,14 +16,20 @@ extends InvestigationBeat
 ##   3F      the repair bay. Maya, pale and still, by a grating in the floor;
 ##           gone, and the grating has been thrown open. It stands in the only
 ##           other way out. Down.
-##   duct    it beats on the metal over his head, and drops in behind him.
+##   duct    it beats on the metal over his head, and drops in behind him. He looks
+##           back (a cut): it is down on its hands, folded into the duct, and it comes.
+##           It has him by the ankle once; then the laundry's grille, it at his boots.
+##   store   the other hole in the bay's wall is a dead end. It crawls in after him.
 ##   2F      out through the laundry's wall. It is in the nearer lane: the
 ##           other one, the corridor, the stairs. In the lobby the steps stop.
 ##
-## It follows the very way he went (his trail), quicker the further behind it
-## is, so it is always near and never on him while he runs. Within CATCH of him,
-## or if he runs into it where it blocks the way: black, and he is back at the
-## start of that stretch.
+## It follows the very way he went (his trail), upright or, wherever that way is an
+## air duct, on its hands and knees (owner, 23 Dec 2026: "it does not crawl if i crawl
+## through the wrong vent make it crawl"). BEHIND him while he runs, and every few
+## seconds it SURGES up to CLOSE behind: its breath at his neck, a swipe that just
+## misses (AtHisBack), and it stumbles and falls back. Within CATCH of him, or if he
+## runs into it where it blocks the way: black, and he is back at the start of that
+## stretch.
 
 enum Stage { WAITING, CORRIDOR, STAIRS, BAY, DUCT, LAUNDRY, DONE }
 
@@ -38,21 +44,37 @@ enum Stage { WAITING, CORRIDOR, STAIRS, BAY, DUCT, LAUNDRY, DONE }
 @export var glass_bang: AudioStream
 @export var beaten: AudioStream
 @export var duct_land: AudioStream
-@export var steps: Array[AudioStream] = []
+@export var grabs: AudioStream = preload("res://assets/audio/sfx/ankle_grab.wav")
 
 const HELD := &"flight"
 const CATCH := 0.95
-## Its pace: at NEAR behind him SLOW, at FAR behind him FAST (his run is 3.3).
-const NEAR := 2.2
-const FAR := 6.0
+## Its pace is his own, and what closes the gap to BEHIND (in a surge, CLOSE) in about
+## a second: never under SLOW, so to stand still is to be caught (his run is 3.3).
+const BEHIND := 4.2
+const CLOSE := 2.0
+const CLOSES := 1.3
 const SLOW := 2.35
-const FAST := 3.5
-const STEP_EVERY := 0.3
+const FAST := 4.5
+const SURGES := Vector2(3.0, 4.6)       # seconds of running between one and the next
+const SURGE := 2.2                      # how long one lasts, if it does not miss him first
+const STUMBLE := 0.9                    # and how long it loses its feet when it does
+const STUMBLES := 1.7
 const TRAIL := 0.25
+## In a duct (he crawls at 0.75): its hands are this far behind his boots; left
+## standing still, it comes on at LOW_SLOW, or LOW_WAITS while he pushes the grille out.
+const LOW_BEHIND := 1.6
+const LOW_SLOW := 0.5
+const LOW_WAITS := 0.12
+const LOW_FAST := 1.15
+const LOW_CATCH := 0.92
+## It gets down this long before a duct's mouth, and is this far out before it stands.
+const DOWN_BY := 0.6
+const UP_BY := 0.5
 ## Where he starts a stretch again, his yaw (degrees), and where it is then.
 const AGAIN := {
 	Stage.CORRIDOR: [Vector3(21.6, 9.0, -0.8), 90.0, Vector3(25.4, 9.0, -0.8)],
 	Stage.BAY: [Vector3(4.6, 6.0, -0.8), -90.0, Vector3(0.9, 6.0, -0.9)],
+	Stage.DUCT: [Vector3(14.55, 3.14, -4.9), 90.0, Vector3.ZERO],
 	Stage.LAUNDRY: [Vector3(11.5, 3.0, -3.7), 90.0, Vector3(10.2, 3.0, -4.87)],
 }
 const FIRE_DOOR_X := 5.25
@@ -60,6 +82,11 @@ const BLOCKS_STAIRS := Vector3(2.3, 5.4, -2.6)
 const BLOCKS_BAY := Vector3(15.1, 6.0, -0.95)
 const BLOCKS_LANE := Vector3(10.2, 3.0, -4.87)
 const BY_THE_HATCH := Vector3(14.22, 6.0, -4.45)
+## The foot of the shaft, where it lands behind him, and how far on he must be.
+const SHAFT_FOOT := Vector3(15.05, 3.13, -4.9)
+const DROPS_IN := 13.62
+## Round the duct's corner: there it has him by the ankle.
+const ANKLE := Vector2(13.75, -4.72)
 
 var stage: Stage = Stage.WAITING
 var deaths: int = 0
@@ -72,25 +99,30 @@ var _trail: Array[Vector3] = []
 var _running := false           # it is after him, along his trail
 var _standing := false          # it is in his way
 var _stood: float = 0.0
-var _step_wait := 0.0
+## Seconds until its next surge, left of this one, and left of a stumble.
+var _until_surge: float = 2.2
+var _surge: float = 0.0
+var _stumble: float = 0.0
+## How often it has come up close behind him, and had him by the ankle (tests).
+var surges: int = 0
+var grabbed: int = 0
+## How far it has come since it was last in a duct.
+var _out_by: float = INF
 var _busy := false
 var _turn_wait: float = 0.0
-var _feet: AudioStreamPlayer3D
 var _bed: AudioStreamPlayer
 var _done_here: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
-	_feet = AudioStreamPlayer3D.new()
-	_feet.bus = &"SFX"
-	_feet.unit_size = 9.0
-	_feet.max_distance = 45.0
-	add_child(_feet)
 	_bed = AudioStreamPlayer.new()
 	_bed.bus = &"SFX"
 	_bed.stream = drone
 	_bed.volume_db = -60.0
 	add_child(_bed)
+	var at_his_back := get_node_or_null("../AtHisBack") as AtHisBack
+	if at_his_back:
+		at_his_back.missed.connect(_misses)
 
 
 func resume() -> void:
@@ -209,8 +241,7 @@ func _on_the_stairs() -> void:
 	var top := Vector3(2.3, 9.0, -1.35)
 	occupant.appear(top + Vector3(0.0, 0.0, 0.5), top + Vector3(0.0, 0.0, -3.0))
 	occupant.act(Occupant.State.PURSUE, &"flight")
-	occupant.play(&"Run")
-	sound(steps[0], top, -5.0, false, 9.0)
+	occupant.go(&"Run", 0.0)
 	player.look_toward(top + Vector3.UP * 0.9, 0.45)
 	var over := create_tween()
 	over.tween_property(occupant, "global_position", top, 0.5)
@@ -261,28 +292,92 @@ func _blocks_the_bay() -> void:
 	occupant.shriek()
 
 
-## Over his head on hands and knees; then behind him.
+## Over his head; then in the shaft behind him, down on its hands, and after him.
 func _in_the_duct() -> void:
 	_stop()
 	occupant.vanish()
-	_music(-16.0, 1.0)
-	await wait(0.9)
-	for i in 3:
-		if stage != Stage.DUCT:
-			return
-		sound(beaten, player.camera.global_position + Vector3.UP * 0.7, -2.0 + 2.0 * i, false, 5.0)
-		Events.camera_shake_requested.emit(0.25 + 0.1 * i)
-		DustPuff.burst(player.get_parent() as Node3D, player.camera.global_position + Vector3.UP * 0.2 - player.global_basis.z * 0.4, 0.5, 18)
-		await wait(1.15 - 0.2 * i)
-	await until(func() -> bool: return stage != Stage.DUCT or player.global_position.x < 13.9, 14.0)
-	if stage != Stage.DUCT:
+	_music(-18.0, 0.8)
+	var death := deaths
+	var still := func() -> bool: return stage == Stage.DUCT and deaths == death and not _busy
+	await wait(0.5)
+	if not still.call():
 		return
-	var foot := Vector3(14.9, 3.3, -4.9)
-	sound(duct_land, foot, 4.0, false, 8.0)
+	sound(beaten, player.camera.global_position + Vector3.UP * 0.7, 2.0, false, 5.0)
+	Events.camera_shake_requested.emit(0.4)
+	DustPuff.burst(player.get_parent() as Node3D, player.camera.global_position + Vector3.UP * 0.2 - player.global_basis.z * 0.4, 0.5, 18)
+	await until(func() -> bool: return not still.call() or player.global_position.x < DROPS_IN, 9.0)
+	if not still.call() or player.is_input_locked():
+		return
+	await _drops_in()
+	await until(func() -> bool:
+		return not still.call() or player.global_position.x < ANKLE.x and player.global_position.z > ANKLE.y)
+	if still.call() and _running and player.is_crawling and not player.is_input_locked():
+		_by_the_ankle()
+
+
+## He looks back down the duct at it (a cut).
+func _drops_in() -> void:
+	_busy = true
+	cuts += 1
+	var way := -player.global_basis.z
+	cutscene(true, HELD, 0.2)
+	sound(duct_land, SHAFT_FOOT, 5.0, false, 8.0)
 	Events.camera_shake_requested.emit(0.5)
-	_music(-5.0, 0.5)
+	Events.flashlight_flicker_requested.emit(0.45)
+	caption("[Something drops into the duct behind you]", 2.2)
+	await wait(0.45)
+	occupant.seen_by(Occupant.Seen.EVERYONE)
+	occupant.appear(SHAFT_FOOT, player.global_position)
+	occupant.act(Occupant.State.PURSUE, &"flight")
+	occupant.go(&"Crawl", 0.0)
+	await player.look_toward(SHAFT_FOOT + Vector3.UP * 0.42, 0.42)
+	# Hand over hand, its face up: the first of it slow.
+	var comes := create_tween()
+	comes.tween_property(occupant, "global_position", SHAFT_FOOT + (player.global_position - SHAFT_FOOT).normalized() * 0.26, 1.05) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await wait(0.7)
-	sound(occupant.rattle_sound, foot, 4.0, false, 6.0)
+	occupant.shriek()
+	_music(-4.0, 0.3)
+	Events.camera_shake_requested.emit(0.4)
+	await comes.finished
+	await player.look_toward(player.camera.global_position + way, 0.3)
+	cutscene(false, HELD, 0.2)
+	_run_after(occupant.global_position)
+	_busy = false
+
+
+## Its hand round his ankle: dragged back, and he kicks loose.
+func _by_the_ankle() -> void:
+	_busy = true
+	grabbed += 1
+	player.lock_input(HELD)
+	player.velocity = Vector3.ZERO
+	var boots := player.global_position + player.global_basis.z * 0.7
+	sound(grabs, boots, 3.0, false, 5.0)
+	Events.camera_shake_requested.emit(0.75)
+	Events.flashlight_flicker_requested.emit(0.5)
+	var back := _back_along(0.24)
+	player.set_physics_process(false)
+	var pull := create_tween()
+	pull.tween_property(player, "global_position", back, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	pull.parallel().tween_property(player.head, "rotation:x", deg_to_rad(-24.0), 0.16)
+	pull.tween_property(player.head, "rotation:x", 0.0, 0.3)
+	occupant.shriek()
+	await pull.finished
+	sound(beaten, boots, 0.0, false, 5.0)                       # his boot against the tin
+	player.set_physics_process(true)
+	player.unlock_input(HELD)
+	_stumble = STUMBLE
+	_busy = false
+
+
+## `by` metres back along the way he came.
+func _back_along(by: float) -> Vector3:
+	var at := player.global_position
+	for i in range(_went.size() - 1, -1, -1):
+		if _went[i].distance_to(at) >= by:
+			return at + (_went[i] - at).normalized() * by
+	return at
 
 
 ## Out in the laundry: it is in the lane by the machines already.
@@ -339,11 +434,16 @@ func _run_after(from: Vector3) -> void:
 			nearest = i
 	_trail.assign(_went.slice(nearest))
 	occupant.seen_by(Occupant.Seen.EVERYONE)
+	var low := occupant.is_crawling()
 	occupant.appear(from, player.global_position)
 	occupant.act(Occupant.State.PURSUE, &"flight")
-	occupant.play(&"Run")
+	occupant.go(&"Crawl" if low else &"Run", 0.0 if low else 0.2)
+	_out_by = 0.0 if low else INF
 	_running = true
 	_standing = false
+	_surge = 0.0
+	_stumble = 0.0
+	_until_surge = randf_range(SURGES.x, SURGES.y) * 0.7
 
 
 ## There, all at once, in front of him; after a breath it comes on.
@@ -351,6 +451,7 @@ func _blink(at: Vector3, way: StringName) -> void:
 	_running = false
 	_standing = true
 	_stood = 0.0
+	_out_by = INF
 	blocked.append(way)
 	Events.flashlight_flicker_requested.emit(0.25)
 	sound(appears, at + Vector3.UP * 1.2, 2.0, false, 7.0)
@@ -381,8 +482,13 @@ func _follow(delta: float) -> void:
 	var gap := from.distance_to(_trail[0])
 	for i in range(1, _trail.size()):
 		gap += _trail[i - 1].distance_to(_trail[i])
-	var pace := lerpf(SLOW, FAST, clampf(inverse_lerp(NEAR, FAR, gap), 0.0, 1.0))
-	var left := pace * delta
+	var low := _gets_down(from)
+	var left := (_low_pace(gap) if low else _pace(gap, delta)) * delta
+	if player.is_input_locked() and gap < BEHIND / 2.0:       # climbing into a vent: it does not come through him
+		left = 0.0
+	_out_by += left
+	if FloorSurface.at(get_tree(), from + Vector3.UP * 0.05) == Footsteps.METAL:
+		_out_by = 0.0
 	while left > 0.0 and not _trail.is_empty():
 		var next := _trail[0]
 		var leg := from.distance_to(next)
@@ -394,24 +500,66 @@ func _follow(delta: float) -> void:
 			from = from.move_toward(next, left)
 			left = 0.0
 	var way := from - occupant.global_position
-	if Vector2(way.x, way.z).length() > 0.001:
-		occupant.face(occupant.global_position + Vector3(way.x, 0.0, way.z))
+	if Vector2(way.x, way.z).length() > 0.001:             # it turns into a corner, its length behind it
+		occupant.rotation.y = lerp_angle(occupant.rotation.y, atan2(-way.x, -way.z), 1.0 - exp(-(5.0 if low else 14.0) * delta))
 	occupant.global_position = from
-	_step_wait -= delta * pace / 2.9
-	if _step_wait <= 0.0 and not steps.is_empty():
-		_step_wait = STEP_EVERY
-		_feet.global_position = from + Vector3.UP * 0.1
-		_feet.stream = steps.pick_random()
-		_feet.pitch_scale = randf_range(0.86, 0.98)
-		_feet.volume_db = -6.0
-		_feet.play()
+	occupant.go(&"Crawl" if low else &"Run", 0.35 if low else 0.45)
+
+
+## Is it on its hands and knees at `from`: in a duct, about to be, or not yet all out.
+func _gets_down(from: Vector3) -> bool:
+	if FloorSurface.at(get_tree(), from + Vector3.UP * 0.05) == Footsteps.METAL or _out_by < UP_BY:
+		return true
+	var on := 0.0
+	var was := from
+	for point in _trail:
+		on += was.distance_to(point)
+		was = point
+		if FloorSurface.at(get_tree(), point + Vector3.UP * 0.05) == Footsteps.METAL:
+			return true
+		if on > DOWN_BY:
+			break
+	return false
+
+
+## How fast it runs, `gap` metres behind him along his way.
+func _pace(gap: float, delta: float) -> float:
+	var his := Vector2(player.velocity.x, player.velocity.z).length()
+	_stumble = maxf(_stumble - delta, 0.0)
+	if _stumble > 0.0:
+		return STUMBLES
+	if _surge > 0.0:
+		_surge -= delta
+	elif player.is_sprinting and gap < BEHIND + 2.0 and absf(player.global_position.y - occupant.global_position.y) < 0.4:
+		_until_surge -= delta
+		if _until_surge <= 0.0:                              # on the flat, and he is running
+			_surge = SURGE
+			surges += 1
+			_until_surge = randf_range(SURGES.x, SURGES.y)
+	return clampf(his + CLOSES * (gap - (CLOSE if _surge > 0.0 else BEHIND)), SLOW, FAST)
+
+
+func _low_pace(gap: float) -> float:
+	_stumble = maxf(_stumble - get_physics_process_delta_time(), 0.0)
+	var least := LOW_WAITS if stage == Stage.DUCT and not laundry_grille.is_open or _stumble > 0.0 else LOW_SLOW
+	if not player.is_crawling:
+		return LOW_FAST                                      # he is out: it is nearly
+	var his := Vector2(player.velocity.x, player.velocity.z).length()
+	return clampf(his + CLOSES * (gap - LOW_BEHIND), least, LOW_FAST)
+
+
+## It swiped at him and missed: it loses its feet, and the ground it had made.
+func _misses() -> void:
+	if _running:
+		_surge = 0.0
+		_stumble = STUMBLE
 
 
 func _caught() -> bool:
-	if not (_running or _standing) or not occupant.visible or player.is_crawling or player.is_input_locked():
+	if not (_running or _standing) or not occupant.visible or player.is_input_locked():
 		return false
 	var to := player.global_position - occupant.global_position
-	return absf(to.y) < 1.2 and Vector2(to.x, to.z).length() < CATCH
+	return absf(to.y) < 1.2 and Vector2(to.x, to.z).length() < (LOW_CATCH if player.is_crawling else CATCH)
 
 
 func _catch() -> void:
@@ -422,10 +570,14 @@ func _catch() -> void:
 	player.velocity = Vector3.ZERO
 	occupant.shriek()
 	sound(scare_hit, player.camera.global_position, 2.0, false, 6.0)
-	var eyes := occupant.global_position + Vector3.UP * 1.5
-	player.look_toward(eyes, 0.12)
-	occupant.pounce(occupant.global_position, player.camera, 0.25)
-	await occupant.reached
+	if player.is_crawling:
+		player.look_toward(occupant.face_at(), 0.2)
+		await wait(0.12)
+		await occupant.seize(player.camera, 0.24)
+	else:
+		player.look_toward(occupant.global_position + Vector3.UP * 1.5, 0.12)
+		occupant.pounce(occupant.global_position, player.camera, 0.25)
+		await occupant.reached
 	Events.camera_shake_requested.emit(0.9)
 	Events.screen_fade_requested.emit(true, 0.05)
 	await wait(1.3)
@@ -435,9 +587,9 @@ func _catch() -> void:
 	var back := stage
 	if stage == Stage.STAIRS:
 		back = Stage.BAY
-	elif stage == Stage.DUCT:
-		back = Stage.LAUNDRY
 	stage = back
+	if player.is_crawling != (back == Stage.DUCT):
+		player.crawl(back == Stage.DUCT, 0.0)
 	var again: Array = AGAIN[back]
 	if back == Stage.CORRIDOR:
 		_done_here.erase(&"fire_door")
@@ -451,11 +603,13 @@ func _catch() -> void:
 	_went.assign([player.global_position])
 	Events.screen_fade_requested.emit(false, 0.5)
 	player.unlock_input(HELD)
+	_busy = false
 	if back == Stage.LAUNDRY:
 		_blink(again[2] as Vector3, &"lane")
+	elif back == Stage.DUCT:
+		_in_the_duct()
 	else:
 		_run_after(again[2] as Vector3)
-	_busy = false
 
 
 func _music(volume_db: float, seconds: float) -> void:

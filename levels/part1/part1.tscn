@@ -127,6 +127,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/tube_flicker_on.wav" id="p1_tube_on"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/fear_audio.gd" id="fear_audio"]
+[ext_resource type="Script" path="res://levels/part1/matsubara/at_his_back.gd" id="at_his_back"]
 
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
 albedo_color = Color(0.09, 0.07, 0.055, 1)
@@ -706,7 +707,6 @@ scare_hit = ExtResource("f2_scare_hit")
 glass_bang = ExtResource("f7_glass")
 beaten = ExtResource("f8_beaten")
 duct_land = ExtResource("f9_land")
-steps = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
 metadata/_doc = "S8b: out of 407 and down the stairs, it after him and in his way (levels/part1/matsubara/flight.gd)."
 
 [node name="Nudges" type="Node" parent="." node_paths=PackedStringArray("player", "marks")]
@@ -734,6 +734,10 @@ marks = NodePath("../Building/Investigation/Marks")
 flood_room = NodePath("../Building/FloodRoom")
 mannequins = NodePath("../Building/Investigation/Mannequins")
 metadata/_doc = "S10: the flooded room's mannequins: noise wakes one into the Occupant, quiet stops it dead; it kills (levels/part1/matsubara/mannequin_hunt.gd; owner, 21 Dec 2026)."
+
+[node name="AtHisBack" type="Node" parent="."]
+script = ExtResource("at_his_back")
+metadata/_doc = "What he feels of it behind him while it is after him (levels/part1/matsubara/at_his_back.gd; owner, 23 Dec 2026)."
 
 [node name="FearAudio" type="Node" parent="."]
 script = ExtResource("fear_audio")

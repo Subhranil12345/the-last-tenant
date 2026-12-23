@@ -926,8 +926,9 @@ func _maya_on_the_landing() -> void:
 		"half her face past the end of the wall; the rest of her is behind it",
 		"past it %s, behind it %s" % [chain.in_sight(face + out), chain.in_sight(face - out * 2.0)])
 	var fear := _level.get_node("FearAudio")
-	await _until(func() -> bool: return fear.intensity > 0.5, 4.0)
-	check(maya.visible and fear.heart.playing and fear.breath.playing
+	var before: int = fear.beats
+	await _until(func() -> bool: return fear.intensity > 0.5 and fear.rate > 90.0 and fear.beats > before, 4.0)
+	check(maya.visible and fear.beats > before and fear.rate > 90.0 and fear.breath.playing
 		and is_zero_approx(fear.steps.chase_gain_db), "when he sees Maya he hears his heart and breath, with walking volume unchanged")
 	await _until(func() -> bool: return GameState.has_flag(StoryFlags.MAYA_LANDING_SEEN), 8.0)
 	_player.head.rotation.x = 0.0
@@ -1257,8 +1258,8 @@ func _the_flight() -> void:
 		"cuts %d, stage %d, visible %s" % [flight.cuts, flight.stage, occupant.visible])
 	var fear := _level.get_node("FearAudio")
 	var steps := _player.get_node("FootstepPlayer") as Footsteps
-	check(fear.heart.playing and fear.breath.playing and fear.intensity > 0.9 and steps.chase_gain_db < -6.0,
-		"his heart and breathing take over from the running footsteps")
+	check(fear.rate > 125.0 and fear.breath.playing and fear.intensity > 0.9 and steps.chase_gain_db < -6.0,
+		"his heart races (%.0f a minute) and his breathing takes over from the running footsteps" % fear.rate)
 	await run.call(Vector3(7.2, 9.0, -0.8), "toward the stairs")
 	await _until(func() -> bool: return fire_door.is_shut() and flight.blocked.has(&"fire_door"), 2.0)
 	check(fire_door.is_shut() and occupant.visible and occupant.global_position.x < Flight.FIRE_DOOR_X,
@@ -1283,6 +1284,9 @@ func _the_flight() -> void:
 	check(await _aim_and_use(grille.global_position + Vector3.UP * 0.36), "push the laundry's grating out")
 	await _until(func() -> bool: return grille.is_open and not grille.busy, 3.0)
 	await _walk_until(Vector3(11.4, 3.0, -4.2), func() -> bool: return not _player.is_crawling, "out into the laundry on 2F")
+	check(flight.cuts == 3 and flight.grabbed == 1 and occupant.landed[&"Crawl"] > 4,
+		"in the duct it dropped in behind him, came after him on its hands, and had him by the ankle once",
+		"cuts %d, grabbed %d, %d hands and knees heard" % [flight.cuts, flight.grabbed, occupant.landed[&"Crawl"]])
 	check(flight.blocked.has(&"lane") and occupant.visible, "it is in the lane by the machines")
 	await run.call(Vector3(11.2, 3.0, -2.6), "the other lane")
 	await _passage([Vector2(9.1, -2.47), Vector2(9.1, -0.8)], 3.0, false, true)

@@ -485,6 +485,39 @@ def _finish_skin(obj: bpy.types.Object, rig: bpy.types.Object, smooth: int, forb
     obj.matrix_world = world
 
 
+def drop_far_weights(obj: bpy.types.Object, rig: bpy.types.Object, reach: float = 0.24) -> int:
+    """Takes out of each vertex's skin every bone further from it (at rest) than
+    `reach`, and shares its weight among the rest: a point of the Occupant's
+    collar followed its hand, and stood out as a spike whenever an arm went out
+    (23 Dec 2026). Returns how many weights went."""
+    m = rig.matrix_world
+    ends = {b.name: (m @ b.head_local, m @ (b.children[0].head_local if len(b.children) == 1 else b.tail_local))
+            for b in rig.data.bones}
+    gone = 0
+    for v in obj.data.vertices:
+        at = obj.matrix_world @ v.co
+        far, near = [], 0.0
+        for g in v.groups:
+            name = obj.vertex_groups[g.group].name
+            if name not in ends or g.weight <= 0.0:
+                continue
+            a, b = ends[name]
+            along = b - a
+            t = max(0.0, min(1.0, (at - a).dot(along) / max(along.length_squared, 1e-9)))
+            if (a + along * t - at).length > reach:
+                far.append(g.group)
+            else:
+                near += g.weight
+        if not far or near <= 0.0:
+            continue
+        for index in far:
+            obj.vertex_groups[index].remove([v.index])
+        for g in v.groups:
+            g.weight /= near
+        gone += len(far)
+    return gone
+
+
 def skin_to(obj: bpy.types.Object, body: bpy.types.Object, rig: bpy.types.Object, smooth: int = 2,
             forbidden: tuple[str, ...] = FINGER_BONES + TOE_BONES, away_from: set[str] | None = None) -> None:
     """The body's skin weights onto obj (nearest face, interpolated), then

@@ -1,7 +1,7 @@
 extends "res://tests/phase1_captures.gd"
 ## The owner's list of 23 Dec 2026, by eye: Maya already at the stairs, the
 ## store and its duct, the legs past the louvre, the gates across the stairs, what 407's dead set shows him
-## (the feed itself and the set), its face, where it blocks his way, the attack
+## (the feed itself and the set), its face, where it blocks his way, the pursuit in the laundry duct (`crawl`), the attack
 ## outside the gate (`ending`) and his hand on a street dog (`petting`). It renders:
 ##
 ##   Godot_console.exe --path . res://tests/flight_captures.tscn -- --stage=<name> [--only=tv,face,...]
@@ -81,6 +81,8 @@ func _tour() -> void:
 		await _ending()
 	if _want("petting"):
 		await _petting()
+	if _want("crawl"):
+		await _crawl(occupant)
 
 
 func _gates() -> void:
@@ -177,6 +179,31 @@ func _ending() -> void:
 
 ## On the street outside the gate, by his torch and the street lamps: a dog of
 ## its own that stands facing him (the street's are on their rounds).
+## Use the same turn, phone light, camera height and crawl as the playable shaft.
+func _crawl(occupant: Occupant) -> void:
+	var flight := _level.get_node("Flight") as Flight
+	flight.process_mode = Node.PROCESS_MODE_INHERIT
+	flight.set_physics_process(false)
+	flight.stage = Flight.Stage.DUCT
+	_player.crawl(true, 0.0)
+	_player.global_position = Vector3(13.55, 3.14, -4.9)
+	_player.rotation.y = PI / 2.0
+	_player.head.rotation.x = 0.0
+	_player.flashlight.set_on(true, false)
+	_through_his_eyes(true)
+	await _wait(0.45)
+	flight._drops_in()
+	await _wait(1.0)
+	await RenderingServer.frame_post_draw
+	_save("crawl_landing", "Looking back at the foot of the shaft")
+	await _wait(0.72)
+	await RenderingServer.frame_post_draw
+	_save("crawl_near", "It crawls toward him before he turns back")
+	await _wait(0.9)
+	occupant.vanish()
+	_through_his_eyes(false)
+
+
 func _petting() -> void:
 	_player.global_position = Vector3(6.5, 0.02, 17.2)
 	_player.rotation.y = -PI / 2.0
@@ -193,7 +220,7 @@ func _petting() -> void:
 	await _wait(0.1)
 	_player.interactor.try_interact(_player)
 	Input.action_release(&"creep")
-	for i in 25:
+	for i in 28:
 		await RenderingServer.frame_post_draw
 		_save("petting_%02d" % i, "His hand on the dog's head, every eighth of a second")
 		await _wait(0.12)

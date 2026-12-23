@@ -51,6 +51,10 @@ const SIGN_COLOR := "#e8dcc0"
 ## HUD's words; off while the camcorder's viewfinder is up (it has its own).
 var lens: ColorRect
 const LENS := preload("res://ui/lens.gdshader")
+## Its vignette at rest (the shader's own), and how much further a hard heartbeat brings it.
+const LENS_VIGNETTE := 0.3
+const PULSE := 0.34
+var _pulse: Tween
 ## "Saved", low on the right, for a moment after a checkpoint (Events.game_saved).
 var saved_notice: Label
 const SAVED_SECONDS := 2.2
@@ -104,6 +108,7 @@ func _ready() -> void:
 		letterbox.append(bar)
 	_set_letterbox(0.0)
 	Events.letterbox_requested.connect(_on_letterbox_requested)
+	Events.heart_beat.connect(_on_heart_beat)
 	Events.interaction_prompt_changed.connect(_on_interaction_prompt_changed)
 	Events.subtitle_shown.connect(_on_subtitle_shown)
 	Events.subtitles_cleared.connect(_on_subtitles_cleared)
@@ -302,6 +307,19 @@ func _on_inspect_ended(_item: ItemData) -> void:
 	_fade(_inspect_info, false)
 	_inspecting = false
 	_show_crosshair()
+
+
+## The dark comes in from the edges of his sight with each beat, and lets go.
+func _on_heart_beat(strength: float) -> void:
+	if _pulse and _pulse.is_valid():
+		_pulse.kill()
+	var glass := lens.material as ShaderMaterial
+	var rest := LENS_VIGNETTE + 0.16 * strength
+	_pulse = create_tween()
+	var close := func(amount: float) -> void: glass.set_shader_parameter(&"vignette", amount)
+	_pulse.tween_method(close, rest, rest + PULSE * strength, 0.07)
+	_pulse.tween_method(close, rest + PULSE * strength, rest, 0.28)
+	_pulse.tween_method(close, rest, LENS_VIGNETTE, 1.6)
 
 
 ## The viewfinder has its own centre mark.

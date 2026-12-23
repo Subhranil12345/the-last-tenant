@@ -193,19 +193,19 @@ func _pet(by: Node3D) -> void:
 	var distance := _flat(to).length()
 	# Lean to arm's reach even at the outer edge of the interaction ray.
 	var kneel := player.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	kneel.tween_property(player.head, "position", Vector3(0.0, 0.992, 0.34 - distance), 0.44)
-	kneel.tween_property(player.head, "rotation:x", -0.595, 0.44)
-	kneel.tween_property(player.flashlight, "light_energy", torch_energy * 0.35, 0.44)
+	kneel.tween_property(player.head, "position", Vector3(0.0, 1.06, 0.33 - distance), 0.44)
+	kneel.tween_property(player.head, "rotation:x", -0.70, 0.44)
+	kneel.tween_property(player.flashlight, "light_energy", torch_energy * 0.25, 0.44)
 	kneel.tween_property(player, "rotation:y", yaw + wrapf(atan2(-to.x, -to.z) - yaw, -PI, PI), 0.44)
 	await kneel.finished
-	_anim.play(&"Pet", 0.18)
+	_anim.play(&"Pet", 0.18, _anim.get_animation(&"Pet").length / PETTING_ARM.SECONDS)
 	var hand := PETTING_ARM.new()
 	add_child(hand)
 	hand.reach($Model, player.camera)
 	_voice.stream = PET_SOUND
 	_voice.pitch_scale = 1.0
 	_voice.play()
-	await get_tree().create_timer(2.0, false).timeout
+	await get_tree().create_timer(PETTING_ARM.SECONDS, false).timeout
 	hand.queue_free()
 	_anim.play(&"Idle", BLEND)
 	var rise := player.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)

@@ -367,7 +367,7 @@ func _limps() -> bool:
 
 
 func _footsteps(delta: float) -> void:
-	if not _moved or footstep_sounds.is_empty() or (state != State.CHASE and _limps()):
+	if not _moved or footstep_sounds.is_empty() or _limps():                     # its feet are its own, running too (occupant.gd)
 		_step_timer = minf(_step_timer, 0.05)
 		return
 	_step_timer -= delta

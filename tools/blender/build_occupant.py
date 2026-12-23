@@ -27,7 +27,11 @@ names every scene that calls the Occupant uses (levels/part1/chase.gd ...):
              sluggishly ... drag one of its legs"): a lurching step of the
              good leg, the stiff right leg hauled up after it on its toes;
              played at Occupant.WALK_SPEED (mh_gait.LIMP_SPEED, 0.64 m/s)
-  Run-loop   MetaHuman's run, bent forward
+  Run-loop   its limp at speed (mh_gait.py run; owner, 23 Dec 2026: "the
+             footsteps of the ghost does not go well"; it was a captured
+             jogger's, and its feet skated): Occupant.RUN_SPEED, 3.0 m/s
+  Crawl-loop on its hands, low enough for an air duct, the stiff leg dragged
+             (mh_gait.py crawl; "make it crawl"): Occupant.CRAWL_SPEED, 0.9 m/s
   Pounce     into a lunge at you in 8 frames, both arms reaching, shaking
   Mannequin  a shop mannequin's stance, held (props/mannequin: its bare body
              in plastic in the flooded room; owner, 21 Dec 2026)
@@ -221,7 +225,8 @@ def clothes(p: mp.Person) -> list[bpy.types.Object]:
     for obj in (cardigan, shirt, slacks):
         mc.metre_uvs(obj)
         mc.skin_from_origin(obj, body, p.rig)
-        print(f"  {obj.name}: {len(obj.data.vertices)} verts, longest edge {mc.longest_edge(obj) * 1000:.0f} mm")
+        strays = mc.drop_far_weights(obj, p.rig)
+        print(f"  {obj.name}: {len(obj.data.vertices)} verts, {strays} stray weights dropped, longest edge {mc.longest_edge(obj) * 1000:.0f} mm")
     gone = mh.hide_covered(body, [cardigan, shirt, slacks])
     print(f"  body: {gone} vertices under the clothes removed")
     return [cardigan, shirt, slacks]
@@ -262,16 +267,15 @@ def mannequin(rig: bpy.types.Object) -> None:
 
 def animate(p: mp.Person, key: str) -> None:
     rig = p.rig
-    clips = mk.EXPORTS / key / "anim"
-    run, r0, r1 = ma.load_clip(clips / "AS_MH_Neutral_Run_Loop_F.fbx")
-    # Its stance and its limp are keyed from paths (mh_gait.py), not captured.
+    bpy.context.scene.render.fps = mg.FPS          # (an imported clip used to set it)
+    # Its stance and its gaits are keyed from paths (mh_gait.py), not captured.
     made = [mg.lurk(rig, "Idle-loop"),
             mg.limp(rig, "Walk-loop"),
-            ma.bake_clip(rig, run, r0, r1, "Run-loop", post=lambda r, t: mh.turn(r, "spine_03", X, 12)),
+            mg.run(rig, "Run-loop"),
+            mg.crawl(rig, "Crawl-loop"),
             ma.key_static(rig, "Pounce", [(0, lambda r: mk.clear_pose(r))] +
                           [(f, lambda r, j=j: lunge(r, j)) for f, j in ((8, 0.0), (12, 1.0), (16, -0.6), (20, 0.8), (25, -1.0), (30, 0.5))]),
             ma.key_static(rig, "Mannequin", [(0, mannequin), (1, mannequin)])]
-    bpy.data.objects.remove(run)
     rig.animation_data.action = None
     for act in made:
         ma.push_track(rig, act, act.name)
@@ -314,7 +318,7 @@ def preview(p: mp.Person, prefix: str) -> None:
     rig.animation_data.use_nla = False
     top = max((rig.matrix_world @ rig.data.bones["head"].head_local).z, 1.0)
     for name, action, frame, angle in (("idle_front", "Idle-loop", 0, 0), ("idle_three_q", "Idle-loop", 0, 35),
-                                       ("walk_side", "Walk-loop", 20, 90), ("run_side", "Run-loop", 10, 90),
+                                       ("walk_side", "Walk-loop", 20, 90), ("run_side", "Run-loop", 3, 90), ("crawl_side", "Crawl-loop", 4, 90),
                                        ("pounce_side", "Pounce", 12, 70)):
         if action not in bpy.data.actions:          # the tall figure has only Idle and Walk
             continue

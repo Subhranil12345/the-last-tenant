@@ -24,7 +24,13 @@ hipass = 0.1
 dry = 0.75
 wet = 0.3
 
+[sub_resource type="AudioEffectHardLimiter" id="Master_Peaks"]
+resource_name = "Peak protection"
+ceiling_db = -1.5
+
 [resource]
+bus/0/effect/0/effect = SubResource("Master_Peaks")
+bus/0/effect/0/enabled = true
 bus/1/name = &"Music"
 bus/1/solo = false
 bus/1/mute = false

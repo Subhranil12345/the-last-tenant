@@ -9,20 +9,32 @@ extends Node
 ##   near him     it searches, or stands over where he hides: his heart stays up
 ##   chased       both at their loudest, his breath a run's; his steps CHASED_STEPS down
 ##   hidden       he holds his breath: only the heart
+##
+## His heart is not a loop (owner, the same night: "the heart beat sounds can be made
+## better"; one played faster is a higher one, and a chest is not high): every beat is
+## started here, at `rate` a minute, from tools/audio/gen_heart.py's takes. It climbs in
+## a breath and comes down slowly, and in a chase it races as it gains on him
+## (AtHisBack.closeness). Each beat draws the dark in (Events.heart_beat).
 
 const FRIGHT := preload("res://assets/audio/sfx/breath_heavy_loop.wav")
 const PANT := preload("res://assets/audio/sfx/pant_heavy_loop.wav")
-const HEART := preload("res://assets/audio/sfx/heartbeat_loop.wav")
-## Four whole beats of the take: its own end falls in the middle of one.
-const HEART_LOOP := 5.36
-## The take beats at 45 a minute, as low as a chest: this fast it is a
-## frightened heart (79 to 112), and high enough for small speakers.
-const HEART_PITCH := Vector2(1.75, 2.5)
+const HEART := "res://assets/audio/sfx/heart/heart_%s_%d.wav"
+## The takes for a rate up to this many a minute.
+const PACES := {&"slow": 92.0, &"quick": 128.0, &"racing": INF}
+const TAKES := 3
+## Beats a minute: calm, at a sighting, with it about, chased, and chased with it at his back.
+const CALM := 70.0
+const STARTLED := 116.0
+const ABOUT := 104.0
+const CHASED := Vector2(130.0, 172.0)
+## How fast his heart gets there, and how slowly it comes back (a minute, a second).
+const CLIMBS := 60.0
+const SETTLES := 5.0
 const SIGHTING := 0.8
 const NEAR := 0.55
 const HOLD := 2.8
-## The loudest each gets, in linear volume.
-const HEART_VOLUME := 0.9
+## The loudest each gets, in linear volume; his heart, chased, from this to that.
+const HEART_VOLUME := Vector2(0.62, 1.0)
 const FRIGHT_VOLUME := 1.0
 const PANT_VOLUME := 0.75
 ## What is left of his breath while he hides.
@@ -35,12 +47,18 @@ const CHASED_STEPS := -8.0
 @onready var hunt: MannequinHunt = $"../MannequinHunt"
 @onready var occupant: Occupant = $"../Occupant"
 @onready var apparition: Occupant = $"../Apparition"
+@onready var at_his_back: AtHisBack = $"../AtHisBack"
 
 var heart: AudioStreamPlayer
 var breath: AudioStreamPlayer
 var pant: AudioStreamPlayer
 ## 0 calm to 1.
 var intensity: float = 0.0
+## His heart, beats a minute, and how many it has made (tests).
+var rate: float = CALM
+var beats: int = 0
+var _until_beat: float = 0.0
+var _heart_takes: Dictionary[StringName, Array] = {}
 
 var _hold: float = 0.0
 var _running: float = 0.0
@@ -49,11 +67,12 @@ var _spots: Array[Node] = []
 
 
 func _ready() -> void:
-	var beats := HEART.duplicate() as AudioStreamWAV
-	beats.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	beats.loop_begin = 0
-	beats.loop_end = roundi(HEART_LOOP * beats.mix_rate)
-	heart = _channel(beats)
+	for pace: StringName in PACES:
+		_heart_takes[pace] = []
+		for n in range(1, TAKES + 1):
+			_heart_takes[pace].append(load(HEART % [pace, n]))
+	heart = _channel(null)
+	heart.max_polyphony = 3
 	breath = _channel(FRIGHT)
 	pant = _channel(PANT)
 	_spots = get_parent().find_children("*", "HidingSpot", true, false)
@@ -106,7 +125,8 @@ func _process(delta: float) -> void:
 	var goal := 1.0 if chased else maxf(SIGHTING if _hold > 0.0 else 0.0, NEAR if is_near() else 0.0)
 	intensity = move_toward(intensity, goal, delta * (3.5 if goal > intensity else 0.29))
 	steps.chase_gain_db = move_toward(steps.chase_gain_db, CHASED_STEPS if chased else 0.0, delta * 22.0)
-	var channels: Array[AudioStreamPlayer] = [heart, breath, pant]
+	_beat(delta, chased)
+	var channels: Array[AudioStreamPlayer] = [breath, pant]
 	if intensity <= 0.0:
 		for channel in channels:
 			if channel.playing:
@@ -114,14 +134,40 @@ func _process(delta: float) -> void:
 		return
 	_running = move_toward(_running, 1.0 if chased else 0.0, delta * (2.5 if chased else 0.35))
 	_held = move_toward(_held, HELD_BREATH if is_hiding() else 1.0, delta * 1.6)
-	_mix(heart, HEART_VOLUME * intensity)
 	_mix(breath, FRIGHT_VOLUME * intensity * _held * (1.0 - _running))
 	_mix(pant, PANT_VOLUME * intensity * _held * _running)
-	heart.pitch_scale = lerpf(HEART_PITCH.x, HEART_PITCH.y, intensity)
 	pant.pitch_scale = 0.9 + 0.15 * intensity
 	for channel in channels:
 		if not channel.playing:
 			channel.play()
+
+
+## What his heart is doing now, a minute.
+func _wants(chased: bool) -> float:
+	if chased:
+		return lerpf(CHASED.x, CHASED.y, at_his_back.closeness)
+	if _hold > 0.0:
+		return STARTLED
+	return ABOUT if is_near() else CALM
+
+
+func _beat(delta: float, chased: bool) -> void:
+	var goal := _wants(chased)
+	rate = move_toward(rate, goal, delta * (CLIMBS if goal > rate else SETTLES))
+	_until_beat -= delta
+	if _until_beat > 0.0:
+		return
+	_until_beat = maxf(_until_beat + 60.0 / rate, 0.0) if _until_beat > -0.2 else 60.0 / rate
+	if intensity <= 0.02:
+		return
+	beats += 1
+	var pace: StringName = PACES.keys().filter(func(p: StringName) -> bool: return rate <= PACES[p]).front()
+	heart.stream = (_heart_takes[pace] as Array).pick_random() as AudioStream
+	heart.pitch_scale = randf_range(0.97, 1.03)
+	var hard := intensity * lerpf(HEART_VOLUME.x, HEART_VOLUME.y, maxf(at_his_back.closeness, 1.0 - _held))
+	_mix(heart, hard)
+	heart.play()
+	Events.heart_beat.emit(hard * intensity)
 
 
 func _mix(channel: AudioStreamPlayer, linear: float) -> void:

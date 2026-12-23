@@ -23,7 +23,7 @@ func _ready() -> void:
 	# The story's beats inside the building are the playthrough's to test: here
 	# walking the flats would set them off (203's charge slams its door behind
 	# him). WayIn stays: it lights 307's window, which is checked here.
-	for beat: String in ["CorridorPuzzles", "FlatsChain", "Nudges", "Room407", "Flight", "FearAudio", "Descent", "WayOut"]:
+	for beat: String in ["CorridorPuzzles", "FlatsChain", "Nudges", "Room407", "Flight", "FearAudio", "AtHisBack", "Descent", "WayOut"]:
 		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")

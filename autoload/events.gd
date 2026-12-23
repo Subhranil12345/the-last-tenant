@@ -33,6 +33,8 @@ signal screen_fade_requested(to_black: bool, seconds: float)
 signal screen_blur_requested(amount: float, seconds: float)
 ## Bars over and under the picture while the game shows him something (InvestigationBeat.cutscene()).
 signal letterbox_requested(shown: bool, seconds: float)
+## His heart beats, this hard (0..1): the dark closes in round his sight with it.
+signal heart_beat(strength: float)
 ## The camcorder came up to his eye (true) or down (false): the HUD hides its
 ## crosshair under the viewfinder (player/camcorder/camcorder.gd).
 signal camcorder_raised(raised: bool)

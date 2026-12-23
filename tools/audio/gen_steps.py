@@ -7,6 +7,10 @@ animation").
     python tools/audio/gen_steps.py --check    offline: every step is there, and
                                                lands within 12 ms of its file's start
 
+The Occupant's are here too (owner, 23 Dec 2026: "the footsteps of the ghost does
+not go well it does not crawl if i crawl"): `it_*`, played by its own feet and hands
+as each comes down in its Run and its Crawl (props/occupant/occupant.gd).
+
 A take is a few seconds of somebody walking; this cuts it into single steps,
 each beginning PRE_MS before its foot lands, so the step the game plays is
 heard as the foot comes down (player/footsteps.gd plays one at each low point
@@ -54,6 +58,21 @@ STEPS = {
     "wet_run": ("Footsteps, a man running in sneakers on a wet pavement in the rain, steady rhythm. " + DRY, 6.0, 0.32, 11000),
     "metal_creep": ("Many soft dull thumps, one after another at a slow regular pace: knees and palms set down on thin "
                     "sheet metal inside a duct, short muffled tin knocks with no ringing. " + DRY, 8.0, 0.5, 6000),
+    "it_run": ("Footsteps, a huge heavy man running barefoot along a wet tile corridor, hard slapping feet, steady rhythm, "
+               "every step loud. " + DRY, 6.0, 0.34, 9000),
+    "it_scuff": ("One bare foot scuffing over a gritty tile floor again and again, short rough quick scrapes of skin on "
+                 "grit, each starting abruptly. " + DRY, 6.0, 0.30, 9000),
+    "it_crawl": ("Somebody heavy crawling on hands and knees through a sheet metal air duct, ten loud hollow thuds of "
+                 "tin, one after another in a steady rhythm. " + DRY, 8.0, 0.45, 9000),
+    "it_claw": ("Fingernails raking a sheet metal floor inside an air duct, short harsh scratches one after another, "
+                "each starting abruptly. " + DRY, 6.0, 0.38, 11000),
+}
+# Whose feet they are: his, unless named here.
+USES = {
+    "it_run": "the Occupant's good foot coming down as it runs (props/occupant/occupant.gd)",
+    "it_scuff": "its bad foot hauled after it as it runs (occupant.gd)",
+    "it_crawl": "its hands and knees in a duct (occupant.gd)",
+    "it_claw": "its nails and its stiff leg dragged along the metal (occupant.gd)",
 }
 # The careful walk is the same feet on the same floor, set down slowly: the
 # walk's own steps with the knock of the heel taken off (a take asked for
@@ -132,6 +151,9 @@ def cut(name: str) -> list[np.ndarray]:
         a = max(0, start - int(PRE_MS / 1000 * RATE))
         b = min(a + int(longest * RATE), at[k + 1] - int(0.01 * RATE) if k + 1 < len(at) else len(x))
         s = x[a:b].copy()
+        if name.startswith("it_"):               # no heel first: the blow itself, at once
+            env = envelope(s, 5.0)
+            s = s[max(0, int(np.argmax(env > env.max() * 0.3)) - int(0.008 * RATE)):].copy()
         if len(s) < int(0.12 * RATE):
             continue
         fade_in, fade_out = int(0.002 * RATE), int(len(s) * 0.35)
@@ -206,7 +228,7 @@ def generate() -> None:
             manifest[f"steps/{file}"] = {
                 "prompt": prompt, "duration": round(len(s) / RATE, 3), "loop": False, "source": take_file(name).name,
                 "made_by": SOURCE, "model": MODEL, "path": f"res://assets/audio/sfx/steps/{file}", "plan": "starter",
-                "date": made, "use": f"his footsteps: {name.replace('_', ', ')} (player/footsteps.gd)"}
+                "date": made, "use": USES.get(name, f"his footsteps: {name.replace('_', ', ')} (player/footsteps.gd)")}
         print(f"  {name}: {len(steps)} steps, " + ", ".join(f"{len(s) / RATE:.2f}" for s in steps))
     MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent="\t", ensure_ascii=False) + "\n",
                         encoding="utf-8", newline="\n")

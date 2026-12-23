@@ -757,15 +757,6 @@
 			"pick": 1,
 			"use": "it throws itself at 4F's fire door (flight.gd)"
 		},
-		"heartbeat_loop": {
-			"prompt": "A loud human heartbeat heard from inside the chest, steady deep double thump lub-dub, lub-dub, about 85 beats per minute, heavy low body with an audible knock, very close, dry, no music, no breathing",
-			"duration": 6.0,
-			"loop": true,
-			"prompt_influence": 0.6,
-			"variants": 3,
-			"pick": 1,
-			"use": "his heart when he sees something and while he is chased (levels/part1/matsubara/fear_audio.gd). Owner, 23 Dec 2026: \"heavy breathing and loud beating heart\""
-		},
 		"body_dragged": {
 			"prompt": "An unconscious body dragged away along wet concrete, heavy wet cloth and shoe heels scraping in three slow long pulls, close, outdoors at night, no voices, no music",
 			"duration": 4.0,
@@ -774,6 +765,46 @@
 			"variants": 3,
 			"pick": 1,
 			"use": "the ending: he is taken from the yard back to 407, heard in the black (levels/part1/matsubara/way_out.gd). Owner, 23 Dec 2026"
+		},
+		"occupant_breath_loop": {
+			"prompt": "Something big breathing hard right behind you as it runs: fast wet ragged panting through an open throat, a low growling rattle under every breath and dry clicks as it breathes in, inhuman, very close, dry recording. No music, no words, no scream.",
+			"duration": 8.0,
+			"loop": true,
+			"variants": 3,
+			"pick": 2,
+			"use": "its breath while it is after him, from where it is (props/occupant/occupant.gd). Owner, 23 Dec 2026: \"buildups like the player can feel the ghost is right behind\""
+		},
+		"chase_near_loop": {
+			"prompt": "Horror film tension layer, loop: trembling high violin harmonics and shivering bowed metal scraped very fast, a dissonant cluster held at its peak, breathless and urgent, constant intensity. No drums, no melody, no voices.",
+			"duration": 10.0,
+			"loop": true,
+			"variants": 3,
+			"pick": 3,
+			"use": "over the chase's drone, the louder the closer it is to his back (levels/part1/matsubara/at_his_back.gd)"
+		},
+		"near_miss": {
+			"prompt": "A hand swiped hard just past the back of your head: one fast heavy whoosh of air, then fingernails catch and rip across the wet nylon of a rain jacket. Very close, dry. No voice, no music.",
+			"duration": 1.2,
+			"loop": false,
+			"variants": 3,
+			"pick": 1,
+			"use": "it reaches for him and just misses (at_his_back.gd)"
+		},
+		"ankle_grab": {
+			"prompt": "A wet hand slaps onto a trouser leg and clamps tight, the cloth wrenched, and a body is yanked backwards with a bang on thin sheet metal inside an air duct. Violent, close. No voice, no music.",
+			"duration": 1.6,
+			"loop": false,
+			"variants": 3,
+			"pick": 3,
+			"use": "in the duct it has him by the ankle, once (levels/part1/matsubara/flight.gd)"
+		},
+		"occupant_folds": {
+			"prompt": "Wet cracking and popping of joints, knuckles and a spine, slow then in a quick run, as a long thin body folds itself up inside a narrow sheet metal duct, close, a little hollow. Horror foley. No voice, no music.",
+			"duration": 2.2,
+			"loop": false,
+			"variants": 3,
+			"pick": 1,
+			"use": "it goes down onto its hands and knees, or unfolds coming out of a duct (occupant.gd)"
 		}
 	}
 }

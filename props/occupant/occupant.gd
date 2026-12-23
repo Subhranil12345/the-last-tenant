@@ -22,6 +22,9 @@ const SILHOUETTE := Color(0.012, 0.012, 0.015)
 
 enum Seen { EVERYONE, LENS, TAPE }
 
+## Something of its came down, heard where it is: how hard, 0..1.
+signal came_down(weight: float)
+
 ## Draw every surface in SILHOUETTE (a model with ordinary materials). Off
 ## for a model already in the Occupant's own material.
 @export var darken: bool = true
@@ -52,6 +55,11 @@ enum Seen { EVERYONE, LENS, TAPE }
 ## Its stiff leg dragged up after it, scraping, once a step.
 @export var drag_sound: AudioStream = preload("res://assets/audio/sfx/occupant_drag.wav")
 
+## After him, it breathes: heard from where it is, so it is at his neck when it is.
+@export var breath_sound: AudioStream = preload("res://assets/audio/sfx/occupant_breath_loop.wav")
+## Down onto its hands and knees, or up off them.
+@export var folds_sound: AudioStream = preload("res://assets/audio/sfx/occupant_folds.wav")
+
 ## How it holds its head in each state (HeadTilt: nod, turn, roll; radians).
 ## Shown close it hangs its head right over toward a shoulder; searching it
 ## cocks it, listening, and turns it from side to side; coming at him it
@@ -79,6 +87,27 @@ const WALK_SPEED := 0.636
 const LIMP_FOOTFALL := 0.3
 const LIMP_DRAG := 0.45
 
+## Its Run is that limp thrown forward, its Crawl fits an air duct (mh_gait.py
+## RUN_SPEED, CRAWL_SPEED: change both). Owner, 23 Dec 2026: "the footsteps of the
+## ghost does not go well it does not crawl if i crawl through the wrong vent make it
+## crawl". However fast it is moved, the clip is played to match (_keep_pace), so a
+## planted foot stays planted and its steps are heard as they land.
+const RUN_SPEED := 3.0
+const CRAWL_SPEED := 0.9
+const GAITS := {&"Run": RUN_SPEED, &"Crawl": CRAWL_SPEED}
+const PACE := Vector2(0.4, 1.75)
+## What comes down where in a cycle (0..1): which takes, how loud (dB), how heavy.
+## Run: the good foot, the bad one, late and scuffing. Crawl: a hand and the far
+## knee, the other hand, and the stiff leg hauled along the metal.
+const LANDINGS := {
+	&"Run": [[0.0, &"it_run", 5.0, 1.0], [0.56, &"it_scuff", 4.0, 0.0], [0.6, &"it_run", -2.0, 0.55]],
+	&"Crawl": [[0.0, &"it_crawl", 3.0, 0.8], [0.3, &"it_claw", -3.0, 0.0], [0.5, &"it_crawl", 1.0, 0.7],
+		[0.56, &"it_crawl", 5.0, 1.0], [0.86, &"it_claw", -6.0, 0.0]],
+}
+const STEPS_FOLDER := "res://assets/audio/sfx/steps/"
+## In a duct its neck is already craned up at him; its head only hangs over.
+const CRAWL_HEAD := Vector3(-0.05, 0.0, 0.5)
+
 const SMOKE := preload("res://assets/shaders/occupant_smoke.gdshader")
 const SMOKE_DENSITY := 0.85
 ## Its clothes' wetness and sheen (people_cloth.gdshader) when menace is on.
@@ -101,6 +130,14 @@ var drags: int = 0
 ## Its feet (the limp's sounds), apart from its throat (_voice).
 var _feet: AudioStreamPlayer3D
 var _walk_phase: float = -1.0
+## Its run's and crawl's steps heard (tests), by the gait.
+var landed: Dictionary[StringName, int] = {&"Run": 0, &"Crawl": 0}
+var _tread: AudioStreamPlayer3D
+var _breath: AudioStreamPlayer3D
+var _gait_phase: float = -1.0
+var _was_at: Vector3
+var _pace: float = 0.0
+static var _takes: Dictionary[StringName, Array] = {}
 var _anim: AnimationPlayer
 var _drip: CPUParticles3D
 var _until_rattle: float = 1.5
@@ -213,9 +250,17 @@ func act(new_state: State, at_encounter: StringName = &"") -> void:
 	state_changed.emit(encounter, new_state)
 
 
+func appear(at: Vector3, point: Vector3) -> void:
+	super.appear(at, point)
+	_was_at = at                                         # put there, not walked there
+
+
 func vanish() -> void:
 	super.vanish()
 	act(State.HIDDEN)
+	_breath.stop()
+	if _anim:
+		_anim.speed_scale = 1.0
 	if _voice and _voice.playing and _voice.stream == rattle_sound:
 		_voice.stop()
 
@@ -228,7 +273,8 @@ func shriek() -> void:
 		return
 	shrieks += 1
 	_voice.stream = shriek_sound
-	_voice.volume_db = 4.0
+	# In the shaft it screams at arm's length over the racing heart and breath.
+	_voice.volume_db = -3.0 if is_crawling() else 4.0
 	_voice.pitch_scale = randf_range(0.94, 1.04)
 	_voice.play()
 
@@ -266,6 +312,24 @@ func _dress_character() -> void:
 	_feet.max_polyphony = 2
 	_feet.position = Vector3(0.0, 0.1, 0.0)
 	add_child(_feet)
+	_tread = AudioStreamPlayer3D.new()
+	_tread.name = "Tread"
+	_tread.bus = &"SFX"
+	_tread.unit_size = 6.0
+	_tread.max_db = 6.0
+	_tread.max_distance = 45.0
+	_tread.max_polyphony = 5
+	add_child(_tread)
+	_breath = AudioStreamPlayer3D.new()
+	_breath.name = "Breath"
+	_breath.bus = &"SFX"
+	_breath.unit_size = 2.2
+	_breath.max_db = 6.0
+	_breath.max_distance = 16.0
+	_breath.stream = breath_sound
+	_breath.volume_db = 8.0                             # the take is quiet
+	_breath.position = Vector3(0.0, 1.5, -0.2)
+	add_child(_breath)
 	if drips:
 		_drip = CPUParticles3D.new()
 		_drip.name = "Drips"
@@ -304,7 +368,15 @@ func _process(delta: float) -> void:
 			_drip.emitting = dripping
 	if not visible:
 		_walk_phase = -1.0
+		_gait_phase = -1.0
 		return
+	_gait_sounds()
+	var breathes := state == State.PURSUE and seen == Seen.EVERYONE
+	if breathes != _breath.playing and breath_sound:
+		if breathes:
+			_breath.play(randf() * 4.0)
+		else:
+			_breath.stop()
 	if limps:
 		_limp_sounds()
 	# Searching, it turns its cocked head from side to side, listening.
@@ -347,6 +419,106 @@ func _limp_sounds() -> void:
 			drags += 1
 			_step(drag_sound, 2.0)
 	_walk_phase = phase
+
+
+# --- Its run and its crawl -----------------------------------------------------------
+
+## Goes on in another gait, easing from the one it is in over `seconds`.
+func go(gait: StringName, seconds: float = 0.2) -> void:
+	if _anim == null or _anim.current_animation == gait and _anim.is_playing():
+		return
+	var up_or_down := (_anim.current_animation == &"Crawl") != (gait == &"Crawl")
+	_anim.play(gait, seconds)
+	_gait_phase = -1.0
+	_breath.position.y = 0.5 if gait == &"Crawl" else 1.5
+	if head:
+		head.target = CRAWL_HEAD if gait == &"Crawl" else HEAD[state]
+	if up_or_down and folds_sound:
+		_feet.stream = folds_sound
+		_feet.volume_db = 10.0                           # a quiet take
+		_feet.pitch_scale = randf_range(0.95, 1.05)
+		_feet.play()
+
+
+func is_running() -> bool:
+	return visible and _anim != null and _anim.current_animation == &"Run"
+
+
+func is_crawling() -> bool:
+	return visible and _anim != null and _anim.current_animation == &"Crawl"
+
+
+## Where its face is now.
+func face_at() -> Vector3:
+	var skeleton := find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	return skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone(&"head")).origin
+
+
+## Has him where he lies, in a duct: along the metal and into his face. pounce()
+## stands it up, and there is no room.
+func seize(camera: Camera3D, seconds: float) -> void:
+	go(&"Crawl", 0.05)
+	face(camera.global_position)
+	var short := (camera.global_position - face_at()) * Vector3(1.0, 0.6, 1.0)
+	short -= short.normalized() * stop_short
+	var lunge := create_tween().set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN)
+	lunge.tween_property(self, "global_position", global_position + short, seconds)
+	await lunge.finished
+	reached.emit()
+
+
+func _physics_process(delta: float) -> void:
+	_keep_pace(delta)
+
+
+## Plays its run or crawl as fast as it is being moved.
+func _keep_pace(delta: float) -> void:
+	var moved := global_position.distance_to(_was_at)
+	_was_at = global_position
+	if _anim == null or not visible:
+		return
+	var gait := _anim.current_animation
+	if not GAITS.has(gait):
+		_anim.speed_scale = 1.0
+		_pace = 0.0
+		return
+	if moved < 1.0:                                      # further in one tick: it was put there
+		var speed := moved / maxf(delta, 0.0001)
+		_pace = speed if _pace <= 0.0 else lerpf(_pace, speed, 1.0 - exp(-14.0 * delta))
+	_anim.speed_scale = clampf(_pace / (GAITS[gait] as float), PACE.x, PACE.y)
+
+
+## Each thing it puts down is heard as it lands, on what it lands on.
+func _gait_sounds() -> void:
+	if _anim == null or not _anim.is_playing() or not GAITS.has(_anim.current_animation):
+		_gait_phase = -1.0
+		return
+	var gait := _anim.current_animation
+	var phase := fmod(_anim.current_animation_position / maxf(_anim.current_animation_length, 0.001), 1.0)
+	if _gait_phase >= 0.0 and seen == Seen.EVERYONE and _pace > 0.2:
+		for landing: Array in LANDINGS[gait]:
+			if not _crossed(_gait_phase, phase, landing[0]):
+				continue
+			_tread.stream = (takes(landing[1]) as Array).pick_random() as AudioStream
+			_tread.volume_db = landing[2]
+			_tread.pitch_scale = randf_range(0.88, 1.0)
+			_tread.play()
+			if landing[3] > 0.0:
+				landed[gait] += 1
+				came_down.emit(landing[3])
+	_gait_phase = phase
+
+
+## The takes of one sound (tools/audio/gen_steps.py), loaded once.
+static func takes(id: StringName) -> Array:
+	if not _takes.has(id):
+		var found: Array = []
+		for n in range(1, Footsteps.PER_SET + 1):
+			var path := "%s%s_%d.wav" % [STEPS_FOLDER, id, n]
+			if ResourceLoader.exists(path):
+				found.append(load(path))
+		_takes[id] = found
+	return _takes[id]
 
 
 func _step(sound: AudioStream, volume_db: float) -> void:
