@@ -993,6 +993,34 @@
 		"date": "2026-12-18",
 		"use": "a fusuma or a frosted sliding door moving (props/door/sliding_door.gd, props/closet/closet.gd); replaces the synthesised slide (gen_m2_sfx.py)"
 	},
+	"stair_gate_open.wav": {
+		"prompt": "A padlock drops onto a concrete floor, then an old rusty folding steel lattice gate is dragged open along its track, riveted bars clattering together, and stops with a clang, echoing in an empty concrete stairwell at night. No music, no voices.",
+		"duration": 4.0,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "stair_gate_open_1_394eba7b.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/stair_gate_open.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "2F's gate opening by itself once the water has come through 203's ceiling: heard from inside 203 (props/stair_gate/stair_gate.gd). Owner, 23 Dec 2026"
+	},
+	"stair_gate_rattle.wav": {
+		"prompt": "A loose steel folding security gate is grabbed and shaken hard back and forth, loud metal bars clanking and rattling against a padlock, close up, indoors, no music",
+		"duration": 1.6,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "stair_gate_rattle_1_8cfd2151.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/stair_gate_rattle.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "the folding gates across the stairs, tried while they are locked (props/stair_gate/stair_gate.gd). Owner, 23 Dec 2026"
+	},
 	"stair_rail.wav": {
 		"prompt": "Quiet apartment stairwell, a distant sleeve brushing a painted rail followed by two tiny, hollow taps on the rail, soft concrete reflections. Restrained live foley with generous headroom, no speech, music or sting.",
 		"duration": 2.4,

@@ -1,6 +1,6 @@
 extends "res://tests/phase1_captures.gd"
 ## The owner's list of 23 Dec 2026, by eye: Maya already at the stairs, the
-## store and its duct, the legs past the louvre, what 407's dead set shows him
+## store and its duct, the legs past the louvre, the gates across the stairs, what 407's dead set shows him
 ## (the feed itself and the set), its face, and where it blocks his way. It renders:
 ##
 ##   Godot_console.exe --path . res://tests/flight_captures.tscn -- --stage=<name> [--only=tv,face,...]
@@ -38,6 +38,7 @@ func _tour() -> void:
 	_player.global_position = Vector3(2.3, 0.0, -0.8)
 	if _want("peek"):
 		var corner := (_level.get_node("Building/Investigation/Marks/MayaPeek") as Node3D).global_position
+		(_level.get_node("Building/StairGates/Gate_3F") as StairGate).open(true)      # as the knocks leave it
 		maya.lurk(corner, Vector3(0.8, 7.62, -1.0), Vector3.LEFT)
 		await _wait(0.5)
 		await _shot("peek_corridor", "As he turns the corner to the stairs on 3F", Vector3(1.7, 7.6, -0.75), corner + Vector3.UP * 0.9, true)
@@ -63,6 +64,8 @@ func _tour() -> void:
 		await _shot("louvre", "Through the louvre: its legs", Vector3(17.6, 6.55, -2.45), Vector3(17.6, 6.4, -0.7), true)
 		await _shot("louvre_near", "Nearer", Vector3(17.6, 6.45, -1.95), Vector3(17.6, 6.38, -0.7), true)
 		occupant.vanish()
+	if _want("gates"):
+		await _gates()
 	if _want("notes"):
 		for note: PaperNote in _level.get_node("Building/Investigation/Notes").get_children():
 			await _shot(String(note.name).to_snake_case(), "A clue on a wall", note.global_position + note.global_basis.z * 0.75 + Vector3.UP * 0.1,
@@ -73,6 +76,19 @@ func _tour() -> void:
 		await _face(occupant)
 	if _want("ways"):
 		await _ways(occupant)
+
+
+func _gates() -> void:
+	for label: String in ["Gate_2F", "Gate_3F"]:
+		var gate := _level.get_node("Building/StairGates/" + label) as StairGate
+		var on := label.to_lower()
+		var at := gate.global_position
+		await _shot(on + "_shut", "Up the stairs from here: shut", at + Vector3(1.5, 1.6, 1.35), at + Vector3(0.7, 1.4, 0.0), true)
+		await _shot(on + "_near", "Its notice and its padlock", at + Vector3(0.95, 1.6, 0.85), at + Vector3(1.0, 1.25, 0.0), true)
+		gate.open(true)
+		await _wait(0.2)
+		await _shot(on + "_open", "Found open", at + Vector3(1.5, 1.6, 1.35), at + Vector3(0.6, 0.9, 0.0), true)
+		await _shot(on + "_floor", "What hung on it", at + Vector3(0.9, 1.6, 1.1), at + Vector3(1.05, 0.0, 0.28), true)
 
 
 func _tv(maya: MayaGhost) -> void:

@@ -752,7 +752,8 @@ for n in STOREYS:
             handrail(g, LANE_B[0], 1, y + 1.6 + RISE, MID_Z0, 1, FLIGHT2_STEPS)
     # The floor's enamel plate, beside the lift gate at eye level, over its
     # call button (the floor dial is over the doorway).
-    plates.append((shown_floor(n).split()[-1], (0.0, y + 1.72, -1.5), math.pi / 2))     # ("地下 B1": its plate reads B1)
+    # (5 cm nearer the lift where a stair gate's post stands beside it: STAIR_GATES.)
+    plates.append((shown_floor(n).split()[-1], (0.0, y + 1.72, -1.45 if n in (1, 2) else -1.5), math.pi / 2))     # ("地下 B1": its plate reads B1)
 
     # Corridor storeys: corridor walls, flat doors, facades.
     if n in CORRIDOR_STOREYS:
@@ -2035,6 +2036,30 @@ jp_sign("NoEntryTop", tt.ja("sign.no_entry"), (0.7, NO_ENTRY_ROPE[0] - 0.06, NO_
 # The gate's lattice faces the lobby at x -0.08 (build_lift_kit.py), its collider at -0.074: tied on, 2.5 mm out.
 jp_sign("LiftInspection", tt.ja("sign.lift_inspection").replace("点検", "\n点検"), (-0.0725, 1.45, SHAFT_Z), math.pi / 2,
         (0.34, 0.2), "SignPaper", size=20, parent="LiftNotice")
+# Folding gates across the stairs (owner, 23 Dec 2026: "we would rather block the way up
+# past 2nd floor since we have something to achieve in that floor and it finally gets
+# unlocks when we get the stuff done"): padlocked at the foot of the flight up from a
+# storey until its own work is done (props/stair_gate/). 2F's opens with a clatter he hears
+# in 203, once the water comes through its ceiling; 3F's is found open after the knocks,
+# since Maya's peek past it is quiet. The west post stands against the lift's wall, the
+# east one against the end of the wall between the flights. Each has its notice tied on.
+STAIR_GATE = ext_id("PackedScene", "res://props/stair_gate/stair_gate.tscn")
+STAIR_GATE_Z = LANDING_Z + 0.03
+NOTICE_PAPER = ext_id("Texture2D", "res://assets/textures/signs/notice_paper.jpg")     # tools/textures/make_signs.py
+subs.append("\n".join([
+    '[sub_resource type="StandardMaterial3D" id="SignNotice"]', "albedo_color = Color(0.72, 0.7, 0.66, 1)",
+    f'albedo_texture = ExtResource("{NOTICE_PAPER}")', "metallic_specular = 0.25", "roughness = 0.95", "cull_mode = 2", ""]))
+STAIR_GATES = [  # name, storey, opens on, more, its notice: name, words, plate, letters
+    ("Gate_2F", 1, "water_from_above", [], ("NoticeLeak", tt.ja("sign.stairs_closed").replace(" ", "\n"), (0.40, 0.26), 20)),
+    ("Gate_3F", 2, "riser_knocks_heard", ["quiet = true"], ("NoticeNoEntry", tt.ja("sign.no_entry"), (0.36, 0.22), 28)),
+]
+tail.append('[node name="StairGates" type="Node3D" parent="."]\n')
+for name, n, flag, more, (notice, words, plate, letters) in STAIR_GATES:
+    tail.append("\n".join([f'[node name="{name}" parent="StairGates" instance=ExtResource("{STAIR_GATE}")]',
+                           f"position = Vector3(0, {n * STOREY:.4f}, {STAIR_GATE_Z:.4f})", f'open_flag = &"{flag}"', *more, ""]))
+    # (The bars' rivets stand out 14.3 mm.)
+    jp_sign(notice, words, (0.7, 1.5, 0.0155), 0.0, plate, "SignNotice", ink=(0.42, 0.05, 0.04), size=letters,
+            parent=f"StairGates/{name}")
 tail.append('[node name="JapaneseSigns" type="Node3D" parent="."]\n')
 tail.append("\n".join(['[node name="LiftNotice" type="Node3D" parent="."]', f'script = ExtResource("{REVEAL}")',
                        'reveal_flag = &"lift_figure_seen"', ""]))

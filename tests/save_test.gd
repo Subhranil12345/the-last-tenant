@@ -219,6 +219,8 @@ func _the_building(index: int) -> void:
 	var leaf := chain_node.puzzles.get_node("Screens0/Leaf1") as SlidingPanel
 	expect.call("203's screens", ((leaf.get_node("Use") as Interactable).enabled) != done.call(StoryFlags.WATER_FROM_ABOVE)
 		and (leaf.position.x < 12.8) == done.call(StoryFlags.WATER_FROM_ABOVE))
+	for gate: StairGate in _level.get_node("Building/StairGates").get_children():
+		expect.call("%s across the stairs" % gate.name, gate.is_open == done.call(gate.open_flag) and gate.use.enabled != gate.is_open)
 	expect.call("303's water on the riser", (chain_node.creep != null) == done.call(StoryFlags.RISER_KNOCKS_HEARD))
 	expect.call("the footprints", (chain_node.prints != null) == done.call(StoryFlags.FOOTPRINTS_FOLLOWED))
 	var lone := chain_node.picture_303.get_parent().get_node("PortraitLone") as Node3D

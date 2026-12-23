@@ -49,6 +49,7 @@ func _ready() -> void:
 		await _openable_tests()
 		await _relay_tests()
 		await _breaker_tests()
+		await _stair_gate_tests()
 		await _insect_tests()
 		await _old_leak_tests()
 		await _flood_tests()
@@ -64,6 +65,84 @@ func _ready() -> void:
 		_fullscreen_tests()
 		_text_table_tests()
 	finish()
+
+
+## The folding gate across a flight of stairs (owner, 23 Dec 2026: "block the way
+## up past 2nd floor ... and it finally gets unlocks when we get the stuff done").
+func _stair_gate_tests() -> void:
+	section("The gate across the stairs")
+	const FLAG := &"test_stair_gate"
+	const SCENE := preload("res://props/stair_gate/stair_gate.tscn")
+	var make := func(quiet: bool, z: float) -> StairGate:
+		var made := SCENE.instantiate() as StairGate
+		made.open_flag = FLAG
+		made.quiet = quiet
+		made.after = 0.4
+		made.position = Vector3(40.0, 0.0, z)
+		var notice := MeshInstance3D.new()
+		notice.mesh = QuadMesh.new()
+		notice.name = "NoticeTest"
+		notice.position = Vector3(0.7, 1.5, 0.0155)
+		made.add_child(notice)
+		add_child(made)
+		return made
+	GameState.set_flag(FLAG, false)
+	var gate := make.call(false, 0.0) as StairGate
+	var still := make.call(true, 4.0) as StairGate
+	await frames(4)
+	# What the bars cover, from the parts themselves.
+	var covers := func(of: StairGate) -> AABB:
+		var all := AABB()
+		for mesh: MeshInstance3D in of.lattice.find_children("*", "MeshInstance3D", true, false):
+			var box := of.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			all = box if all.size == Vector3.ZERO else all.merge(box)
+		return all
+	var shut := covers.call(gate) as AABB
+	check(not gate.is_open and shut.position.x < 0.044 and shut.end.x > 1.4 and shut.position.y < 0.03 and shut.end.y > 2.74,
+		"padlocked, its bars run from post to post and from the floor into the track", "they cover %s" % shut)
+	var straight := true
+	for strap: Node3D in gate.lattice.find_children("Strap*", "Node3D", false, false):
+		for end: Vector3 in [strap.position, strap.position + strap.basis.y * StairGate.STRAP]:
+			var bay := (end.x - StairGate.FIRST_X) / StairGate.SHUT_PITCH
+			straight = straight and absf(bay - roundf(bay)) < 0.01 and end.y > 0.05 and end.y < 2.73
+	check(straight, "every crossing bar ends on an upright")
+	check(gate.use.enabled and gate.use.prompt == "Open the gate", "he is offered it")
+	var tried: Array[int] = []
+	gate.tried.connect(func(count: int) -> void: tried.append(count))
+	gate.use.interact(null)
+	await seconds(1.0)
+	check(tried == [1] and not gate.is_open and gate.use.prompt == "Padlocked" and absf(gate.pitch - StairGate.SHUT_PITCH) < 0.0001,
+		"tried, it rattles, stays shut and says why (\"%s\")" % gate.use.prompt)
+	var said: Array[String] = []
+	var on_said := func(_who: String, text: String, _for: float) -> void: said.append(text)
+	Events.subtitle_shown.connect(on_said)
+	GameState.set_flag(FLAG)
+	check(still.is_open and not gate.is_open and said.is_empty(), "its flag set: the quiet one is open at once, the other waits a moment")
+	await _until_open(gate)
+	Events.subtitle_shown.disconnect(on_said)
+	check(said == [gate.heard_as], "heard, and in the subtitles for who cannot hear it: %s" % ", ".join(said))
+	var open := covers.call(gate) as AABB
+	check(gate.is_open and not gate.use.enabled and open.end.x < 0.26 and open.end.y < 2.76,
+		"then the lattice runs back against its wall, %.2f m of the way left clear" % (1.4 - open.end.x), "it covers %s" % open)
+	check(gate.padlock.position.y < 0.02 and (gate.get_node("NoticeTest") as Node3D).position.y < 0.01
+		and (gate.get_node("NoticeTest") as Node3D).basis.z.y > 0.99,
+		"its padlock and its notice lie on the floor, the words up")
+	var problems := CollisionAudit.run(gate) + CollisionAudit.run(still)
+	check(problems.is_empty(), "folded, its collision is where its bars are", "; ".join(problems))
+	var later := make.call(false, 8.0) as StairGate
+	await frames(2)
+	check(later.is_open and absf(later.pitch - StairGate.OPEN_PITCH) < 0.0001, "with its flag in the save, it stands open from the start")
+	for made: StairGate in [gate, still, later]:
+		made.queue_free()
+	GameState.set_flag(FLAG, false)
+	await frames(2)
+
+
+func _until_open(gate: StairGate) -> void:
+	var limit := Time.get_ticks_msec() + 6000
+	while absf(gate.pitch - StairGate.OPEN_PITCH) > 0.0001 and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	await frames(3)
 
 
 ## The Japanese conversion's words (milestone M0): one table, both languages,
@@ -86,8 +165,9 @@ func _text_table_tests() -> void:
 	# detailed, 18 Dec 2026), the fire hydrants' 消火栓 (scare detailing, 18 Dec 2026),
 	# his "...Third floor?" and the lift gate's "Still no power...".
 	# The 3F stair breaker's 階段灯, 入 and 切 (22 Dec 2026). The store's 倉庫, the
-	# caretaker's rounds and the eight notes that are clues (23 Dec 2026).
-	var expected := {"sign": 55, "document": 17, "graffiti": 7, "line": 11}
+	# caretaker's rounds and the eight notes that are clues (23 Dec 2026). The
+	# notice on the gate across the stairs (the same night).
+	var expected := {"sign": 56, "document": 17, "graffiti": 7, "line": 11}
 	var counted := {}
 	for key in TextTable.keys():
 		var k := TextTable.kind(key)

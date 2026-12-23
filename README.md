@@ -41,7 +41,9 @@ down to pet it. Dialogue is in Japanese with English subtitles.
 
 The floor plans change around the same lift and stairs. On 1F a service
 passage loops behind the meters; on 2F both sides of the laundry island
-lead to the family photograph. On 3F the repair bay interrupts the hall,
+lead to the family photograph. The stairs up from 2F and from 3F are shut by
+a padlocked folding gate: 2F's opens once the water comes through 203's
+ceiling, 3F's once the knocks have climbed the pipe out of 303. On 3F the repair bay interrupts the hall,
 and a second bedroom entrance opens inside 303. On 4F take the dogleg
 or explore behind the timber screen. The fire door opens for the escape.
 

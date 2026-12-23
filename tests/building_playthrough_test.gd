@@ -227,6 +227,7 @@ func _build_route() -> void:
 	]
 	_route += _up_a_floor(0)
 	_route += [
+		["2F: the way on up is shut", _stairs_shut.bind("Gate_2F")],
 		["2F: around the laundry", _passage.bind(FAMILY, 3.0)],
 		["2F: put the family upright", _family_portrait],
 		["1st floor: the corridor to 103", Vector3(13.5, 3.0, -0.8)],
@@ -242,6 +243,7 @@ func _build_route() -> void:
 		["back to the bedroom doorway", Vector3(10.6, 3.0, 5.9)],
 		["out of the bedroom", Vector3(13.1, 3.0, 5.9)],
 		["S3: water from above", _water_from_above],
+		["S3: and from the stairs, the gate", _the_gate_opens],
 		["from the save: in by the screens' opening", _in_by_the_opening],
 		["to the kitchen doorway", Vector3(13.1, 3.0, 2.7)],
 		["into the kitchen", Vector3(10.4, 3.0, 2.7)],
@@ -253,9 +255,11 @@ func _build_route() -> void:
 		["out of 103", Vector3(13.5, 3.0, -0.8)],
 		["2F: return through the utility room", _passage.bind(LAUNDRY, 3.0, true)],
 		["back along the corridor", Vector3(0.9, 3.0, -0.8)],
+		["2F: the way up is open now", _stairs_open.bind("Gate_2F")],
 	]
 	_route += _up_a_floor(1)
 	_route += [
+		["3F: the next flight is shut too", _stairs_shut.bind("Gate_3F")],
 		["3F: echo the three contacts", _relays],
 		["3F: through the wet repair bay", _passage.bind(REPAIR.slice(1), 6.0)],
 		["2nd floor: the corridor to 203", Vector3(13.5, 6.0, -0.8)],
@@ -273,6 +277,7 @@ func _build_route() -> void:
 		["S4: the door shuts on it; knocks climb the riser", _the_riser_knocks],
 		["3F: back around the damaged wall", _passage.bind(REPAIR, 6.0, true)],
 		["back along the corridor", Vector3(0.9, 6.0, -0.8)],
+		["3F: the way up stands open", _stairs_open.bind("Gate_3F")],
 		["S5: Maya is there already, past the end of the wall", _maya_on_the_landing],
 		["2nd floor: up flight A", Vector3(0.7, 7.6, -4.4)],
 		["round the stair divider: nobody", Vector3(2.3, 7.6, -4.4)],
@@ -403,6 +408,31 @@ func _west_wing() -> void:
 	await _passage(DOGLEG, 9.0)
 	await _passage(HIDDEN, 9.0, true)
 	await _passage(DOGLEG, 9.0)
+
+
+## Before a storey's own work is done, the flight up from it is shut (owner, 23
+## Dec 2026: "the user can straight away run to the 4th floor and find 407
+## locked"): he tries the gate, then walks at it.
+func _stairs_shut(label: String) -> void:
+	var gate := _level.get_node("Building/StairGates/" + label) as StairGate
+	var y := gate.global_position.y
+	await _walk_to(Vector3(0.7, y, -0.8), "to the gate")
+	var asked := GameState.objective
+	var used := await _aim_and_use(gate.to_global(Vector3(0.6, 1.2, 0.0)))
+	check(used and gate.tries == 1 and not gate.is_open and gate.use.prompt == "Padlocked",
+		"%s: he tries it: padlocked (\"%s\" still asked of him)" % [label, asked])
+	_player.rotation.y = 0.0
+	Input.action_press(&"move_forward")
+	await seconds(1.2)
+	Input.action_release(&"move_forward")
+	check(_player.global_position.y < y + 0.1 and _player.global_position.z > -1.57, "%s holds: no way up yet" % label)
+	await _walk_to(Vector3(0.9, y, -0.8), "back from the gate")
+
+
+func _stairs_open(label: String) -> void:
+	var gate := _level.get_node("Building/StairGates/" + label) as StairGate
+	check(gate.is_open and gate.padlock.position.y < 0.02 and absf(gate.pitch - StairGate.OPEN_PITCH) < 0.0001,
+		"%s stands open, its padlock on the floor" % label)
 
 
 func _up_a_floor(n: int) -> Array:
@@ -764,6 +794,19 @@ func _the_fusuma() -> void:
 	await _aim_and_use(fusuma.global_position + Vector3.UP * 1.1)
 	await _until(func() -> bool: return fusuma.is_open(), 3.0)
 	check(fusuma.is_open(), "he slides it open again")
+
+
+## 2F's work is done: he hears the way up open while he is still in 203.
+func _the_gate_opens() -> void:
+	if _from == &"water_from_above":
+		return                                           # (that save finds it open)
+	var gate := _level.get_node("Building/StairGates/Gate_2F") as StairGate
+	var voice := gate.find_children("*", "AudioStreamPlayer3D", false, false)[0] as AudioStreamPlayer3D
+	await _until(func() -> bool: return gate.is_open, 6.0)
+	var ear := _player.camera.global_position.distance_to(voice.global_position)
+	check(gate.is_open and voice.playing and voice.stream == gate.open_sound and ear < voice.unit_size * 2.5
+		and (is_zero_approx(voice.max_distance) or ear < voice.max_distance),
+		"from the stairs, %.0f m off: a lock falls and the gate runs open" % ear, "playing %s" % voice.playing)
 
 
 ## A save made here puts him before the screens; walked, he is past them.

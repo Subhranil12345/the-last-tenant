@@ -11,6 +11,8 @@ room for ex 1F and all that need to improved it does not go well").
            stencil, worn: a wall Decal (gen_building.py FLOOR_PAINT).
   paper    a sheet from a ruled pad, aged: props/decor/paper_note.gd writes
            on it.
+  notice   a sheet of office paper hung out in the damp: the notices on the
+           stair gates (gen_building.py STAIR_GATES; the words are Label3Ds).
 
     python tools/textures/make_signs.py
 
@@ -202,8 +204,39 @@ def paper():
     save(colour, "note_paper.jpg", quality=92)
 
 
+def notice():
+    w, h = 768, 512
+    rng = np.random.default_rng(203)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    colour = np.array([196, 187, 160], np.float32) * (0.86 + 0.2 * fbm(rng, w, h, 120))[..., None]
+    # Water has stood in it twice, from below: each time a brown edge where it dried.
+    lift = fbm(rng, w, h, 130) * 190
+    for level, strength in ((h * 0.50, 0.5), (h * 0.74, 0.75)):
+        depth = y + lift - level
+        wet = smooth(0, 30, depth)
+        line = np.exp(-((depth - 4) / 5.0) ** 2) * (0.55 + 0.45 * noise(rng, w, h, 30))
+        colour *= 1 - 0.13 * strength * wet[..., None]
+        colour = colour * (1 - 0.6 * strength * line[..., None]) + np.array([108, 78, 42]) * 0.6 * strength * line[..., None]
+    # Cockled by it, folded once in four.
+    cockle = fbm(rng, w, h, 60)
+    colour *= 1 + 0.55 * (np.gradient(cockle, axis=1) * 14 + np.gradient(cockle, axis=0) * 9)[..., None].clip(-0.35, 0.35)
+    crease = np.exp(-((y - h * 0.5 - 2 * np.sin(x / 80)) / 1.5) ** 2) + np.exp(-((x - w * 0.5 - 2 * np.sin(y / 60)) / 1.5) ** 2)
+    colour *= 1 - 0.2 * np.clip(crease, 0, 1)[..., None]
+    edge = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
+    dirt = smooth(34, 0, edge + 26 * fbm(rng, w, h, 30)) * 0.6
+    # Rust from the wires at its upper corners (stair_gate.gd TIE_IN), run down.
+    for cx in (w * 0.07, w * 0.93):
+        spot = np.exp(-(np.hypot(x - cx, y - h * 0.10) / 15) ** 2)
+        run = np.exp(-((x - cx - 3 * np.sin(y / 23)) / 5.0) ** 2) * smooth(h * 0.06, h * 0.12, y) * smooth(h * 0.42, h * 0.14, y)
+        rust = np.clip(spot + 0.5 * run * (0.5 + 0.5 * noise(rng, w, h, 14)), 0, 1)[..., None] * 0.8
+        colour = colour * (1 - rust) + RUST * rust
+    colour = colour * (1 - dirt[..., None]) + GRIME * dirt[..., None]
+    save(colour, "notice_paper.jpg", quality=92)
+
+
 atlas("door_numbers", DOORS, DOOR_CELL, 8, 104, [0.30 + 0.16 * (i // 8) for i in range(len(DOORS))], 100)
 atlas("floor_numbers", FLOORS, FLOOR_CELL, len(FLOORS), 112, [0.8, 0.35, 0.45, 0.6, 0.75, 0.9], 900)
 for index, storey in enumerate(FLOORS):
     paint(storey, 60 + index)
 paper()
+notice()

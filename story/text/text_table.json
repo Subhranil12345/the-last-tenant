@@ -65,6 +65,14 @@
 			"where": "The indoor fire hydrant cabinets by the stairs, 3F and 4F (props/lights/fire_hydrant.gd)",
 			"status": "draft"
 		},
+		"sign.stairs_closed": {
+			"kind": "sign",
+			"ja": "水漏れのため 3階から上は 立入禁止",
+			"reading": "みずもれのため さんがいからうえは たちいりきんし",
+			"en": "Water leak: closed from 3F up",
+			"where": "The gate across the stairs on 2F",
+			"status": "draft"
+		},
 		"sign.no_entry": {
 			"kind": "sign",
 			"ja": "立入禁止",

@@ -649,6 +649,24 @@
 			"pick": 1,
 			"use": "305's bedroom: the Occupant switches the dead tube on as it comes in, like the tenant coming home (levels/part1/matsubara/flats_chain.gd switch_on; its first click alone switches it off)"
 		},
+		"stair_gate_rattle": {
+			"prompt": "A loose steel folding security gate is grabbed and shaken hard back and forth, loud metal bars clanking and rattling against a padlock, close up, indoors, no music",
+			"duration": 1.6,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "the folding gates across the stairs, tried while they are locked (props/stair_gate/stair_gate.gd). Owner, 23 Dec 2026"
+		},
+		"stair_gate_open": {
+			"prompt": "A padlock drops onto a concrete floor, then an old rusty folding steel lattice gate is dragged open along its track, riveted bars clattering together, and stops with a clang, echoing in an empty concrete stairwell at night. No music, no voices.",
+			"duration": 4.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 1,
+			"pick": 1,
+			"use": "2F's gate opening by itself once the water has come through 203's ceiling: heard from inside 203 (props/stair_gate/stair_gate.gd). Owner, 23 Dec 2026"
+		},
 		"vent_pull": {
 			"prompt": "Foley, close: a rusty sheet metal ventilation grille pulled off a wall by hand, screws tearing out of plaster, a short scrape and a rattle of thin tin. No music, no voices.",
 			"duration": 1.8,

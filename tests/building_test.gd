@@ -92,6 +92,7 @@ func _rooms() -> void:
 ## What works, and what he can walk: in this order (the story chain first:
 ## walking the stairs would fire its triggers).
 func _walks() -> void:
+	await _test_stair_gates()                # shut, before the chain sets what opens them
 	await _test_lamp_states()
 	await _test_story_chain()
 	_test_opened_doors_collision()
@@ -637,6 +638,8 @@ func _test_chase_setting() -> void:
 	var doors: Array[RID] = [_player.get_rid()]          # the doors swing: she pushes through them
 	for d: Node in _level.get_node("Building/Doors").get_children():
 		doors.append_array(_body_rids(d))
+	for gate: StairGate in _level.get_node("Building/StairGates").get_children():
+		doors.append(gate.lattice.get_rid())             # open by the time anything chases him (_test_stair_gates)
 	var blocked: PackedStringArray = []
 	var one_way: PackedStringArray = []
 	var links := 0
@@ -1428,6 +1431,9 @@ func _chain_doors() -> Dictionary:
 ## the plinth), and checks the feet against the visible steps on every
 ## physics frame.
 func _test_every_flight() -> void:
+	for gate: StairGate in _level.get_node("Building/StairGates").get_children():
+		gate.open(true)
+	await frames(3)
 	for ramp in _level.get_node("Building/Ramps").get_children():
 		var flight: Dictionary = ramp.get_meta(&"flight")
 		if flight.base_y >= 9.0:
@@ -1474,6 +1480,59 @@ func _walk_flight(label: String, f: Dictionary) -> void:
 	var arrived := absf(_player.global_position.y - (base + rise * risers)) < 0.05
 	check(arrived and samples > 0 and lowest >= -0.005 and highest <= 0.08 and on_floor >= samples * 0.95,
 		"%s: climbs cleanly (min clearance above tread %.3f, max above step corners %.3f, grounded %d/%d)" % [label, lowest, highest, on_floor, samples])
+
+
+## The stairs are shut until a storey's own work is done (owner, 23 Dec 2026: "the
+## user can straight away run to the 4th floor and find 407 locked"): a folding
+## gate at the foot of the flight up from 2F and from 3F, and no way round it.
+const STAIR_GATES := {  # its storey, what opens it, the notice on it
+	"Gate_2F": [1, &"water_from_above", "sign.stairs_closed"],
+	"Gate_3F": [2, &"riser_knocks_heard", "sign.no_entry"],
+}
+
+func _test_stair_gates() -> void:
+	var gates := _level.get_node("Building/StairGates")
+	check(gates.get_child_count() == STAIR_GATES.size(), "two flights are shut by a gate, 2F to 3F and 3F to 4F")
+	for label: String in STAIR_GATES:
+		var gate := gates.get_node(label) as StairGate
+		var y: float = STAIR_GATES[label][0] * 3.0
+		check(not gate.is_open and gate.open_flag == STAIR_GATES[label][1] and absf(gate.global_position.y - y) < 0.001,
+			"%s stands padlocked on its floor until %s" % [label, gate.open_flag])
+		# Its posts: against the lift's wall, and against the end of the wall between the flights.
+		var gaps: Array[float] = []
+		for ray: Array in [[Vector3(0.05, 1.9, 0.0), Vector3.LEFT, "PostWest"], [Vector3(1.422, 1.9, 0.1), Vector3.FORWARD, "PostEast"]]:
+			var from: Vector3 = gate.global_position + ray[0]
+			var post := gate.get_node(String(ray[2])) as Node3D
+			var skip: Array[RID] = []
+			for body: CollisionObject3D in gate.find_children("*", "CollisionObject3D", true, false):
+				skip.append(body.get_rid())
+			var query := PhysicsRayQueryParameters3D.create(from, from + (ray[1] as Vector3) * 0.3, 1, skip)
+			var hit := _space.intersect_ray(query)
+			var depth := 0.022 if ray[2] == "PostWest" else 0.0287
+			gaps.append(9.0 if hit.is_empty() else ((post.global_position - (hit.position as Vector3)).dot(-(ray[1] as Vector3)) - depth))
+		check(gaps.all(func(gap: float) -> bool: return gap > -0.0005 and gap < 0.006), "%s's posts stand against the walls" % label, "gaps %s" % [gaps])
+		var text := ""
+		for sign_text: Label3D in gate.find_children("*", "Label3D", true, false):
+			text += sign_text.text.replace("\n", "")
+		check(text == TextTable.ja(STAIR_GATES[label][2]).replace(" ", ""), "its notice is on it: %s" % text)
+		await _teleport(Vector3(0.7, y + 0.02, -0.6), 0.0)
+		await frames(3)
+		check(_player.interactor.current == gate.use, "facing the flight up, the gate is what he can try")
+		for x: float in [0.35, 0.7, 1.15, 1.5]:                  # and squeezing by at either post
+			await _teleport(Vector3(x, y + 0.02, -0.7), 0.0)
+			Input.action_press(&"move_forward")
+			await seconds(1.6)
+			Input.action_release(&"move_forward")
+			check(_player.global_position.z > -1.57 and _player.global_position.y < y + 0.1,
+				"walked at from x %.2f, it holds (z %.2f)" % [x, _player.global_position.z])
+		gate.open(true)
+		await frames(3)
+		var in_the_way: PackedStringArray = []
+		for x: float in [0.6, 0.7, 0.9, 1.1]:                    # (the stairs' own ramp is in every sweep up them)
+			for hit in _blocked_along([Vector3(x, y, -0.8), Vector3(x, y, -1.55), Vector3(x, y + 0.42, -2.3)]):
+				if hit.contains("StairGates"):
+					in_the_way.append(hit)
+		check(in_the_way.is_empty(), "open, its folded bars are clear of the way up", ", ".join(in_the_way.slice(0, 4)))
 
 
 func _test_upper_gate_blocks() -> void:

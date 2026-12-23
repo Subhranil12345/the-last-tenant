@@ -117,8 +117,10 @@ func _looked_at() -> String:
 	var best_score := INF
 	var best_at := Vector3.ZERO
 	for s in signs:
+		if not is_instance_valid(s["node"]):
+			continue                                     # it has left the world since
 		var node := s["node"] as Node3D
-		if not is_instance_valid(node) or not node.is_visible_in_tree():
+		if not node.is_visible_in_tree():
 			continue
 		var at := node.global_position
 		var to := at - eye.origin

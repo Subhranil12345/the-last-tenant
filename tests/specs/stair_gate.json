@@ -1,0 +1,148 @@
+{
+	"_comment": "Expected values for the folding gate across the foot of a stair (tools/blender/build_stair_gate.py; owner, 23 Dec 2026: 'we would rather block the way up past 2nd floor'), written from the design, NOT generated from the assets. Its six parts, put together and folded by props/stair_gate/stair_gate.gd. The post: a 44 x 50 mm channel, floor to ceiling (half a millimetre short of both), its screws' heads 3.7 mm out of its front. The track: 52 mm deep, 1.356 m less 0.4 mm at either end, against the ceiling. An upright: 14 x 18 mm, 15 mm over the floor and 1 cm up into the track. The leading one: 36 x 31 mm, its handle 47.5 mm out. A crossing bar: 16 x 2.4 mm, rivets' heads 1.4 mm more in front, 12 mm past its rivets at both ends, which are hypot(135.5, 635) = 649.3 mm apart. The padlock: 44 mm wide, 74 mm down from the inside of its shackle. Blender axes (X width, Y depth, Z up), metres; front -Y (Godot +Z).",
+	"blend": "art_source/blender/stair_gate/stair_gate.blend",
+	"glb_dir": "res://assets/models/stair_gate",
+	"material_library": "assets/materials/kit",
+	"tolerance_m": 0.0005,
+	"collision_tolerance_m": 0.01,
+	"pieces": {
+		"Stair_Gate_Post": {
+			"objects": [
+				"Stair_Gate_Post",
+				"Stair_Gate_Post_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					-0.022,
+					-0.0287,
+					0.0005
+				],
+				[
+					0.022,
+					0.025,
+					2.7995
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty",
+				"steel_stainless",
+				"vehicle_black_matte"
+			],
+			"max_tris": 900
+		},
+		"Stair_Gate_Head": {
+			"objects": [
+				"Stair_Gate_Head",
+				"Stair_Gate_Head_Collision_COLONLY"
+			],
+			"bounds": [
+				[
+					0.0004,
+					-0.026,
+					2.745
+				],
+				[
+					1.3556,
+					0.026,
+					2.7995
+				]
+			],
+			"collision": "COLONLY",
+			"materials": [
+				"iron_painted_rusty"
+			],
+			"max_tris": 500
+		},
+		"Stair_Gate_Picket": {
+			"objects": [
+				"Stair_Gate_Picket_Detail"
+			],
+			"bounds": [
+				[
+					-0.007,
+					-0.009,
+					0.015
+				],
+				[
+					0.007,
+					0.009,
+					2.755
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty"
+			],
+			"max_tris": 150
+		},
+		"Stair_Gate_Lead": {
+			"objects": [
+				"Stair_Gate_Lead_Detail"
+			],
+			"bounds": [
+				[
+					-0.018,
+					-0.0475,
+					0.015
+				],
+				[
+					0.018,
+					0.0155,
+					2.755
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty",
+				"steel_stainless"
+			],
+			"max_tris": 700
+		},
+		"Stair_Gate_Strap": {
+			"objects": [
+				"Stair_Gate_Strap_Detail"
+			],
+			"bounds": [
+				[
+					-0.008,
+					-0.0026,
+					-0.012
+				],
+				[
+					0.008,
+					0.0012,
+					0.6613
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"iron_painted_rusty"
+			],
+			"max_tris": 180
+		},
+		"Stair_Gate_Padlock": {
+			"objects": [
+				"Stair_Gate_Padlock_Detail"
+			],
+			"bounds": [
+				[
+					-0.022,
+					-0.0106,
+					-0.074
+				],
+				[
+					0.022,
+					0.0095,
+					0.0032
+				]
+			],
+			"collision": "NONE",
+			"materials": [
+				"brass_worn",
+				"steel_stainless"
+			],
+			"max_tris": 800
+		}
+	}
+}
