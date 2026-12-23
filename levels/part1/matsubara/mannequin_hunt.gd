@@ -169,7 +169,6 @@ func _show_meter() -> void:
 func _begin() -> void:
 	active = true
 	_until_shiver = SHIVER_EVERY.x
-	objective("Get to the generator")
 	hint("Hold {creep} to move without a sound. The water carries every step", 8.0)
 
 
@@ -200,6 +199,7 @@ func _wake_one() -> void:
 	_anim = best.figure.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	caption("[Plastic creaking, in the water]", 2.5)
 	best.wake()
+	sighting.emit()
 
 
 func _caught() -> void:
@@ -238,4 +238,3 @@ func _past_it() -> void:
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	if awake:
 		awake.sleep()                  # plastic again where it stopped
-	objective("Start the generator")

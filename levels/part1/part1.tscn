@@ -126,6 +126,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/duct_land.wav" id="f9_land"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/tube_flicker_on.wav" id="p1_tube_on"]
 
+[ext_resource type="Script" path="res://levels/part1/matsubara/fear_audio.gd" id="fear_audio"]
+
 [sub_resource type="StandardMaterial3D" id="CurtainGlow"]
 albedo_color = Color(0.09, 0.07, 0.055, 1)
 metallic_specular = 0.0
@@ -480,12 +482,12 @@ script = ExtResource("31_chase")
 ghost = NodePath("../Occupant")
 player = NodePath("../Player")
 ways = NodePath("../Building/Story/ChaseWays")
-start_marker = NodePath("../Building/Investigation/Marks/OccupantFar")
+start_marker = NodePath("../Building/Story/ChaseWays/B-1")
 exit_marker = NodePath("../Building/Story/GhostExit")
 almirahs = NodePath("../Building/Almirahs")
 drums = NodePath("../Building/Drums")
 footstep_sounds = Array[AudioStream]([ExtResource("27_step1"), ExtResource("28_step2"), ExtResource("29_step3"), ExtResource("30_step4")])
-metadata/_doc = "The Investigation, Scene 9: the Occupant hunts him in the basement hall; he hides in an almirah or the garbage drum; it searches two (levels/part1/chase.gd, driven by levels/part1/investigation/basement.gd)."
+metadata/_doc = "S10: the Occupant comes down the basement stairs after him; he hides in the hall, in an almirah or the garbage drum; it searches two (levels/part1/chase.gd, driven by levels/part1/matsubara/descent.gd)."
 
 [node name="Flat307LensGlow" type="Node3D" parent="."]
 metadata/_doc = "S0: 307's street window, lit for his eyes from the street, a figure's shape behind its curtain (WayIn); dark once he comes in at the gate."
@@ -713,12 +715,11 @@ player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 metadata/_doc = "Lost for a while, he hears what he is looking for (levels/part1/matsubara/nudges.gd)."
 
-[node name="Descent" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "maya", "chase", "almirahs", "drums", "lights", "emergency")]
+[node name="Descent" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "occupant", "chase", "almirahs", "drums", "lights", "emergency")]
 script = ExtResource("m4_descent")
 player = NodePath("../Player")
 marks = NodePath("../Building/Investigation/Marks")
 occupant = NodePath("../Occupant")
-maya = NodePath("../MayaGhost")
 chase = NodePath("../Chase")
 almirahs = NodePath("../Building/Almirahs")
 drums = NodePath("../Building/Drums")
@@ -733,6 +734,9 @@ marks = NodePath("../Building/Investigation/Marks")
 flood_room = NodePath("../Building/FloodRoom")
 mannequins = NodePath("../Building/Investigation/Mannequins")
 metadata/_doc = "S10: the flooded room's mannequins: noise wakes one into the Occupant, quiet stops it dead; it kills (levels/part1/matsubara/mannequin_hunt.gd; owner, 21 Dec 2026)."
+
+[node name="FearAudio" type="Node" parent="."]
+script = ExtResource("fear_audio")
 
 [node name="WayOut" type="Node" parent="." node_paths=PackedStringArray("player", "marks", "register", "occupant", "window_glow", "tv", "end_card", "doors")]
 script = ExtResource("m5_way_out")

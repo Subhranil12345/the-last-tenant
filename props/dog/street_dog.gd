@@ -35,6 +35,7 @@ extends Node3D
 signal barked(dog: StreetDog)
 signal howled(dog: StreetDog)
 
+const PETTING_ARM := preload("res://props/dog/petting_arm.gd")
 const GROUP := &"street_dogs"
 ## Ground speed of each gait's cycle (tools/blender/build_dog.py prints them).
 const WALK_SPEED := 0.825
@@ -183,23 +184,35 @@ func _pet(by: Node3D) -> void:
 	_pet_target.enabled = false
 	player.lock_input(PET_LOCK)
 	player.velocity = Vector3.ZERO
-	var height := player.head.position.y
+	var rest := player.head.position
+	var torch_energy := player.flashlight.light_energy
 	var pitch := player.head.rotation.x
-	var kneel := create_tween().set_trans(Tween.TRANS_SINE)
-	kneel.tween_property(player.head, "position:y", 0.95, 0.44)
-	var muzzle := global_position - global_basis.z * 0.32 + Vector3.UP * 0.58
-	var distance := _flat(muzzle - player.global_position).length()
-	kneel.parallel().tween_property(player.head, "rotation:x", atan2(0.58 - 0.95, distance), 0.44)
+	var yaw := player.rotation.y
+	var crown := global_position - global_basis.z * 0.36 + Vector3.UP * 0.72
+	var to := crown - player.global_position
+	var distance := _flat(to).length()
+	# Lean to arm's reach even at the outer edge of the interaction ray.
+	var kneel := player.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	kneel.tween_property(player.head, "position", Vector3(0.0, 0.992, 0.34 - distance), 0.44)
+	kneel.tween_property(player.head, "rotation:x", -0.595, 0.44)
+	kneel.tween_property(player.flashlight, "light_energy", torch_energy * 0.35, 0.44)
+	kneel.tween_property(player, "rotation:y", yaw + wrapf(atan2(-to.x, -to.z) - yaw, -PI, PI), 0.44)
 	await kneel.finished
 	_anim.play(&"Pet", 0.18)
+	var hand := PETTING_ARM.new()
+	add_child(hand)
+	hand.reach($Model, player.camera)
 	_voice.stream = PET_SOUND
 	_voice.pitch_scale = 1.0
 	_voice.play()
 	await get_tree().create_timer(2.0, false).timeout
+	hand.queue_free()
 	_anim.play(&"Idle", BLEND)
-	var rise := create_tween().set_trans(Tween.TRANS_SINE)
-	rise.tween_property(player.head, "position:y", height, 0.47)
-	rise.parallel().tween_property(player.head, "rotation:x", pitch, 0.47)
+	var rise := player.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	rise.tween_property(player.head, "position", rest, 0.47)
+	rise.tween_property(player.head, "rotation:x", pitch, 0.47)
+	rise.tween_property(player.flashlight, "light_energy", torch_energy, 0.47)
+	rise.tween_property(player, "rotation:y", yaw, 0.47)
 	await rise.finished
 	player.unlock_input(PET_LOCK)
 	state = State.CALM

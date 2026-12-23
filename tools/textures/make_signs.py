@@ -13,11 +13,15 @@ room for ex 1F and all that need to improved it does not go well").
            on it.
   notice   a sheet of office paper hung out in the damp: the notices on the
            stair gates (gen_building.py STAIR_GATES; the words are Label3Ds).
+  register the tenant register lying open in 407 at the end: the years' names
+           gone faint, Kuroda Maya's row, and under it a line still wet
+           (props/decor/open_register.gd). [His name is not legible: TBD.]
 
     python tools/textures/make_signs.py
 
 Writes assets/textures/signs/. Seeded: every run gives the same files.
 """
+import json
 import pathlib
 
 import numpy as np
@@ -25,6 +29,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "textures" / "signs"
+HAND = ROOT / "assets" / "fonts" / "yomogi" / "Yomogi-Regular.ttf"
 FACE = ROOT / "assets" / "fonts" / "mplus_rounded" / "MPLUSRounded1c-ExtraBold.ttf"
 
 # number_plate.gd knows these: change both.
@@ -234,9 +239,82 @@ def notice():
     save(colour, "notice_paper.jpg", quality=92)
 
 
+def register():
+    w, h = 1184, 800                                           # 0.46 x 0.31 m, the spine down the middle
+    rng = np.random.default_rng(4070)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    words = json.loads((ROOT / "story" / "text" / "text_table.json").read_text(encoding="utf-8"))["strings"]
+    hand = lambda size: ImageFont.truetype(str(HAND), size)
+    faint, ink, wet = (Image.new("L", (w, h), 0) for _ in range(3))
+    old, now, last = (ImageDraw.Draw(layer) for layer in (faint, ink, wet))
+    rules = Image.new("L", (w, h), 0)
+    ruled = ImageDraw.Draw(rules)
+    now.text((56, 34), words["doc.register_title"]["ja"], font=hand(40), fill=150)
+    rows, top, step = 9, 104, 70
+    for page, (x0, x1) in enumerate(((44, w // 2 - 40), (w // 2 + 40, w - 44))):
+        for r in range(rows + 1):
+            ruled.line([(x0, top + r * step), (x1, top + r * step)], fill=190, width=2)
+        for c in (0.0, 0.24, 0.66, 1.0):
+            ruled.line([(x0 + c * (x1 - x0), top), (x0 + c * (x1 - x0), top + rows * step)], fill=170, width=2)
+        for r in range(rows if page == 0 else 6):
+            number = f"{401 + r}" if page else ("201" if r == 8 else f"{101 + r}")
+            base = top + r * step + 14
+            if page and r == 5:
+                continue
+            old.text((x0 + 16, base), number, font=hand(36), fill=170)
+            at = x0 + 0.24 * (x1 - x0) + 18                    # a name nobody can read any more
+            for _ in range(rng.integers(3, 5)):
+                for _ in range(rng.integers(4, 7)):
+                    a = np.array([at + rng.uniform(0, 26), base + 6 + rng.uniform(0, 30)])
+                    b = a + rng.uniform(-16, 16, 2)
+                    old.line([tuple(a), tuple(b)], fill=int(rng.integers(90, 160)), width=3)
+                at += 38
+            old.line([(x0 + 0.68 * (x1 - x0), base + 22), (x0 + 0.94 * (x1 - x0), base + 20 + rng.uniform(-4, 4))], fill=130, width=3)
+    x0, x1 = w // 2 + 40, w - 44
+    hers, his = top + 5 * step + 12, top + 6 * step + 12
+    now.text((x0 + 16, hers), "407", font=hand(38), fill=235)
+    now.text((x0 + 0.24 * (x1 - x0) + 14, hers - 2), words["doc.maya_name"]["ja"], font=hand(42), fill=235)
+    last.text((x0 + 13, his - 3), "407", font=hand(44), fill=255)
+    at = x0 + 0.24 * (x1 - x0) + 16                            # his: written fast, the ink still running
+    for _ in range(4):
+        pen = np.array([at + rng.uniform(0, 12), his + rng.uniform(2, 12)])
+        stroke = [tuple(pen)]
+        for _ in range(9):                                     # the pen hardly leaves the paper
+            pen = np.array([at + rng.uniform(-3, 38), his + rng.uniform(0, 42)]) * 0.75 + pen * 0.25
+            stroke.append(tuple(pen))
+        last.line(stroke, fill=255, width=5, joint="curve")
+        at += 45
+    # A hand has gone through it before it dried.
+    run = np.asarray(wet, np.float32)
+    drag = np.zeros_like(run)
+    for k in range(1, 70):
+        drag = np.maximum(drag, np.roll(run, (k // 9, k), (0, 1)) * (0.42 * (1 - k / 70)))
+    drag *= 0.4 + 0.6 * noise(rng, w, h, 9)
+    wet = Image.fromarray(np.maximum(run, drag).clip(0, 255).astype(np.uint8))
+    last = ImageDraw.Draw(wet)
+    for _ in range(3):
+        a = x0 + rng.uniform(0.3, 0.6) * (x1 - x0)
+        last.line([(a, his + 36), (a + rng.uniform(-3, 3), his + rng.uniform(56, 120))], fill=230, width=3)
+    colour = np.array([214, 203, 172], np.float32) * (0.88 + 0.16 * fbm(rng, w, h, 110))[..., None]
+    blot = 0.55 + 0.45 * fbm(rng, w, h, 40)
+    for layer, tone, strength, soft in ((rules, (150, 96, 80), 0.5, 0.6), (faint, (92, 84, 84), 0.62, 1.1),
+                                        (ink, (34, 34, 52), 0.92, 0.7), (wet, (14, 8, 10), 1.0, 0.8)):
+        cover = np.asarray(layer.filter(ImageFilter.GaussianBlur(soft)), np.float32)[..., None] / 255.0 * strength
+        if layer is not wet:
+            cover = cover * blot[..., None]
+        colour = colour * (1 - cover) + np.array(tone, np.float32) * cover
+    # The gutter's shade, thumbed corners, damp at the edges.
+    colour *= 1 - 0.55 * np.exp(-np.abs(x - w / 2) / 26.0)[..., None]
+    edge = np.minimum(np.minimum(x, w - x), np.minimum(y, h - y))
+    dirt = smooth(46, 0, edge + 34 * fbm(rng, w, h, 40)) * 0.6
+    colour = colour * (1 - dirt[..., None]) + np.array([112, 86, 52]) * dirt[..., None]
+    save(colour, "register_pages.jpg", quality=92)
+
+
 atlas("door_numbers", DOORS, DOOR_CELL, 8, 104, [0.30 + 0.16 * (i // 8) for i in range(len(DOORS))], 100)
 atlas("floor_numbers", FLOORS, FLOOR_CELL, len(FLOORS), 112, [0.8, 0.35, 0.45, 0.6, 0.75, 0.9], 900)
 for index, storey in enumerate(FLOORS):
     paint(storey, 60 + index)
 paper()
 notice()
+register()

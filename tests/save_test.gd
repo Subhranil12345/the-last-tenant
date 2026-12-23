@@ -185,7 +185,7 @@ const STANDING: Dictionary[StringName, Array] = {StoryFlags.RISER_KNOCKS_HEARD: 
 ## The checkpoints after which a sound of the building's leads him on, if he is lost (Nudges).
 const LED_ON: Array[StringName] = [StoryFlags.LOBBY_ENTERED, StoryFlags.LIFT_FIGURE_SEEN, StoryFlags.CORRIDOR_2_CLEAR,
 	StoryFlags.WATER_FROM_ABOVE, StoryFlags.CORRIDOR_3_CLEAR, StoryFlags.RISER_KNOCKS_HEARD, StoryFlags.MAYA_LUNGED,
-	StoryFlags.STAIRS_FREED, StoryFlags.FOOTPRINTS_FOLLOWED, StoryFlags.ESCAPED_307, StoryFlags.OCCUPANT_HUNT_SURVIVED]
+	StoryFlags.STAIRS_FREED, StoryFlags.FOOTPRINTS_FOLLOWED, StoryFlags.ESCAPED_307, &"occupant_seen", StoryFlags.OCCUPANT_HUNT_SURVIVED]
 
 
 ## What the story had changed by then, and not what it had yet to change.
@@ -198,10 +198,18 @@ func _the_building(index: int) -> void:
 	var chain := {"Door_103": StoryFlags.CORRIDOR_2_CLEAR, "Door_203": StoryFlags.CORRIDOR_3_CLEAR,
 		"Door_303": StoryFlags.RISER_KNOCKS_HEARD, "Door_305": StoryFlags.FOOTPRINTS_FOLLOWED,
 		"Door_307": StoryFlags.CORRIDOR_4_CLEAR, "Door_Basement": StoryFlags.MAYA_WARNING_HEARD}
+	if done.call(StoryFlags.LOOPED_TO_THIRD):
+		chain.erase("Door_307")
+		var door := _level.get_node("Building/Doors/Door_307") as Door
+		var register := _level.get_node("Building/Investigation/TenantRegister") as ExamineItem
+		expect.call("the register lies open on the floor", register.held_visual is OpenRegister and register.held_visual.is_visible_in_tree())
+		expect.call("trapped beside the register", door.locked and not door.is_open and (_level.get_node("WayOut") as WayOut).stage == WayOut.Stage.ROOM)
 	for door_name: String in chain:
 		expect.call("%s locked is not %s" % [door_name, not done.call(chain[door_name])],
 			(_level.get_node("Building/Doors/" + door_name) as Door).locked != done.call(chain[door_name]))
 	for flag in Checkpoints.PASSED:
+		if flag == &"entered_307" and done.call(StoryFlags.LOOPED_TO_THIRD):
+			continue
 		var passed := _level.get_node("Building/Doors/" + Checkpoints.PASSED[flag]) as Door
 		expect.call("%s, which he went through, stands open" % passed.name,
 			not GameState.has_flag(flag) or passed.is_open and not passed.is_ajar)

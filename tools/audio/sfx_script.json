@@ -756,6 +756,24 @@
 			"variants": 1,
 			"pick": 1,
 			"use": "it throws itself at 4F's fire door (flight.gd)"
+		},
+		"heartbeat_loop": {
+			"prompt": "A loud human heartbeat heard from inside the chest, steady deep double thump lub-dub, lub-dub, about 85 beats per minute, heavy low body with an audible knock, very close, dry, no music, no breathing",
+			"duration": 6.0,
+			"loop": true,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "his heart when he sees something and while he is chased (levels/part1/matsubara/fear_audio.gd). Owner, 23 Dec 2026: \"heavy breathing and loud beating heart\""
+		},
+		"body_dragged": {
+			"prompt": "An unconscious body dragged away along wet concrete, heavy wet cloth and shoe heels scraping in three slow long pulls, close, outdoors at night, no voices, no music",
+			"duration": 4.0,
+			"loop": false,
+			"prompt_influence": 0.6,
+			"variants": 3,
+			"pick": 1,
+			"use": "the ending: he is taken from the yard back to 407, heard in the black (levels/part1/matsubara/way_out.gd). Owner, 23 Dec 2026"
 		}
 	}
 }

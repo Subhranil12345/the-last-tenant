@@ -167,7 +167,6 @@ func _comes_out() -> void:
 	_music(-5.0, 0.4)
 	await player.look_toward(player.camera.global_position + Vector3(-5.0, 0.0, 0.0), 0.32)
 	cutscene(false, HELD, 0.3)
-	objective("Run")
 	hint("Hold {sprint}", 4.0)
 	stage = Stage.CORRIDOR
 	_run_after(occupant.global_position)
@@ -211,7 +210,7 @@ func _on_the_stairs() -> void:
 	occupant.appear(top + Vector3(0.0, 0.0, 0.5), top + Vector3(0.0, 0.0, -3.0))
 	occupant.act(Occupant.State.PURSUE, &"flight")
 	occupant.play(&"Run")
-	sound(steps[0], top, 2.0, false, 9.0)
+	sound(steps[0], top, -5.0, false, 9.0)
 	player.look_toward(top + Vector3.UP * 0.9, 0.45)
 	var over := create_tween()
 	over.tween_property(occupant, "global_position", top, 0.5)
@@ -404,7 +403,7 @@ func _follow(delta: float) -> void:
 		_feet.global_position = from + Vector3.UP * 0.1
 		_feet.stream = steps.pick_random()
 		_feet.pitch_scale = randf_range(0.86, 0.98)
-		_feet.volume_db = 3.0
+		_feet.volume_db = -6.0
 		_feet.play()
 
 

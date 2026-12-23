@@ -13688,10 +13688,6 @@ rotation = Vector3(0, 1.570796, 0)
 position = Vector3(22, -3, -2)
 rotation = Vector3(0, -1.570796, 0)
 
-[node name="MayaJunction" type="Marker3D" parent="Investigation/Marks"]
-position = Vector3(13.8, -3, 0.1)
-rotation = Vector3(0, 3.141593, 0)
-
 [node name="ThirdFloorArrive" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(5, 9, -0.8)
 rotation = Vector3(0, -1.570796, 0)
@@ -13706,4 +13702,4 @@ rotation = Vector3(0, 3.141593, 0)
 
 [node name="Register307" type="Marker3D" parent="Investigation/Marks"]
 position = Vector3(22.6, 9, 2.1)
-rotation = Vector3(0, 0.300000, 0)
+rotation = Vector3(0, 1.520000, 0)

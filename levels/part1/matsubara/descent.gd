@@ -8,28 +8,25 @@ extends InvestigationBeat
 ##                  auto_lock_door.gd; the television showed him, and the
 ##                  caretaker's notice beside them says what opens them), so he
 ##                  goes down: the basement door opened with the power cut.
-##   S10 the hunt   in the hall, the Occupant at its stairs end, between him and
-##                  the way out; the lamps die from the far end and it comes
-##                  (levels/part1/chase.gd): hide in an almirah or the drum. It
-##                  searches; Maya shows him the turn to the safe almirah, for
-##                  a moment, pale and still, and is gone. Found: black, and he is back at the
-##                  checkpoint. Not found: it goes, the lamps come back: the
-##                  generator (props/generator/generator_set.gd) runs, and the
-##                  entrance opens (generator_running).
+##   S10 the hunt   Half way down, steps on the stairs above him: it has
+##                  followed him from upstairs. One look up at it, and he runs:
+##                  down, through the basement door, into the hall, where the
+##                  lamps die behind him and it loses him. He hides there. (It
+##                  used to be standing in the hall, with Maya: the owner, 23
+##                  Dec 2026, "Maya appears for no reason ... we can build the
+##                  chase up to hide there".) Caught, he is back at the top of
+##                  the stairs.
 
 @export var occupant: Occupant
-@export var maya: MayaGhost
 @export var chase: Chase
 @export var almirahs: Node3D
 @export var drums: Node3D
-## Building/Lights and Building/Emergency: the lamps that die from the far end.
+## Building/Lights and Building/Emergency: the lamps that go dark behind him.
 @export var lights: Node3D
 @export var emergency: Node3D
-## Where he is in the hall when it shows itself (x past this).
-@export var hunt_from_x: float = 10.0
 @export var restart_black: float = 2.0
 
-enum Stage { WAITING, LOBBY, HALL, HUNT, GENERATOR, DONE }
+enum Stage { WAITING, LOBBY, HALL, HUNT, HIDING, GENERATOR, DONE }
 var stage: Stage = Stage.WAITING
 var deaths: int = 0
 
@@ -63,41 +60,36 @@ func _physics_process(_delta: float) -> void:
 				stage = Stage.HALL
 				objective("Get the power back")
 		Stage.HALL:
-			if at.y < -2.5 and at.x > hunt_from_x and at.z < 2.5:
-				stage = Stage.HUNT
-				hunt(true)
+			if at.y < -1.05 and at.z < -3.4:
+				hunt()
+		Stage.HUNT:
+			if at.y < -2.5 and at.x > 4.3:
+				stage = Stage.HIDING
+				objective("Hide")
+				_lamps_die()
 
 
-# --- S10 -----------------------------------------------------------------------------
-
-func hunt(first: bool) -> void:
+func hunt() -> void:
+	stage = Stage.HUNT
 	flag(&"occupant_seen")
+	# A foot catches the rail above. Give him the turn back before it runs.
+	player.lock_input(LOCK)
+	player.velocity = Vector3.ZERO
+	var top := chase.start_marker.global_position
+	sound(preload("res://assets/audio/sfx/stair_rail.wav"), top, 1.0)
+	caption("[Footsteps on the stairs above]", 1.8)
+	await player.look_toward(top + Vector3.UP * 1.3, 0.48)
 	occupant.seen_by(Occupant.Seen.EVERYONE)
-	occupant.appear(mark(&"OccupantFar").global_position, player.global_position)
+	occupant.appear(top, player.global_position)
 	occupant.act(Occupant.State.STALK, &"basement")
-	_maya_marks_the_turn()
-	await wait(1.6 if first else 1.0)
-	await _lamps_die()
-	chase.start_marker.global_position = occupant.global_position
+	await wait(0.82)
+	occupant.shriek()
+	await player.look_toward((chase.ways.get_node("MA-1") as Node3D).global_position + Vector3.UP * 1.16, 0.35)
+	player.unlock_input(LOCK)
 	flag(StoryFlags.SPRINT_UNLOCKED)
-	occupant.shriek()                                  # and it comes
+	hint("Hold {sprint}", 2.5)
+	await wait(1.65)
 	chase.start()
-	objective("Hide")
-	if first:
-		hint("Run ({sprint}). Get out of sight ({interact}).", 6.0)
-
-
-## Maya at the turn to the safe almirah, facing it: there for a moment, once
-## he has seen her (or a few seconds), then gone. She points the way; she
-## does not stay to watch.
-func _maya_marks_the_turn() -> void:
-	var at := mark(&"MayaJunction").global_position
-	var safe := almirahs.get_node_or_null(^"Almirah4") as Node3D
-	maya.appear(at, safe.global_position if safe else player.global_position)
-	maya.play(&"Idle")
-	await until(func() -> bool: return looking_at(at + Vector3.UP * 1.4) > 0.75, 4.0)
-	await wait(1.2)
-	await gone(maya, 1.0)
 
 
 func _all_lamps() -> Array[PoweredLight]:
@@ -116,12 +108,14 @@ func _basement_lamps() -> Array[PoweredLight]:
 	for light in _all_lamps():
 		if light.global_position.y < -0.5 and light.is_powered:
 			found.append(light)
-	found.sort_custom(func(a: PoweredLight, b: PoweredLight) -> bool: return a.global_position.x > b.global_position.x)
+	found.sort_custom(func(a: PoweredLight, b: PoweredLight) -> bool: return a.global_position.x < b.global_position.x)
 	return found
 
 
 func _lamps_die() -> void:
 	for light in _basement_lamps():
+		if stage != Stage.HIDING:
+			return
 		light.set_powered(false)
 		await wait(0.45)
 
@@ -141,28 +135,33 @@ func _spots() -> Array[HidingSpot]:
 
 
 func _on_caught() -> void:
+	stage = Stage.WAITING
 	deaths += 1
+	player.lock_input(LOCK)
 	occupant.shriek()
 	player.add_trauma(0.8)
 	Events.screen_fade_requested.emit(true, 0.15)
 	await wait(restart_black)
 	chase.stop()
-	maya.vanish()
 	for spot in _spots():
 		spot.reset()
 	_lamps_back()
-	var at := mark(&"Checkpoint")
-	player.global_position = at.global_position
-	player.rotation.y = at.global_rotation.y
+	var point := Checkpoints.TABLE[Checkpoints.index_of(&"occupant_seen")]
+	player.global_position = point.at
+	player.rotation.y = deg_to_rad(point.yaw as float)
+	player.head.rotation.x = 0.0
 	player.velocity = Vector3.ZERO
+	objective("Get the power back")
 	Events.screen_fade_requested.emit(false, 1.0)
-	await wait(2.0)
-	hunt(false)
+	await wait(1.0)
+	player.unlock_input(LOCK)
+	stage = Stage.HALL
+	if chase.saw_him_hide:
+		hint("It saw you get in. Lose it first, then hide", 6.0)
 
 
 func _on_escaped() -> void:
 	occupant.vanish()
-	maya.vanish()
 	_lamps_back()
 	stage = Stage.GENERATOR
 	flag(StoryFlags.OCCUPANT_HUNT_SURVIVED)

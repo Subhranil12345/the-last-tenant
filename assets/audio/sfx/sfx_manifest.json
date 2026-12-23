@@ -55,6 +55,20 @@
 		"date": "2026-12-18",
 		"use": "the bicycle knocked over in the yard (S1, props/bicycle); replaces the synthesised crash (gen_m2_sfx.py)"
 	},
+	"body_dragged.wav": {
+		"prompt": "An unconscious body dragged away along wet concrete, heavy wet cloth and shoe heels scraping in three slow long pulls, close, outdoors at night, no voices, no music",
+		"duration": 4.0,
+		"loop": false,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "body_dragged_1_6bc05d80.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/body_dragged.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "the ending: he is taken from the yard back to 407, heard in the black (levels/part1/matsubara/way_out.gd). Owner, 23 Dec 2026"
+	},
 	"breath_heavy_loop.wav": {
 		"prompt": "Close-up heavy frightened breathing of a young man, ragged shaky breaths through the mouth, trying to stay quiet, no voice, no words, quiet room",
 		"duration": 8.0,
@@ -544,6 +558,20 @@
 		"plan": "starter",
 		"date": "2026-12-23",
 		"use": "Maya's interrupted cry at the tripped breaker, separate from her laughter."
+	},
+	"heartbeat_loop.wav": {
+		"prompt": "A loud human heartbeat heard from inside the chest, steady deep double thump lub-dub, lub-dub, about 85 beats per minute, heavy low body with an audible knock, very close, dry, no music, no breathing",
+		"duration": 6.0,
+		"loop": true,
+		"prompt_influence": 0.6,
+		"take": 1,
+		"variant": 1,
+		"source": "heartbeat_loop_1_ebe5deb8.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/heartbeat_loop.wav",
+		"plan": "starter",
+		"date": "2026-12-23",
+		"use": "his heart when he sees something and while he is chased (levels/part1/matsubara/fear_audio.gd). Owner, 23 Dec 2026: \"heavy breathing and loud beating heart\""
 	},
 	"humming_old_woman.wav": {
 		"prompt": "An old woman softly humming a slow simple tune to herself in the next room, faint and a little distant, no words, no music instruments",

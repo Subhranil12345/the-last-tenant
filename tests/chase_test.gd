@@ -12,7 +12,7 @@ extends TestSuite
 ##   Godot_console.exe --headless --path . res://tests/chase_test.tscn
 
 const LEVEL := preload("res://levels/part1/part1.tscn")
-const BY_THE_CRATE := Vector3(12.8, -2.98, 0.75)
+const HALF_LANDING := Vector3(2.3, -1.4, -4.4)
 
 var _level: Node3D
 var _player: Player
@@ -88,19 +88,21 @@ func _the_hunt() -> void:
 	_hunt.stage = Descent.Stage.HUNT
 
 	section("Caught in the open")
-	_player.global_position = BY_THE_CRATE
+	_player.global_position = HALF_LANDING
 	await frames(3)
-	_hunt.hunt(true)
-	await _until(func() -> bool: return GameState.has_flag(&"occupant_seen"), 5.0)
+	_hunt.hunt()
+	await _until(func() -> bool: return _occupant.visible, 5.0)
 	check(_occupant.visible and _occupant.seen == Occupant.Seen.EVERYONE, "a dark shape at the hall's stairs end, there for his eyes")
 	await _until(func() -> bool: return _chase.state != Chase.State.IDLE, 20.0)
-	check(_occupant.seen == Occupant.Seen.EVERYONE and GameState.has_flag(&"sprint_unlocked") and GameState.objective == "Hide",
-		"the lamps die and it comes; he can run now: hide")
-	check(_basement_lamps_lit() == 0, "every basement lamp is dark")
+	check(_occupant.seen == Occupant.Seen.EVERYONE and GameState.has_flag(&"sprint_unlocked") and _occupant.global_position.y > -0.5,
+		"the pursuit starts on the stairs")
+	_player.global_position = Vector3(8.0, -3.0, -0.8)
+	await _until(func() -> bool: return _basement_lamps_lit() == 0, 5.0)
+	check(GameState.objective == "Hide" and _basement_lamps_lit() == 0, "only in the hall the lights die and he must hide")
 	await _until(func() -> bool: return _hunt.deaths == 1, 40.0)
 	check(_hunt.deaths == 1, "standing still in the hall, it catches him")
 	await _until(_back_at_the_start, 15.0)
-	_check_restart("after being caught in the open")
+	await _check_restart("after being caught in the open")
 
 	section("Found in the almirah it opens")
 	_chase.forced_search = [2, 0]
@@ -111,7 +113,7 @@ func _the_hunt() -> void:
 	check(_hunt.deaths == 2 and _chase.opened.size() >= 1 and _chase.opened[0] == 2,
 		"it comes, opens his almirah first: he dies (opened %s)" % [_chase.opened])
 	await _until(_back_at_the_start, 15.0)
-	_check_restart("after dying in the almirah")
+	await _check_restart("after dying in the almirah")
 	check(almirah.occupant == null and not almirah.is_open
 		and not (_player.get_node("CollisionShape3D") as CollisionShape3D).disabled and _player.is_physics_processing(),
 		"the almirah is shut and empty again, and he has his body back")
@@ -124,14 +126,35 @@ func _the_hunt() -> void:
 	await _until(func() -> bool: return _hunt.deaths == 3, 60.0)
 	check(_hunt.deaths == 3 and _chase.opened.size() >= 1 and _chase.opened[0] == 5, "it lifts the drum's lid first: he dies")
 	await _until(_back_at_the_start, 15.0)
-	_check_restart("after dying in the drum")
+	await _check_restart("after dying in the drum")
 	check(drum.occupant == null and is_zero_approx(drum.get_node("LidHinge").rotation.x), "the drum is empty, its lid back on")
+
+	section("It sees him get in")
+	_chase.forced_search = []
+	var fear := _level.get_node("FearAudio") as FearAudio
+	await _until(func() -> bool: return fear.intensity > 0.95 and fear.steps.chase_gain_db < -7.0, 3.0)
+	check(fear.heart.playing and fear.pant.playing and fear.intensity > 0.9 and fear.steps.chase_gain_db < -6.0,
+		"chased: his heart and his breath, his own steps under them", "intensity %.2f, steps %.1f dB" % [fear.intensity, fear.steps.chase_gain_db])
+	var before_him := almirah.global_position + almirah.global_basis.z * 0.85
+	_occupant.global_position = before_him + Vector3(-3.5, 0.0, almirah.global_basis.z.z * 0.4)
+	await _hide_in(almirah, before_him)
+	await _until(func() -> bool: return _hunt.deaths == 4, 40.0)
+	check(_chase.saw_him_hide and _hunt.deaths == 4 and _chase.opened.size() == 1 and _chase.opened[0] == 2,
+		"close behind him it saw which one: it opens that one, no other (opened %s)" % [_chase.opened])
+	await _until(_back_at_the_start, 15.0)
+	await _check_restart("after it saw him hide")
 
 	section("Safe in the drum")
 	_chase.forced_search = [0, 1]
 	await _hide_in(drum, drum.global_position + drum.global_basis.z * 0.75)
-	await _until(func() -> bool: return GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED), 60.0)
-	check(GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED) and _hunt.deaths == 3 and drum.occupant == _player
+	await _until(func() -> bool: return _chase.state == Chase.State.SEARCH, 10.0)
+	await seconds(1.5)
+	check(not _chase.saw_him_hide and fear.is_hiding() and fear.is_near() and fear.heart.playing
+		and fear.breath.volume_db < -10.0 and fear.pant.volume_db < -10.0,
+		"a flight behind, it did not see: in there he holds his breath, his heart goes on")
+	# The search can now start a whole staircase farther away.
+	await _until(func() -> bool: return GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED), 90.0)
+	check(GameState.has_flag(StoryFlags.OCCUPANT_HUNT_SURVIVED) and _hunt.deaths == 4 and drum.occupant == _player
 		and not _chase.opened.has(5), "it opens two almirahs, not the drum, and goes: he lives (opened %s)" % [_chase.opened])
 	check(_basement_lamps_lit() > 0, "the lamps come back")
 	var out := InputEventAction.new()
@@ -221,8 +244,8 @@ func _hide_in(spot: Node3D, front: Vector3) -> void:
 
 
 func _check_restart(when: String) -> void:
-	var mark := _level.get_node("Building/Investigation/Marks/Checkpoint") as Node3D
-	check(_player.global_position.distance_to(mark.global_position) < 0.6, "%s he is back at the checkpoint" % when,
+	var mark := Checkpoints.TABLE[Checkpoints.index_of(&"occupant_seen")]
+	check(_player.global_position.distance_to(mark.at as Vector3) < 0.6, "%s he is back at the checkpoint" % when,
 		"at %s" % _player.global_position)
 	check(_basement_lamps_lit() > 0, "%s the lamps are back" % when)
 	var open := 0
@@ -230,15 +253,13 @@ func _check_restart(when: String) -> void:
 		if spot is HidingSpot and ((spot as HidingSpot).is_open or (spot as HidingSpot).occupant):
 			open += 1
 	check(open == 0, "%s every hiding place is shut and empty" % when)
-	check(_occupant.global_position.distance_to((_level.get_node("Building/Investigation/Marks/OccupantFar") as Node3D).global_position) < 0.5,
-		"%s it stands at the hall's stairs end again" % when)
+	check(not _occupant.visible, "%s the stairs start clear" % when)
+	_player.global_position = HALF_LANDING
+	await _until(func() -> bool: return _chase.state == Chase.State.CHASE, 6.0)
 
 
-## After a death: he is back at the checkpoint, in control, and it stands at
-## its start again.
 func _back_at_the_start() -> bool:
-	var far := (_level.get_node("Building/Investigation/Marks/OccupantFar") as Node3D).global_position
-	return _occupant.visible and _occupant.global_position.distance_to(far) < 0.5 and not _player.is_input_locked()
+	return _hunt.stage == Descent.Stage.HALL and not _player.is_input_locked()
 
 
 func _basement_lamps_lit() -> int:

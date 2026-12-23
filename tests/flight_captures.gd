@@ -1,7 +1,8 @@
 extends "res://tests/phase1_captures.gd"
 ## The owner's list of 23 Dec 2026, by eye: Maya already at the stairs, the
 ## store and its duct, the legs past the louvre, the gates across the stairs, what 407's dead set shows him
-## (the feed itself and the set), its face, and where it blocks his way. It renders:
+## (the feed itself and the set), its face, where it blocks his way, the attack
+## outside the gate (`ending`) and his hand on a street dog (`petting`). It renders:
 ##
 ##   Godot_console.exe --path . res://tests/flight_captures.tscn -- --stage=<name> [--only=tv,face,...]
 ##
@@ -76,6 +77,10 @@ func _tour() -> void:
 		await _face(occupant)
 	if _want("ways"):
 		await _ways(occupant)
+	if _want("ending"):
+		await _ending()
+	if _want("petting"):
+		await _petting()
 
 
 func _gates() -> void:
@@ -138,6 +143,67 @@ func _face(occupant: Occupant) -> void:
 	_player.camera.current = false
 	_cam.current = true
 	Events.screen_fade_requested.emit(false, 0.0)
+
+
+## From the lit window to waking by the register, through his own eyes.
+func _ending() -> void:
+	GameState.set_flag(StoryFlags.POWER_OUT)
+	GameState.set_flag(StoryFlags.GENERATOR_RUNNING)
+	var way := _level.get_node("WayOut") as WayOut
+	_player.global_position = Vector3(3.5, 0.02, 15.7)
+	_player.rotation.y = PI
+	_player.flashlight.set_on(true, false)
+	_through_his_eyes(true)
+	while way.stage != WayOut.Stage.ATTACK:
+		if way.window_glow.visible and way.stage == WayOut.Stage.STREET:
+			await _wait(1.6)
+			await RenderingServer.frame_post_draw
+			_save("ending_window_%d" % (Time.get_ticks_msec() / 1000), "407's window, from outside the gate")
+		await get_tree().process_frame
+	var shot := 0
+	while way.stage != WayOut.Stage.ROOM and shot < 80:
+		await RenderingServer.frame_post_draw
+		_save("ending_%02d" % shot, "The attack and the waking, every sixth of a second")
+		shot += 1
+		await _wait(0.15 if way.stage == WayOut.Stage.ATTACK else 0.4)
+	await RenderingServer.frame_post_draw
+	_save("ending_register", "The register in front of him")
+	_player.inspector.open(way.register.item)
+	await _wait(1.0)
+	await RenderingServer.frame_post_draw
+	_save("ending_register_read", "In his hands")
+	_through_his_eyes(false)
+
+
+## On the street outside the gate, by his torch and the street lamps: a dog of
+## its own that stands facing him (the street's are on their rounds).
+func _petting() -> void:
+	_player.global_position = Vector3(6.5, 0.02, 17.2)
+	_player.rotation.y = -PI / 2.0
+	Input.action_press(&"creep")
+	_through_his_eyes(true)
+	_player.flashlight.set_on(true, false)
+	await _wait(1.2)
+	var dog := preload("res://props/dog/street_dog.tscn").instantiate() as StreetDog
+	_level.add_child(dog)
+	dog.global_position = _player.global_position + Vector3(1.4, 0.0, 0.0)
+	dog.rotation.y = PI / 2.0
+	await _wait(0.3)
+	await _player.look_toward(dog.global_position + Vector3.UP * 0.48, 0.0)
+	await _wait(0.1)
+	_player.interactor.try_interact(_player)
+	Input.action_release(&"creep")
+	for i in 25:
+		await RenderingServer.frame_post_draw
+		_save("petting_%02d" % i, "His hand on the dog's head, every eighth of a second")
+		await _wait(0.12)
+	_through_his_eyes(false)
+
+
+func _through_his_eyes(on: bool) -> void:
+	_cam.current = not on
+	_player.camera.current = on
+	(get_node("/root/UI/HUD") as CanvasItem).visible = not on
 
 
 func _ways(occupant: Occupant) -> void:

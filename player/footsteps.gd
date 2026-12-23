@@ -29,6 +29,7 @@ const PER_SET := 5
 ## "surface_gait" -> its steps.
 var _sets: Dictionary[StringName, Array] = {}
 var _last: AudioStream
+var chase_gain_db := 0.0
 
 
 func _ready() -> void:
@@ -56,7 +57,7 @@ func step(gait: Gait, wading: Array[AudioStream] = []) -> void:
 	_last = pick
 	stream = pick
 	pitch_scale = randf_range(PITCH.x, PITCH.y)
-	volume_db = (WADE_VOLUME if wet_through else VOLUME)[gait]
+	volume_db = (WADE_VOLUME if wet_through else VOLUME)[gait] + chase_gain_db
 	play()
 
 

@@ -61,6 +61,7 @@ extends InvestigationBeat
 var window_lit: bool = true
 ## S1: the fallen bicycle's bell rang (tests).
 var bell_rang: bool = false
+var corridor_knocks := false
 ## S2: how many floors the lift came down past, the lamps dipping (tests).
 var lift_floors_passed: int = 0
 ## S2: walking back from the knocks past this x, the lift comes.
@@ -154,6 +155,7 @@ func _window_out() -> void:
 	if window_glow:
 		window_glow.visible = false
 	figure.act(Occupant.State.HIDDEN)
+	sighting.emit()
 	flag(StoryFlags.WINDOW_FIGURE_SEEN)
 
 
@@ -223,7 +225,7 @@ func _yard() -> void:
 
 func _on_log(_item: ItemData) -> void:
 	flag(StoryFlags.CARETAKER_LOG_READ)
-	objective("Something on this floor is wrong")
+	objective("Room 407")
 	_knocks_down_the_corridor()
 
 
@@ -238,7 +240,7 @@ func _knocks_down_the_corridor() -> void:
 	var door := mark(&"KnocksG8").global_position
 	sound(knocks, door, 2.0, false, 14.0)
 	caption("[Three knocks, down the corridor]", 3.0)
-	objective("Find the knocking")
+	corridor_knocks = true
 	await until(func() -> bool:
 		return absf(player.global_position.y) < 0.35 and player.global_position.distance_to(door) < 2.2)
 	flag(StoryFlags.KNOCKS_GROUND_FOUND)
@@ -295,5 +297,3 @@ func _lift() -> void:
 	shaft.move_car(3, 6.0)
 	await wait(1.2)
 	await say(lines_what_was_that)
-	if not has(StoryFlags.CORRIDOR_2_CLEAR):
-		objective("Find a way up to 407")

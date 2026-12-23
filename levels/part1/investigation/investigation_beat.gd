@@ -6,6 +6,9 @@ extends Node
 ## Marks), play sounds that the camcorder's microphone hears too, and show
 ## captions, hints, lines and objectives.
 
+## A reveal outside the Occupant's state machine, timed to when he notices it.
+signal sighting
+
 @export var player: Player
 ## Building/Investigation/Marks: where the figures stand and clips are filmed.
 @export var marks: Node3D

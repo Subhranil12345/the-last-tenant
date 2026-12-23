@@ -23,7 +23,7 @@ func _ready() -> void:
 	# The story's beats inside the building are the playthrough's to test: here
 	# walking the flats would set them off (203's charge slams its door behind
 	# him). WayIn stays: it lights 307's window, which is checked here.
-	for beat: String in ["CorridorPuzzles", "FlatsChain", "Nudges", "Room407", "Flight", "Descent", "WayOut"]:
+	for beat: String in ["CorridorPuzzles", "FlatsChain", "Nudges", "Room407", "Flight", "FearAudio", "Descent", "WayOut"]:
 		_level.get_node(beat).free()
 	add_child(_level)
 	_player = _level.get_node("Player")
@@ -659,12 +659,12 @@ func _test_chase_setting() -> void:
 		", ".join(one_way.slice(0, 6)))
 	check(blocked.is_empty(), "every one of the ways' links (%d) can be walked straight, at a body's height" % (links / 2),
 		"; ".join(blocked.slice(0, 8)))
-	var start := _level.get_node("Building/Investigation/Marks/OccupantFar") as Node3D
+	var start := ways.get_node("B-1") as Node3D
 	var exit := _level.get_node("Building/Story/GhostExit") as Node3D
 	var chase := _level.get_node("Chase") as Chase
-	check(chase.start_marker == start and absf(start.global_position.y + 3.0) < 0.01 and start.global_position.x < 6.0
+	check(chase.start_marker == start and absf(start.global_position.y) < 0.01 and start.global_position.distance_to(Vector3(2.3, 0, -1.933)) < 0.1
 		and absf(exit.global_position.y + 3.0) < 0.01 and exit.global_position.x < door.global_position.x,
-		"the Occupant comes from the hall's stairs end (Scene 9) and goes out through the basement door to the landing")
+		"the Occupant starts at the top of the basement stairs and withdraws through the basement door")
 
 
 func _round3(v: Vector3) -> String:

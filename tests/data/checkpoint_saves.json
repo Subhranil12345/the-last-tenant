@@ -395,7 +395,7 @@
 		"items": [
 			"key_307"
 		],
-		"place": "4F again"
+		"place": "Room 407, by the register"
 	},
 	"maya_landing_seen": {
 		"flags": [
@@ -595,7 +595,6 @@
 			"gate_entered",
 			"has_key_307",
 			"has_stair_fuse",
-			"in_basement_hall",
 			"knocks_ground_found",
 			"laundry_vent_open",
 			"lift_called",
@@ -628,7 +627,7 @@
 		"items": [
 			"key_307"
 		],
-		"place": "The basement"
+		"place": "The stairs to the basement"
 	},
 	"riser_knocks_heard": {
 		"flags": [

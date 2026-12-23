@@ -22,10 +22,10 @@ const AFTER: Dictionary[StringName, String] = {
 	&"corridor_4_clear": "4F: learn to move quietly",
 	&"maya_warning_heard": "S8: the TV fails; it is at his face; what the dead set shows him",
 	&"escaped_307": "S8b: down the building, it after him and in his way",
-	&"occupant_seen": "through the basement door (open since the power cut)",
-	&"occupant_hunt_survived": "S10: the Occupant at the stairs end; the lamps die; he hides",
+	&"occupant_seen": "ground floor: to the top of flight B",
+	&"occupant_hunt_survived": "S10: lose it in the hall and hide",
 	&"generator_running": "S10: the valve, the switch: it runs",
-	&"looped_to_third": "S11: out through the doors... the 3rd floor's corridor",
+	&"looped_to_third": "S11: the attack outside and waking in 407",
 }
 
 

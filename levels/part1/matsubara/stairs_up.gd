@@ -101,7 +101,7 @@ func _loop() -> void:
 		breaker.trip()
 		breaker.light_lamp(TRIPPED)
 		_use.enabled = true
-		objective("Get the stair lights back on")
+		objective("Find a way upstairs")
 
 
 ## The louvre is at the height of its shins.
@@ -146,14 +146,13 @@ func _operate(_by: Node3D) -> void:
 			lamp.burst(0.5)
 		solved = true
 		flag(StoryFlags.STAIRS_FREED)
-		objective("Go up")
+		objective("Room 407")
 	elif GameState.has_item(&"stair_fuse"):
 		GameState.remove_item(&"stair_fuse")
 		breaker.fit_fuse()
 		sound(TRIP, breaker.global_position)
 		flag(StoryFlags.STAIR_FUSE_FITTED)
 		_use.prompt = "Reset the stair breaker"
-		objective("Reset the stair breaker")
 	else:
 		_need_fuse()
 
@@ -161,10 +160,8 @@ func _operate(_by: Node3D) -> void:
 func _need_fuse() -> void:
 	if GameState.has_item(&"stair_fuse"):
 		_use.prompt = "Fit the spare fuse"
-		objective("Get the stair lights back on")
 	else:
 		_use.prompt = "Fuse missing"
-		objective("The breaker needs a fuse")
 
 
 func _lunge() -> void:
@@ -173,6 +170,7 @@ func _lunge() -> void:
 	from.z = -0.8
 	sound(TRIP, from, -3.0)
 	await player.look_toward(from + Vector3.UP * 1.45, 0.62)
+	sighting.emit()
 	maya.pounce(from, player.camera, 0.48)
 	await maya.reached
 	Events.camera_shake_requested.emit(0.7)

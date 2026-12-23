@@ -38,9 +38,8 @@ extends InvestigationBeat
 ##   S6 303   the cassette player starts by itself (its light on): a kitchen,
 ##            a television in another room, then his own voice from the
 ##            lobby, played back. Three knocks from the deck, from the wall
-##            (the picture there jumps on its nail), behind him; in the
-##            doorway the dark figure, its head hanging over, rattling; it
-##            steps back out of sight. The tape runs on; a cushion lies in the
+##            (the picture there jumps on its nail), behind him; the doorway stays empty.
+##            The tape runs on; a cushion lies in the
 ##            ring's empty place ("Take the empty place"). He sits: his voice
 ##            on the tape, slower; his torch dies; round the ring each seat
 ##            creaks as a weight settles in it; the torch comes back on an
@@ -207,9 +206,6 @@ func _on_flag_changed(name: StringName, value: bool) -> void:
 			_maya_peeks()
 		StoryFlags.ENTERED_303:
 			_flat_303()
-		StoryFlags.ENTERED_305:
-			if not has(StoryFlags.HAS_KEY_307):
-				objective("Find a way into 407")
 		StoryFlags.HAS_KEY_307:
 			_pursuit_305()
 
@@ -243,14 +239,12 @@ func resume() -> void:
 
 func _flat_103() -> void:
 	_remind_torch()
-	objective("Find a way through")
 	await wait(3.0)
 	# Something inside the bedroom's closet throws a panel against its stop.
 	closet_103.rattle(2)
 	caption("[A bang, from the bedroom closet]", 2.2)
 	flag(StoryFlags.CLOSET_103_SLAMMED)
 	await until_flag(StoryFlags.SCREENS_OPENED)
-	objective("Find what made that noise")
 	# At the bedroom's doorway, looking at it: it bangs again, in front of him.
 	var doorway := fusuma_103.global_position
 	# (The half that opens, toward the doorway: the one seen through it.)
@@ -290,7 +284,6 @@ func _remind_torch() -> void:
 func _drip_103() -> void:
 	_make_drip()
 	flag(StoryFlags.WATER_FROM_ABOVE)
-	objective("Find where the water comes from")
 
 
 ## `spread`: the seconds its stain and puddle take to grow (0: grown).
@@ -365,7 +358,6 @@ func _flat_203() -> void:
 	if trapped:
 		door_203.jam_shut()
 		player.flashlight.set_on(false, false)
-		objective("Get out")
 		hint("{flashlight} Light", 5.0)
 	Events.screen_fade_requested.emit(false, 0.9)
 	leapt_203 = true
@@ -383,7 +375,6 @@ func _flat_203() -> void:
 		await wait(0.75)
 	caption("[Three knocks, climbing the pipe]", 3.0)
 	flag(StoryFlags.RISER_KNOCKS_HEARD)
-	objective("Follow the knocking")
 
 
 ## The wet trail: in from the front room through the kitchen's doorway,
@@ -463,6 +454,7 @@ func _maya_peeks() -> void:
 		if looking_at(face) > 0.86 and in_sight(face + Vector3.LEFT * 0.06):
 			peek_looked += get_process_delta_time()
 		return peek_looked > PEEK_LOOKED or player.global_position.distance_to(corner) < PEEK_NEAR)
+	sighting.emit()
 	if peek_looked > PEEK_LOOKED:
 		await maya.grin(0.9, 0.7)
 	await maya.draw_back(0.55)
@@ -510,23 +502,12 @@ func _flat_303() -> void:
 	caption("[Three knocks, close behind]", 2.0)
 	await wait(0.7)
 	_deck_light(false)                                 # the tape stops
-	var door := mark(&"Doorway303").global_position
-	figure.seen_by(Occupant.Seen.EVERYONE)
-	figure.appear(door, player.global_position)
-	figure.act(Occupant.State.MANIFEST, &"303")
-	await until(func() -> bool: return looking_at(door + Vector3.UP * 1.2) > 0.75, 6.0)
-	await wait(1.4)
-	# It turns, and limps away out of the doorway, the stiff leg dragging.
-	figure.act(Occupant.State.WITHDRAW)
-	await figure.limp_to(mark(&"PrintsCorridor303").global_position)
-	figure.vanish()
+	# Leave the doorway empty. The first sight of it is overhead, once seated.
 	puzzles.show_prints(picture_303.get_parent() as Node3D)
-	objective("Somebody turned the photographs")
 	await until_flag(StoryFlags.PORTRAITS_MATCHED)
 	await _the_eighth_place()
 	_lay_prints()
 	flag(StoryFlags.FOOTPRINTS_FOLLOWED)
-	objective("Follow the footprints")
 	_door_behind_305()
 
 
@@ -557,7 +538,6 @@ func _the_eighth_place() -> void:
 	_deck_light(true)
 	_lay_cushion(place)
 	caption("[The tape runs on]", 3.0)
-	objective("There is a place for you")
 	var nudge := get_tree().create_timer(30.0, false)
 	nudge.timeout.connect(func() -> void:
 		if not sat:
@@ -645,7 +625,6 @@ func _the_eighth_place() -> void:
 	var handle := cassette.get_node("Interactable") as Interactable
 	var old_prompt := handle.prompt
 	handle.prompt = "Stop the cassette"
-	objective("Make it stop")
 	var playback := sound(tape_voice, deck, -1.0, false, 3.0)
 	playback.finished.disconnect(playback.queue_free)
 	playback.finished.connect(playback.play)
@@ -802,7 +781,6 @@ func _pursuit_305() -> void:
 	if _stage_305_done:
 		return
 	_stage_305_done = true
-	objective("Room 407")
 	await wait(2.5)
 	await _comes_for_him_305(true)
 

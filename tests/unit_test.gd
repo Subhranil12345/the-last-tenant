@@ -2128,8 +2128,25 @@ func _pet_dog() -> void:
 		and _player.head.position.y < height - 0.4 and dog.barks_done == 0,
 		"a slow approach lets him kneel and pet the dog instead of provoking a bark",
 		"used %s, state %d, clip %s, height %.2f, barks %d" % [used, dog.state, anim.current_animation, _player.head.position.y, dog.barks_done])
-	await seconds(2.6)
-	check(not _player.is_input_locked() and is_equal_approx(_player.head.position.y, height)
+	var hand := dog.get_node_or_null("PettingArm") as Node3D
+	await seconds(0.25)
+	if check(hand != null and hand.find_child("Protagonist_Body", true, false) is MeshInstance3D
+		and hand.find_children("*", "MeshInstance3D", true, false).size() >= 2, "he reaches with his own hand and sleeve"):
+		var first := hand.global_position
+		var rig := hand.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		var index := rig.find_bone("index_01_l")
+		var before := rig.get_bone_pose_rotation(index)
+		await seconds(0.32)
+		check(not before.is_equal_approx(rig.get_bone_pose_rotation(index)), "his fingers flex independently of the wrist")
+		var glow := hand.find_children("*", "OmniLight3D", true, false)
+		check(glow.size() == 1 and (glow[0] as OmniLight3D).light_energy > 0.2, "enough light on it to see it by at night")
+		var crown := dog.global_position - dog.global_basis.z * 0.36 + Vector3.UP * 0.72
+		check(first.distance_to(hand.global_position) > 0.012 and hand.global_position.distance_to(crown) < 0.24
+			and _player.camera.is_position_in_frustum(hand.global_position), "a visible stroke across the dog's head")
+	await seconds(2.0)
+	check(not dog.has_node("PettingArm") and is_zero_approx(_player.head.position.z)
+		and is_equal_approx(_player.flashlight.light_energy, _player.flashlight.on_energy)
+		and not _player.is_input_locked() and is_equal_approx(_player.head.position.y, height)
 		and dog.state == StreetDog.State.CALM, "he stands back up and the dog stays calm")
 
 

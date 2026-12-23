@@ -108,7 +108,6 @@ func _rotate_portrait(_by: Node3D) -> void:
 	sound(LATCH, Vector3(13.5, 4.0, 0.0), -5.0)
 	caption("[A click beside the photograph. A latch farther on.]")
 	flag(StoryFlags.CORRIDOR_2_CLEAR)
-	objective("Find what unlocked")
 
 
 func _trip() -> void:
@@ -120,7 +119,6 @@ func _circuit_closed() -> void:
 	sound(RAIL, Vector3(1.3, 8.1, -3.6), 5.0, false, 10.0)
 	caption("[Metal taps back from the stairwell.]")
 	flag(StoryFlags.CORRIDOR_3_CLEAR)
-	objective("Find where the water comes from")
 
 
 func _physics_process(_delta: float) -> void:
@@ -145,7 +143,6 @@ func _pass_watcher(at: Vector3) -> void:
 			mannequin.look_away()
 		_armed = true
 		_heard = false
-		objective("Room 407")
 		hint("Hold {creep} to walk without a sound", 6.0)
 		return
 	if at.x < LISTEN_X or _heard:
@@ -160,4 +157,3 @@ func _pass_watcher(at: Vector3) -> void:
 	elif at.x >= CLEAR_X:
 		sound(LATCH, Vector3(25.5, 10.0, 0.0), -5.0)
 		flag(StoryFlags.CORRIDOR_4_CLEAR)
-		objective("Room 407")

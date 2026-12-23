@@ -17,7 +17,8 @@ extends Node
 ##           in Almirahs/, the garbage drum in Drums/; owner, 5 Dec 2026: "a
 ##           drum for garbage where i should be able to hide"): she walks down
 ##           to them and opens search_count of them, picked at random
-##           (`forced_search` for tests). If he is in one of those: `caught`.
+##           (`forced_search` for tests), or his first if it was near enough
+##           to see him get in (saw_him_within). In one of those: `caught`.
 ##           If he steps out where she can see him, she runs at him again.
 ##   leave   None of them: she walks back out through the basement door to the
 ##           stair landing, pulls the door shut behind her and is gone:
@@ -47,6 +48,10 @@ enum State { IDLE, CHASE, SEARCH, LEAVE }
 @export var catch_distance: float = 0.85
 @export var sight_distance: float = 14.0
 @export var search_count: int = 2
+## This near and in its sight as he got in, it saw where he went: it opens that
+## one first (owner, 23 Dec 2026: hiding from it in the room it stands in
+## "makes no sense"). He has to lose it before he hides.
+@export var saw_him_within: float = 6.0
 ## Tests only: the hiding places (indices) she opens, in this order. Empty: at random.
 @export var forced_search: Array[int] = []
 @export var footstep_sounds: Array[AudioStream] = []
@@ -56,7 +61,13 @@ enum State { IDLE, CHASE, SEARCH, LEAVE }
 var state: State = State.IDLE
 ## The hiding places she opened in this search, in order.
 var opened: Array[int] = []
+## It saw him get in, this time.
+var saw_him_hide: bool = false
 
+## Getting in takes him under a second (almirah.gd, garbage_drum.gd).
+const SAW_FOR := 1.0
+
+var _since_seen: float = INF
 var _places: Dictionary[StringName, Vector3] = {}
 var _links: Dictionary[StringName, PackedStringArray] = {}
 var _path := PackedVector3Array()
@@ -95,6 +106,8 @@ func _ready() -> void:
 func start() -> void:
 	_run_id += 1
 	opened.clear()
+	saw_him_hide = false
+	_since_seen = INF
 	ghost.appear(start_marker.global_position, player.global_position)
 	ghost.play(&"Run")
 	_path.clear()
@@ -135,9 +148,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _chase(delta: float) -> void:
+	var sees := _sees_player()
+	var near := ghost.global_position.distance_to(player.global_position) < saw_him_within
+	_since_seen = 0.0 if sees and near else _since_seen + delta
 	if is_hidden():
 		return                                             # the hiding place's signal starts the search
-	if _sees_player():
+	if sees:
 		_path.clear()
 		_step_toward(player.global_position, run_speed, delta)
 	else:
@@ -160,6 +176,7 @@ func _got_him() -> void:
 
 func _on_hidden(_by: Player) -> void:
 	if state == State.CHASE:
+		saw_him_hide = _since_seen < SAW_FOR
 		_search()
 
 
@@ -172,8 +189,11 @@ func _search() -> void:
 	if picks.is_empty():
 		var all: Array[int] = []
 		for i in _spots().size():
-			all.append(i)
-		for i in mini(search_count, all.size()):
+			if saw_him_hide and _spots()[i].occupant:
+				picks.append(i)
+			else:
+				all.append(i)
+		for i in mini(search_count - picks.size(), all.size()):
 			picks.append(all.pop_at(_rng.randi_range(0, all.size() - 1)))
 	for index in picks:
 		var spot := _spots()[index]
@@ -355,7 +375,7 @@ func _footsteps(delta: float) -> void:
 		_step_timer = step_every_run if state == State.CHASE else step_every_walk
 		_steps.stream = footstep_sounds[_rng.randi_range(0, footstep_sounds.size() - 1)]
 		_steps.pitch_scale = _rng.randf_range(0.94, 1.06)
-		_steps.volume_db = 0.0 if state == State.CHASE else -5.0
+		_steps.volume_db = -7.0 if state == State.CHASE else -5.0
 		_steps.play()
 
 

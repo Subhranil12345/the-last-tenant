@@ -3921,23 +3921,19 @@ INV_MARKS = {
     # genkan the Occupant comes through.
     "Genkan307": ((25.5, F307_FLOOR, 0.6), math.pi),
     "Aside307": ((24.0, F307_FLOOR, 3.4), 0.0),          # off his way from the TV to the door
-    # S10: the hunt's start (the hall's stairs end, between him and the way
-    # out), the restart (by the crate, deeper in: the checkpoint at the
-    # basement door is M3's, with a start for the Occupant away from it), Maya
-    # at the turn to the safe almirah.
+    # The old S10's start and restart (levels/part1/investigation/basement.gd,
+    # out of the scene): the hunt starts on the stairs now (ChaseWays/B-1).
     "OccupantFar": ((5.2, -STOREY, -0.8), -math.pi / 2),
     "Checkpoint": ((12.0, -STOREY, -0.6), math.pi / 2),
     # The flooded room's restart (the mannequins: owner, 21 Dec 2026): on the
     # landing behind its door, dry, facing down the steps into the water.
     "FloodCheckpoint": ((22.0, -STOREY, -2.0), -math.pi / 2),
-    "MayaJunction": ((13.8, -STOREY, 0.1), math.pi),
-    # S11: out of the entrance he is on the 3rd floor's corridor; the tall
-    # figure at its far end; through any door, 307's genkan; the register on
-    # 307's floor by the TV.
+    # The old S11's corridor (ending.gd, out of the scene); 307's genkan (the
+    # last knocks); the register on 307's floor by the TV, where he wakes.
     "ThirdFloorArrive": ((5.0, 3 * STOREY, -0.8), -math.pi / 2),
     "CorridorEnd3": ((26.4, 3 * STOREY, -0.8), math.pi / 2),
     "Genkan307Arrive": ((25.5, F307_FLOOR, 1.2), math.pi),
-    "Register307": ((22.6, F307_FLOOR, 2.1), 0.3),
+    "Register307": ((22.6, F307_FLOOR, 2.1), 1.52),
 }
 tail.append(f'[node name="Marks" type="Node3D" parent="{INV}"]\n')
 for name, ((x, y, z), yaw) in INV_MARKS.items():

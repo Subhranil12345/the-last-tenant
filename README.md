@@ -35,9 +35,12 @@ or make a mistake. On 4F, hold Ctrl from 405's doorway until you pass the
 mannequin. If it hears you, back away to 405 and try again. The stair
 breaker's fuse is in the locked store on 3F: take the grating off the wall of
 the repair bay and crawl through the duct. In 407, watch the television; then
-run, and when one way is blocked take the other. No puzzle
-teleports you or needs the camcorder. Approach a stray slowly and look
-down to pet it. Dialogue is in Japanese with English subtitles.
+run, and when one way is blocked take the other. On the way down to the
+basement it comes after you: run through to the hall and get well ahead before
+you hide, because if it is close enough to see you get in, it opens that one
+first. With the generator running, leave by the entrance and go out of the
+gate. No puzzle teleports you or needs the camcorder. Approach a stray slowly
+and look down to pet it. Dialogue is in Japanese with English subtitles.
 
 The floor plans change around the same lift and stairs. On 1F a service
 passage loops behind the meters; on 2F both sides of the laundry island

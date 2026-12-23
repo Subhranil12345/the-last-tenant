@@ -224,11 +224,18 @@ func set_dizzy(amount: float, seconds: float) -> void:
 
 ## Story beats: he is lying on the floor (eyes a hand's height up, head on
 ## its side, looking along the floor). get_up() brings him back.
-func lie_down() -> void:
+## Over `seconds` he falls to it.
+func lie_down(seconds: float = 0.0) -> void:
 	if is_nan(_head_rest_y):
 		_head_rest_y = head.position.y
+	var lying := Vector3(deg_to_rad(8.0), 0.0, deg_to_rad(75.0))
+	if seconds > 0.0:
+		var fall := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		fall.tween_property(head, "position:y", 0.22, seconds)
+		fall.tween_property(head, "rotation", lying, seconds)
+		await fall.finished
 	head.position.y = 0.22
-	head.rotation = Vector3(deg_to_rad(8.0), 0.0, deg_to_rad(75.0))
+	head.rotation = lying
 
 
 ## Gets up from lie_down() over `seconds`: rolls upright, then rises.
