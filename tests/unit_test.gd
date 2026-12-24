@@ -65,6 +65,12 @@ func _ready() -> void:
 		_dust_tests()
 		_fullscreen_tests()
 		_text_table_tests()
+	# The last sandbox still has a live TV. Give the audio thread real time
+	# to release its generator playback before the test runner quits.
+	if is_instance_valid(_level):
+		Voice.stop()
+		_level.queue_free()
+		await get_tree().create_timer(0.35, true, false, true).timeout
 	finish()
 
 
