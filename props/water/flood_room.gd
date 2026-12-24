@@ -109,6 +109,8 @@ var _next_ripple: int = 0
 var _phantom_wait: float = 0.0
 var _night_fog: float = -1.0       # the Environment's density while he is in here (-1: not taken)
 var _material: ShaderMaterial
+var _reflection: SubViewport
+var _mirror: Camera3D
 
 @onready var _water: MeshInstance3D = $Water
 @onready var _ambience: AudioStreamPlayer3D = $Ambience
@@ -120,7 +122,9 @@ func _ready() -> void:
 	# would be dropped: the node has no mesh yet when it loads).
 	var plane := (_water.mesh as PlaneMesh).duplicate() as PlaneMesh
 	plane.size = size + Vector2(0.2, 0.2)     # its edges 10 cm into the walls: no seam
+	plane.material = plane.material.duplicate()
 	_water.mesh = plane
+	_water.layers = CameraLayers.bit(CameraLayers.WATER)
 	# Low over the water everywhere, and a deeper bank over the far end.
 	var low := $FogLow as FogVolume
 	low.size = Vector3(size.x, 1.8, size.y)
@@ -163,6 +167,7 @@ func _process(delta: float) -> void:
 	var local := feet - global_position
 	var inside := absf(local.x) < size.x / 2.0 and absf(local.z) < size.y / 2.0
 	_set_in_room(inside and local.y < room_reach and local.y > -depth - 0.5)
+	_update_reflection()
 	_set_wading(inside and local.y < 0.0 and local.y > -depth - 0.5)
 	if wading:
 		_wake(feet)
@@ -323,7 +328,7 @@ func _add_lantern() -> void:
 	glow.albedo_color = Color(1.0, 0.85, 0.6)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.78, 0.5)
-	glow.emission_energy_multiplier = 1.25
+	glow.emission_energy_multiplier = 1.65
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.material = glow
 	globe.mesh = glass
@@ -510,3 +515,41 @@ func _splash(where: Vector3, i: int) -> void:
 	var cam := _player.camcorder
 	if cam and cam.available:
 		cam.hear(speaker.stream, speaker.global_position, speaker.volume_db)
+
+
+# Look straight up from the mirrored eye with the near plane on the water.
+# The asymmetric frustum maps the room footprint onto the whole texture.
+# This clips the submerged slab without a custom clip plane on every mesh.
+func _update_reflection() -> void:
+	var eye := get_viewport().get_camera_3d()
+	var active := in_room and eye != null and eye.global_position.y > global_position.y + .08
+	if not active or DisplayServer.get_name() == "headless":
+		if _reflection and _reflection.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+			_reflection.render_target_update_mode = SubViewport.UPDATE_DISABLED
+			_material.set_shader_parameter("mirror_active", false)
+		return
+	if not _reflection:
+		_reflection = SubViewport.new()
+		_reflection.name = "WaterReflection"
+		_reflection.size = Vector2i(640, 320)
+		_reflection.positional_shadow_atlas_size = 0
+		add_child(_reflection)
+		_mirror = Camera3D.new()
+		_mirror.keep_aspect = Camera3D.KEEP_HEIGHT
+		_mirror.environment = Environment.new()
+		_mirror.environment.background_mode = Environment.BG_COLOR
+		_mirror.environment.background_color = Color.BLACK
+		_mirror.environment.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+		_mirror.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+		_reflection.add_child(_mirror)
+		_material.set_shader_parameter("mirror_map", _reflection.get_texture())
+	if _reflection.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
+		_reflection.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_material.set_shader_parameter("mirror_active", true)
+	var offset := eye.global_position - global_position
+	_mirror.global_transform = Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN),
+			eye.global_position - Vector3.UP * 2.0 * offset.y)
+	_mirror.cull_mask = eye.cull_mask & ~(CameraLayers.bit(CameraLayers.WATER) | CameraLayers.bit(CameraLayers.BODY)
+			| CameraLayers.bit(CameraLayers.EYE_ONLY) | CameraLayers.bit(CameraLayers.TAPE) | CameraLayers.bit(20))
+	_mirror.set_frustum(maxf(size.y, size.x * .5), -Vector2(offset.x, offset.z), offset.y, offset.y + 4.5)
+	_material.set_shader_parameter("mirror_vp", _mirror.get_camera_projection() * Projection(_mirror.global_transform.affine_inverse()))

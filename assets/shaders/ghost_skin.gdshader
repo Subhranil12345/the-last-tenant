@@ -55,8 +55,10 @@ void fragment() {
 	vec3 pore = unpack(texture(pore_texture, UV * pore_scale).rgb, pore_strength);
 	vec3 n = normalize(vec3(base.xy + pore.xy, base.z * pore.z));      // whiteout blend
 	NORMAL_MAP = n * 0.5 + 0.5;
-	SSS_STRENGTH = sss_strength;
-	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
+	// Preserve the dark makeup and recesses while scattering light on pale skin.
+	SSS_STRENGTH = sss_strength * mix(.52,1.,smoothstep(.055,.42,l));
+	vec3 skin_normal = normalize(TANGENT*n.x + BINORMAL*n.y + NORMAL*n.z);
+	float rim = pow(1.0 - clamp(dot(normalize(mix(NORMAL,skin_normal,.25)), VIEW), 0.0, 1.0), rim_power);
 	// No rim where the skin is painted dark under her hair (the scalp seen
 	// from above is all grazing angles: it lit up grey, 11 Dec 2026).
 	rim *= smoothstep(0.08, 0.3, l);

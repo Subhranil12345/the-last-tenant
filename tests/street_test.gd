@@ -150,6 +150,7 @@ func _test_spooky_night() -> void:
 			wet.append(name)
 	check(wet.size() == 2, "the road and the pavements are wet after rain, with puddles (wet_ground: %s)" % ", ".join(wet))
 	var env := (_level.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(env.tonemap_mode == Environment.TONE_MAPPER_ACES and env.ssao_enabled and env.glow_enabled and env.volumetric_fog_enabled, "ACES, ambient occlusion, bloom and volumetric fog are active")
 	check(env.ssr_enabled, "screen-space reflections are on, so the puddles mirror the lamps and the windows")
 	# Owner, 5 Dec 2026: "its raining but i do not see any clouds in the sky".
 	# The fog covered the sky (sky affect 0.55 / 0.7 hid the clouds); now the

@@ -463,6 +463,7 @@ func _finish_vehicle(vehicle: Node3D, paint: Color) -> void:
 	var coat := ShaderMaterial.new()
 	coat.shader = preload("res://assets/shaders/vehicle_finish.gdshader")
 	coat.set_shader_parameter("paint", paint)
+	coat.set_shader_parameter("surface_orm", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_orm.jpg"))
 	coat.set_shader_parameter("wear", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_albedo.jpg"))
 	coat.set_shader_parameter("grain", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_normal.jpg"))
 	for mesh: MeshInstance3D in vehicle.find_children("*", "MeshInstance3D", true, false):

@@ -39,6 +39,24 @@ func _tour() -> void:
 	for beat: String in ["Flight", "Room407", "StairsUp", "Nudges", "Descent"]:
 		_level.get_node(beat).process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(2.3, 0.0, -0.8)
+	if _want("lighting"):
+		var physics_enabled := _player.is_physics_processing()
+		_player.set_physics_process(false)
+		_player.global_position = Vector3(35,-4,-2)
+		var flood := _level.get_node("Building/FloodRoom") as FloodRoom
+		var unit := _level.get_node("Building/Investigation/Generator") as GeneratorSet
+		unit._set_lamp(true)
+		await _shot("water", "At the generator", Vector3(36.3,-2.45,-.57), Vector3(41,-3.5,-2.2), true)
+		await _shot("column", "Wet post", Vector3(37.41,-2.53,-4.63), Vector3(39,-3.28,-5), true)
+		await _shot("lantern_pool", "Lantern on water", Vector3(38.3,-2.63,-4.9), Vector3(40.6,-3.63,-3.77), false)
+		assert(flood._reflection and flood._reflection.render_target_update_mode == SubViewport.UPDATE_ALWAYS)
+		flood.ripple(Vector3(39.7,-3.7,-4.07), 1.0)
+		await _shot("ripple", "Ripples", Vector3(38.5,-3,-4.59),Vector3(39.95,-3.7,-4.0),true)
+		_player.global_position = Vector3(2.3,0,-.8)
+		unit._set_lamp(GameState.has_flag(StoryFlags.GENERATOR_RUNNING))
+		await _frames(2)
+		assert(flood._reflection.render_target_update_mode == SubViewport.UPDATE_DISABLED)
+		_player.set_physics_process(physics_enabled)
 	if _want("weathering"):
 		await _shot("door_trim", "403 door", Vector3(13.42,10.42,1.85),Vector3(13.81,10.14,.12),true)
 		await _shot("sill_decay", "203 sill", Vector3(10.73,4.45,6.26),Vector3(10.04,4.47,8.04),true)

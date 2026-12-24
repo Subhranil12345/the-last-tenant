@@ -362,6 +362,26 @@ void vertex() {
 }
 
 
+// A moving network of light along the flood line. The gap between the
+// two nearest wave cells tightens to a bright filament at a fold.
+float caustic_net(vec2 st, float t) {
+	vec2 cell = floor(st);
+	vec2 f = fract(st);
+	float first = 4.;
+	float second = 4.;
+	for (int y=-1; y<=1; y++) {
+		for (int x=-1; x<=1; x++) {
+			vec2 offset = vec2(float(x),float(y));
+			vec2 phase = vec2(dot(cell+offset,vec2(3.7,7.3)),dot(cell+offset,vec2(5.3,2.9)));
+			vec2 delta = offset + .5 + .39*sin(phase + vec2(t,-.81*t)) - f;
+			float d = dot(delta,delta);
+			second = min(second,max(first,d));
+			first = min(first,d);
+		}
+	}
+	return 1. - smoothstep(.0,.084,second-first);
+}
+
 void fragment() {
 	vec3 p = world_pos;
 	vec3 n = normalize(world_nrm);
@@ -685,9 +705,16 @@ void fragment() {
 					albedo = mix(albedo, paint * (0.3 + 2.4 * dot(albedo, LUMA)), cover);
 					orm.g = mix(orm.g, 0.52, cover);
 				}
-				float wobble = vnoise(p.xz * 3.1 + vec2(0.27, -0.19) * TIME);
-				float bounce = sin(19.0 * shore + 8.0 * wobble + 1.65 * TIME);
-				albedo *= 1.0 + 0.32 * bounce * (1.0 - smoothstep(0.12, 1.45, shore));
+				if (shore < 1.35) {
+					float t = TIME*.79;
+					vec2 field = vec2(p.x+p.z,shore)*vec2(2.75,5.7);
+					field += .29*sin(field.yx*1.55+vec2(t,-t))+.14*sin(field*3.+t);
+					float focus = caustic_net(field,t);
+					float falloff = 1.-smoothstep(.04,1.35,shore);
+					// Modulate incident light. Unlit concrete stays dark.
+					albedo *= 1.+(focus*.96-.09)*falloff*vec3(.75,.92,1.);
+					orm.g = mix(orm.g,.27,falloff*.35);
+				}
 			}
 			if (interior_streaks > 0.0) {
 				// Leaks from the ceiling line: the same uneven washes and broken

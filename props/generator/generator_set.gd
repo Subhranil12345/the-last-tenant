@@ -37,6 +37,9 @@ func _ready() -> void:
 	_switch.interacted.connect(_on_switch)
 	_bulb_on.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_bulb_on.albedo_color = Color(1.0, 0.86, 0.55)
+	_bulb_on.emission_enabled = true
+	_bulb_on.emission = Color(1.0, 0.81, 0.51)
+	_bulb_on.emission_energy_multiplier = 1.85
 	_bulb_off.albedo_color = Color(0.25, 0.24, 0.22)
 	_mark("非常用発電機   DG-02", Vector3(0.4, 1.269, 0.55), 0.041)
 	_mark("V", Vector3(0.284, 1.014, 0.661), 0.019, true)

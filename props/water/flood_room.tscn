@@ -21,14 +21,14 @@ seamless = true
 noise = SubResource("Fog_noise")
 
 [sub_resource type="FogMaterial" id="Fog_low"]
-density = 0.3
+density = 0.245
 albedo = Color(0.62, 0.66, 0.62, 1)
 height_falloff = 0.8
 edge_fade = 0.35
 density_texture = SubResource("Fog_wisps")
 
 [sub_resource type="FogMaterial" id="Fog_far"]
-density = 0.22
+density = 0.19
 albedo = Color(0.6, 0.64, 0.6, 1)
 edge_fade = 0.5
 density_texture = SubResource("Fog_wisps")

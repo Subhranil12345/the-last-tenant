@@ -14,6 +14,9 @@
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx, ambient_light_disabled;
 
+uniform sampler2D mirror_map : source_color, filter_linear, repeat_disable, hint_default_black;
+uniform mat4 mirror_vp;
+uniform bool mirror_active = false;
 uniform vec3 murk : source_color = vec3(0.15, 0.14, 0.1);      // the water itself: silty, dark
 uniform vec3 silt : source_color = vec3(0.2, 0.17, 0.11);      // where the silt is thicker
 uniform vec3 scum : source_color = vec3(0.36, 0.33, 0.25);     // the film floating on it
@@ -110,6 +113,20 @@ void fragment() {
 	float slant = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 	vec3 thin = 0.5 + 0.5 * cos(6.2831853 * (vec3(0.0, 0.33, 0.67) + fbm(p * 2.2) * 2.0 + slant * 1.6));
 	colour += thin * oil * (0.04 + 0.1 * slant);
+	// A grazing view picks up objects outside the screen-space reflection.
+	if (mirror_active) {
+		vec4 clip = mirror_vp*vec4(world_pos,1.);
+		vec2 uv = clip.xy/clip.w * vec2(.5,-.5) + .5;
+		uv += slope * vec2(.095,.19) * (1.+slant);
+		vec2 margin = min(uv,1.-uv);
+		float mask = smoothstep(.0,.018,min(margin.x,margin.y)) * (1.-film*.91);
+		float fresnel = .088 + .73*slant;
+		vec2 jitter_uv = vec2(.00156,.00312)*(.35+film);
+		vec3 reflected = texture(mirror_map,uv).rgb*.5
+			+ .25*texture(mirror_map,uv+jitter_uv).rgb
+			+ .25*texture(mirror_map,uv-jitter_uv).rgb;
+		EMISSION = reflected * mask * fresnel;
+	}
 	ALBEDO = colour;
 	ROUGHNESS = mix(roughness_base, 0.65, film);
 	METALLIC = 0.0;
