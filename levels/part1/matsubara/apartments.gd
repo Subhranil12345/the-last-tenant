@@ -11,12 +11,41 @@ const DIARIES := {
 }
 
 
+var _weathered: Dictionary[Material, ShaderMaterial] = {}
+
+
 func _ready() -> void:
+	_age_furniture(get_parent().get_node("Building"))
 	_flat(203, 9.2, 3.0, INDIGO)
 	_flat(303, 9.2, 6.0, Color("436760"))
 	_flat(403, 9.2, 9.0, RED)
 	_flat(405, 15.2, 9.0, Color("675778"))
 	_flat(407, 21.0, 9.0, INDIGO)
+
+
+func _age_furniture(building: Node) -> void:
+	for item: MeshInstance3D in building.find_children("*", "MeshInstance3D", true, false):
+		if not item.mesh or item.material_override:
+			continue
+		for i in item.mesh.get_surface_count():
+			var finish := item.get_active_material(i) as ORMMaterial3D
+			if not finish or not finish.albedo_texture:
+				continue
+			if not finish.resource_name.begins_with("painted_wooden_") and finish.resource_name not in [
+				"plastic_monobloc_chair_01", "schoolchair_01", "rockingchair_01", "wooden_table_02",
+				"small_wooden_table_01", "vintage_day_bed", "wooden_stool_01", "wooden_bookshelf_worn",
+				"metal_stool_02", "old_bed_frame"]:
+				continue
+			if not _weathered.has(finish):
+				var wear := ShaderMaterial.new()
+				wear.shader = preload("res://assets/shaders/abandoned_furniture.gdshader")
+				wear.set_shader_parameter("base_map",finish.albedo_texture)
+				wear.set_shader_parameter("packed_map",finish.orm_texture)
+				wear.set_shader_parameter("normal_map",finish.normal_texture)
+				wear.set_shader_parameter("tint",finish.albedo_color)
+				wear.set_shader_parameter("grime",preload("res://assets/textures/moss_concrete/moss_concrete_albedo.jpg"))
+				_weathered[finish] = wear
+			item.set_surface_override_material(i,_weathered[finish])
 
 
 func _flat(number: int, west: float, floor_y: float, cloth: Color) -> void:
@@ -46,6 +75,13 @@ func _flat(number: int, west: float, floor_y: float, cloth: Color) -> void:
 					dyed.albedo_color = cloth.lightened(0.36)
 					part.set_surface_override_material(index, dyed)
 	_noren(door, 1.16, cloth)
+	_entry_trim(door, number)
+	var decay := preload("res://levels/part1/matsubara/window_decay.gd").new()
+	decay.dress(_room, number, width, cloth)
+	for bed: Node3D in flat.find_children("Daybed", "Node3D", true, false):
+		_throw(bed, number)
+	if number == 407:
+		_tv_wall()
 	# Timber rails, corner posts and lattice over the street windows.
 	for h: float in [0.07, 2.17, 2.70]:
 		box(Vector3(width / 2, h, 8.162), Vector3(width, 0.073, 0.066), WOOD)
@@ -127,10 +163,17 @@ func _shelf(number: int, width: float, cloth: Color) -> void:
 
 
 func _kitchen(x: float, end: float, cloth: Color) -> void:
+	# Old glazed splashback. Leave gaps where tiles broke away.
+	for row in 3:
+		for col in 12:
+			if (row==1 and col==8) or (row==2 and col in [2,9]):
+				continue
+			var tile := Color("9b9981").darkened(.045*((row*3+col*7)%5))
+			box(Vector3(x+.01,.985+row*.157,.37+col*.158),Vector3(.018,.154,.155),tile,Vector3.ZERO,"roof")
 	# Flush sliding cupboard doors below the existing worktop.
 	for i in 4:
 		var z := 0.2 + (i + 0.5) * (end - 0.2) / 4
-		box(Vector3(x + 0.68, 0.405, z), Vector3(0.028, 0.77, (end - 0.2) / 4 - 0.009), LINEN)
+		box(Vector3(x + 0.68, 0.405, z), Vector3(0.028, 0.77, (end - 0.2) / 4 - 0.009), Color("726557"))
 		box(Vector3(x + 0.705, 0.709, z), Vector3(0.023, 0.026, 0.22), IRON)
 		box(Vector3(x + 0.696, 0.13, z), Vector3(0.006, 0.046, (end - 0.2) / 4 - 0.012), cloth)
 
@@ -150,6 +193,7 @@ func _mats(at: Vector3, length: float, count: int) -> void:
 	patch.mesh = floor_mesh
 	var rush := ShaderMaterial.new()
 	rush.shader = WEAVE
+	rush.set_shader_parameter("staining", preload("res://assets/textures/moss_concrete/moss_concrete_albedo.jpg"))
 	rush.set_shader_parameter("columns", float(count))
 	patch.material_override = rush
 	# The floor finish occupies the 1 mm layer between the slab and
@@ -158,3 +202,86 @@ func _mats(at: Vector3, length: float, count: int) -> void:
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	patch.add_to_group(&"visual_only")
 	_room.add_child(patch)
+
+
+func _entry_trim(door: float, number: int) -> void:
+	# Applied casing sits clear of the animated leaf.
+	for side: float in [-1, 1]:
+		box(Vector3(door + side*.54,1.065,.223), Vector3(.074,2.13,.046),WOOD)
+		box(Vector3(door + side*.57,1.065,.249), Vector3(.014,2.13,.014),DARK)
+	box(Vector3(door,2.139,.226),Vector3(1.166,.088,.055),WOOD)
+	var at := Vector3(door - .748,1.23,.213)
+	box(at,Vector3(.081,.136,.023),LINEN,Vector3.ZERO,"enamel")
+	box(at+Vector3(0,0,.014),Vector3(.047,.071,.009),DARK,Vector3.ZERO,"enamel")
+	box(at+Vector3(0,0,.02),Vector3(.041,.063,.014),LINEN,Vector3(.12,0,0),"enamel")
+	# The chain receiver stays on the moving door. Keep the breach opening clear.
+	var leaf := get_parent().get_node("Building/Doors/Door_%d/Hinge/Panel" % (number-100)) as Node3D
+	var plate := MeshInstance3D.new()
+	plate.mesh = _soft_box()
+	plate.scale = Vector3(.012,.068,.203)
+	plate.position = Vector3(.032,.338,-.305)
+	plate.material_override = preload("res://assets/materials/kit/brass_worn.tres")
+	plate.add_to_group("visual_only")
+	leaf.add_child(plate)
+	var slot := MeshInstance3D.new()
+	slot.mesh = _soft_box()
+	slot.scale = Vector3(.006,.014,.154)
+	slot.position = Vector3(.039,.338,-.305)
+	slot.material_override = preload("res://assets/materials/kit/stove_enamel.tres")
+	slot.add_to_group("visual_only")
+	leaf.add_child(slot)
+
+
+func _throw(bed: Node3D, number: int) -> void:
+	# A loose woven throw folds over the cane back. The hem hangs unevenly.
+	var profile := [Vector2(-.413,.997), Vector2(-.397,1.119), Vector2(-.367,1.147),
+		Vector2(-.32,1.144),Vector2(-.281,1.107),Vector2(-.253,.959),Vector2(-.23,.795)]
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in profile.size():
+		var t := float(row) / (profile.size()-1)
+		for col in 41:
+			var u := col / 40.0
+			var point: Vector2 = profile[row]
+			var wave := .009*sin(u*31.0+t) + .006*cos(u*49.0)
+			surface.set_uv(Vector2(u*.5,t*.29))
+			surface.add_vertex(Vector3((u-.5)*1.13-.103, point.y+wave*(1.0+t*t)+.033*u*t, point.x+wave))
+			if row and col:
+				var k := row*41+col
+				for index in [k-42,k-41,k,k,k-1,k-42]:
+					surface.add_index(index)
+	surface.generate_normals()
+	surface.generate_tangents()
+	var drape := MeshInstance3D.new()
+	drape.mesh = surface.commit()
+	var cloth := preload("res://assets/materials/kit/futon_cover_indigo.tres").duplicate() as StandardMaterial3D
+	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cloth.albedo_color = Color("c2bcb1") if number == 203 else Color("978986")
+	cloth.normal_enabled = true
+	cloth.normal_texture = preload("res://assets/textures/cloth_linen/cloth_linen_normal.jpg")
+	cloth.normal_scale = .36
+	drape.material_override = cloth
+	drape.add_to_group("visual_only")
+	bed.add_child(drape)
+
+
+func _tv_wall() -> void:
+	# Low wainscot behind the television. A short cable runs to a twin socket.
+	for i in 13:
+		box(Vector3(.013,.393,.343+i*.289),Vector3(.025,.69,.285),Color("735742"))
+	box(Vector3(.022,.75,2.08),Vector3(.044,.04,3.76),DARK)
+	for z: float in [.25,2.79,3.93]:
+		box(Vector3(.024,1.756,z),Vector3(.046,1.96,.05),WOOD)
+	box(Vector3(.024,2.226,2.08),Vector3(.048,.068,3.76),WOOD)
+	box(Vector3(.036,.331,2.257),Vector3(.022,.124,.081),LINEN,Vector3.ZERO,"enamel")
+	for dy: float in [-.024,.024]:
+		for dz: float in [-.009,.009]:
+			box(Vector3(.049,.331+dy,2.257+dz),Vector3(.004,.016,.004),DARK)
+	box(Vector3(.066,.309,2.257),Vector3(.044,.034,.044),DARK,Vector3.ZERO,"enamel")
+	var last := Vector3(.083,.309,2.257)
+	for i in range(1,13):
+		var t := float(i)/12
+		var pt := Vector3(.083,.309-.213*sin(t*PI)+t*.17,2.257-t*.584)
+		var delta := pt-last
+		box((pt+last)/2, Vector3(.009,delta.length()+.002,.009),Color("171618"),Vector3(atan2(delta.z,delta.y),0,0),"round")
+		last = pt

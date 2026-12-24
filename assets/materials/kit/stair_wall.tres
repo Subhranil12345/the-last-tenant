@@ -30,3 +30,4 @@ shader_parameter/dado_enabled = false
 shader_parameter/grime_strength = 0.5
 shader_parameter/interior_damp = 0.45
 shader_parameter/seepage = 0.8
+shader_parameter/neglect = 0.82

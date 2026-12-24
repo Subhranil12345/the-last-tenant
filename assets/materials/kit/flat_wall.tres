@@ -29,3 +29,4 @@ shader_parameter/interior_color = Color(0.8, 0.87, 0.9, 1)
 shader_parameter/dado_enabled = false
 shader_parameter/interior_damp = 0.75
 shader_parameter/seepage = 0.85
+shader_parameter/neglect = 0.83

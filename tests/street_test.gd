@@ -970,10 +970,10 @@ func _test_props() -> void:
 		and beam.distance_fade_shadow >= beam.distance_fade_begin and misses.is_empty(),
 		"streetlight spill crosses all three front windows and never outlives its grille shadows", ", ".join(misses))
 	var vehicles: int = 0
-	for kind: String in ["Car_Covered", "Motorcycle_Commuter", "Scooter_Commuter"]:
+	for kind: String in ["KeiVan", "Car_Covered", "Motorcycle_Commuter", "Scooter_Commuter"]:
 		vehicles += int(kinds.get(kind, 0))
-	check(vehicles >= 8 and kinds.get("Car_Covered", 0) >= 2 and not kinds.has("Toto_ERickshaw")
-		and kinds.get("Scooter_Commuter", 0) >= 3, "covered cars, motorcycles and scooters line the kerbs (%s)" % [kinds])
+	check(vehicles >= 9 and kinds.get("KeiVan", 0) == 1 and kinds.get("Car_Covered", 0) >= 2 and not kinds.has("Toto_ERickshaw")
+		and kinds.get("Scooter_Commuter", 0) >= 3, "kei van, covered cars, motorcycles and scooters line the kerbs (%s)" % [kinds])
 	var urban := _level.get_node("Street/Props").get_children().filter(
 		func(p: Node) -> bool: return p.scene_file_path.begins_with("res://assets/models/urban/"))
 	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)

@@ -64,6 +64,7 @@ uniform float under_mix : hint_range(0.0, 1.0) = 0.3;
 // How much relief (normal map) the exposed patches get.
 uniform float under_relief : hint_range(0.0, 1.0) = 0.3;
 uniform float peel_amount : hint_range(0.0, 1.0) = 0.12;
+uniform float neglect : hint_range(0.0, 1.0) = 0.0;
 uniform float interior_peel : hint_range(0.0, 1.0) = 0.05;
 
 group_uniforms moss;
@@ -524,15 +525,56 @@ void fragment() {
 	// have lots, most have few), a few more near the damp ground. Mostly the
 	// grey plaster under the paint, the damaged texture (brick, cracks) only
 	// in part of each flake, with little relief: wear, not holes.
-	float peel_base = outside ? peel_amount : interior_peel;
+	// Old indoor finishes. One coherent moisture field drives the lichen,
+	// tide line and exposed base coat. Leave broad stretches of sound paint.
+	float age = outside ? 0.0 : neglect;
+	float moisture = 0.0;
+	float grit = 0.0;
+	if (age > 0.0) {
+		vec3 damage = texture(under_albedo, nuv*.69).rgb;
+		grit = texture(moss_albedo, nuv*1.63).g;
+		float low = 1.0-smoothstep(.06,1.28,h);
+		float high = smoothstep(storey_height-1.18,storey_height-.13,h);
+		float vertical = texture(moss_albedo, nuv*vec2(.91,.144)).g;
+		float stains = fbm(nuv*vec2(.73,.41)+79.0);
+		float run = vnoise(vec2(nuv.x*32.,nuv.y*.65))*.62 + vnoise(nuv*vec2(83.,2.3))*.38;
+		float spread = .67*stains+.32*vertical+.32*grit;
+		float seep = smoothstep(.46,.72,run)*smoothstep(.38,.62,stains)*age;
+		if (facing == 1) {
+			// Silt around dried puddles on the hard floors.
+			float pool = stains*.74 + damage.g*.22 + vertical*.13;
+			float deposit = 1.0 - smoothstep(.0,.022,abs(pool-.553));
+			float wet_floor = smoothstep(.53,.58,pool)*age;
+			albedo *= 1.0 - .4*wet_floor - .34*deposit*age;
+			orm.g = mix(orm.g,.22,wet_floor);
+		}
+		seep *= (facing == 0 ? .35+.65*high : 0.);
+		albedo *= 1.-seep*vec3(.44,.46,.53);
+		float join = facing == 0 ? max(low,high*.88) : .24;
+		moisture = smoothstep(.38,.68,spread+join*.26) * age;
+		float tide_line = 1.-smoothstep(.0,.035,abs(spread+join*.26-.49));
+		albedo *= 1.0-.18*tide_line*age;
+		albedo *= mix(vec3(1.),vec3(.39,.395,.265),moisture);
+		float bloom = smoothstep(.36,.78,moisture+grit*.43) * age;
+		albedo = mix(albedo, texture(moss_albedo, nuv*.54).rgb * vec3(.42,.44,.31), bloom*.81);
+		albedo *= mix(vec3(1.),.7+damage*.58,age*.67);
+		orm.g = mix(orm.g,.43,moisture*.7);
+	}
+	float peel_base = outside ? peel_amount : max(interior_peel,age*.56);
 	if (painted && peel_base > 0.0 && (facing == 0 || (facing == -1 && !outside))) {
 		float damp_bias = outside ? (1.0 - smoothstep(0.0, damp_height * 1.6, above_ground)) : 0.0;
 		float cluster = smoothstep(0.3, 0.75, fbm(nuv * 0.22 + 61.0));
 		float amount = (peel_base + damp_bias * 0.12) * (0.45 + 0.9 * cluster);
 		float threshold = mix(0.86, 0.6, clamp(amount, 0.0, 1.0));
-		float pn = warped_over(nuv * 3.0 + 31.0, 1.2, threshold - 0.03);
+		threshold -= age*.047 + .107*moisture;
+		float pn = warped_over(nuv * mix(3.0,1.56,age) + 31.0, 1.2, threshold - 0.08);
+		if (age > 0.) {
+			float chips = fbm(nuv*19.+9.)-.5;
+			float dust = vnoise(nuv*132.)-.5;
+			pn += age*((grit-.16)*.27 + chips*.34 + dust*.137);
+		}
 		if (pn > threshold - 0.03) {
-			float peel = smoothstep(threshold, threshold + 0.025, pn) * (1.0 - dado * 0.6);
+			float peel = smoothstep(threshold, threshold + mix(.025,.008,age), pn) * (1.0 - dado * 0.6);
 			float edge = smoothstep(threshold - 0.03, threshold, pn) - peel;
 			vec2 uuv = uv / under_size_m;
 			float deep = under_mix * smoothstep(0.35, 0.65, vnoise(nuv * 3.0 + 41.0));
@@ -542,7 +584,11 @@ void fragment() {
 			float lum = dot(albedo, LUMA);
 			vec3 plain = mix(lum * vec3(1.04, 0.98, 0.88), albedo, 0.4) * 0.78;
 			vec3 under = mix(plain, texture(under_albedo, uuv).rgb * lum * 1.1, deep);
-			albedo = mix(albedo * (1.0 - 0.15 * edge), under, peel);
+			// A chalky lip catches the torch along the lifted skin.
+			float lip = (1.-smoothstep(.0,.013,abs(pn-threshold+.008)))*age;
+			under *= mix(vec3(1.),vec3(.83,.79,.72),age);
+			albedo = mix(albedo * (1.0 - (.15+.34*age) * edge), under, peel);
+			albedo += vec3(1.0,.87,.7)*lum*lip*.76;
 			nm = normalize(mix(nm, decode_normal(texture(under_normal, uuv)), peel * under_relief * (0.4 + deep)));
 			orm.g = mix(orm.g, 0.9, peel);
 		}

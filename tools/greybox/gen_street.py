@@ -925,7 +925,7 @@ for (xa, ya, za), (xb, yb, zb) in zip(back_lamps, back_lamps[1:]):
 # The car is Poly Haven's covered car (its length runs along its Z: yaw
 # +-pi/2 parks it along the road).
 street_props += [
-    ("ParkedCar0", "Car_Covered", (-30.0, ROAD_Y, 22.1), 1.5708),
+    ("ParkedCar0", "KeiVan", (-30.0, ROAD_Y, 22.1), 0.0),
     ("ParkedCar1", "Car_Covered", (40.0, ROAD_Y, 17.3), -1.5708),
     ("ParkedCar2", "Car_Covered", (32.0, ROAD_Y, 62.3), 1.5708),
     ("ParkedScooter2", "Scooter_Commuter", (-16.0, ROAD_Y, 17.0), 0.1),
@@ -1146,6 +1146,8 @@ for name, x, key in (("GateRemark", XW + 2.0, "gate"), ("RoadworksRemark", XE - 
 node("Props", "Node3D", ".")
 for name, piece, (x, y, z), yaw in street_props:
     kit_dir = URBAN_DIR if piece in URBAN_PIECES else (TREES_DIR if piece.startswith("Tree_") else PROPS_DIR)
+    if piece == "KeiVan":
+        kit_dir = "res://props/decor/matsubara"
     head = f'[node name="{name}" parent="Props" instance=ExtResource("{ext_id("PackedScene", f"{kit_dir}/{piece}.glb")}")]'
     nodes.append("\n".join([head, f"position = {v3(x, y, z)}"] + ([f"rotation = {v3(0, yaw, 0)}"] if yaw else []) + [""]))
 for name, text, (x, y, z), yaw in shop_signs:

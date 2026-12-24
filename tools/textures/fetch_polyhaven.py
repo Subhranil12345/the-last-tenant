@@ -353,6 +353,36 @@ def write_tinted_material(name: str, folder: str, colour: tuple, use_albedo: boo
     (MATERIALS_OUT / f"{name}.tres").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+# Interior finishes age at different rates, leaving the upper landing most damaged.
+NEGLECT = {
+    "building_wall": 0.72,
+    "building_ceiling": 0.56,
+    "lobby_wall": 0.69,
+    "stair_wall": 0.82,
+    "basement_wall": 0.97,
+    "flat_wall": 0.83,
+    "flat103_wall": 0.77,
+    "flat203_wall": 0.92,
+    "flat303_wall": 0.86,
+    "flat305_wall": 0.57,
+    "corridor_wall_1": 0.56,
+    "corridor_wall_2": 0.85,
+    "corridor_wall_3": 0.92,
+    "corridor_wall_4": 0.99,
+    "flat_floor": 0.43,
+    "lobby_floor": 0.32,
+    "building_floor": 0.38,
+    "corridor_floor": 0.42,
+    "corridor_floor_2": 0.51,
+    "corridor_floor_3": 0.56,
+    "basement_floor": 0.64,
+    "flat103_floor": 0.45,
+    "flat203_floor": 0.45,
+    "flat303_floor": 0.45,
+    "flat305_floor": 0.45
+}
+
+
 def write_weathered_material(name: str, params: dict, sizes: dict) -> None:
     """ShaderMaterial with the weathered_plaster shader (see WEATHERED)."""
     layers = {"plaster": params.get("plaster", "plaster_painted"), "under": "plaster_damaged",
@@ -377,6 +407,8 @@ def write_weathered_material(name: str, params: dict, sizes: dict) -> None:
             values.append("shader_parameter/top_stochastic = true")
     if layers["plaster"] in GRID_PATTERN:
         values.append("shader_parameter/plaster_stochastic = false")
+    if name in NEGLECT:
+        params = {**params, "neglect": NEGLECT[name]}
     for key, value in params.items():
         if key in layers:
             continue

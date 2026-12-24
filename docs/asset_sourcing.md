@@ -8,6 +8,8 @@
 
 - The [gas stove](../tools/blender/build_props_kit.py) and [slippers, lamp guards and crows](../tools/blender/build_matsubara_details.py) are original Blender meshes. They reuse the project's texture library, including worn painted metal for the stove and a darkened denim weave for the crow plumage. The window shadow uses the existing Maya rig and a curtain shader.
 - The [diesel set and plinth](../tools/blender/build_diesel.py) are original Blender meshes with existing worn paint, rusted iron, galvanised metal and concrete maps. The control legends use the bundled Noto Sans JP font.
+- The [delivery van and bicycle fittings](../tools/blender/build_kei.py) are original models. The vehicle shaders use the existing worn metal scan. Shop and plate lettering use the bundled Japanese font.
+- The indoor wear uses the existing mossy concrete, plaster and linen scans. Window creepers, loose paint chips and dried leaves are original geometry generated in [window_decay.gd](../levels/part1/matsubara/window_decay.gd).
 
 ## Music
 

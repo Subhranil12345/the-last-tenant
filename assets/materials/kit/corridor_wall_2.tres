@@ -35,3 +35,4 @@ shader_parameter/interior_streaks = 1
 shader_parameter/mould = 0.9
 shader_parameter/interior_peel = 0.14
 shader_parameter/interior_grime = 0.55
+shader_parameter/neglect = 0.85

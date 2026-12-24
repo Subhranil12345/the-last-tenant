@@ -32,3 +32,4 @@ shader_parameter/upper_damp = 0.2
 shader_parameter/seepage = 0.2
 shader_parameter/interior_peel = 0
 shader_parameter/interior_grime = 0.12
+shader_parameter/neglect = 0.57

@@ -35,3 +35,4 @@ shader_parameter/paint_color = Color(0.78, 0.66, 0.45, 1)
 shader_parameter/envelope_min = Vector3(-2, -3.4, -5.533)
 shader_parameter/envelope_max = Vector3(27.2, 15, 8.4)
 shader_parameter/top_color = Color(0.8, 0.8, 0.78, 1)
+shader_parameter/neglect = 0.56

@@ -1,6 +1,12 @@
 shader_type spatial;
 
 // Woven rush with indigo heri. Filter the fine strands out at grazing angles.
+uniform sampler2D staining : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec2 floor_at;
+void vertex() {
+	floor_at = (MODEL_MATRIX * vec4(VERTEX,1.)).xz;
+}
+
 uniform float columns = 6.0;
 
 float hash(vec2 p) {
@@ -26,5 +32,9 @@ void fragment() {
 	rush *= .88 + .12 * grain + .072 * weave;
 	vec3 cloth = vec3(.021,.038,.047) + vec3(.055,.05,.029) * smoothstep(.88, 1., cos(edge * 550.));
 	ALBEDO = mix(cloth, rush, smoothstep(.027,.031,edge)) * (.52 + .48 * smoothstep(.0,.004,seam));
-	ROUGHNESS = .93;
+	vec3 fibre = texture(staining, floor_at*.35).rgb;
+	float wet = smoothstep(.37,.627,1.-fibre.g) * smoothstep(.55,1.,abs(UV.y*2.-1.));
+	ALBEDO *= .73+fibre*.52;
+	ALBEDO *= mix(vec3(1.),vec3(.43,.48,.35),wet*.85);
+	ROUGHNESS = .93-.23*wet;
 }

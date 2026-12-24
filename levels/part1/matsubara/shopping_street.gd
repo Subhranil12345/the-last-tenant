@@ -6,6 +6,7 @@ const AMBER := Color("e2ba7e")
 
 
 func _ready() -> void:
+	_vehicles()
 	_paving()
 	_frontages()
 	_markings()
@@ -425,3 +426,77 @@ func _notice(board: MeshInstance3D) -> void:
 			box(Vector3(side * (size.x * 0.5 - 0.035), top * (size.y * 0.5 - 0.035), 0.006),
 				Vector3(0.014, 0.011, 0.014), IRON, Vector3(PI / 2, 0, 0), "round")
 	finish_batch()
+
+
+func _vehicles() -> void:
+	var props := get_parent().get_node("Props")
+	for i in 3:
+		var bike := props.get_node("ParkedBike%d" % i) as Node3D
+		var scooter := props.get_node("ParkedScooter%d" % i) as Node3D
+		_finish_vehicle(bike, [Color("873430"), Color("34404d"), Color("30534c")][i])
+		_finish_vehicle(scooter, [Color("95acac"), Color("672e29"), Color("dfd4ae")][i])
+		_plate(bike, -0.992, 0.56, ["32-18", "56-92", "70-63"][i])
+		_plate(scooter, -0.882, 0.49, ["12-07", "58-31", "63-29"][i])
+		begin("Cowl%d" % i, scooter.position, scooter.rotation.y)
+		for side: float in [-1.0, 1.0]:
+			for j in 4:
+				box(Vector3(-.53 + j*.048,.563,side*.189),Vector3(.023,.065,.009),DARK,Vector3(0,0,-.41),"enamel")
+			box(Vector3(-.413,.65,side*.183),Vector3(.39,.018,.012),LINEN,Vector3(0,0,-.075),"metal")
+			box(Vector3(-.421,.676,side*.178),Vector3(.32,.006,.013),LINEN,Vector3(0,0,-.075),"metal")
+		finish_batch()
+	for i in [1, 2]:
+		var parked := props.get_node("ParkedCar%d" % i)
+		for part: MeshInstance3D in parked.find_children("*", "MeshInstance3D", true, false):
+			var tarp := preload("res://assets/materials/kit/covered_car.tres").duplicate() as BaseMaterial3D
+			tarp.albedo_color = Color("94aaa1") if i == 1 else Color("cdbca2")
+			part.set_surface_override_material(0, tarp)
+	var van := props.get_node("ParkedCar0") as Node3D
+	_finish_vehicle(van, Color("dbd9c9"))
+	_plate(van, 1.732, .487, "18-52", true)
+	_plate(van, -1.732, .487, "18-52", true)
+	for side: float in [-1,1]:
+		_mark_vehicle(van, "松 原 電 器", Vector3(-.204,.872,side*.735),0.088, 0.0 if side > 0 else PI)
+		_mark_vehicle(van, "修理・配達", Vector3(-.204,.788,side*.735),0.037, 0.0 if side > 0 else PI)
+
+
+func _finish_vehicle(vehicle: Node3D, paint: Color) -> void:
+	var coat := ShaderMaterial.new()
+	coat.shader = preload("res://assets/shaders/vehicle_finish.gdshader")
+	coat.set_shader_parameter("paint", paint)
+	coat.set_shader_parameter("wear", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_albedo.jpg"))
+	coat.set_shader_parameter("grain", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_normal.jpg"))
+	for mesh: MeshInstance3D in vehicle.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(i)
+			if mat and mat.resource_name in ["glass_vehicle", "lamp_off_glass", "tyre_rubber"]:
+				var trim := ShaderMaterial.new()
+				trim.shader = preload("res://assets/shaders/vehicle_trim.gdshader")
+				trim.set_shader_parameter("detail", preload("res://assets/textures/metal_paint_worn/metal_paint_worn_normal.jpg"))
+				trim.set_shader_parameter("lens", mat.resource_name == "lamp_off_glass")
+				trim.set_shader_parameter("rubber", mat.resource_name == "tyre_rubber")
+				mesh.set_surface_override_material(i, trim)
+			if mat and mat.resource_name in ["vehicle_paint_white", "vehicle_paint_red", "vehicle_paint_blue"]:
+				mesh.set_surface_override_material(i, coat)
+
+
+func _plate(vehicle: Node3D, x: float, y: float, digits: String, van := false) -> void:
+	var turn := signf(x) * PI / 2
+	var h := .077 if van else .046
+	_mark_vehicle(vehicle, digits, Vector3(x, y - h*.39, 0), h, turn)
+	_mark_vehicle(vehicle, "練馬 480" if van else "松原市", Vector3(x,y+h*.58,0), h*.49, turn)
+
+
+func _mark_vehicle(vehicle: Node3D, words: String, at: Vector3, height: float, turn: float) -> void:
+	var ink := Label3D.new()
+	ink.font = FONT
+	ink.font_size = 64
+	ink.pixel_size = height / 64
+	ink.outline_size = 0
+	ink.shaded = true
+	ink.double_sided = false
+	ink.modulate = Color("172d36")
+	ink.text = words
+	ink.position = at
+	ink.rotation.y = turn
+	ink.visibility_range_end = 12.0
+	vehicle.add_child(ink)

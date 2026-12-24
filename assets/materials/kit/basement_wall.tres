@@ -30,3 +30,4 @@ shader_parameter/dado_enabled = false
 shader_parameter/interior_damp = 1
 shader_parameter/seepage = 0.9
 shader_parameter/interior_peel = 0
+shader_parameter/neglect = 0.97

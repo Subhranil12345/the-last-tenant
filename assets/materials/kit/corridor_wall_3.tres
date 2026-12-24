@@ -33,3 +33,4 @@ shader_parameter/seepage = 0.8
 shader_parameter/mould = 0.35
 shader_parameter/interior_peel = 0.16
 shader_parameter/interior_grime = 0.85
+shader_parameter/neglect = 0.92

@@ -58,11 +58,12 @@ func _ready() -> void:
 
 func _mark(legend: String, at: Vector3, height: float, ink := false) -> Label3D:
 	var label := Label3D.new()
-	label.font = preload("res://assets/fonts/noto_sans_jp/NotoSansJP-Variable.ttf")
+	label.font = preload("res://assets/fonts/noto_sans_jp/sign_bold.tres")
 	label.font_size = 64
 	label.pixel_size = height / 64.0
 	label.outline_size = 0
 	label.shaded = true
+	label.double_sided = false
 	label.modulate = Color("222524") if ink else Color("e5dfc6")
 	label.text = legend
 	label.position = at

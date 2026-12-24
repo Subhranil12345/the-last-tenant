@@ -26,6 +26,16 @@ var _audio: AudioStreamPlayer3D
 
 
 func _ready() -> void:
+	var trim := preload("res://props/decor/matsubara/CycleKit.glb").instantiate()
+	add_child(trim)
+	var colours := [Color("ddd6ba"), Color("77443d"), Color("34625d")]
+	for part: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			var mat := part.mesh.surface_get_material(i)
+			if mat and mat.resource_name == "vehicle_paint_white":
+				var paint := mat.duplicate() as BaseMaterial3D
+				paint.albedo_color = colours[get_index() % colours.size()]
+				part.set_surface_override_material(i, paint)
 	lie_lift = _lift_lying()
 	_audio = AudioStreamPlayer3D.new()
 	_audio.bus = &"SFX"

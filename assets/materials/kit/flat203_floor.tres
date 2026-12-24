@@ -36,3 +36,4 @@ shader_parameter/envelope_max = Vector3(27.2, 15, 8.4)
 shader_parameter/dado_enabled = false
 shader_parameter/puddles = 0.9
 shader_parameter/seepage = 1
+shader_parameter/neglect = 0.45

@@ -39,6 +39,16 @@ func _tour() -> void:
 	for beat: String in ["Flight", "Room407", "StairsUp", "Nudges", "Descent"]:
 		_level.get_node(beat).process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(2.3, 0.0, -0.8)
+	if _want("weathering"):
+		await _shot("door_trim", "403 door", Vector3(13.42,10.42,1.85),Vector3(13.81,10.14,.12),true)
+		await _shot("sill_decay", "203 sill", Vector3(10.73,4.45,6.26),Vector3(10.04,4.47,8.04),true)
+		await _shot("damp", "Damp corridor", Vector3(12.22,7.52,-1.12),Vector3(15.4,7.14,.12),true)
+		await _shot("worn_floor", "403 floor", Vector3(13.53,10.24,6.83),Vector3(14.2,9.02,7.78),true)
+	if _want("vehicles"):
+		await _shot("scooter", "Scooter", Vector3(-.54,1.22,61.02), Vector3(1,.59,59.75), true)
+		await _shot("bike", "Motorbike", Vector3(-12.67,1.3,61.18), Vector3(-14,.63,62.7), true)
+		await _shot("car", "West car", Vector3(-27,1.44,19.91), Vector3(-30,.78,22.1), true)
+		await _shot("city", "Bicycle", Vector3(2.53,1.29,11.8), Vector3(.85,.55,13.07), true)
 	if _want("lift_floor"):
 		_player.global_position = Vector3(6, 0, 4)
 		await _shot("approach", "1F landing from the hall", Vector3(4.2, 1.57, -0.74), Vector3(1.45, 0.0, -0.84), true)
