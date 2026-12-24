@@ -1,8 +1,8 @@
 [gd_resource type="ORMMaterial3D" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/standing_picture_frame_01_glass/standing_picture_frame_01_glass_albedo.png" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/standing_picture_frame_01_glass/standing_picture_frame_01_glass_orm.jpg" id="2_orm"]
-[ext_resource type="Texture2D" path="res://assets/textures/standing_picture_frame_01_glass/standing_picture_frame_01_glass_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/standing_picture_frame_01/standing_picture_frame_01_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/standing_picture_frame_01/standing_picture_frame_01_normal.jpg" id="3_normal"]
 
 [resource]
 resource_name = "standing_picture_frame_01_glass"

@@ -1,8 +1,8 @@
 [gd_resource type="ORMMaterial3D" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/alarm_clock_01_glass/alarm_clock_01_glass_albedo.png" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/alarm_clock_01_glass/alarm_clock_01_glass_orm.jpg" id="2_orm"]
-[ext_resource type="Texture2D" path="res://assets/textures/alarm_clock_01_glass/alarm_clock_01_glass_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/alarm_clock_01/alarm_clock_01_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/alarm_clock_01/alarm_clock_01_normal.jpg" id="3_normal"]
 
 [resource]
 resource_name = "alarm_clock_01_glass"

@@ -296,6 +296,28 @@ def write_material(name: str, folder: str, mat: dict, albedo_ext: str | None, ha
     (MATERIALS / f"{name}.tres").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
+def share_glass_maps(names: list[str]) -> None:
+    """Reuse matching surface maps within a model, keeping glass opacity separate."""
+    for name in names:
+        if not name.endswith("_glass"):
+            continue
+        base = name.removesuffix("_glass")
+        if base == "lantern_01":
+            base = "lantern_01_brass"
+        if base not in names:
+            continue
+        material = MATERIALS / f"{name}.tres"
+        text = material.read_text(encoding="utf-8")
+        for channel in ("normal", "orm"):
+            source = TEXTURES / base / f"{base}_{channel}.jpg"
+            copy = TEXTURES / name / f"{name}_{channel}.jpg"
+            old = f"res://assets/textures/{name}/{copy.name}"
+            if old in text and source.exists() and source.read_bytes() == copy.read_bytes():
+                text = text.replace(old, f"res://assets/textures/{base}/{source.name}")
+                copy.unlink()
+        material.write_text(text, encoding="utf-8", newline="\n")
+
+
 def build_library(asset_id: str, gltf_path: pathlib.Path, resolution: str, files: dict) -> list[str]:
     """Copies the textures into assets/textures/ and writes the .tres for
     every material of the model. Returns the library material names."""
@@ -344,6 +366,7 @@ def build_library(asset_id: str, gltf_path: pathlib.Path, resolution: str, files
         write_material(name, name, mat, albedo_ext, normal is not None, orm is not None,
                        name in CUTOUT_MATERIALS)
         names.append(name)
+    share_glass_maps(names)
     return names
 
 

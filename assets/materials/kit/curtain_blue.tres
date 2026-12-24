@@ -1,8 +1,8 @@
 [gd_resource type="ORMMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_blue/curtain_blue_albedo.jpg" id="1_albedo"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_blue/curtain_blue_orm.jpg" id="2_orm"]
-[ext_resource type="Texture2D" path="res://assets/textures/curtain_blue/curtain_blue_normal.jpg" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_albedo.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_orm.jpg" id="2_orm"]
+[ext_resource type="Texture2D" path="res://assets/textures/cloth_linen/cloth_linen_normal.jpg" id="3_normal"]
 
 [resource]
 resource_name = "curtain_blue"

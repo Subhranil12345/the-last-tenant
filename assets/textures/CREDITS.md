@@ -44,7 +44,7 @@ own scripts (`fusuma/`, `textiles/`, `graffiti/`, `stains/`, `signs/`).
 | `fabric_rexine` | [fabric_leather_02](https://polyhaven.com/a/fabric_leather_02) |
 | `curtain_maroon` | [quatrefoil_jacquard_fabric](https://polyhaven.com/a/quatrefoil_jacquard_fabric) |
 | `curtain_floral` | [floral_jacquard](https://polyhaven.com/a/floral_jacquard) |
-| `curtain_blue` | [rough_linen](https://polyhaven.com/a/rough_linen) |
+| `curtain_blue` | [rough_linen](https://polyhaven.com/a/rough_linen) (tinted `cloth_linen`) |
 | `curtain_cream` | [terlenka](https://polyhaven.com/a/terlenka) |
 | `cloth_nylon` | [bi_stretch](https://polyhaven.com/a/bi_stretch) |
 | `cloth_denim` | [denim_fabric_06](https://polyhaven.com/a/denim_fabric_06) |
