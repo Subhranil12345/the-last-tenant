@@ -35,10 +35,10 @@ signal screen_blur_requested(amount: float, seconds: float)
 signal letterbox_requested(shown: bool, seconds: float)
 ## His heart beats, this hard (0..1): the dark closes in round his sight with it.
 signal heart_beat(strength: float)
-## The camcorder came up to his eye (true) or down (false): the HUD hides its
-## crosshair under the viewfinder (player/camcorder/camcorder.gd).
+## The camcorder came up to his eye (true) or down (false): the HUD suspends
+## its lens effect under the viewfinder (player/camcorder/camcorder.gd).
 signal camcorder_raised(raised: bool)
-## The camcorder's playback opened (true) or closed: the HUD hides its crosshair.
+## The camcorder's playback opened (true) or closed: the HUD suspends its lens effect.
 signal camcorder_playback(open: bool)
 ## The flooded room's noise meter (levels/part1/matsubara/mannequin_hunt.gd):
 ## how near his noise is to waking a mannequin (0..1, 1 wakes one), how cold

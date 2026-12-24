@@ -29,6 +29,10 @@ func _ready() -> void:
 	await _test_tv_restarts()
 	await _test_necklace_pickup()
 
+	# Stop the last line and let the mixer release its playback before shutdown.
+	Voice.stop()
+	_level.queue_free()
+	await get_tree().create_timer(0.35, true, false, true).timeout
 	finish()
 
 

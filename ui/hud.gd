@@ -3,6 +3,8 @@ extends Control
 ## reaches into gameplay nodes, so any level works with it.
 
 const FADE_SECONDS := 0.35
+# The action hint is the only feedback when a small object comes into focus.
+const PROMPT_FADE_SECONDS := 0.10
 const OBJECTIVE_VISIBLE_SECONDS := 5.0
 const SPEAKER_COLOR := "#d9b27a"
 ## A key, drawn as a small keycap among the words (owner, 18 Dec 2026: the
@@ -23,8 +25,6 @@ var _objective_token: int = 0
 @onready var _blackout: ColorRect = $Blackout
 @onready var _blur: ColorRect = $ScreenBlur
 var _blur_tween: Tween
-@onready var _crosshair: Control = $Crosshair
-var _inspecting: bool = false
 var _camcorder_up: bool = false
 var _playback: bool = false
 @onready var _interaction_prompt: RichTextLabel = $InteractionPrompt
@@ -60,7 +60,7 @@ var saved_notice: Label
 const SAVED_SECONDS := 2.2
 var _saved_tween: Tween
 ## A cutscene's bars, over and under the picture (Events.letterbox_requested):
-## under the words. The checklist and the crosshair go while they are there.
+## under the words. The checklist fades while the bars are up.
 var letterbox: Array[ColorRect] = []
 const LETTERBOX_HEIGHT := 0.115
 var _letterbox_tween: Tween
@@ -157,11 +157,9 @@ func clear() -> void:
 	(_blur.material as ShaderMaterial).set_shader_parameter(&"amount", 0.0)
 	Events.noise_meter_changed.emit(0.0, 0.0, false)
 	objectives.clear()
-	_inspecting = false
 	_camcorder_up = false
 	_playback = false
-	_crosshair.scale = Vector2.ONE
-	_show_crosshair()
+	_update_lens_visibility()
 
 
 func _make_saved_notice() -> Label:
@@ -193,12 +191,10 @@ func _on_game_saved() -> void:
 
 func _on_interaction_prompt_changed(text: String) -> void:
 	if text.is_empty():
-		_fade(_interaction_prompt, false)
-		_crosshair.scale = Vector2.ONE
+		_fade_to(_interaction_prompt, 0.0, PROMPT_FADE_SECONDS)
 		return
 	_interaction_prompt.text = "[center]%s[/center]" % rich("%s   %s" % [InputHints.format("{interact}"), text])
-	_fade(_interaction_prompt, true)
-	_crosshair.scale = Vector2.ONE * 1.8
+	_fade_to(_interaction_prompt, 1.0, PROMPT_FADE_SECONDS)
 
 
 func _on_subtitle_shown(speaker: String, text: String, duration: float) -> void:
@@ -298,15 +294,11 @@ func _on_inspect_started(item: ItemData) -> void:
 	_inspect_description.text = item.full_description()
 	_inspect_hint.text = "Move mouse to rotate    %s  Put away" % InputHints.format("{interact}")
 	_fade(_inspect_info, true)
-	_inspecting = true
-	_show_crosshair()
-	_fade(_interaction_prompt, false)
+	_fade_to(_interaction_prompt, 0.0, PROMPT_FADE_SECONDS)
 
 
 func _on_inspect_ended(_item: ItemData) -> void:
 	_fade(_inspect_info, false)
-	_inspecting = false
-	_show_crosshair()
 
 
 ## The dark comes in from the edges of his sight with each beat, and lets go.
@@ -322,19 +314,18 @@ func _on_heart_beat(strength: float) -> void:
 	_pulse.tween_method(close, rest, LENS_VIGNETTE, 1.6)
 
 
-## The viewfinder has its own centre mark.
+## The viewfinder and playback provide their own lens treatment.
 func _on_camcorder_raised(raised: bool) -> void:
 	_camcorder_up = raised
-	_show_crosshair()
+	_update_lens_visibility()
 
 
 func _on_camcorder_playback(open: bool) -> void:
 	_playback = open
-	_show_crosshair()
+	_update_lens_visibility()
 
 
-func _show_crosshair() -> void:
-	_crosshair.visible = not _inspecting and not _camcorder_up and not _playback
+func _update_lens_visibility() -> void:
 	if lens:
 		lens.visible = not _camcorder_up and not _playback
 

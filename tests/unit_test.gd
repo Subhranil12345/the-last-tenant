@@ -3338,6 +3338,14 @@ func _look_tests() -> void:
 		and prompt.get_theme_constant(&"text_highlight_v_padding") >= 2,
 		"a key's letters sit inside its plate (padded), apart from the words beside it")
 
+	Events.interaction_prompt_changed.emit("Open")
+	await frames(10)
+	check(not hud.has_node("Crosshair") and prompt.modulate.a > 0.95 and prompt.get_parsed_text().contains("Open"),
+		"focus shows the action promptly without a centre marker")
+	Events.interaction_prompt_changed.emit("")
+	await frames(10)
+	check(prompt.modulate.a < 0.05, "looking away clears the action promptly")
+
 	# The lens: on over the view, off under the camcorder's own.
 	var lens := hud.get("lens") as ColorRect
 	check(lens != null and lens.visible and (lens.material as ShaderMaterial).shader.resource_path == "res://ui/lens.gdshader"

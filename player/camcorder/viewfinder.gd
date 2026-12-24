@@ -191,8 +191,7 @@ func _label(preset: Control.LayoutPreset, align: HorizontalAlignment, offset: Ve
 	return label
 
 
-## Corner brackets, a small centre mark, the zoom bar, the REC dot and the
-## battery.
+## Corner brackets, the zoom bar, the REC dot and the battery.
 func _draw_frame() -> void:
 	var area := _frame.size
 	var arm := 46.0
@@ -215,8 +214,6 @@ func _draw_frame() -> void:
 			_frame.draw_line(at, at + Vector2(af_arm * sx, 0), af_tint, 2.0)
 			_frame.draw_line(at, at + Vector2(0, af_arm * sy), af_tint, 2.0)
 	var mid := area / 2.0
-	_frame.draw_line(mid - Vector2(14, 0), mid + Vector2(14, 0), Color(WHITE, 0.6), 2.0)
-	_frame.draw_line(mid - Vector2(0, 14), mid + Vector2(0, 14), Color(WHITE, 0.6), 2.0)
 	# Zoom: a bar on the right, W at the bottom, T at the top.
 	var x := area.x - MARGIN - 18.0
 	var top := mid.y - 110.0
