@@ -13,6 +13,10 @@ const FINISHES := {
 	"wood": "wood_dark_varnished",
 	"metal": "metal_paint_worn",
 	"linen": "cloth_linen",
+	"cement": "concrete_rough",
+	"enamel": "metal_paint_worn",
+	"roof": "floor_tiles_grey",
+	"brick": "brick_red",
 }
 var _beveled: ArrayMesh
 var _surfaces: Dictionary[String, BaseMaterial3D] = {}
@@ -71,16 +75,17 @@ func _surface(key: String) -> BaseMaterial3D:
 		surface.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	elif key in FINISHES:
 		var path := "res://assets/textures/%s/%s_" % [FINISHES[key], FINISHES[key]]
-		surface.albedo_texture = load(path + "albedo.jpg")
+		if key != "enamel":
+			surface.albedo_texture = load(path + "albedo.jpg")
 		surface.normal_enabled = true
 		surface.normal_texture = load(path + "normal.jpg")
-		surface.normal_scale = 0.55
+		surface.normal_scale = 0.24 if key == "enamel" else 0.55
 		surface.orm_texture = load(path + "orm.jpg")
 		surface.uv1_triplanar = true
 		surface.uv1_world_triplanar = true
 		surface.uv1_scale = Vector3.ONE * (1.6 if key == "linen" else 0.78)
 		# Compensate the painted tint for the dark scans.
-		var gain := 1.32 if key == "linen" else 2.35
+		var gain := 1.0 if key == "enamel" else 1.32 if key == "linen" else 2.35
 		surface.albedo_color = Color(gain, gain, gain)
 	_surfaces[key] = surface
 	return surface

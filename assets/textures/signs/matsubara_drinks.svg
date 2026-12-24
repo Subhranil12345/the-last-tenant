@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="512" viewBox="0 0 768 256">
+<!-- Plum soda, mountain spring, green tea, citrus, iced coffee and milk -->
+<rect width="128" height="256" fill="#ac1d30"/>
+<path fill="#f5ddad" d="M0 186Q58 185 128 106V168Q62 220 0 215Z"/>
+<path fill="#e97660" d="M0 225Q52 220 128 177V188Q78 224 0 233Z"/>
+<g fill="#ffefda">
+<circle cx="64" cy="62" r="19"/><circle cx="88" cy="79" r="19"/><circle cx="79" cy="107" r="19"/><circle cx="49" cy="107" r="19"/><circle cx="40" cy="79" r="19"/>
+</g>
+<circle cx="64" cy="86" r="15" fill="#e2a12e"/><circle cx="64" cy="86" r="7" fill="#a71f24"/>
+<path fill="#17365e" d="M128 0H256V256H128Z"/>
+<circle cx="192" cy="82" r="34" fill="#f17a49"/>
+<path fill="#84cde0" d="M128 135L185 66L196 70L256 141V256H128Z"/>
+<path fill="#fefff3" d="M155 99L185 64H197L224 103L199 88L192 108L184 86L170 106L172 92Z"/>
+<path fill="none" stroke="#246592" stroke-width="7" d="M128 151Q160 126 192 151T256 151M128 170Q160 145 192 170T256 170M128 189Q160 164 192 189T256 189"/>
+<path fill="#285337" d="M256 0H384V256H256Z"/>
+<path fill="#d2da72" d="M256 146Q288 93 384 79V160Q323 180 256 146M256 95Q299 114 321 166Q272 152 256 95"/>
+<path fill="#faf0bb" d="M300 18H340V232H300Z"/>
+<path fill="none" stroke="#224f37" stroke-width="6" d="M320 195V75M320 123L307 103M320 140L333 116M320 164L308 149M320 92L332 71"/>
+<path fill="#ec8022" d="M384 0H512V256H384Z"/>
+<circle cx="448" cy="119" r="52" fill="#fff7ce"/><circle cx="448" cy="119" r="44" fill="#ffc52f"/>
+<path stroke="#fff6c6" stroke-width="4" d="M401 119H495M448 73V165M415 86L481 152M415 152L481 86"/>
+<path fill="#4a7930" d="M446 66Q453 29 494 27Q484 63 446 66"/>
+<path fill="#271c25" d="M512 0H640V256H512Z"/>
+<path fill="#be8745" d="M512 38H640V52H512ZM512 188H640V204H512Z"/>
+<ellipse cx="576" cy="119" rx="39" ry="55" stroke="#f8e0ae" stroke-width="4" fill="#572a22"/>
+<path fill="#ecd09d" d="M546 115H596V140Q572 162 546 140ZM596 118Q625 118 596 140M560 108Q546 94 570 78Q557 95 569 108M578 108Q564 94 588 78Q575 95 587 108"/>
+<path fill="#f4f2dd" d="M640 0H768V256H640Z"/>
+<path fill="#317493" d="M640 135Q674 80 704 135T768 135V256H640Z"/>
+<path fill="#f2edd6" d="M640 165Q674 110 704 165T768 165V179Q734 234 704 179T640 179Z"/>
+<path fill="#317493" d="M704 32Q743 96 704 98Q665 96 704 32"/>
+</svg>

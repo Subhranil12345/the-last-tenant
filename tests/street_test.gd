@@ -511,7 +511,28 @@ func _test_kerbs() -> void:
 		kinds[kind] = int(kinds.get(kind, 0)) + 1
 	check(facades.get_child_count() > 400 and kinds.has_all(["Window", "Window_Lit", "Balcony", "Door", "Shop", "Plain"]),
 		"street frontages are faced with the Blender facade kit (%d bays: %s)" % [facades.get_child_count(), kinds])
-	# A ground-floor window: the grill at the front of the recess stops you, not the glass behind it.
+	var displays := _level.get_node("Street/ShoppingStreet").find_children("DrinksDisplay", "MultiMeshInstance3D", true, false)
+	var labelled := 0
+	for display: MultiMeshInstance3D in displays:
+		var cans := display.multimesh
+		var wrap := cans.mesh.surface_get_material(0) as ShaderMaterial
+		if cans.instance_count == 30 and cans.use_custom_data and wrap and wrap.get_shader_parameter("artwork") is Texture2D:
+			labelled += 1
+	check(labelled == 3, "three vending displays use wrapped cans")
+	var granite := 0
+	var paint := 0
+	for item: MeshInstance3D in _level.get_node("Street/Ground").find_children("*", "MeshInstance3D", true, false):
+		if not item.mesh:
+			continue
+		for surface in item.mesh.get_surface_count():
+			var base := item.mesh.surface_get_material(surface)
+			if base and base.resource_name.begins_with("kerb_paint_"):
+				if item.get_active_material(surface) == base:
+					paint += 1
+				else:
+					granite += 1
+	check(granite > 0 and paint == 0, "the loop uses unpainted kerbs throughout")
+	# The low guard in front of the sliding window stops him before the glass.
 	var window := facades.get_node("WestBlock1_n0_0") as Node3D
 	var centre := window.global_transform * Vector3(1.5, 0, 0)
 	teleport(_player, Vector3(centre.x, 0.02, 24.0), PI)
@@ -520,7 +541,7 @@ func _test_kerbs() -> void:
 	await seconds(2.0)
 	Input.action_release(&"move_forward")
 	check(_player.global_position.z < 25.2 - 0.25 and _player.global_position.z > 24.8,
-		"walking into a ground-floor window stops at its grill (z %.3f; facade 25.2, glass 25.34)" % _player.global_position.z)
+		"walking into a ground-floor window stops at its low guard (z %.3f; facade 25.2, glass 25.34)" % _player.global_position.z)
 
 
 ## The whole loop with real input: back road -> west lane -> main road past
@@ -958,8 +979,12 @@ func _test_props() -> void:
 	check(urban.size() == kinds.get("Car_Covered", 0) + kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0)
 		+ kinds.get("Junction_Box", 0) + kinds.get("Switch_Box", 0), "Poly Haven street pieces come from the urban kit (%d)" % urban.size())
 	check(kinds.get("Electric_Pole_Light", 0) >= 7 and kinds.get("Streetlight_Bracket", 0) >= 8
-		and kinds.get("Water_Tank", 0) >= 10 and kinds.get("Tree_Jacaranda", 0) == 2,
-		"concrete poles with lamp arms, wall brackets on the narrow roads, rooftop water tanks and the yard's neem trees are placed")
+		and not kinds.has("Water_Tank") and kinds.get("Tree_Jacaranda", 0) == 2,
+		"poles, brackets and yard trees remain, and the old rooftop tanks are gone")
+	var roofscape := _level.get_node("Street/Roofscape")
+	check(roofscape.find_children("Gables_*", "Node3D", false, false).size() >= 12
+		and roofscape.find_children("Setback_*", "Node3D", false, false).size() >= 4, "low gables and stepped apartment roofs")
+	check(roofscape.find_children("CrowHead", "Node3D", true, false).size() == 5, "five perched crows along the route")
 	check(kinds.get("Junction_Box", 0) >= 7 and kinds.get("Utility_Box_Single", 0) + kinds.get("Utility_Box_Double", 0) >= 3
 		and kinds.get("Switch_Box", 0) >= 3, "junction boxes on the poles, switch boxes and utility cabinets at their feet")
 	var canopies := _level.find_children("*_Canopy_Detail", "MeshInstance3D", true, false)

@@ -21,8 +21,8 @@ open underneath, so without it you look down past the shutter into the void
 (owner, 4 Dec 2026: "below the doors of the building and the shutters there
 are gaps that show the void").
 
-Bays (Indian residential street):
-  Window      grilled window, wooden frame, concrete sunshade (chajja), sill
+Bays (Matsubara shopping street):
+  Window      sliding timber window with transom, folded eave and sill
   Window_Lit  same, curtains lit warm from inside
   Balcony     glazed door, balcony slab with an iron railing, sunshade
   Door        ground-floor entrance: panelled wooden door, door hood, kota
@@ -103,16 +103,34 @@ def sunshade(box: kit.BoxMesh, x0, x1, z, projection) -> None:
     box.add((x0, -projection, z - 0.04), (x1, -projection + 0.04, z), CHAJJA)     # drip lip
 
 
+def eave(box, x0, x1, z, reach):
+    """Deep timber soffit with standing seams, stepped apron and rolled drip."""
+    box.add((x0, -reach + 0.045, z), (x1, 0, z + 0.055), WOOD)
+    box.add((x0, -reach, z - 0.026), (x1, -reach + 0.045, z + 0.073), IRON)
+    box.add((x0, -reach + 0.045, z + 0.055), (x1, 0, z + 0.073), IRON)
+    for i in range(8):
+        x = x0 + (i + 0.5) * (x1 - x0) / 8
+        box.add((x - 0.013, -reach + 0.05, z - 0.045), (x + 0.013, 0, z), WOOD)
+        box.add((x - 0.007, -reach + 0.045, z + 0.073), (x + 0.007, 0, z + 0.087), IRON)
+
+
 def window(colour: str, lit: bool):
     name = f"Facade_{colour}_Window" + ("_Lit" if lit else "")
     plaster = f"plaster_ext_{colour.lower()}"
     coll = kit.collection(f"Facade/{colour}")
-    x0, x1, z0, z1 = 0.9, 2.1, 0.9, 2.1
+    x0, x1, z0, z1 = 0.51, 2.49, 0.84, 2.22
     box = kit.BoxMesh()
     wall_with_opening(box, plaster, x0, x1, z0, z1, 0.15)
     frame(box, x0, x1, z0, z1, 0.10, 0.14, mullion=True)
-    grill(box, x0, x1, z0, z1)
-    sunshade(box, x0 - 0.2, x1 + 0.2, z1 + 0.05, 0.45)
+    # Two sliding panels with a narrow ranma above and a low guard rail.
+    box.add((x0, 0.06, 1.94), (x1, 0.10, 1.98), WOOD)
+    for i in range(1, 8):
+        x = x0 + i * (x1 - x0) / 8
+        box.add((x - 0.01, 0.06, 1.98), (x + 0.01, 0.10, z1 - 0.05), WOOD)
+    for z in (1.02, 1.28):
+        box.add((x0, 0.01, z), (x1, 0.035, z + 0.028), IRON)
+    box.add((1.48, 0.035, z0), (1.52, 0.06, 1.94), WOOD)
+    eave(box, x0 - 0.2, x1 + 0.2, z1 + 0.05, 0.45)
     box.add((x0 - 0.05, -0.05, z0 - 0.05), (x1 + 0.05, 0, z0), CHAJJA)            # sill
     main = box.build(f"{name}_COL", coll)
     glass = kit.BoxMesh().add((x0 + 0.05, 0.142, z0 + 0.05), (x1 - 0.05, 0.146, z1 - 0.05),
@@ -124,7 +142,7 @@ def balcony(colour: str):
     name = f"Facade_{colour}_Balcony"
     plaster = f"plaster_ext_{colour.lower()}"
     coll = kit.collection(f"Facade/{colour}")
-    x0, x1, z0, z1 = 0.9, 2.1, 0.0, 2.1
+    x0, x1, z0, z1 = 0.47, 2.53, 0.0, 2.1
     out = 0.9
     box = kit.BoxMesh()
     wall_with_opening(box, plaster, x0, x1, z0, z1, 0.15)
@@ -135,15 +153,20 @@ def balcony(colour: str):
     box.add((0.2, -out, 0.96), (2.8, -out + 0.04, 1.0), IRON)                       # top rail, front
     for xa, xb in ((0.2, 0.24), (2.76, 2.8)):                                       # top rails, sides
         box.add((xa, -out + 0.04, 0.96), (xb, 0, 1.0), IRON)
-    n = 21
-    for i in range(1, n):                                                           # front balusters
-        cx = 0.2 + 2.6 * i / n
-        box.add((cx - 0.008, -out + 0.012, 0.0), (cx + 0.008, -out + 0.028, 0.96), IRON)
+    # Recessed privacy skirt with open top and bottom ventilation slots.
+    for i in range(4):
+        x = 0.24 + i * 0.63
+        box.add((x, -out + 0.012, 0.1), (x + 0.63, -out + 0.035, 0.81), plaster)
+        if i:
+            box.add((x - 0.015, -out, 0), (x + 0.015, -out + 0.012, 0.96), IRON)
+    for x in (0.31, 2.65):
+        box.add((x, -0.72, 1.84), (x + 0.032, 0, 1.88), IRON)
+    box.add((0.21, -0.68, 1.88), (2.79, -0.655, 1.906), IRON)
     for xa in (0.212, 2.772):                                                       # side balusters
         for j in range(1, 6):
             cy = -out + out * j / 6
             box.add((xa, cy - 0.008, 0.0), (xa + 0.016, cy + 0.008, 0.96), IRON)
-    sunshade(box, 0.2, 2.8, 2.25, 0.6)
+    eave(box, 0.2, 2.8, 2.25, 0.6)
     main = box.build(f"{name}_COL", coll)
     glass = kit.BoxMesh().add((x0 + 0.05, 0.142, 0.05), (x1 - 0.05, 0.146, z1 - 0.05),
                               "glass_night_dark").build(f"{name}_Glass", coll)
@@ -158,10 +181,13 @@ def door(colour: str):
     box = kit.BoxMesh()
     wall_with_opening(box, plaster, x0, x1, z0, z1, 0.2, back=WOOD)               # the door leaf is the back
     frame(box, x0, x1, z0, z1, 0.12, 0.2, w=0.06, bottom=False)
-    for pz0, pz1 in ((0.15, 0.95), (1.1, 1.95)):                                    # raised panels
-        box.add((x0 + 0.16, 0.18, pz0), (x1 - 0.16, 0.2, pz1), WOOD)
-    box.add((x1 - 0.2, 0.17, 1.0), (x1 - 0.12, 0.2, 1.06), IRON)                    # handle plate
-    sunshade(box, x0 - 0.2, x1 + 0.2, 2.3, 0.6)
+    for i in range(13):
+        x = x0 + 0.09 + i * 0.07
+        box.add((x, 0.158, 0.26), (x + 0.025, 0.2, 1.92), WOOD)
+    for z in (0.21, 1.92):
+        box.add((x0 + 0.06, 0.15, z), (x1 - 0.06, 0.2, z + 0.05), WOOD)
+    box.add((x1 - 0.095, 0.126, 0.85), (x1 - 0.065, 0.2, 1.12), IRON)                    # handle plate
+    eave(box, 0.21, 2.79, 2.3, 0.6)
     box.add((x0, 0, 0), (x1, 0.2, THRESHOLD), STONE)                                # threshold, up to the leaf
     return name, [box.build(f"{name}_COL", coll)]
 
@@ -172,11 +198,11 @@ def shop(colour: str):
     coll = kit.collection(f"Facade/{colour}")
     x0, x1, z0, z1 = 0.2, 2.8, 0.0, 2.7
     box = kit.BoxMesh()
-    wall_with_opening(box, plaster, x0, x1, z0, z1, 0.25, back=IRON)               # the shutter is the back
-    rib = 0.1
+    wall_with_opening(box, plaster, x0, x1, z0, z1, 0.25, back="duct_galvanised")               # the shutter is the back
+    rib = 0.082
     z = 0.12
     while z + rib <= z1 - 0.15:                                                     # corrugation ribs
-        box.add((x0, 0.235, z + 0.03), (x1, 0.25, z + rib - 0.03), IRON)
+        box.add((x0, 0.236, z + 0.006), (x1, 0.25, z + rib - 0.006), "duct_galvanised")
         z += rib
     box.add((x0, 0.2, 0.0), (x1, 0.25, 0.12), IRON)                                 # bottom bar
     box.add((x1 - 0.5, 0.19, THRESHOLD + 0.01), (x1 - 0.4, 0.2, 0.115), IRON)       # padlock hasp, above the step

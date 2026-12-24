@@ -124,27 +124,45 @@ func _light_window() -> void:
 	window_glow.visible = true
 	for pane: MeshInstance3D in window_glow.find_children("*", "MeshInstance3D", false, false):
 		pane.layers = 1
-	var at := mark(&"WindowFigure").global_position
+	# An orthographic image of Maya's animated rig gives the curtain a
+	# moving shadow without projecting the player into the window.
+	var stage := SubViewport.new()
+	stage.name = "CurtainStage"
+	stage.own_world_3d = true
+	stage.transparent_bg = true
+	stage.size = Vector2i(384, 384)
+	stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	add_child(stage)
+	var eye := Camera3D.new()
+	eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+	eye.size = 1.36
+	eye.position = Vector3(0, 1.26, 2.5)
+	stage.add_child(eye)
+	var model := preload("res://assets/models/people/maya/Maya_Ghost.glb").instantiate() as Node3D
+	# Only coverage is sampled. Avoid rendering skin scattering into alpha.
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		part.material_override = ink
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage.add_child(model)
+	model.rotation.y = PI + 0.34
+	model.position.x = -0.156
+	var motion := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if motion and motion.has_animation(&"Idle"):
+		motion.play(&"Idle", -1, 0.46)
+	var dark := ShaderMaterial.new()
+	dark.shader = preload("res://assets/shaders/curtain_shadow.gdshader")
+	dark.set_shader_parameter("projection", stage.get_texture())
+	dark.set_shader_parameter("cloth", preload("res://assets/textures/cloth_linen/cloth_linen_albedo.jpg"))
+	var east := window_glow.get_node("East") as MeshInstance3D
 	_silhouette = MeshInstance3D.new()
 	_silhouette.name = "Silhouette"
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.62, 1.78)
-	_silhouette.mesh = quad
-	var dark := StandardMaterial3D.new()
-	dark.albedo_texture = _figure_texture()
-	dark.albedo_color = Color(0.0, 0.0, 0.0, 0.92)
-	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_silhouette.mesh = east.mesh
 	_silhouette.material_override = dark
 	_silhouette.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	window_glow.add_child(_silhouette)
-	# Between the glowing pane (its z) and the street, 3 cm in front of it.
-	var pane_z := 0.0
-	for pane: MeshInstance3D in window_glow.find_children("*", "MeshInstance3D", false, false):
-		if pane != _silhouette:
-			pane_z = maxf(pane_z, pane.global_position.z)
-	_silhouette.global_position = Vector3(at.x, at.y + 0.98, pane_z + 0.03)
-	# It is there, behind the curtain, watching the street.
+	_silhouette.position = east.position + Vector3.BACK * 0.003
 	figure.act(Occupant.State.OBSERVE, &"street")
 
 
@@ -157,39 +175,6 @@ func _window_out() -> void:
 	figure.act(Occupant.State.HIDDEN)
 	sighting.emit()
 	flag(StoryFlags.WINDOW_FIGURE_SEEN)
-
-
-## A standing figure seen through a curtain: a head, sloped shoulders, arms
-## hanging at its sides, a waist, two legs; soft at its edge.
-static func _figure_texture() -> ImageTexture:
-	var w := 64
-	var h := 184
-	var image := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	image.fill(Color.TRANSPARENT)
-	for y in h:
-		var v := float(y) / float(h - 1)
-		for x in w:
-			var u := (float(x) / float(w - 1)) * 2.0 - 1.0
-			var a := 1.0 - smoothstep(0.85, 1.0, Vector2(u / 0.27, (v - 0.07) / 0.062).length())   # head
-			if v > 0.12 and v < 0.17:
-				a = maxf(a, 1.0 - smoothstep(0.1, 0.14, absf(u)))                                 # neck
-			if v >= 0.16 and v < 0.62:
-				# Shoulders sloping out, the chest, in at the waist, out at the hips.
-				var half := lerpf(0.42, 0.66, smoothstep(0.16, 0.22, v))
-				half = lerpf(half, 0.5, smoothstep(0.32, 0.5, v))
-				half = lerpf(half, 0.56, smoothstep(0.5, 0.62, v))
-				a = maxf(a, 1.0 - smoothstep(half - 0.06, half, absf(u)))
-				# The arms, hanging, a gap at the waist.
-				var arm := 1.0 - smoothstep(0.1, 0.14, absf(absf(u) - lerpf(0.76, 0.72, smoothstep(0.2, 0.58, v))))
-				a = maxf(a, arm * (1.0 - smoothstep(0.56, 0.6, v)) * smoothstep(0.17, 0.21, v))
-			if v >= 0.6:
-				# Two legs, narrowing.
-				var leg := absf(absf(u) - 0.27)
-				a = maxf(a, 1.0 - smoothstep(lerpf(0.24, 0.14, (v - 0.6) / 0.4) - 0.05, lerpf(0.24, 0.14, (v - 0.6) / 0.4), leg))
-			if a > 0.0:
-				image.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
 
 
 # --- S1 ------------------------------------------------------------------------------

@@ -1550,6 +1550,11 @@ func _test_upper_gate_blocks() -> void:
 ## keeps the building's standard one. A finish may only change the inside of
 ## its walls: what drives the outside must be the same on all of them.
 func _test_floor_finishes() -> void:
+	var landing := _level.get_node("Building/Geometry/Building/Ground")
+	var tile := (landing.get_node("GroundSlabCorridor") as CSGBox3D).material
+	for piece in ["LandingSlab", "LaneBExt", "GroundSlabLobby", "GroundSlabWest"]:
+		check(tile != null and (landing.get_node(piece) as CSGBox3D).material == tile,
+			"1F tile continues across the lift approach at " + piece)
 	var standard := load("res://assets/materials/kit/building_wall.tres") as ShaderMaterial
 	var colours: Array[Color] = []
 	var problems: PackedStringArray = []

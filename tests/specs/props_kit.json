@@ -271,9 +271,11 @@
 			"materials": [
 				"vehicle_black_matte",
 				"steel_stainless",
+				"duct_galvanised",
+				"stove_enamel",
 				"brass_worn"
 			],
-			"max_tris": 900
+			"max_tris": 9000
 		},
 		"Door_Bolt_Right": {
 			"objects": [

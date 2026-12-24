@@ -309,28 +309,22 @@ func _add_lantern() -> void:
 	lamp.name = "Lantern"
 	add_child(lamp)
 	lamp.global_position = lantern_at
-	var body := MeshInstance3D.new()
-	var can := CylinderMesh.new()
-	can.top_radius = 0.06
-	can.bottom_radius = 0.07
-	can.height = 0.12
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.1, 0.1, 0.09)
-	dark.roughness = 0.6
-	can.material = dark
-	body.mesh = can
-	body.position.y = 0.06
-	body.add_to_group(&"visual_only")
-	lamp.add_child(body)
+	var guard := preload("res://props/decor/matsubara/BatteryGuard.glb").instantiate() as Node3D
+	lamp.add_child(guard)
+	guard.position.y = 0.17
+	for part: MeshInstance3D in guard.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var globe := MeshInstance3D.new()
-	var glass := SphereMesh.new()
-	glass.radius = 0.055
-	glass.height = 0.12
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.053
+	glass.bottom_radius = 0.056
+	glass.height = 0.14
 	var glow := StandardMaterial3D.new()
 	glow.albedo_color = Color(1.0, 0.85, 0.6)
 	glow.emission_enabled = true
 	glow.emission = Color(1.0, 0.78, 0.5)
-	glow.emission_energy_multiplier = 2.0
+	glow.emission_energy_multiplier = 1.25
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glass.material = glow
 	globe.mesh = glass
 	globe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

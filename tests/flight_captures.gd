@@ -39,6 +39,12 @@ func _tour() -> void:
 	for beat: String in ["Flight", "Room407", "StairsUp", "Nudges", "Descent"]:
 		_level.get_node(beat).process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(2.3, 0.0, -0.8)
+	if _want("lift_floor"):
+		_player.global_position = Vector3(6, 0, 4)
+		await _shot("approach", "1F landing from the hall", Vector3(4.2, 1.57, -0.74), Vector3(1.45, 0.0, -0.84), true)
+		await _shot("sill", "Lift threshold", Vector3(1.56, 1.57, -0.94), Vector3(0.22, 0.0, -0.8), true)
+		await _shot("reverse", "1F landing from the lift", Vector3(0.45, 1.57, -0.76), Vector3(3.2, 0.0, -0.65), true)
+		await _shot("lobby", "Lobby to lift", Vector3(3.85, 1.57, 2.1), Vector3(3.45, 0.0, -0.82), true)
 	if _want("peek"):
 		var corner := (_level.get_node("Building/Investigation/Marks/MayaPeek") as Node3D).global_position
 		(_level.get_node("Building/StairGates/Gate_3F") as StairGate).open(true)      # as the knocks leave it
@@ -113,6 +119,26 @@ func _tour() -> void:
 		occupant.vanish()
 		await _crawl(occupant)
 		_player.crawl(false, 0.0)
+	if _want("details"):
+		_player.global_position = Vector3(13, 6, 3)
+		await _shot("cooker", "303 cooker", Vector3(10.42,7.52,2.36), Vector3(9.55,6.93,2.75), true)
+		await _shot("sill", "Slippers", Vector3(12.82,6.94,2.04), Vector3(12.98,6.03,1.37), true)
+		await _shot("bicycles", "Inside the gate", Vector3(1.42,1.59,12.5),Vector3(.9,1.49,14),true)
+		await _shot("lantern", "Plinth", Vector3(39.65,-2.93,-3.43), Vector3(40.6,-3.44,-3.75), false)
+		var gen := _level.get_node("Building/Investigation/Generator") as GeneratorSet
+		gen._set_lamp(true)
+		await _shot("pendant", "Work light", Vector3(41.61,-1.76,-1.68), Vector3(42.8,-1,-2), false)
+	if _want("diesel"):
+		var unit := _level.get_node("Building/Investigation/Generator") as GeneratorSet
+		await _shot("approach", "Diesel platform", Vector3(38.43,-2.44,-.51), Vector3(42.45,-3,-2), true)
+		await _shot("wheel", "Fuel", Vector3(40.52,-2.57,-1.39), Vector3(41.5,-3,-1.8), true)
+		await _shot("switch", "Panel", Vector3(43,-2.38,-.51), Vector3(43.2,-2.7,-1.4), true)
+		unit._on_valve(_player)
+		await unit._on_switch(_player)
+		await get_tree().create_timer(1.0).timeout
+		await _shot("meters", "Running panel", Vector3(43,-2.38,-.51), Vector3(43.2,-2.7,-1.4), true)
+		await _shot("running", "Diesel", Vector3(39.86,-2.36,.86), Vector3(42.72,-2.94,-2), false)
+		await _shot("slab", "Drainage and plinth", Vector3(40.22,-1.93,0.19), Vector3(41.8,-3.34,-.94), true)
 	if _want("flats"):
 		await _shot("bedroom", "203", Vector3(11.35, 4.55, 4.86), Vector3(10.3, 4.15, 8.1), true)
 		await _shot("hall", "Inside 403", Vector3(12.7, 10.53, 3.47), Vector3(13.8, 10.4, 0.4), true)
@@ -229,7 +255,7 @@ func _ending() -> void:
 			await get_tree().process_frame
 		await _wait(2.15 if phase == WayOut.Echo.YARD else 1.2)
 		await RenderingServer.frame_post_draw
-		_save("echo_%s" % phase, "His own arrival")
+		_save("echo_%s" % phase, "The footsteps return")
 	while way.stage == WayOut.Stage.STREET:
 		if way.window_glow.visible and way.stage == WayOut.Stage.STREET:
 			await _wait(1.6)

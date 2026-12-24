@@ -37,9 +37,9 @@ func _tour() -> void:
 		Vector3(-5.0, 1.5, 61.2), Vector3(30.0, 2.0, 61.0), false)
 	await _shot("east_lane", "Down the east lane toward the main road",
 		Vector3(11.0, 1.6, 52.0), Vector3(11.0, 1.4, 20.0), false)
-	await _shot("main_road_long", "Down the main road past Shanti Niwas (street lamps in a row)",
+	await _shot("main_road_long", "Down the main road past Matsubara Heights (street lamps in a row)",
 		Vector3(-35.0, 1.7, 18.6), Vector3(40.0, 2.2, 18.0), false)
-	await _shot("main_road_building", "Shanti Niwas from the main road",
+	await _shot("main_road_building", "Matsubara Heights from the main road",
 		Vector3(10.0, 1.7, 22.5), Vector3(4.0, 4.5, 8.0), false)
 	await _shot("moon", "Up the east lane toward the moon, over Maya's building",
 		Vector3(11.0, 1.6, 44.0), Vector3(11.0, 31.6, -8.0), false)
@@ -51,6 +51,10 @@ func _tour() -> void:
 		Vector3(5.2, 1.65, 10.8), Vector3(22.0, 2.0, 9.6), false)
 	await _shot("lobby_out", "From the lobby out through the entrance to the yard",
 		Vector3(4.0, 1.6, 2.5), Vector3(4.0, 1.4, 14.0), false)
+	await _shot("drinks", "Vending machine beside the pharmacy", Vector3(-4.85, 1.52, 60.45), Vector3(-4.22, 1.12, 59.05), false)
+	await _shot("cafe", "Cafe from the east lane", Vector3(11.1, 1.6, 38.0), Vector3(8.1, 1.86, 36.5), false)
+	await _shot("ridge", "Paired gables along the back street", Vector3(-1.0, 1.7, 63.0), Vector3(-5.0, 5.1, 58.2), false)
+	await _shot("crow", "Wall beside gate", Vector3(1.96, 1.62, 15.6), Vector3(1.37, 2.17, 14.1), true)
 	if storm:
 		_cam.global_position = Vector3(10.0, 1.7, 22.5)
 		_cam.look_at(Vector3(4.0, 4.5, 8.0), Vector3.UP)
@@ -58,7 +62,7 @@ func _tour() -> void:
 		storm.strike()
 		storm.advance(0.03)                        # the first flicker's peak
 		storm.set_process(false)                   # held there for the shot
-		await _shot("lightning_building", "A lightning strike (held at its first flicker): Shanti Niwas from the main road",
+		await _shot("lightning_building", "A lightning strike (held at its first flicker): Matsubara Heights from the main road",
 			Vector3(10.0, 1.7, 22.5), Vector3(4.0, 4.5, 8.0), false)
 		await _shot("lightning_sky", "The same strike: the sky over the east lane",
 			Vector3(11.0, 1.6, 44.0), Vector3(11.0, 31.6, -8.0), false)
@@ -68,7 +72,7 @@ func _tour() -> void:
 			storm.thunder_player.stop()
 	GameState.set_flag(StoryFlags.POWER_OUT)
 	await _wait(1.0)
-	await _shot("cut_building", "After the power cut: Shanti Niwas from the main road",
+	await _shot("cut_building", "After the power cut: Matsubara Heights from the main road",
 		Vector3(10.0, 1.7, 22.5), Vector3(4.0, 4.5, 8.0), false)
 	await _shot("cut_yard", "After the power cut: along the yard (torch)",
 		Vector3(5.2, 1.65, 10.8), Vector3(22.0, 2.0, 9.6), true)

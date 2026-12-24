@@ -99,7 +99,7 @@ MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres") for k i
 #               teal dado on the ground floor ("wall"); above it one finish per
 #               floor, after the owner's reference pictures (CORRIDOR_WALL)
 #   stairwell   limewash, Kota-stone treads/risers/landings ("stair_wall", "stair")
-#   lobby       cream + red-oxide dado, chip mosaic floor ("lobby_wall", "lobby_floor")
+#   lobby       cream + red-oxide dado, continuous grey tile through lift lobby
 #   flat 307    pale blue distemper, red-oxide floor ("flat_wall", "flat_floor")
 #   other flats the player can enter: a wall and a floor finish each (OPTIONAL_FLATS)
 #   basement    bare grey cement, worn concrete floor ("basement_wall", "basement_floor")
@@ -667,19 +667,20 @@ for n in STOREYS:
     g = combiner(tag)
 
     # Floor slabs (the slab of storey n is the ceiling of storey n-1).
-    box(g, "LandingSlab", -T, CORE_X1, y - SLAB, y, 0.2, LANDING_Z, "stair")
-    box(g, "LaneBExt", LANE_B[0], LANE_B[1], y - SLAB, y, LANDING_Z, LANE_B_EXT_Z, "stair")
+    landing_finish = "corridor_floor" if n == 0 else "stair"
+    box(g, "LandingSlab", -T, CORE_X1, y - SLAB, y, 0.2, LANDING_Z, landing_finish)
+    box(g, "LaneBExt", LANE_B[0], LANE_B[1], y - SLAB, y, LANDING_Z, LANE_B_EXT_Z, landing_finish)
     if n == -1:
         box(g, "CoreFloor", 0, CORE_X1, y - SLAB, y, LANDING_Z, MID_Z1, "basement_floor")
         box(g, "HallFloor", CORE_X1, 21.2, y - SLAB, y, 2.2, -6.2, "basement_floor")
     elif n == 0:
         # The ground slab is also the basement hall's ceiling. Lobby (open to
         # the corridor west of x 9), corridor, and the ground-floor flats.
-        box(g, "GroundSlabLobby", CORE_X1, 9.0, y - SLAB, y, SOUTH_FACADE + T, 0.0, "lobby_floor")
+        box(g, "GroundSlabLobby", CORE_X1, 9.0, y - SLAB, y, SOUTH_FACADE + T, 0.0, "corridor_floor")
         box(g, "GroundSlabCorridor", CORE_X1, END_X + T, y - SLAB, y, 0.0, CORR_N - T, "corridor_floor")
         box(g, "GroundSlabFlats", 9.0, END_X + T, y - SLAB, y, SOUTH_FACADE + T, 0.0, "floor")
         box(g, "GroundSlabNorth", CORE_X1, END_X + T, y - SLAB, y, CORR_N - T, -6.2, "floor")
-        box(g, "GroundSlabWest", -T, CORE_X1, y - SLAB, y, SOUTH_FACADE + T, 0.2, "lobby_floor")
+        box(g, "GroundSlabWest", -T, CORE_X1, y - SLAB, y, SOUTH_FACADE + T, 0.2, "corridor_floor")
     else:
         box(g, "CorridorSlab", CORE_X1, END_X + T, y - SLAB, y, 0.2, CORR_N - T,
             CORRIDOR_SLAB.get(n, "corridor_floor"))

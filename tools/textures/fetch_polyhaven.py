@@ -222,12 +222,12 @@ WEATHERED = {
     # wall texture, not just a colour. Pastel paint on four kinds of plaster,
     # yellow lime plaster, raw cement and exposed brick (nothing to peel on
     # the last two). Some have a stone plinth.
-    "plaster_ext_cream": {"paint_color": (0.95, 0.86, 0.66), "all_exterior": True},
-    "plaster_ext_pink": {"plaster": "plaster_smooth", "paint_color": (1.0, 0.76, 0.7), "all_exterior": True},
-    "plaster_ext_blue": {"plaster": "plaster_stucco", "paint_color": (0.7, 0.82, 0.92), "all_exterior": True},
-    "plaster_ext_mint": {"plaster": "plaster_rough", "paint_color": (0.8, 0.95, 0.8), "all_exterior": True,
+    "plaster_ext_cream": {"paint_color": (0.93, 0.91, 0.83), "all_exterior": True},
+    "plaster_ext_pink": {"plaster": "plaster_smooth", "paint_color": (0.79, 0.74, 0.68), "all_exterior": True},
+    "plaster_ext_blue": {"plaster": "plaster_stucco", "paint_color": (0.5, 0.59, 0.64), "all_exterior": True},
+    "plaster_ext_mint": {"plaster": "plaster_rough", "paint_color": (0.68, 0.72, 0.67), "all_exterior": True,
                          "plinth": "stone_kota", "plinth_height": 0.9, "plinth_color": (0.5, 0.52, 0.5)},
-    "plaster_ext_ochre": {"plaster": "plaster_yellow", "paint_color": (1.0, 0.95, 0.85), "all_exterior": True,
+    "plaster_ext_ochre": {"plaster": "plaster_yellow", "paint_color": (0.74, 0.78, 0.8), "all_exterior": True,
                           "plinth": "stone_kota", "plinth_height": 0.6, "plinth_color": (0.62, 0.6, 0.56)},
     "plaster_ext_cement": {"plaster": "cement_scuffed", "paint_color": (0.8, 0.8, 0.78), "all_exterior": True,
                            "peel_amount": 0.0, "streak_strength": 1.0, "grime_strength": 0.45},

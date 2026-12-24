@@ -30,13 +30,21 @@ func _flat(number: int, west: float, floor_y: float, cloth: Color) -> void:
 	for row in 3:
 		for col in 5:
 			box(Vector3(door + 0.31 * (col - 2), 0.0006, 0.36 + row * 0.31),
-				Vector3(0.306, 0.001, 0.306), Color("656565") if (row + col) % 2 else Color("605f5c"))
+				Vector3(0.306, 0.001, 0.306), Color("656565") if (row + col) % 2 else Color("605f5c"), Vector3.ZERO, "roof")
 	box(Vector3(door, 0.009, 1.17), Vector3(1.58, 0.018, 0.064), WOOD)
 	for side: float in [-1.0, 1.0]:
 		var x := door - 0.52 + side * 0.071
-		box(Vector3(x, 0.019, 1.37), Vector3(0.106, 0.029, 0.278), DARK, Vector3.ZERO, "round")
-		box(Vector3(x, 0.049, 1.43), Vector3(0.106, 0.056, 0.146), cloth, Vector3.ZERO, "round")
-		box(Vector3(x, 0.062, 1.395), Vector3(0.096, 0.029, 0.019), LINEN)
+		var slipper := preload("res://props/decor/matsubara/HouseSlipper.glb").instantiate() as Node3D
+		_room.add_child(slipper)
+		slipper.position = Vector3(x, 0.0, 1.37 + side * 0.017)
+		slipper.rotation.y = side * 0.105
+		for part: MeshInstance3D in slipper.find_children("*", "MeshInstance3D", true, false):
+			for index in part.mesh.get_surface_count():
+				var fabric := part.get_active_material(index) as BaseMaterial3D
+				if fabric and fabric.resource_name == "cloth_denim":
+					var dyed := fabric.duplicate() as BaseMaterial3D
+					dyed.albedo_color = cloth.lightened(0.36)
+					part.set_surface_override_material(index, dyed)
 	_noren(door, 1.16, cloth)
 	# Timber rails, corner posts and lattice over the street windows.
 	for h: float in [0.07, 2.17, 2.70]:

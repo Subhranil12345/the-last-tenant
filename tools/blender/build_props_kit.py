@@ -204,6 +204,9 @@ class Builder:
         for v in verts:
             v.co = Vector(centre[i] + v.co[i] * size[i] for i in range(3))
         sides = {f for v in verts for f in v.link_faces}
+        # Bevel replaces the original side faces in Blender 5.3. Let the
+        # replacement faces inherit the intended finish from the start.
+        self._tag(sides, mat)
         edges = list({e for v in verts for e in v.link_edges})
         r = min(radius, *(x * 0.49 for x in size))
         result = bmesh.ops.bevel(self.bm, geom=list(verts) + edges, offset=r, offset_type="OFFSET",
@@ -522,30 +525,42 @@ STREET_PROPS = [motorcycle, scooter, toto, electric_pole, electric_pole_light,
 # --- Flat interiors ---------------------------------------------------------------
 
 def stove_gas():
-    """Two-burner LPG stove, the kind on every Indian kitchen platform: a
-    stainless body 60 x 30 cm on four stub feet, two brass burners in black
-    drip trays under cast-iron pan supports, two knobs on the front, the gas
-    inlet at the back. Pivot: centre of the body on the surface it stands on;
-    front (knobs) toward -Y (Godot +Z). Collides as its bounding box: a pot
-    stands on the pan supports, which are its top. Bounds: body (X +-0.30),
-    knobs (Y -0.17), gas inlet (Y +0.18), feet (Z 0), pan supports (Z 0.112)."""
+    """Compact enamel fish-grill stove, retaining the old pan and gas connection points."""
     name = "Stove_Gas_2Burner"
     coll = kit.collection("Props/Household")
     b = Builder()
+    iron, steel, brass = "vehicle_black_matte", "duct_galvanised", "brass_worn"
     for fx in (-0.26, 0.26):
         for fy in (-0.115, 0.115):
-            b.cyl((fx, fy, 0.0125), 0.012, 0.025, "z", "vehicle_black_matte", 8)
-    b.box((-0.30, -0.15, 0.025), (0.30, 0.15, 0.085), "steel_stainless")
+            b.cyl((fx, fy, 0.009), 0.016, 0.018, "z", iron, 16)
+    b.soft((0, 0, 0.047), (0.594, 0.294, 0.062), 0.009, steel)
+    b.soft((0, 0, 0.077), (0.6, 0.3, 0.014), 0.006, "stove_enamel")
+    b.soft((0, -0.148, 0.046), (0.22, 0.009, 0.049), 0.004, iron)
+    b.soft((0, -0.155, 0.049), (0.18, 0.009, 0.026), 0.004, "steel_stainless")
+    b.soft((0, -0.164, 0.061), (0.207, 0.012, 0.012), 0.004, iron)
+    for i in range(27):
+        b.box((-0.131+i*.01, .12, .083), (-.127+i*.01, .139, .085), iron)
     for cx in (-0.15, 0.15):
-        b.cyl((cx, 0.0, 0.087), 0.085, 0.004, "z", "vehicle_black_matte", 20)           # drip tray
-        b.cyl((cx, 0.0, 0.098), 0.04, 0.018, "z", "brass_worn", 16, radius_top=0.032)   # burner head
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):                               # pan support prongs
-            near, far = (cx + 0.045 * dx, 0.045 * dy), (cx + 0.095 * dx, 0.095 * dy)
-            half = (0.004 * abs(dy), 0.004 * abs(dx))
-            b.box((min(near[0], far[0]) - half[0], min(near[1], far[1]) - half[1], 0.089),
-                  (max(near[0], far[0]) + half[0], max(near[1], far[1]) + half[1], 0.112), "vehicle_black_matte")
-        b.cyl((cx, -0.16, 0.055), 0.018, 0.02, "y", "vehicle_black_matte", 12)          # knob
-    b.cyl((0.2, 0.165, 0.05), 0.006, 0.03, "y", "brass_worn", 8)                        # gas inlet
+        b.lathe((cx, 0, 0), [(0,.084),(.082,.084),(.085,.087),(.084,.091),(.078,.091),(.069,.086),(0,.086)],iron,40)
+        b.torus((cx,0,.089),.088,.003,"z",steel,40)
+        b.cyl((cx,0,.094),.035,.015,"z",brass,40)
+        b.cyl((cx,0,.102),.036,.005,"z",iron,40)
+        b.torus((cx,0,.105),.027,.0012,"z",brass,32)
+        for i in range(24):
+            a = math.tau * i / 24
+            co, si = math.cos(a), math.sin(a)
+            b.cyl((cx+.035*co,.035*si,.096),.002,.007,"z",iron,6)
+            if i % 4 == 0:
+                b.tube([(cx+r*co,r*si,z) for r,z in [(.099,.084),(.092,.102),(.077,.108),(.046,.108)]],.004,iron,8)
+        k = cx * 1.31
+        b.cyl((k,-.149,.046),.023,.007,"y",iron,32)
+        b.cyl((k,-.157,.046),.017,.014,"y",steel,32)
+        b.soft((k,-.164,.046),(.01,.012,.031),.002,iron)
+        b.box((k-.001,-.17,.052),(k+.001,-.169,.06),brass)
+        for i in range(9):
+            a = math.pi*i/8
+            b.cyl((k+.026*math.cos(a),-.148,.043+.026*math.sin(a)),.0014,.004,"y",iron,8)
+    b.cyl((0.2, 0.165, 0.05), 0.006, 0.03, "y", brass, 16)
     return name, boxed(name, [b.build(name, coll)], coll)
 
 

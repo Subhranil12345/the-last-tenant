@@ -129,6 +129,7 @@
 [ext_resource type="Script" path="res://levels/part1/matsubara/fear_audio.gd" id="fear_audio"]
 [ext_resource type="Script" path="res://levels/part1/matsubara/at_his_back.gd" id="at_his_back"]
 
+[ext_resource type="Script" path="res://levels/part1/matsubara/roofscape.gd" id="roofscape"]
 [ext_resource type="Script" path="res://levels/part1/matsubara/shopping_street.gd" id="shopping_street"]
 
 [ext_resource type="Script" path="res://levels/part1/matsubara/apartments.gd" id="apartments"]
@@ -335,6 +336,9 @@ directional_shadow_blend_splits = true
 directional_shadow_max_distance = 72.0
 
 [node name="Street" parent="." instance=ExtResource("2_street")]
+
+[node name="Roofscape" type="Node3D" parent="Street"]
+script = ExtResource("roofscape")
 
 [node name="ShoppingStreet" type="Node3D" parent="Street"]
 script = ExtResource("shopping_street")

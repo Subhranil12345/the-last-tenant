@@ -476,11 +476,10 @@ def facade_kit_mass(name, x0, x1, z0, z1, height, faces, shop_face=None):
     box(m, "Mass", x0, x1, -0.02, height, z0, z1, f"plaster_{colour.lower()}")
     BLOCKS.append({"name": name, "m": m, "x0": x0, "x1": x1, "z0": z0, "z1": z1, "h": height, "faces": faces,
                    "mat": f"plaster_{colour.lower()}"})
-    tx = None
-    if zlib.crc32(f"{name}tank".encode()) % 2 == 0:                      # a black water tank on the roof
-        tx = x0 + 1.2 + (zlib.crc32(name.encode()) % 100) / 100 * max(0.0, x1 - x0 - 2.4)
-        street_props.append((f"{name}_Tank", "Water_Tank", (tx, height, (z0 + z1) / 2), 0.0))
-    stair_head(m, name, x0, x1, z0, z1, height, f"plaster_{colour.lower()}", tx)
+    # Shallow two and three storey houses carry tiled gables. Only
+    # apartment blocks need a rooftop stair enclosure.
+    if height >= 12:
+        stair_head(m, name, x0, x1, z0, z1, height, f"plaster_{colour.lower()}")
     storeys = int(height // STOREY)
     for face in faces:
         horizontal = face in ("n", "s")
@@ -643,29 +642,29 @@ combiner("Blocks", SOLID)
 # Heights: ground + 1 to ground + 5 (Maya's is ground + 4), parapets 0.3-1.2 m,
 # so the skyline steps up and down instead of one even line.
 facade_kit_mass("WestBlock0", XW, -33.0, MAIN[3], 36.0, ht(2, 0.6), ["n"], "n")
-facade_kit_mass("WestBlock1", -33.0, WL[0], MAIN[3], 36.0, ht(5), ["n", "e"])
+facade_kit_mass("WestBlock1", -33.0, WL[0], MAIN[3], 36.0, ht(4, 0.28), ["n", "e"])
 facade_kit_mass("WestBlock2", XW, WL[0], 36.0, 48.0, ht(3, 0.3), ["e"])
 facade_kit_mass("WestBlock3", XW, WL[0], 48.0, BACK[0], ht(4, 1.2), ["e", "s"], "s")
 # Inner block (x -18..8), between the lanes: frontage on all four streets.
 facade_kit_mass("InnerNorth0", WL[3], -11.0, MAIN[3], 33.0, ht(6, 0.6), ["n", "w"], "n")
 facade_kit_mass("InnerNorth1", -11.0, -3.0, MAIN[3], 33.0, ht(2, 1.2), ["n"])
-facade_kit_mass("InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, ht(4), ["n", "e"], "n")
+facade_kit_mass("InnerNorth2", -3.0, EL[0], MAIN[3], 33.0, ht(2, 0.36), ["n", "e"], "n")
 facade_kit_mass("InnerWest0", WL[3], -10.0, 33.0, 45.0, ht(3), ["w"], "w")
-facade_kit_mass("InnerWest1", WL[3], -10.0, 45.0, BACK[0], ht(5, 0.3), ["w", "s"])
+facade_kit_mass("InnerWest1", WL[3], -10.0, 45.0, BACK[0], ht(3, 0.32), ["w", "s"])
 facade_kit_mass("InnerSouth", -10.0, 0.0, 46.0, BACK[0], ht(2, 0.6), ["s"], "s")
-facade_kit_mass("InnerEast0", 0.0, EL[0], 33.0, 42.0, ht(4, 0.6), ["e"], "e")
-facade_kit_mass("InnerEast1", 0.0, EL[0], 42.0, BACK[0], ht(3, 1.2), ["e", "s"])
+facade_kit_mass("InnerEast0", 0.0, EL[0], 33.0, 42.0, ht(2, 0.24), ["e"], "e")
+facade_kit_mass("InnerEast1", 0.0, EL[0], 42.0, BACK[0], ht(2, 0.34), ["e", "s"])
 # East block (x 14..62).
 for i, (xa, xb, h, shop) in enumerate([(14, 23, ht(3), True), (23, 31, ht(5, 0.6), False), (31, 40, ht(2, 1.2), True),
                                        (40, 50, ht(6, 0.3), False), (50, XE, ht(4), True)]):
     facade_kit_mass(f"EastBlockNorth{i}", xa, xb, MAIN[3], 33.0, h, ["n"] + (["w"] if xa == 14 else []),
                 "n" if shop else None)
 facade_kit_mass("EastBlockLane0", EL[3], 22.0, 33.0, 44.0, ht(2, 0.9), ["w"])
-facade_kit_mass("EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], ht(4, 0.3), ["w", "s"])
+facade_kit_mass("EastBlockLane1", EL[3], 22.0, 44.0, BACK[0], ht(3, 0.24), ["w", "s"])
 for i, (xa, xb, h, shop) in enumerate([(22, 34, ht(3, 0.6), True), (34, 48, ht(5), False), (48, XE, ht(2, 0.6), True)]):
     facade_kit_mass(f"EastBlockSouth{i}", xa, xb, 33.0, BACK[0], h, ["s"], "s" if shop else None)
 # South side of the back road.
-BACK_SOUTH_STOREYS = (3, 5, 2, 4, 6, 3, 2, 5, 4)
+BACK_SOUTH_STOREYS = (3, 5, 2, 2, 5, 3, 2, 5, 4)
 for i, (xa, xb) in enumerate([(XW, -30), (-30, -18), (-18, -6), (-6, 4), (4, 16), (16, 28), (28, 40),
                               (40, 52), (52, XE)]):
     facade_kit_mass(f"BackSouth{i}", xa, xb, BACK[3], 72.0, ht(BACK_SOUTH_STOREYS[i], (0.9, 0.3, 1.2, 0.6)[i % 4]),
@@ -673,7 +672,7 @@ for i, (xa, xb) in enumerate([(XW, -30), (-30, -18), (-18, -6), (-6, 4), (4, 16)
 # North side of the main road: neighbours behind their own compound walls
 # (Maya's compound is x -6.2..33.2).
 facade_kit_mass("NorthWest0", XW, -24.0, 2.0, 12.0, ht(3, 0.6), ["s"])
-facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, ht(5), ["s"])
+facade_kit_mass("NorthWest1", -24.0, -8.0, 2.0, 12.0, ht(3, 0.24), ["s"])
 facade_kit_mass("NorthEast0", 35.0, 48.0, 2.0, 12.0, ht(4, 1.2), ["s"])
 facade_kit_mass("NorthEast1", 48.0, XE, 2.0, 12.0, ht(2, 0.6), ["s"])
 # Behind Maya's compound, east and north of her building (owner's playtest
@@ -1027,9 +1026,9 @@ LABEL_PAINT = ["shaded = true", "double_sided = false", "outline_size = 0"]
 subs.append('[sub_resource type="StandardMaterial3D" id="NoticePaper"]\nalbedo_color = Color(0.8, 0.78, 0.72, 1)\n'
             'roughness = 0.95\n')
 NOTICES = [  # name, text key, centre (x, y, z) on the wall, yaw (the plate faces its +Z), plate (w, h), font size
-    ("TenantsWanted", "sign.tenants_wanted", (8.05, 1.35, MAIN[0]), 0.0, (0.3, 0.12), 40),
+    ("TenantsWanted", "sign.tenants_wanted", (8.05, 1.35, MAIN[0]), 0.0, (0.58, 0.204), 37),
     # Over the bicycles parked nose to the wall west of the gate (gen_building.py, M2).
-    ("BicycleParking", "sign.bicycle_parking", (0.9, 1.5, MAIN[0] - 0.2), math.pi, (0.5, 0.16), 48),
+    ("BicycleParking", "sign.bicycle_parking", (0.9, 1.5, MAIN[0] - 0.2), math.pi, (0.84, 0.254), 47),
 ]
 node("Notices", "Node3D", ".")
 for name, key, (x, y, z), yaw, (pw, ph), size in NOTICES:
@@ -1040,7 +1039,7 @@ for name, key, (x, y, z), yaw, (pw, ph), size in NOTICES:
                                             f"rotation = {v3(0, yaw, 0)}", f'mesh = SubResource("Notice_{name}")',
                                             "cast_shadow = 0", f'metadata/text_key = &"{key}"'], ' groups=["visual_only"]')
     node("Text", "Label3D", f"Notices/{name}", ["position = Vector3(0, 0, 0.001)", f'text = "{tt.escape(tt.ja(key))}"',
-                                                 f'font = ExtResource("{SIGN_FONT}")', "pixel_size = 0.0025",
+                                                 f'font = ExtResource("{SIGN_FONT}")', "pixel_size = 0.0021",
                                                  f"font_size = {size}", *LABEL_PAINT,
                                                  "modulate = Color(0.1, 0.09, 0.08, 1)"])
 

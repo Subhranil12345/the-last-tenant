@@ -22,5 +22,5 @@ shader_parameter/under_size_m = 1.85
 shader_parameter/moss_albedo = ExtResource("7_moss_albedo")
 shader_parameter/moss_normal = ExtResource("8_moss_normal")
 shader_parameter/moss_size_m = 3
-shader_parameter/paint_color = Color(1, 0.76, 0.7, 1)
+shader_parameter/paint_color = Color(0.79, 0.74, 0.68, 1)
 shader_parameter/all_exterior = true

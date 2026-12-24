@@ -66,6 +66,7 @@ CATEGORIES = [
                              ("his heart: two sounds a beat, deep, heard on small speakers",
                               [sys.executable, str(ROOT / "tools/audio/gen_heart.py"), "--check"], 120)]),
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
+                          ("generator controls", godot_scene("generator_test"), 60),
                           ("building playthrough", godot_scene("building_playthrough_test"), 600),
                           ("405: caught, and hidden", godot_scene("chase_test", "305"), 600),
                           ("the hunt in the basement: dying and the restart", godot_scene("chase_test", "basement"), 600),

@@ -2179,7 +2179,7 @@ material = ExtResource("37_flood_column")
 [node name="LandingSlab" type="CSGBox3D" parent="Geometry/Building/Ground"]
 position = Vector3(1.4, -0.1, -0.7)
 size = Vector3(3.2, 0.2, 1.8)
-material = ExtResource("10_stair_stone")
+material = ExtResource("8_corridor_floor")
 
 [node name="Occlusion" type="OccluderInstance3D" parent="Geometry/Building/Ground/LandingSlab"]
 occluder = SubResource("Occlusion_Box27")
@@ -2187,12 +2187,12 @@ occluder = SubResource("Occlusion_Box27")
 [node name="LaneBExt" type="CSGBox3D" parent="Geometry/Building/Ground"]
 position = Vector3(2.3, -0.1, -1.767)
 size = Vector3(1.4, 0.2, 0.3333)
-material = ExtResource("10_stair_stone")
+material = ExtResource("8_corridor_floor")
 
 [node name="GroundSlabLobby" type="CSGBox3D" parent="Geometry/Building/Ground"]
 position = Vector3(6, -0.1, 4.2)
 size = Vector3(6, 0.2, 8.4)
-material = ExtResource("12_lobby_floor")
+material = ExtResource("8_corridor_floor")
 
 [node name="Occlusion" type="OccluderInstance3D" parent="Geometry/Building/Ground/GroundSlabLobby"]
 occluder = SubResource("Occlusion_Box28")
@@ -2224,7 +2224,7 @@ occluder = SubResource("Occlusion_Box31")
 [node name="GroundSlabWest" type="CSGBox3D" parent="Geometry/Building/Ground"]
 position = Vector3(1.4, -0.1, 4.3)
 size = Vector3(3.2, 0.2, 8.2)
-material = ExtResource("12_lobby_floor")
+material = ExtResource("8_corridor_floor")
 
 [node name="Occlusion" type="OccluderInstance3D" parent="Geometry/Building/Ground/GroundSlabWest"]
 occluder = SubResource("Occlusion_Box32")
