@@ -1,21 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head><script>
-const sizes = [30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 28278852], versions = ["0a577bca3261b394", "7ac8464164f261f6", "60a1ce54a9561592", "f547df2b0a8b8c81", "7c09f2809b425787", "af062c1b3dff776e", "d7c71a22034657e9", "9b33b6304cc0b86e"];
+const sizes = [30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 30000000, 28778556], versions = ["8c8d267674c81b78", "1b83f175599f9289", "9b63dbbcab59216c", "decd7e27abec7d71", "26167ecbeb9bd309", "2a04935ac0084ed9", "f7fd1c70fb182b92", "0ad2d4fe82dceca2"];
 const request = window.fetch.bind(window);
 window.fetch = async (resource, options) => {
   const path = new URL(resource.url || resource, location.href);
   if (path.href !== new URL('index.pck', location.href).href) return request(resource,options);
-  let i = 0;
-  const stream = new ReadableStream({
-    async pull(controller) {
-      const part = await request('pack-'+String(i).padStart(2,'0')+'.bin?v='+versions[i],options);
-      if (!part.ok) throw Error('Game download failed. Reload to retry.');
-      const data = new Uint8Array(await part.arrayBuffer());
-      if (data.length !== sizes[i]) throw Error('Incomplete download. Reload to retry.');
-      controller.enqueue(data);
-      if (++i === sizes.length) controller.close();
+  // Two downloads at most. Deliver bytes in file order and retry only the
+  // failed part. Abort speculative requests when Godot stops reading.
+  const abort = new AbortController();
+  const upstream = options?.signal || resource.signal;
+  if (upstream?.aborted) abort.abort();
+  else upstream?.addEventListener('abort',()=>abort.abort(),{once:true});
+  const progress = document.getElementById('transfer');
+  const total = sizes.reduce((a,b)=>a+b);
+  const received = sizes.map(()=>0);
+  async function download(i) {
+    const url='pack-'+String(i).padStart(2,'0')+'.bin?v='+versions[i];
+    for(let attempt=0;attempt<3;attempt++){
+      try {
+        const part=await request(url,{...options,signal:abort.signal,cache:attempt?'reload':'default'});
+        if(!part.ok) throw Error('HTTP '+part.status);
+        const data=new Uint8Array(sizes[i]);
+        const reader=part.body.getReader();
+        received[i]=0;
+        while(true){
+          const {done,value}=await reader.read();
+          if(done) break;
+          data.set(value,received[i]);
+          received[i]+=value.length;
+          const percent=Math.floor(received.reduce((a,b)=>a+b)/total*100);
+          if(progress && progress.dataset.percent!==String(percent)){
+            progress.dataset.percent=String(percent);
+            progress.textContent=percent===100?'Preparing the game…':'Downloading game data · '+percent+'%';
+          }
+        }
+        if(received[i]!==sizes[i])throw Error('Incomplete game data');
+        return data;
+      }catch(e){
+        if(abort.signal.aborted || attempt===2)return e;
+        await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+      }
     }
+  }
+  let i=0;
+  const pending=sizes.slice(0,2).map((_,index)=>download(index));
+  const stream=new ReadableStream({
+    async pull(controller){
+      const data=await pending.shift();
+      if(!(data instanceof Uint8Array)){
+        abort.abort();
+        if(progress)progress.hidden=true;
+        throw Error('Game download interrupted. Reload to retry.');
+      }
+      controller.enqueue(data);
+      if(i+2<sizes.length)pending.push(download(i+2));
+      if(++i===sizes.length)controller.close();
+    },
+    cancel(){abort.abort()}
   });
   return new Response(stream,{headers:{'Content-Length':String(sizes.reduce((a,b)=>a+b))}});
 };
@@ -131,7 +173,7 @@ addEventListener("message",e=>{
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
+		<div id="status"><div id="transfer" style="position:absolute;bottom:9%;width:100%;text-align:center;color:#dfd8c8;font:15px system-ui">Connecting…</div>
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
@@ -139,7 +181,7 @@ addEventListener("message",e=>{
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":238278852,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":238778556,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
