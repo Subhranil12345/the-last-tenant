@@ -1,0 +1,26 @@
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#e6c692;--paper:#eee7d8}
+body{margin:0;color:var(--paper);font:16px/1.6 system-ui,sans-serif;background:#080a0e}
+main,#finish{min-height:100dvh;display:grid;align-items:center;background:linear-gradient(90deg,#07090df7,#07090d95 48%,#07090d18),url('cover.webp') 66% center/cover}
+.intro{padding:5vh 7vw;max-width:900px;text-shadow:0 2px 8px #000}
+h1,h2,.story{font-family:Georgia,serif;font-weight:400;line-height:1.1}
+h1{font-size:clamp(3rem,6.4vw,7rem);margin:24px 0 36px;letter-spacing:-.04em}
+h2{font-size:clamp(2rem,4vw,4rem);margin:16px 0}
+.kicker{font-size:13px;letter-spacing:.21em;color:var(--gold)}
+.story{font-size:clamp(20px,2vw,27px);line-height:1.45;margin-bottom:44px}
+.row,nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+button,a{font:inherit;cursor:pointer;color:inherit;transition:background .15s}
+button{border:1px solid #a39278;background:#100f10d9;padding:12px 22px}
+button:hover{background:#403732}button:disabled{opacity:.5;cursor:wait}
+#play,#action,#finish .buy{background:var(--gold);color:#19130e;font-weight:600}
+#play:hover,#action:hover{background:#fce3bf}
+.meta,.links,#note,nav,.links button{font-size:13px;color:#c0bbb3}
+.meta{margin:25px 0}.links{gap:24px}.links button,#close{padding:0;border:0;background:none;text-decoration:underline}
+#game{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+iframe{width:100%;border:0;flex:1;min-height:0}
+nav{justify-content:space-between;padding:6px 2vw;background:#111319;gap:6px}nav button{padding:5px 12px}nav span{margin-right:auto}
+dialog{padding:32px;color:var(--paper);background:#15161b;border:1px solid #8e7959;width:min(92%,530px)}
+dialog::backdrop{background:#000c}dialog h2{font-size:32px}#close{float:right;font-size:24px;text-decoration:none}
+input{display:block;width:100%;padding:12px;background:#080a0e;border:1px solid #a39278;margin:14px 0;font:14px monospace}
+#message{color:var(--gold)}#detail{white-space:pre-line}
+@media(max-width:740px){nav span{display:none}.intro{padding:7vw}.kicker{font-size:11px}}

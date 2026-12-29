@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="demo/index.icon.png"><title>The Last Tenant · Matsubara Heights</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body data-screen="home">
+<main id="home">
+<section class="intro">
+<p class="kicker">松原ハイツ &nbsp; / &nbsp; MATSUBARA HEIGHTS</p>
+<h1>The Last Tenant</h1>
+<p class="story">An anonymous tip. A light on the fourth floor.<br>Someone in Room 407 is waiting for you.</p>
+<p id="edition">Explore the first two floors for free.</p>
+<div class="row"><button id="play">Play demo</button></div>
+<p class="meta">Desktop · Keyboard &amp; mouse · WebGL 2 · ~278 MB<br>Headphones recommended. Contains flashing lights and sudden scares.</p>
+<div class="row links"><button id="privacy">Privacy</button><a target="_blank" rel="noopener" href="credits.txt">Credits</a></div>
+<p id="note" role="status"></p></section>
+</main>
+<section id="game" hidden>
+<iframe id="frame" title="The Last Tenant" allow="autoplay; fullscreen"></iframe>
+<nav id="bar"><button id="back">Exit</button><span>Click inside to capture mouse · Esc to pause</span><button id="expand">Fullscreen</button></nav>
+</section>
+<section id="finish" hidden><div class="intro"><p class="kicker">松原ハイツ &nbsp; / &nbsp; 2F</p><h2>Water from above</h2>
+<p class="story">The trail leads upstairs.</p><p>You’ve reached the end of the demo. Thank you for playing The Last Tenant.</p>
+<div class="row"><button id="again">Return to menu</button></div></div></section>
+<dialog id="panel"><form method="dialog"><button id="close" aria-label="Close">×</button></form><h2 id="heading"></h2>
+<p id="detail"></p></dialog></body></html>
