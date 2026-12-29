@@ -76,6 +76,19 @@ var _silhouette: MeshInstance3D
 
 func _ready() -> void:
 	GameState.flag_changed.connect(_on_flag_changed)
+	var sign := preload("res://props/caretaker_sign.tscn").instantiate() as Node3D
+	caretaker_log.get_parent().add_child(sign)
+	sign.global_position = caretaker_log.global_position + Vector3(0.18, 0.0, -0.235)
+	var stamp := Label3D.new()
+	stamp.text = "LOG"
+	stamp.font = preload("res://assets/fonts/noto_sans_jp/sign_bold.tres")
+	stamp.font_size = 48
+	stamp.pixel_size = 0.0009
+	stamp.outline_size = 0
+	stamp.modulate = Color(0.93, 0.79, 0.47)
+	stamp.rotation.x = -PI / 2.0
+	stamp.position = Vector3(0.006, 0.026, -0.018)
+	caretaker_log.held_visual.add_child(stamp)
 	caretaker_log.examined.connect(_on_log, CONNECT_ONE_SHOT)
 	_light_window()
 

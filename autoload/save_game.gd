@@ -49,7 +49,8 @@ func write(checkpoint: StringName, place: String) -> bool:
 	for item: StringName in progress.items:
 		items.append(String(item))
 	var text := JSON.stringify({"version": VERSION, "checkpoint": String(checkpoint), "place": place,
-		"saved_at": Time.get_datetime_string_from_system(false, true), "flags": flags, "items": items}, "\t")
+		"night_seconds": GameState.night_seconds, "saved_at": Time.get_datetime_string_from_system(false, true),
+		"flags": flags, "items": items}, "\t")
 	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
 	if file == null:
 		push_warning("Could not write the saved game: %s" % error_string(FileAccess.get_open_error()))
@@ -102,6 +103,7 @@ func _parse(file: String) -> Dictionary:
 			or not data.get("flags") is Array or not data.get("items") is Array:
 		return {}
 	return {"checkpoint": StringName(data.checkpoint as String), "place": str(data.get("place", "")),
+		"night_seconds": maxf(float(data.get("night_seconds", 0.0)), 0.0),
 		"saved_at": str(data.get("saved_at", "")), "flags": _names(data.flags as Array), "items": _names(data.items as Array)}
 
 

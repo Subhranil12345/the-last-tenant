@@ -62,7 +62,7 @@ func _ready() -> void:
 	check(glow.visible and way_in.window_lit and to_eye,
 		"the one lit window, and a figure's shape behind its curtain, are there for his eyes (%d panes)" % panes.size())
 	check(looked[0], "the cold open looks up at it")
-	check(GameState.objective == "Look for the caretaker", "objective: look for the caretaker")
+	check(GameState.objective == "Read the caretaker's log", "objective: read the caretaker's log")
 	var street_start := (_level.get_node("Street/PlayerStart") as Marker3D).global_position
 	var gate_position := (_level.get_node("Building/Doors/Gate_Compound") as Node3D).global_position
 	check(not GameState.has_flag(&"submission_shown") and _lines == [LINES[0]]
@@ -123,6 +123,13 @@ func _ready() -> void:
 	await _press(&"phone")
 	check(not _phone.is_open, "and puts it away")
 	Voice.stop()
+	var held := _player.get_node("Head/Camera3D/HeldPhone") as HeldPhone
+	GameState.night_seconds = 60.0
+	await frames(2)
+	check(held._clock.text == "23:09", "lock screen advances after a minute")
+	GameState.night_seconds = 52.0 * 60.0
+	await frames(2)
+	check(held._clock.text == "00:00", "the clock rolls over at midnight")
 	finish()
 
 

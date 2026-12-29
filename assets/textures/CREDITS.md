@@ -51,9 +51,9 @@ own scripts (`fusuma/`, `textiles/`, `graffiti/`, `stains/`, `signs/`).
 | `cloth_leather` | [leather_white](https://polyhaven.com/a/leather_white) |
 | `cloth_linen` | [rough_linen](https://polyhaven.com/a/rough_linen) |
 
-Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `canopy_rexine_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
+Tinted over a set above: `vehicle_paint_red` (metal_paint_worn), `vehicle_paint_yellow` (metal_paint_worn), `vehicle_paint_green` (metal_paint_worn), `vehicle_paint_blue` (metal_paint_worn), `vehicle_seat_black` (fabric_rexine), `vehicle_paint_white` (metal_paint_worn), `lift_gate_paint` (metal_paint_worn), `lift_gate_silver` (metal_paint_worn), `lift_paint_cream` (metal_paint_worn), `lift_steel_greasy` (metal_paint_worn), `lift_floor_vinyl` (concrete_floor_worn).
 
-Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `lobby_floor`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`, `concrete_chajja`.
+Weathered plaster (shader `assets/shaders/weathered_plaster.gdshader`; base plaster per material, default `plaster_painted`, plus `plaster_damaged`, `moss_concrete` and optional floor and plinth sets): `building_wall`, `corridor_wall_1`, `corridor_wall_2`, `corridor_wall_3`, `corridor_wall_4`, `corridor_floor`, `corridor_floor_2`, `corridor_floor_3`, `building_floor`, `building_ceiling`, `stair_wall`, `stair_stone`, `lobby_wall`, `flat_wall`, `flat_floor`, `flat103_wall`, `flat103_floor`, `flat203_wall`, `flat203_floor`, `flat303_wall`, `flat303_floor`, `flat305_wall`, `flat305_floor`, `basement_wall`, `basement_floor`, `yard_concrete`, `compound_wall`, `plaster_ext_cream`, `plaster_ext_pink`, `plaster_ext_blue`, `plaster_ext_mint`, `plaster_ext_ochre`, `plaster_ext_cement`, `plaster_ext_brick`, `concrete_chajja`.
 
 ## People (`assets/textures/people/`)
 
@@ -64,17 +64,16 @@ MetaHuman Creator (Unreal Engine 5.8) by `tools/unreal/build_characters.py`;
 their skin, eye, teeth, lash, hair and brow maps (`protagonist_*`, `maya_*`)
 are MetaHuman Creator's (its texture synthesis and Epic's cloud), composited
 for the game by `tools/textures/make_people_maps.py`, and their meshes, rigs
-and the locomotion clips come from the same export. Licence: the MetaHuman
-licence: MetaHumans may be used in other engines, Godot included, free for
-projects under USD 1M annual gross revenue (above that, an Unreal Engine seat
-licence); they ship inside the game, not as assets on their own. [To confirm
-against https://www.metahuman.com/en-US/license, which needs an Epic
-sign-in.]
+and the locomotion clips come from the same export. See the [MetaHuman license](https://www.metahuman.com/license?lang=en-US)
+and [Unreal Engine EULA](https://www.unrealengine.com/en-US/eula/unreal)
+sections 4, 6 and 7. Verify eligibility for the seat exception against
+corporate-group gross revenue over the preceding 12 months. Retain records
+for motion clips and check for separately licensed content.
 
 Their clothes use the Poly Haven sets above (`cloth_nylon`, `cloth_denim`,
 `cloth_leather`, `cloth_linen`; CC0).
 
-The guard (retired) is CC0 from MakeHuman's system assets
+The guard (retired in the story, still packaged) uses CC0 content from MakeHuman's system assets
 (makehuman_system_assets_cc0.zip; fetched by `tools/blender/fetch_mpfb.py`,
 copied by `build_guard.py`). MakeHuman's code (MPFB) is GPL and is not part of
 the game; its assets are CC0.
@@ -88,16 +87,14 @@ the game; its assets are CC0.
 | `guard_uniform_normal.png` | clothes/male_casualsuit01 |
 | `guard_shoes_albedo.png` | clothes/shoes03 |
 
-## Animals (`assets/textures/animals/`)
+## Animals
 
-**CC0.** The owner confirmed the model's licence on 4 Dec 2026.
+[Shiba Inu Dog](https://mint.gg/free-3d-models/shiba-inu-dog) by Mint,
+generated with Mint Modeler and released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+[Download original GLB](https://mint.gg/free-3d-models/download/shiba-inu-dog.glb?direct=1)
+to art_source/incoming/dogs/shiba-inu-dog.glb. SHA-256
+c3a8cc4c17b4f0e67ce59983cef86beec1b40f3da353dd23824630c4bfba4b61.
 
-`dog_street_albedo.png` and `dog_street_normal.png` are baked by
-`tools/blender/build_dog.py -- --source <glb>` (see `tools/blender/dog_source.py`)
-from `dog-light.glb`, a realistic mixed-breed dog the owner downloaded on 4 Dec 2026
-from Meshy's community library of AI-generated models. The source file is in
-`art_source/incoming/dogs/` (git-ignored).
-
-To do:
-- Record the model's page URL here.
-- The model is AI-generated: Steam asks developers to disclose AI-generated content.
+The Blender dog tools scale and simplify the mesh, bake the coat albedo
+and normals, and fit the project's rig and motion clips. The model replaces
+the previous community dog. Include the AI-generated model in the Steam survey.

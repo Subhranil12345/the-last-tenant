@@ -160,7 +160,8 @@ CUTOUT_MATERIALS = {"plastic_crate_02", "wooden_broom_bristles"}
 # Materials of a fetched model that no kit piece uses: not copied into the
 # library. (The second suitcase of the pair is covered in travel stickers;
 # the boots come as a clean pair and a muddy pair, and the muddy one is built.)
-SKIP_MATERIALS = {"vintage_suitcase_02", "rubber_boots"}
+# The canopy uses a baked atlas. The cable kit only supplies junction boxes.
+SKIP_MATERIALS = {"vintage_suitcase_02", "rubber_boots", "jacaranda_tree_leaves", "modular_electric_cables"}
 MODELS = {piece: model for models in KITS.values() for piece, model in models.items()}
 
 

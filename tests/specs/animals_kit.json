@@ -1,5 +1,5 @@
 {
-	"_comment": "Street dog (tools/blender/build_dog.py; owner, 3 Dec 2026: 2-3 street dogs playing and barking). Since 4 Dec 2026 (owner: 'i downloaded two dogs check them out we can use them instead') it is built with -- --source from a downloaded model (tools/blender/dog_source.py: a realistic tan dog with a black saddle, Meshy community library, licence still to be confirmed by the owner): welded, turned straight, 53 cm at the withers, cut to 16k triangles with its colour and detail baked (assets/textures/animals/dog_street_*.png), the hand-made dog's rig fitted to it (plus a toe bone on each hind paw), bone-heat weights, the same 7 animations. Blender axes (X across, Y forward: the dog faces +Y, Z up), metres; pivot between the feet on the ground. Organic, so a 1 cm tolerance. A skinned mesh on an armature (Dog_Street_Rig); it never collides (visual only, _Detail): the dogs keep out of the player's way themselves (props/dog/street_dog.gd). Without --source the script still builds the hand-made dog (materials dog_coat, dog_eyes; bounds -0.145..0.145, -0.491..0.566, -0.011..0.819).",
+	"_comment": "Mint CC0 Shiba Inu, adapted by tools/blender/build_dog.py and dog_source.py. Measured in Blender metres, +Y forward, Z up. Visual mesh with the street dog rig and paw IK. The source URL and checksum are in assets/textures/CREDITS.md.",
 	"blend": "art_source/blender/animals/dog.blend",
 	"glb_dir": "res://assets/models/animals",
 	"material_library": "assets/materials/kit",
@@ -14,14 +14,14 @@
 			],
 			"bounds": [
 				[
-					-0.132,
-					-0.478,
+					-0.129,
+					-0.341,
 					0.0
 				],
 				[
-					0.131,
-					0.482,
-					0.685
+					0.137,
+					0.463,
+					0.736
 				]
 			],
 			"collision": "NONE",

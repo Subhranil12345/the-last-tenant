@@ -10,6 +10,7 @@ signal objective_changed(text: String)
 signal objective_failed(text: String)
 signal item_added(item_id: StringName)
 
+var night_seconds := 0.0
 var objective: String = ""
 
 var _flags: Dictionary[StringName, bool] = {}
@@ -90,6 +91,7 @@ func restore(flags: Array[StringName], items: Array[StringName]) -> void:
 
 ## Clears all progress. Called when a level/chapter starts fresh.
 func reset() -> void:
+	night_seconds = 0.0
 	_flags.clear()
 	_items.clear()
 	set_objective("")

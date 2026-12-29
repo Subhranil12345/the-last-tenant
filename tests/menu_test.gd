@@ -61,6 +61,16 @@ func _without_a_save() -> void:
 	slider.value = 1.7
 	check(is_equal_approx(Settings.mouse_sensitivity, 1.7), "a control sets the option at once")
 	slider.value = had
+	var quality := settings.find_child("Quality", true, false) as OptionButton
+	var previous := Settings.quality
+	var scale := Settings.resolution_percent
+	quality.item_selected.emit(Settings.Quality.LOW)
+	check(Settings.resolution_percent == 67 and get_viewport().msaa_3d == Viewport.MSAA_DISABLED, "Low reduces resolution and MSAA")
+	quality.item_selected.emit(previous)
+	Settings.resolution_percent = scale
+	Settings.apply_graphics()
+	await frames(2)
+	check(settings.size.y <= get_viewport().get_visible_rect().size.y, "the settings fit on screen")
 	_menu_button("SettingsBack").pressed.emit()
 	check(not settings.visible and _menu_button("SettingsButton").has_focus(), "Back closes it")
 	var bright := (menu.get_node("Picture/Dark") as Control)
@@ -74,6 +84,7 @@ func _into_the_game() -> void:
 	if not await _changed("Part1"):
 		return
 	var level := get_tree().current_scene
+	GameState.night_seconds = 310.0
 	var start := (level.get_node("Street/PlayerStart") as Node3D).global_position
 	check((level.get_node("Player") as Node3D).global_position.distance_to(start) < 0.3 and (level.get_node("Arrival") as Arrival).has_started,
 		"he starts on the street, the arrival playing")
@@ -92,6 +103,29 @@ func _into_the_game() -> void:
 func _pause_and_leave() -> void:
 	section("The pause menu")
 	_pause.call(&"open")
+	check(Engine.max_fps == 30, "pause limits rendering")
+	var menu_quality := _pause.find_child("Quality", true, false) as OptionButton
+	var menu_scale := _pause.find_child("Resolution", true, false) as OptionButton
+	var menu_cap := _pause.find_child("Limit", true, false) as OptionButton
+	var env := (get_tree().current_scene.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var quality := Settings.quality
+	var scale := Settings.resolution_percent
+	var cap := Settings.fps_limit
+	menu_quality.item_selected.emit(Settings.Quality.LOW)
+	check(not env.ssr_enabled and not env.ssao_enabled and env.volumetric_fog_enabled, "Low keeps the story fog")
+	menu_quality.item_selected.emit(Settings.Quality.ULTRA)
+	check(env.ssr_enabled and env.ssao_enabled and get_viewport().msaa_3d == Viewport.MSAA_4X, "Ultra restores full effects")
+	menu_scale.item_selected.emit(Settings.SCALES.find(75))
+	menu_cap.item_selected.emit(Settings.LIMITS.find(60))
+	check(is_equal_approx(get_viewport().scaling_3d_scale, 0.75) and Engine.max_fps == 30, "custom scaling and pause cap")
+	Settings.save_settings()
+	Settings.fps_limit = 0
+	Settings.resolution_percent = 100
+	Settings.load_settings()
+	check(Settings.fps_limit == 60 and Settings.resolution_percent == 75, "custom graphics choices survive reload")
+	menu_quality.item_selected.emit(quality)
+	menu_scale.item_selected.emit(Settings.SCALES.find(scale))
+	menu_cap.item_selected.emit(Settings.LIMITS.find(cap))
 	check(get_tree().paused and (_pause.get_node("%SavedLabel") as Label).text == "Last saved: The lobby",
 		"it says where he would go on from")
 	Events.subtitle_shown.emit("", "[left over]", 0.0)
@@ -100,6 +134,7 @@ func _pause_and_leave() -> void:
 	if not await _changed("MainMenu"):
 		return
 	await seconds(0.6)
+	check(Engine.max_fps == Settings.fps_limit, "leaving pause restores frame rate")
 	check(not get_tree().paused and not _hud.visible and not _pause.visible, "Quit to main menu: the menu, not paused")
 	check((_hud.get_node("Subtitles") as CanvasItem).modulate.a == 0.0 and (_hud.get_node("Blackout") as CanvasItem).modulate.a == 0.0
 		and (_hud.get(&"objectives") as ObjectiveList).rows().is_empty() and GameState.snapshot().flags.is_empty(),
@@ -129,6 +164,7 @@ func _with_a_save() -> void:
 	if not await _changed("Part1"):
 		return
 	var level := get_tree().current_scene
+	check(GameState.night_seconds >= 310.0, "Continue restores the time on the phone")
 	check((level.get_node("Player") as Node3D).global_position.distance_to(Checkpoints.TABLE[0].at as Vector3) < 0.3
 		and GameState.objective == Checkpoints.TABLE[0].objective, "Continue: he is in the lobby, with its objective")
 	get_tree().change_scene_to_file(MENU)

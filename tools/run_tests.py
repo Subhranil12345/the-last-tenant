@@ -68,6 +68,7 @@ CATEGORIES = [
     ("STORY REGRESSION", [("Phase 0 sandbox", godot_scene("phase0_smoke_test"), 300),
                           ("generator controls", godot_scene("generator_test"), 60),
                           ("building playthrough", godot_scene("building_playthrough_test"), 600),
+                          ("vent: rushing the return", godot_scene("chase_test", "vent"), 300),
                           ("405: caught, and hidden", godot_scene("chase_test", "305"), 600),
                           ("the hunt in the basement: dying and the restart", godot_scene("chase_test", "basement"), 600),
                           ("the flooded room: caught, and the cold", godot_scene("chase_test", "water"), 600),

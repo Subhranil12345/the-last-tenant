@@ -522,7 +522,7 @@ func _splash(where: Vector3, i: int) -> void:
 # This clips the submerged slab without a custom clip plane on every mesh.
 func _update_reflection() -> void:
 	var eye := get_viewport().get_camera_3d()
-	var active := in_room and eye != null and eye.global_position.y > global_position.y + .08
+	var active := Settings.quality > Settings.Quality.LOW and in_room and eye != null and eye.global_position.y > global_position.y + .08
 	if not active or DisplayServer.get_name() == "headless":
 		if _reflection and _reflection.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 			_reflection.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -531,7 +531,6 @@ func _update_reflection() -> void:
 	if not _reflection:
 		_reflection = SubViewport.new()
 		_reflection.name = "WaterReflection"
-		_reflection.size = Vector2i(640, 320)
 		_reflection.positional_shadow_atlas_size = 0
 		add_child(_reflection)
 		_mirror = Camera3D.new()
@@ -543,6 +542,9 @@ func _update_reflection() -> void:
 		_mirror.environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 		_reflection.add_child(_mirror)
 		_material.set_shader_parameter("mirror_map", _reflection.get_texture())
+	var width: int = [0, 384, 512, 640][Settings.quality]
+	if _reflection.size.x != width:
+		_reflection.size = Vector2i(width, width / 2)
 	if _reflection.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
 		_reflection.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		_material.set_shader_parameter("mirror_active", true)

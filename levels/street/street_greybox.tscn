@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Material" path="res://assets/materials/greybox_floor.tres" id="1_greybox_floor"]
-[ext_resource type="Material" path="res://assets/materials/greybox_road.tres" id="2_greybox_road"]
 [ext_resource type="Material" path="res://assets/materials/greybox_prop.tres" id="3_greybox_prop"]
 [ext_resource type="Material" path="res://assets/materials/greybox_glass.tres" id="4_greybox_glass"]
 [ext_resource type="Material" path="res://assets/materials/greybox_window_lit.tres" id="5_greybox_window_lit"]

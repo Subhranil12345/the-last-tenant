@@ -2,6 +2,16 @@ extends Node
 ## Player-facing options, persisted to user://settings.cfg.
 
 signal changed
+signal graphics_changed
+
+enum Quality { LOW, MEDIUM, HIGH, ULTRA }
+const PRESETS := ["Low", "Medium", "High", "Ultra"]
+const SCALES := [50, 67, 75, 85, 100]
+const LIMITS := [30, 45, 60, 90, 120, 144, 0]
+var quality := Quality.HIGH
+var resolution_percent := 100
+var fps_limit := 0
+var vsync := true
 
 const SAVE_PATH := "user://settings.cfg"
 
@@ -21,6 +31,7 @@ var fullscreen: bool = true
 
 func _ready() -> void:
 	load_settings()
+	apply_graphics()
 	apply()
 	_apply_window()                     # now, before the level loads (it takes seconds)
 
@@ -95,6 +106,13 @@ func load_settings() -> void:
 	subtitles_enabled = bool(cfg.get_value("accessibility", "subtitles", subtitles_enabled))
 	fullscreen = bool(cfg.get_value("display", "fullscreen", fullscreen))
 
+	quality = clampi(int(cfg.get_value("display", "quality", quality)), 0, Quality.ULTRA) as Quality
+	var scale := int(cfg.get_value("display", "scale", 100))
+	resolution_percent = scale if scale in SCALES else 100
+	var cap := int(cfg.get_value("display", "fps_limit", 0))
+	fps_limit = cap if cap in LIMITS else 0
+	vsync = bool(cfg.get_value("display", "vsync", true))
+
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -104,6 +122,10 @@ func save_settings() -> void:
 	cfg.set_value("audio", "voice_volume", voice_volume)
 	cfg.set_value("accessibility", "subtitles", subtitles_enabled)
 	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("display", "quality", quality)
+	cfg.set_value("display", "scale", resolution_percent)
+	cfg.set_value("display", "fps_limit", fps_limit)
+	cfg.set_value("display", "vsync", vsync)
 	cfg.save(SAVE_PATH)
 
 
@@ -114,3 +136,24 @@ func apply() -> void:
 	if voice_bus >= 0:
 		AudioServer.set_bus_volume_db(voice_bus, linear_to_db(voice_volume))
 	changed.emit()
+
+
+func set_quality(index: int) -> void:
+	quality = index as Quality
+	resolution_percent = [67, 85, 100, 100][quality]
+	apply_graphics()
+
+
+func apply_frame_limit() -> void:
+	Engine.max_fps = 30 if get_tree().paused else fps_limit
+
+
+func apply_graphics() -> void:
+	var view := get_viewport()
+	view.scaling_3d_scale = resolution_percent / 100.0
+	view.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
+	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality < Quality.HIGH else Viewport.SCREEN_SPACE_AA_DISABLED
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	apply_frame_limit()
+	graphics_changed.emit()

@@ -42,8 +42,10 @@ var _screen_material := StandardMaterial3D.new()
 var _torch_screen := StandardMaterial3D.new()
 ## The lock screen it shows while it is a torch (owner, 18 Dec 2026: "improve
 ## the graphics and looks": it was a black slab in the corner of every torch
-## view): the time, dim, and the torch shortcut lit. Drawn once.
-const LOCK_TIME := "23:08"
+## view): the time, dim, and the torch shortcut lit. Redraw only when the minute changes.
+const START_MINUTE := 23 * 60 + 8
+var _clock := Label.new()
+var _minute := -1
 const LOCK_SIZE := Vector2i(270, 585)
 const LOCK_DIM := 0.3
 var lock_screen: SubViewport
@@ -99,6 +101,8 @@ func _process(delta: float) -> void:
 	if not powered:
 		visible = false
 		return
+	GameState.night_seconds += delta
+	_update_clock()
 	var target := _pose_transform(pose)
 	_offset = _offset.interpolate_with(target, 1.0 - exp(-pose_sharpness * delta))
 	var desired := _camera.global_transform * _offset
@@ -129,7 +133,7 @@ func _update_pose() -> void:
 			_screen.material_override = null      # screen off: black glass
 
 
-## The lock screen, drawn once: night-blue glass, the time, a lit torch
+## The lock screen, refreshed once a minute: night-blue glass, the time, a lit torch
 ## button and a dim camera one, as a phone shows them.
 func _make_lock_screen() -> SubViewport:
 	var view := SubViewport.new()
@@ -151,8 +155,8 @@ func _make_lock_screen() -> SubViewport:
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.add_child(back)
 	var face := load("res://ui/theme/key_font.tres") as Font
-	var time := Label.new()
-	time.text = LOCK_TIME
+	var time := _clock
+	_update_clock()
 	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	time.position = Vector2(0, 96)
 	time.size = Vector2(LOCK_SIZE.x, 80)
@@ -180,3 +184,13 @@ static func _pose_transform(which: Pose) -> Transform3D:
 	var p: Array = POSES[which]
 	var degrees: Vector3 = p[1]
 	return Transform3D(Basis.from_euler(Vector3(deg_to_rad(degrees.x), deg_to_rad(degrees.y), deg_to_rad(degrees.z))), p[0])
+
+
+func _update_clock() -> void:
+	var minute := (START_MINUTE + floori(GameState.night_seconds / 60.0)) % 1440
+	if minute == _minute:
+		return
+	_minute = minute
+	_clock.text = "%02d:%02d" % [floori(minute / 60.0), minute % 60]
+	if lock_screen:
+		lock_screen.render_target_update_mode = SubViewport.UPDATE_ONCE

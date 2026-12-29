@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://ui/settings_panel.gd" id="1_panel"]
 
 [node name="SettingsPanel" type="VBoxContainer"]
-theme_override_constants/separation = 12
+theme_override_constants/separation = 5
 script = ExtResource("1_panel")
 
 [node name="SensitivityLabel" type="Label" parent="."]
@@ -56,3 +56,43 @@ unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
 text = "Full screen"
+
+[node name="Display" type="GridContainer" parent="."]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 24
+
+[node name="QualityLabel" type="Label" parent="Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Graphics"
+
+[node name="Quality" type="OptionButton" parent="Display"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(186, 0)
+
+[node name="ResolutionLabel" type="Label" parent="Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3D resolution"
+
+[node name="Resolution" type="OptionButton" parent="Display"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(186, 0)
+
+[node name="LimitLabel" type="Label" parent="Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FPS limit"
+
+[node name="Limit" type="OptionButton" parent="Display"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(186, 0)
+
+[node name="VSync" type="CheckBox" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "VSync"

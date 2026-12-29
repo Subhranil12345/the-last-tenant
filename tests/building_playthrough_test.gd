@@ -41,7 +41,7 @@ const EXPECTED_LINES: Array[String] = [
 	"Get out!",
 ]
 const EXPECTED_OBJECTIVES: Array[String] = [
-	"Look for the caretaker", "Room 407", "Find a way upstairs", "Room 407", "Hide", "Room 407",
+	"Read the caretaker's log", "Room 407", "Find a way upstairs", "Room 407", "Hide", "Room 407",
 	"Get out", "Get the power back", "Hide", "Get the power back", "Get out",
 ]
 # Must come in this order (other flags may come between).
@@ -1471,7 +1471,7 @@ const OCCUPANT_STORY := {
 	&"lobby": ["MANIFEST", "WITHDRAW", "HIDDEN"],
 	&"203": ["MANIFEST", "PURSUE", "HIDDEN"],
 	# Its legs, past the louvre.
-	&"duct": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],
+	&"duct": ["STALK", "SEARCH", "WITHDRAW", "SEARCH", "WITHDRAW", "HIDDEN"],
 	# The first sighting in this flat is above the ring.
 	&"303": ["MANIFEST", "PURSUE", "HIDDEN"],
 	&"305": ["STALK", "SEARCH", "WITHDRAW", "HIDDEN"],

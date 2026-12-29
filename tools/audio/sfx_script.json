@@ -221,15 +221,6 @@
 			"pick": 1,
 			"use": "The Investigation, Scene 2: a TV inside 103, which has none"
 		},
-		"humming_old_woman": {
-			"prompt": "An old woman softly humming a slow simple tune to herself in the next room, faint and a little distant, no words, no music instruments",
-			"duration": 7.0,
-			"loop": false,
-			"prompt_influence": 0.5,
-			"variants": 2,
-			"pick": 1,
-			"use": "The Investigation, Scene 5: 103, heard only on his recording"
-		},
 		"generator_crank": {
 			"prompt": "An old diesel generator's starter motor cranking, the engine coughing and failing to start, then silence, in a concrete basement room",
 			"duration": 3.0,

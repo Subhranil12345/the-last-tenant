@@ -6,7 +6,7 @@ extends Node
 ## hide there and the ghost will open lets say 2 out 5 of them to search for
 ## the player after chasing and then it goes back and shuts the outside door
 ## behind if the player luckily hides in the correct wardrobe he survives or he
-## dies"). levels/part1/scene6_sequence.gd starts it and deals with the outcome.
+## dies"). levels/part1/matsubara/descent.gd starts it and deals with the outcome.
 ##
 ##   chase   She comes from GhostChaseStart (the far end of the ground floor's
 ##           corridor) at a run: straight at him while she can see him on her

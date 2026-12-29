@@ -2,7 +2,7 @@ class_name Phone
 extends CanvasLayer
 ## The protagonist's phone: message notifications and the message thread.
 ##
-## Story-agnostic: the story side (levels/part1/prologue.gd) decides when a
+## Story-agnostic: the story side (levels/part1/investigation/arrival.gd) decides when a
 ## message arrives (receive()) and what reading it means (`closed`). While the
 ## phone is up the player can't move or look: he's reading. {phone} takes it
 ## out (once there is a message) and puts it away; {interact} also puts it away.

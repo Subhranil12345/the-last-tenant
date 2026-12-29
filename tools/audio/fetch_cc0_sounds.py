@@ -221,7 +221,7 @@ def make_cut(cut: dict, data: np.ndarray, rate: int) -> None:
 
 def write_credits(rows: list) -> None:
     lines = ["# Audio credits", "",
-             "Recordings by other people in assets/audio/ (all CC0; written by",
+             "Field recordings used in assets/audio/ (CC0, listed by",
              "tools/audio/fetch_cc0_sounds.py). The voices in assets/audio/voice/ are",
              "ElevenLabs text-to-speech made on a paid plan (tools/audio/gen_voices.py;",
              "voice_manifest.json records each one). The sound effects listed in",
@@ -230,14 +230,19 @@ def write_credits(rows: list) -> None:
              "gate's creak, clang and chain, the almirahs, the garbage drum's lid, the",
              "faulty tubes' buzz, the heavy rain over the drizzle) are ElevenLabs",
              "text-to-sound, also made on",
-             "a paid plan (tools/audio/gen_sfx.py). Every other sound in assets/audio/",
-             "is synthesised by the tools in tools/audio/ (placeholders until the final",
-             "audio pass).", "",
+             "a paid plan (tools/audio/gen_sfx.py). The remaining effects and ambience",
+             "are synthesised by project audio tools.", "",
              "| File | Source | Author | Licence | Used for |", "|---|---|---|---|---|"]
     for src, info in rows:
         for cut in src["cuts"]:
             lines.append(f"| {cut['out'].relative_to(ROOT).as_posix()} | [{src['title']}]({info['page']}) | "
                          f"{src['author']} | {info['licence']} | {cut['use']} |")
+    if CREDITS.exists():
+        previous = CREDITS.read_text(encoding="utf-8")
+        lines.extend(row for row in previous.splitlines() if row.startswith("| assets/audio/sfx/lift_motor.wav |"))
+        _, heading, section = previous.partition("## Music")
+        if heading:
+            lines += ["", heading + section.rstrip()]
     CREDITS.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"  {CREDITS.relative_to(ROOT)}")
 

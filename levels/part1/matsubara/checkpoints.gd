@@ -12,7 +12,7 @@ extends RefCounted
 
 const TABLE: Array[Dictionary] = [
 	{flag = StoryFlags.LOBBY_ENTERED, at = Vector3(4.0, 0.0, 6.2), yaw = 0.0,
-		objective = "Look for the caretaker", place = "The lobby",
+		objective = "Read the caretaker's log", place = "The lobby",
 		also = [&"submission_shown", StoryFlags.GATE_ENTERED, StoryFlags.WINDOW_FIGURE_SEEN,
 			StoryFlags.YARD_RUNNER_SEEN, StoryFlags.YARD_GATE_SLAMMED]},
 	{flag = StoryFlags.LIFT_FIGURE_SEEN, at = Vector3(2.4, 0.0, -0.7), yaw = 90.0,

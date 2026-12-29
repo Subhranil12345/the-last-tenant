@@ -4,14 +4,9 @@ props/decor/standing_photo.tscn). Owner, 18 Dec 2026: "add photos to the
 photo frames ... appropriately": real photographs in place of the generated
 faceless placeholders (make_placeholder_photos.py, retired; in Git).
 
-The photographs are public domain in Japan and in the United States, from
-Wikimedia Commons: ordinary, unnamed Japanese sitters in studio portraits
-and family and group photographs of about 1890-1945, the kind a household
-keeps and hangs (the old ones as memorial portraits, 遺影). Each file's
-source, author, date and the grounds it is free on are in
-art_source/photos/source/manifest.json, and in assets/textures/photos/CREDITS.md
-(written here). Fetched by hand through the Commons API (no script: each
-file's licence was read and checked first).
+Only Rijksmuseum photographs with an explicit CC0 record are used.
+The source manifest also lists historical candidates that are not shipped.
+The source checksum and license are checked before writing any texture.
 
     python tools/textures/make_photos.py [name ...]
 
@@ -31,6 +26,7 @@ Writes
         script writes it), so the frames show it without fetching again
   assets/textures/photos/CREDITS.md
 """
+import hashlib
 import json
 import pathlib
 import random
@@ -54,16 +50,16 @@ PRINTS: dict[str, tuple[str, tuple[float, float, float, float] | None, str, int]
     "elder": ("sitter_b.jpg", (0.21, 0.135, 0.8, 0.69), "sepia", 11),       # a woman in a crested kimono, seated
     "family": ("family_b.jpg", (0.18, 0.14, 0.79, 0.79), "sepia", 37),      # grandmother with the baby, a young couple
     "couple": ("couple_a.jpg", (0.2, 0.14, 0.8, 0.74), "sepia", 23),        # a wedding portrait
-    "household": ("family_a.jpg", (0.0, 0.05, 1.0, 1.0), "sepia", 41),      # parents and three children, 1899
+    "household": ("family_studio.jpg", (0.18, 0.212, 0.804, 0.771), "sepia", 41),
     "portrait": ("lone_b.jpg", (0.23, 0.16, 0.74, 0.65), "sepia", 43),       # a young woman, her hair dressed high
     # 103: over the sofa, and the photograph on the nightstand (the find).
-    "group": ("group_a.jpg", (0.04, 0.0, 0.5, 1.0), "sepia", 67),           # a society's portrait, the left half (a tear at the top of the right)
+    "group": ("temple_group.jpg", (0.133, 0.151, 0.862, 0.806), "sepia", 67),
     "sitter": ("sitter_a.jpg", (0.21, 0.145, 0.785, 0.68), "sepia", 79),     # a young woman in an armchair
-    "terrace": ("group_b.jpg", (0.0, 0.0, 0.88, 0.97), "cold", 89),         # old people and small children in front, 1941
+    "terrace": ("pair_b.jpg", (0.115, 0.157, 0.87, 0.824), "cold", 89),
     # 203.
-    "duo": ("duo_b.jpg", (0.03, 0.02, 0.97, 0.92), "cold", 97),             # a wedding, 1938 (the printed number cut off)
+    "duo": ("pair_a.jpg", (0.135, 0.15, 0.875, 0.867), "cold", 97),
     # 303, where they hang upside down; the pair jumps at the knock (S6).
-    "row": ("row_a.jpg", None, "cold", 113),                                # four in a row, 1920
+    "row": ("studio_trio.jpg", (0.145, 0.132, 0.85, 0.858), "cold", 113),
     "lone": ("lone_a.jpg", (0.225, 0.155, 0.775, 0.675), "sepia", 131),     # a young woman, half length
     "pair": ("couple_b.jpg", (0.24, 0.165, 0.77, 0.68), "sepia", 149),      # another wedding portrait
 }
@@ -78,6 +74,9 @@ def crop_to_print(img: Image.Image, box) -> Image.Image:
     if box:
         l, t, r, b = box
         img = img.crop((int(l * img.width), int(t * img.height), int(r * img.width), int(b * img.height)))
+    # Keep both ends of a wide group intact inside the upright frame.
+    if img.width > img.height:
+        return ImageOps.pad(img, (W, H), method=Image.LANCZOS, color=(189, 176, 155), centering=(0.5, 0.46))
     aim = W / H
     if img.width / img.height > aim:
         w = int(img.height * aim)
@@ -154,20 +153,31 @@ def make(name: str) -> Image.Image:
     return sheet
 
 
-def credits() -> None:
+def checked_sources() -> dict:
     manifest = {e["file"]: e for e in json.loads((SOURCE / "manifest.json").read_text(encoding="utf-8"))}
+    for file, *_ in PRINTS.values():
+        entry = manifest[file]
+        if entry["licence_short_name"] != "CC0" or entry["extmetadata"]["License"] != "cc0":
+            sys.exit(f"Required CC0 record missing for {file}")
+        if entry["sha256"] != hashlib.sha256((SOURCE / file).read_bytes()).hexdigest():
+            sys.exit(f"Source content changed for {file}. Verify rights before updating its checksum.")
+    return manifest
+
+
+def credits(manifest: dict) -> None:
     lines = ["# Photographs in the frames", "",
-             "Written by tools/textures/make_photos.py. Each print is a public-domain photograph from Wikimedia",
-             "Commons (public domain in Japan and in the United States), cropped, toned and aged for the game.", ""]
+             "Rijksmuseum collection via Wikimedia Commons. All 12 sources carry a",
+             "[CC0 1.0 dedication](https://creativecommons.org/publicdomain/zero/1.0/). Cropped, toned and aged by tools/textures/make_photos.py.", ""]
     for name, (file, *_rest) in PRINTS.items():
         e = manifest[file]
         lines += [f"- photo_{name}_albedo.jpg: \"{e['title']}\", {e.get('artist') or 'unknown photographer'},"
                   f" {e.get('date') or 'date unknown'}. {e['commons_page']} . {e['licence_short_name']}:"
                   f" {e['why_public_domain']}"]
-    (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / "CREDITS.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> None:
+    manifest = checked_sources()
     names = sys.argv[1:] or list(PRINTS)
     unknown = [name for name in names if name not in PRINTS]
     if unknown:
@@ -187,7 +197,7 @@ def main() -> None:
                 texture = TEXTURES / f"{model}_artwork" / f"{model}_artwork_albedo.jpg"
                 image.save(texture, quality=92)          # as fetch_polyhaven_models.py writes it
                 print(f"  {texture.relative_to(ROOT)}")
-    credits()
+    credits(manifest)
 
 
 if __name__ == "__main__":

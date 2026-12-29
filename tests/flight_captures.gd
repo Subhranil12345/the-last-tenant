@@ -40,6 +40,7 @@ func _tour() -> void:
 		_level.get_node(beat).process_mode = Node.PROCESS_MODE_DISABLED
 	_player.global_position = Vector3(2.3, 0.0, -0.8)
 	if _want("lighting"):
+		Settings.set_quality(Settings.Quality.HIGH)
 		var physics_enabled := _player.is_physics_processing()
 		_player.set_physics_process(false)
 		_player.global_position = Vector3(35,-4,-2)
@@ -67,6 +68,9 @@ func _tour() -> void:
 		await _shot("bike", "Motorbike", Vector3(-12.67,1.3,61.18), Vector3(-14,.63,62.7), true)
 		await _shot("car", "West car", Vector3(-27,1.44,19.91), Vector3(-30,.78,22.1), true)
 		await _shot("city", "Bicycle", Vector3(2.53,1.29,11.8), Vector3(.85,.55,13.07), true)
+	if _want("caretaker"):
+		_player.global_position = Vector3(6, 0, 8.25)
+		await _shot("caretaker", "Caretaker desk", Vector3(6.05, 1.57, 8.25), Vector3(6.23, 0.85, 7.05), true)
 	if _want("lift_floor"):
 		_player.global_position = Vector3(6, 0, 4)
 		await _shot("approach", "1F landing from the hall", Vector3(4.2, 1.57, -0.74), Vector3(1.45, 0.0, -0.84), true)
@@ -96,7 +100,7 @@ func _tour() -> void:
 		await _shot("store", "The store that reads 306", Vector3(18.7, 7.6, -2.3), Vector3(20.8, 6.7, -4.7), true)
 		await _shot("store_shelf", "Its shelves, and the fuse", Vector3(20.3, 7.5, -3.6), (_level.get_node("Building/Store306/StairFuse") as Node3D).global_position, true)
 	if _want("louvre"):
-		occupant.appear(StairsUp.LOUVRE_STOP, StairsUp.LOUVRE_ON)
+		occupant.appear(StairsUp.LOUVRE_STOP, StairsUp.BAY_DOOR)
 		await _wait(0.5)
 		await _shot("louvre", "Through the louvre: its legs", Vector3(17.6, 6.55, -2.45), Vector3(17.6, 6.4, -0.7), true)
 		await _shot("louvre_near", "Nearer", Vector3(17.6, 6.45, -1.95), Vector3(17.6, 6.38, -0.7), true)

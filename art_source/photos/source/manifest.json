@@ -28,7 +28,8 @@
       "DateTimeOriginal": "ca. 1900 - ca. 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489411",
       "Restrictions": ""
-    }
+    },
+    "sha256": "c4cc48210dc34648bd1b2cce5979d8b7167cfefa99b723447dd21668c5e20c57"
   },
   {
     "file": "sitter_b.jpg",
@@ -59,7 +60,8 @@
       "DateTimeOriginal": "ca. 1890 - ca. 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489381",
       "Restrictions": ""
-    }
+    },
+    "sha256": "be5b4d910a62cd5658f8b1f2147d8ed8bec174d921d7280801a7facb890d3551"
   },
   {
     "file": "lone_a.jpg",
@@ -90,7 +92,8 @@
       "DateTimeOriginal": "ca. 1900 - ca. 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489395",
       "Restrictions": ""
-    }
+    },
+    "sha256": "18cc6dc0b1fce6faa1cddb73dc4ed6880b932b57db17a3365e4e353047078253"
   },
   {
     "file": "lone_b.jpg",
@@ -121,7 +124,8 @@
       "DateTimeOriginal": "ca. 1900 - ca. 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489369",
       "Restrictions": ""
-    }
+    },
+    "sha256": "c60a68ca609aab606f86b9debf2e6955d6717d1f7d8287d18e282c82ceee1c80"
   },
   {
     "file": "couple_a.jpg",
@@ -152,7 +156,8 @@
       "DateTimeOriginal": "between 1900 and 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489412",
       "Restrictions": ""
-    }
+    },
+    "sha256": "f9238786a4a3f01ae8528d1d7377712b9c108d4518d992d7fddd09bc617151ae"
   },
   {
     "file": "couple_b.jpg",
@@ -183,7 +188,8 @@
       "DateTimeOriginal": "ca. 1900 - ca. 1920",
       "Credit": "https://hdl.handle.net/10934/RM0001.COLLECT.489390",
       "Restrictions": ""
-    }
+    },
+    "sha256": "318d4494332743b1cfe87ab0e8b0ee244d5fc62b2125b1d0b290620f97806b6b"
   },
   {
     "file": "duo_a.jpg",
@@ -278,7 +284,8 @@
       "DateTimeOriginal": "between 1860 and 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.253868",
       "Restrictions": ""
-    }
+    },
+    "sha256": "2a0601d808bfe9d77efd22703c26f1b1636156f02260d3d9c5b6e122d1c24cde"
   },
   {
     "file": "pair_b.jpg",
@@ -309,7 +316,8 @@
       "DateTimeOriginal": "between 1860 and 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.253874",
       "Restrictions": ""
-    }
+    },
+    "sha256": "9543900b138bec8e404cfe194a3b63aed4c2fc690b0aa92efed940f50fc60458"
   },
   {
     "file": "trio_a.jpg",
@@ -436,7 +444,8 @@
       "DateTimeOriginal": "between 1860 and 1920",
       "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.489400",
       "Restrictions": ""
-    }
+    },
+    "sha256": "6b5209d2fccc78f0aab0a643d33f2667251e61642b27a18d58ae0b77482f3f42"
   },
   {
     "file": "group_a.jpg",
@@ -502,5 +511,86 @@
       "Credit": "『写真家が捉えた昭和のこども』クレヴィス、2014年10月2日、ISBN 978-4-904845-39-4",
       "Restrictions": ""
     }
+  },
+  {
+    "file": "family_studio.jpg",
+    "slot": "household",
+    "title": "File:Portret van een Japanse familie, RP-F-F01025-FQ.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Portret_van_een_Japanse_familie,_RP-F-F01025-FQ.jpg",
+    "artist": "Rijksmuseum collection",
+    "date": "1850–1870",
+    "licence_short_name": "CC0",
+    "licence_templates": [
+      "CC-Zero"
+    ],
+    "why_public_domain": "Rijksmuseum CC0 1.0 dedication on the file page.",
+    "width": 1916,
+    "height": 1198,
+    "original_size": [
+      1916,
+      1198
+    ],
+    "description": "Family studio portrait",
+    "extmetadata": {
+      "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.265232",
+      "License": "cc0",
+      "LicenseShortName": "CC0",
+      "UsageTerms": "Creative Commons Zero, Public Domain Dedication"
+    },
+    "sha256": "1d946d6ad700938bb122fac91581422257f4e809147ecc27a1e3f331838d38cb"
+  },
+  {
+    "file": "temple_group.jpg",
+    "slot": "group",
+    "title": "File:Groepsportret van Japanse vrouwen voor een tempel, RP-F-F04485.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Groepsportret_van_Japanse_vrouwen_voor_een_tempel,_RP-F-F04485.jpg",
+    "artist": "Rijksmuseum collection",
+    "date": "1885–circa 1920",
+    "licence_short_name": "CC0",
+    "licence_templates": [
+      "CC-Zero"
+    ],
+    "why_public_domain": "Rijksmuseum CC0 1.0 dedication on the file page.",
+    "width": 6308,
+    "height": 5172,
+    "original_size": [
+      6308,
+      5172
+    ],
+    "description": "Women posed in front of a temple",
+    "extmetadata": {
+      "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.488921",
+      "License": "cc0",
+      "LicenseShortName": "CC0",
+      "UsageTerms": "Creative Commons Zero, Public Domain Dedication"
+    },
+    "sha256": "a0d2093e03e1221c2048133f3b604f5a4b8bddb645eae182b9c49a6b26ebad41"
+  },
+  {
+    "file": "studio_trio.jpg",
+    "slot": "row",
+    "title": "File:Portret van drie Japanse jonge vrouwen, RP-F-F02588-B.jpg",
+    "commons_page": "https://commons.wikimedia.org/wiki/File:Portret_van_drie_Japanse_jonge_vrouwen,_RP-F-F02588-B.jpg",
+    "artist": "Rijksmuseum collection",
+    "date": "1860–1920",
+    "licence_short_name": "CC0",
+    "licence_templates": [
+      "CC-Zero"
+    ],
+    "why_public_domain": "Rijksmuseum CC0 1.0 dedication on the file page.",
+    "width": 960,
+    "height": 1419,
+    "original_size": [
+      3580,
+      5292
+    ],
+    "description": "Three young women in kimono",
+    "extmetadata": {
+      "Credit": "http://hdl.handle.net/10934/RM0001.COLLECT.253907",
+      "License": "cc0",
+      "LicenseShortName": "CC0",
+      "UsageTerms": "Creative Commons Zero, Public Domain Dedication"
+    },
+    "sha256": "aee3569aaa6ef77a40cd9ae729f5ca2905164ccdb89351ef660fa512b0681e2c"
   }
 ]

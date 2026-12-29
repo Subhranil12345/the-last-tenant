@@ -28,6 +28,7 @@ var _probe := CapsuleShape3D.new()
 
 
 func _ready() -> void:
+	Settings.set_quality(Settings.Quality.HIGH)  # Assert the default lighting even with a local Low profile.
 	Engine.time_scale = 3.0
 	_probe.radius = PROBE_RADIUS
 	_probe.height = PROBE_HEIGHT

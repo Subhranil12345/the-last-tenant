@@ -31,6 +31,8 @@ func _ready() -> void:
 	_hunt = _level.get_node("Descent") as Descent
 	_occupant = _level.get_node("Occupant") as Occupant
 	await frames(5)
+	if wanted("vent"):
+		await _vent_return()
 	if wanted("305"):
 		await _hide_in_305()
 	if wanted("basement"):
@@ -402,3 +404,33 @@ func _the_cold() -> void:
 	await _until(func() -> bool: return hunt.woken > woken, 130.0)
 	check(hunt.woken > woken and hunt.shivers >= 1 and hunt.cold > MannequinHunt.SHIVER_FROM,
 		"standing still in the cold water he shivers (%d times, %.0f%% cold), and a shiver wakes one" % [hunt.shivers, hunt.cold * 100.0])
+
+
+func _vent_return() -> void:
+	section("Returning with the stair fuse")
+	var stairs := _level.get_node("StairsUp") as StairsUp
+	GameState.add_item(&"stair_fuse")
+	GameState.set_flag(StoryFlags.HAS_STAIR_FUSE)
+	teleport(_player, Vector3(17.45, 6.13, -2.4), PI)
+	_player.crawl(true, 0.0)
+	await _until(func() -> bool: return stairs._patrol == StairsUp.Patrol.CROSS, 14.0)
+	check(stairs._patrol == StairsUp.Patrol.CROSS and not stairs._sees_returning_player(), "safe inside the duct")
+	_player.crawl(false, 0.0)
+	teleport(_player, Vector3(15.45, 6.02, -3.9), 0.0)
+	await frames(3)
+	check(not stairs._caught and not stairs._sees_returning_player(), "the bay wall hides the player")
+	teleport(_player, Vector3(15.1, 6.02, -1.0), 0.0)
+	check(await _until(func() -> bool: return stairs._caught, 4.0), "rushing out in sight triggers a knockout")
+	await _until(func() -> bool: return not stairs._caught, 4.0)
+	check(not stairs.legs_passed and not _occupant.visible and not _player.is_input_locked()
+		and _player.global_position.distance_to(StairsUp.STORE_RETRY) < 0.2
+		and GameState.has_item(&"stair_fuse"), "back in the store with the fuse and the encounter reset")
+	teleport(_player, Vector3(17.45, 6.13, -2.4), PI)
+	_player.crawl(true, 0.0)
+	check(await _until(func() -> bool: return stairs._patrol == StairsUp.Patrol.CHECK, 18.0),
+		"on retry it stops to check the doorway")
+	await _until(func() -> bool: return not _occupant.visible, 9.0)
+	_player.crawl(false, 0.0)
+	teleport(_player, Vector3(15.1, 6.02, -1.0), 0.0)
+	await frames(4)
+	check(stairs.legs_seen and not stairs._caught and not _occupant.visible, "waiting until it leaves is safe")

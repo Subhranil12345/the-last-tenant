@@ -516,6 +516,9 @@ def animate(rig) -> dict:
     sin, cos, tau = math.sin, math.cos, math.tau
 
     def tail_wag(f, ph, amp, rate, lift=0.0):
+        if "Toe.L" in BONES:  # Shiba curl rests over the back, clear of the spine.
+            amp *= 0.38
+            lift *= 0.12
         for i, n in enumerate(("Tail1", "Tail2", "Tail3", "Tail4")):
             key(rig, f, n, rot=(lift * (1 if i == 0 else 0.3), 0, amp * sin(tau * rate * ph - i * 0.6)))
 

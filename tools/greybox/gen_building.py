@@ -25,6 +25,7 @@ Plan (any floor):
 import json
 import math
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -70,7 +71,12 @@ _names = {}
 
 def ext_id(kind, path):
     if path not in ext:
-        ext[path] = (kind, f"{len(ext) + 1}_{pathlib.Path(path).stem}")
+        # Keep existing scene IDs stable across the retired floor and pickups.
+        number = len(ext) + 1
+        for retired in (12, 40, 128):
+            if number >= retired:
+                number += 1
+        ext[path] = (kind, f"{number}_{pathlib.Path(path).stem}")
     return ext[path][1]
 
 
@@ -108,7 +114,7 @@ MAT.update({k: ext_id("Material", f"res://assets/materials/kit/{f}.tres")
             for k, f in (("wall", "building_wall"), ("floor", "building_floor"), ("ceiling", "building_ceiling"),
                          ("yard", "yard_concrete"), ("compound", "compound_wall"),
                          ("corridor_floor", "corridor_floor"), ("stair_wall", "stair_wall"), ("stair", "stair_stone"),
-                         ("lobby_wall", "lobby_wall"), ("lobby_floor", "lobby_floor"), ("flat_wall", "flat_wall"),
+                         ("lobby_wall", "lobby_wall"), ("flat_wall", "flat_wall"),
                          ("flat_floor", "flat_floor"), ("basement_wall", "basement_wall"),
                          ("basement_floor", "basement_floor"), ("lift_shaft", "basement_wall"),
                          ("duct", "duct_galvanised"))})
@@ -966,7 +972,6 @@ doors.append(("Gate_Compound", "", (3.0, 0.0, 14.1), -math.pi / 2, 100.0, "gate"
 # --- Assemble the scene ---------------------------------------------------------
 DOOR = ext_id("PackedScene", "res://props/door/door.tscn")
 TV = ext_id("PackedScene", "res://props/tv/haunted_tv.tscn")
-NECKLACE = ext_id("PackedScene", "res://props/necklace/necklace_pickup.tscn")
 BUTTON = ext_id("PackedScene", "res://props/lift/lift_call_button.tscn")
 TRIGGER = ext_id("Script", "res://story/story_trigger.gd")
 LIGHT = ext_id("Script", "res://props/lights/powered_light.gd")
@@ -1897,15 +1902,6 @@ for dname, scene, (dx, dy, dz), turn in door_dressing:
     tail.append("\n".join([
         f'[node name="{dname}" parent="DoorDressing" instance=ExtResource("{scene}")]',
         f"position = Vector3({dx:.4f}, {dy:.4f}, {dz:.4f})", f"rotation = Vector3(0, {turn:.6f}, 0)", ""]))
-
-# Owner, 3 Dec 2026: on the locked generator-room door, "a note like a sticky
-# note saying that the keys should be with the security" (the script's Scene 6
-# has that note in a maintenance area). It is stuck on the leaf, on the hall's
-# side (-X), at 1.5 m, toward the hinge (the handle is at the other edge), so
-# it rattles with the door. [Its text: story/items/sticky_note_generator_key.tres, DRAFT.]
-STICKY = ext_id("PackedScene", "res://props/decor/sticky_note.tscn")
-LEAF = (0.05, 2.08, 0.98)                       # props/door/door.gd PANEL_SIZE: the panel's middle is 1.04 m up
-# [Retired with the Puja story, 5 Dec 2026: the note is no longer stuck on.]
 
 # Street windows (owner, 3 Dec 2026; tools/blender/build_window_kit.py): every
 # opening in the street facade gets a window like the neighbours': wooden
@@ -3065,14 +3061,6 @@ def dress_103():
     # x 12.83..13.98, z < 1.08; the walk runs down the room at x 12.9..13.5.
     d.put("ShoeRack", "Shoe_Rack", y, x=14.6, n=north)                           # beside the door
     d.put("Bench", "Bench_Painted", y, SIDEWAYS, w=hall, z=1.2)
-    # Owner, 3 Dec 2026: he comes to in 103 and finds here that the generator
-    # is in the basement: a residents' circular on a clipboard, sent round for
-    # signatures and left on the bench by the door. [Its text is a DRAFT for the
-    # owner's review: story/items/notice_generator_flat_103.tres.]
-    # It lies on the seat, between the arms (owner, 3 Dec 2026: it floated
-    # at the height of the arms and the back).
-    (bx0, bx1), _, (bz0, bz1) = d.extent("Bench")
-    # [The circular: retired with the Puja story, 5 Dec 2026.]
     d.hung.append(("Clock", "Clock_Wall", (hall + 0.002, y + 2.0, 1.2), SIDEWAYS))
     d.put("Bookshelf", "Bookshelf_Worn", y, SIDEWAYS, w=hall, z=4.3)             # between the two doorways
     d.put("Sofa", "Sofa_Painted", y, -SIDEWAYS, e=east, z=3.6)
@@ -3949,16 +3937,14 @@ for key, (text, speaker, duration, delay) in LINES.items():
                            f'speaker = "{esc(speaker)}"', f'text = "{esc(text)}"',
                            f"duration = {duration:g}", f"delay_before = {delay:g}", ""]))
 
+# Emit only resources referenced by the generated scene. Optional kit
+# pieces can be registered even when the current layout never places one.
+body = subs + ['[node name="Building" type="Node3D"]', ""] + nodes + tail
+used = set(re.findall(r'ExtResource\("([^"]+)"\)', "\n".join(body)))
 out = ["[gd_scene format=3]", ""]
-for path, (kind, i) in ext.items():
-    out.append(f'[ext_resource type="{kind}" path="{path}" id="{i}"]')
-out.append("")
-out += subs
-# Sub-scene: the player, environment and chapter director live in the Part I
-# root (levels/part1/part1.tscn), which instances this and the street.
-out += ['[node name="Building" type="Node3D"]', ""]
-out += nodes
-out += tail
+out += [f'[ext_resource type="{kind}" path="{path}" id="{i}"]'
+        for path, (kind, i) in ext.items() if i in used]
+out += [""] + body
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
 print(f"wrote {OUT.relative_to(ROOT)}: {sum(1 for n_ in nodes if 'CSGBox3D' in n_)} boxes, "

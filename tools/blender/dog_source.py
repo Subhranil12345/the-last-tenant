@@ -1,26 +1,10 @@
-"""The street dog made from a downloaded model instead of lofted by hand.
+"""Adapt Mint's CC0 Shiba Inu to the street dog's animated skeleton.
 
-Owner, 4 Dec 2026: "i downloaded two dogs check them out we can use them
-instead". The source is `dog-light.glb`, a realistic tan dog with a black
-saddle. It is a static mesh with one 1024 px texture and no rig. It comes from
-Meshy's community library, and its licence is CC0 (confirmed by the owner,
-4 Dec 2026). The file is in art_source/incoming/dogs/ (git-ignored).
-
-build_dog.py uses this module with `-- --source <glb>`:
-
-  load(path)
-      Welds the model into one skin. Turns it to face +Y (it stands 22 deg off
-      its axes) and turns its head straight (it looks to its right). Scales it
-      to WITHERS m at the shoulders and centres it between its feet on Z 0.
-  fit_bones(bones)
-      Moves build_dog.BONES's joints onto this dog (JOINTS, measured on it).
-  low_poly(hi, tris, size)
-      A copy cut down to about `tris` triangles, with its own UVs. The coat
-      colour and the fine detail (a normal map) are baked onto it from the
-      original.
-  auto_skin(mesh, rig)
-      Weights by Blender's bone heat. Root takes none.
+Source and checksum in assets/textures/CREDITS.md. From the project root run
+Blender in background with --python tools/blender/build_dog.py followed by
+-- --source art_source/incoming/dogs/shiba-inu-dog.glb
 """
+import hashlib
 import math
 import pathlib
 
@@ -44,24 +28,10 @@ def _set_co(obj: bpy.types.Object, co: np.ndarray) -> None:
     obj.data.update()
 
 
-def _main_axis(points: np.ndarray) -> np.ndarray:
-    """The longest direction of `points` on the ground plane."""
-    c = points[:, :2] - points[:, :2].mean(0)
-    w, v = np.linalg.eigh(c.T @ c)
-    return v[:, int(np.argmax(w))]
-
-
-def _paws(co: np.ndarray) -> dict[str, np.ndarray]:
-    """Centre of each paw's sole (the lowest 2.5 cm per quarter, around the middle)."""
-    low = co[co[:, 2] < co[:, 2].min() + 0.025]
-    mx, my = np.median(low[:, 0]), np.median(low[:, 1])
-    quarters = {"FL": (low[:, 0] > mx) & (low[:, 1] > my), "FR": (low[:, 0] <= mx) & (low[:, 1] > my),
-                "HL": (low[:, 0] > mx) & (low[:, 1] <= my), "HR": (low[:, 0] <= mx) & (low[:, 1] <= my)}
-    return {k: low[m].mean(0) for k, m in quarters.items()}
-
-
 def load(path: pathlib.Path) -> bpy.types.Object:
     """The source model as one welded skin, facing +Y, head straight, WITHERS tall, feet at Z 0."""
+    if hashlib.sha256(path.read_bytes()).hexdigest() != "c3a8cc4c17b4f0e67ce59983cef86beec1b40f3da353dd23824630c4bfba4b61":
+        raise ValueError("Joint fit requires the Mint Shiba Inu listed in assets/textures/CREDITS.md")
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(path))
     new = [o for o in bpy.data.objects if o not in before]
@@ -78,50 +48,13 @@ def load(path: pathlib.Path) -> bpy.types.Object:
     bm.to_mesh(dog.data)
     bm.free()
 
-    # Face +Y: the trunk's long axis (the middle half of the body between the
-    # elbows and the withers), the head at the end that stands higher.
+    # The source faces glTF +Z. Rotate it to Blender +Y, and place the
+    # origin halfway between the paw pairs, on the lowest sole.
     co = _mesh_co(dog)
-    z0 = co[:, 2].min()
-    band = co[(co[:, 2] > z0 + 0.28) & (co[:, 2] < z0 + 0.6)]
-    axis = _main_axis(band)
-    for _ in range(3):
-        t = (band[:, :2] - band[:, :2].mean(0)) @ axis
-        lo, hi = np.percentile(t, [25, 75])
-        axis = _main_axis(band[(t > lo) & (t < hi)])
-    t = (co[:, :2] - co[:, :2].mean(0)) @ axis
-    if co[t > np.percentile(t, 90), 2].mean() < co[t < np.percentile(t, 10), 2].mean():
-        axis = -axis
-    turn = math.atan2(axis[0], axis[1])                  # from +Y toward +X
-    co = co @ np.array(Matrix.Rotation(turn, 3, "Z")).T
-    print(f"  source: turned {math.degrees(turn):+.1f} deg to face +Y")
-
-    # Centre between the paws, feet on the ground.
-    paws = _paws(co)
-    front = (paws["FL"] + paws["FR"]) / 2
-    hind = (paws["HL"] + paws["HR"]) / 2
-    co -= np.array([(front[0] + hind[0]) / 2, (front[1] + hind[1]) / 2, co[:, 2].min()])
-
-    # Head straight: it looks off to one side. Measure the skull-to-nose
-    # direction and turn the head back about the base of the neck, the neck
-    # twisting smoothly between the shoulders and the head.
-    nose = co[int(np.argmax(co[:, 1]))]
-    skull = co[(co[:, 1] > nose[1] - 0.2) & (co[:, 1] < nose[1] - 0.14) & (co[:, 2] > nose[2] - 0.04)].mean(0)
-    yaw = math.atan2(nose[0] - skull[0], nose[1] - skull[1])
-    neck = np.array([0.0, front[1] - (front[1] + hind[1]) / 2 - 0.05])   # above the front paws, a little back
-    w = np.clip((co[:, 1] - neck[1]) / max(skull[1] - neck[1], 0.05), 0.0, 1.0)
-    w = w * w * (3 - 2 * w)
-    a = -yaw * w
-    dx, dy = co[:, 0] - neck[0], co[:, 1] - neck[1]
-    co[:, 0] = neck[0] + dx * np.cos(a) + dy * np.sin(a)
-    co[:, 1] = neck[1] - dx * np.sin(a) + dy * np.cos(a)
-    print(f"  source: head turned {math.degrees(-yaw):+.1f} deg straight")
-
-    # Height: the withers are the top of the back a hand behind the front paws
-    # (further forward the neck rises).
-    withers = co[np.abs(co[:, 1] - (front[1] - (front[1] + hind[1]) / 2 - 0.1)) < 0.02, 2].max()
-    s = WITHERS / withers
-    co *= s
-    print(f"  source: withers {withers:.3f} m, scaled x{s:.3f}")
+    co[:, :2] *= -1
+    co[:, :2] += (0.01, 0.14)
+    co[:, 2] -= co[:, 2].min()
+    co *= WITHERS / 1.25
     _set_co(dog, co)
     dog.name = dog.data.name = "DogSource"
     return dog
@@ -132,32 +65,25 @@ def load(path: pathlib.Path) -> bpy.types.Object:
 # 5 cm grid): (y, z), and x for the bones on the middle line. The legs' x, and
 # the y of the lower joints, come from the mesh itself (_leg_centre).
 JOINTS = {
-    "hips": ((-0.29, 0.42), (-0.12, 0.43)),
-    "spine": ((-0.12, 0.43), (0.06, 0.435)),
-    "chest": ((0.06, 0.435), (0.2, 0.455)),
-    "neck": ((0.19, 0.47), (0.3, 0.6)),
-    "head": ((0.3, 0.625), (0.45, 0.6)),
-    "jaw": ((0.36, 0.565), (0.465, 0.54)),
-    "tail": ((-0.285, 0.435), (-0.32, 0.36), (-0.345, 0.29), (-0.39, 0.245), (-0.47, 0.235)),
-    "ear": ((0.055, 0.295, 0.665), (0.095, 0.335, 0.605)),       # x, y, z (drop ears)
-    # Front leg: shoulder (x, y, z), elbow, wrist, toe. Hind leg: hip, knee, hock, toe.
-    "front": ((0.07, 0.215, 0.43), (0.165, 0.27), (0.185, 0.08), (0.235, 0.012)),
-    "hind": ((0.08, -0.25, 0.42), (-0.205, 0.265), (-0.305, 0.16), (-0.245, 0.012)),
-    # Where the hind paw bends from the foot above it (a Toe bone from here to the
-    # toe keeps the paw flat while the hock lies on the ground in the sit).
-    "hind_paw": (-0.285, 0.035),
+    "hips": ((-0.247, 0.414), (-0.115, 0.422)),
+    "spine": ((-0.115, 0.422), (0.055, 0.425)),
+    "chest": ((0.055, 0.425), (0.183, 0.445)),
+    "neck": ((0.183, 0.445), (0.29, 0.58)),
+    "head": ((0.29, 0.58), (0.449, 0.562)),
+    "jaw": ((0.344, 0.525), (0.436, 0.516)),
+    "tail": ((-0.247, 0.47), (-0.295, 0.54), (-0.26, 0.586), (-0.196, 0.586), (-0.165, 0.55)),
+    "ear": ((0.056, 0.285, 0.66), (0.075, 0.32, 0.728)),
+    "front": ((0.078, 0.185, 0.43), (0.154, 0.25), (0.179, 0.08), (0.235, 0.012)),
+    "hind": ((0.082, -0.218, 0.414), (-0.175, 0.265), (-0.26, 0.16), (-0.224, 0.012)),
+    "hind_paw": (-0.256, 0.035),
 }
-# The sit for this dog (replaces build_dog.SIT): its hips sit lower than the
-# hand-made dog's and its tail hangs, so the pelvis drops further and tips up
-# more (rump on the ground, shoulders where they stand), the hocks lie on the
-# ground, the front paws step back under the shoulders, the head comes level.
-# World-space pitch at each hock: the two sole meshes are not symmetric.
+# Fold the hocks under the body. The curled tail stays high.
 SIT = {"front": (0, -0.06, 0), "hind": (0, 0.10, -0.115), "hind_rot": {"L": 76.4, "R": 73.4},
        "hips_loc": (0, 0.04, -0.33), "hips_rot": 40, "spine": 0, "chest": -4, "neck": -28, "head": 2,
-       "tail_lift": -60}
-MOUTH_Z = 0.553          # the lips meet here; below it, in front of the hinge, is the lower jaw
+       "tail_lift": 0}
+MOUTH_Z = 0.538          # the lips meet here; below it, in front of the hinge, is the lower jaw
 JAW_FROM_Y = 0.37
-TAIL_FROM_Y = -0.27
+TAIL_FROM_Y = -0.13
 
 
 def _leg_centre(co: np.ndarray, side: int, front: bool, z: float) -> np.ndarray:
@@ -327,7 +253,7 @@ def auto_skin(mesh: bpy.types.Object, rig: bpy.types.Object) -> None:
         elif side == "R":
             w[co[:, 0] > 0.012, j] = 0.0
         if n.startswith("Tail"):
-            w[co[:, 1] > TAIL_FROM_Y, j] = 0.0
+            w[:, j] *= np.clip((co[:, 2] - 0.46) / 0.08, 0, 1) * (co[:, 1] < TAIL_FROM_Y)
         if n in ("UpperArm.L", "UpperArm.R", "Thigh.L", "Thigh.R"):
             w[co[:, 2] > 0.5, j] = 0.0
     # Lower jaw: below the lips and in front of the hinge, all on the jaw.

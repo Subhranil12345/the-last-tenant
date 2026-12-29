@@ -1,0 +1,16 @@
+{
+	"humming_old_woman.wav": {
+		"prompt": "An old woman softly humming a slow simple tune to herself in the next room, faint and a little distant, no words, no music instruments",
+		"duration": 7.0,
+		"loop": false,
+		"prompt_influence": 0.5,
+		"take": 1,
+		"variant": 1,
+		"source": "humming_old_woman_1_2a0823dc.wav",
+		"model": "eleven_text_to_sound_v2",
+		"path": "res://assets/audio/sfx/humming_old_woman.wav",
+		"plan": "starter",
+		"date": "2026-12-05",
+		"use": "The Investigation, Scene 5: 103, heard only on his recording"
+	}
+}

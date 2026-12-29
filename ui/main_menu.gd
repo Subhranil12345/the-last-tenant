@@ -157,6 +157,16 @@ func _start() -> void:
 	fade.tween_property(_black, "modulate:a", 1.0, 0.6)
 	await fade.finished
 	_loading.show()
-	while ResourceLoader.load_threaded_get_status(LEVEL) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	var progress := []
+	while ResourceLoader.load_threaded_get_status(LEVEL, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if not progress.is_empty():
+			_loading.text = "Loading  %d%%" % int(progress[0] * 100)
 		await get_tree().process_frame
+	if ResourceLoader.load_threaded_get_status(LEVEL) != ResourceLoader.THREAD_LOAD_LOADED:
+		_loading.text = "Could not load game"
+		await _wait(2.0)
+		get_tree().reload_current_scene()
+		return
+	_loading.text = "Preparing scene…"
+	await get_tree().process_frame
 	get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(LEVEL) as PackedScene)

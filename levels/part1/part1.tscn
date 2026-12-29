@@ -24,7 +24,6 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/chair_creak.wav" id="g7_creak"]
 
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/occupant_shriek.wav" id="g8_shriek"]
 
 [ext_resource type="Script" path="res://story/dialogue_line.gd" id="8_line"]
 

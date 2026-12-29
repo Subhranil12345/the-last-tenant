@@ -45,7 +45,7 @@ func view_rect() -> Rect2:
 	for p in route:
 		box = box.expand(p)
 	box = box.grow(MARGIN_M)
-	var aspect := size.x / maxf(size.y, 1.0)
+	var aspect := maxf(size.x, 1.0) / maxf(size.y, 1.0)
 	if box.size.x / box.size.y < aspect:
 		var w := box.size.y * aspect
 		box = Rect2(box.position.x - (w - box.size.x) / 2.0, box.position.y, w, box.size.y)
@@ -61,6 +61,8 @@ func to_screen(world: Vector2) -> Vector2:
 
 
 func _draw() -> void:
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), BG)
 	if data == null:
 		return

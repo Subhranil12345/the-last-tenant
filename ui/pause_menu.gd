@@ -33,6 +33,7 @@ func open() -> void:
 	_saved_label.text = "Not saved yet" if saved.is_empty() else "Last saved: %s" % saved.place
 	show()
 	get_tree().paused = true
+	Settings.apply_frame_limit()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_resume_button.grab_focus()
 
@@ -40,6 +41,7 @@ func open() -> void:
 func close() -> void:
 	hide()
 	get_tree().paused = false
+	Settings.apply_frame_limit()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Settings.save_settings()
 

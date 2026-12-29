@@ -39,6 +39,7 @@ func _enter_tree() -> void:
 		push_warning("The saved game's checkpoint is not in this level: %s" % _saved.checkpoint)
 		_saved = {}
 		return
+	GameState.night_seconds = _saved.get("night_seconds", 0.0)
 	GameState.restore(Checkpoints.flags_for(_checkpoint, _saved.flags as Array[StringName]),
 		_saved.items as Array[StringName])
 
@@ -50,6 +51,9 @@ func _ready() -> void:
 	if _world_environment.environment:
 		_world_environment.environment = _world_environment.environment.duplicate() as Environment
 		_normal_ambient_energy = _world_environment.environment.ambient_light_energy
+	_tag_furnishings()
+	Settings.graphics_changed.connect(_apply_graphics)
+	_apply_graphics()
 	player.global_transform = _player_start.global_transform
 	# His body is seen by 307's TV only. He carries no camcorder in this story.
 	var body := $Player/Body as StandInMan
@@ -118,3 +122,29 @@ func _on_flag_changed(flag: StringName, value: bool) -> void:
 		player.flashlight.flicker(0.8)
 	elif flag == StoryFlags.GENERATOR_RUNNING and _world_environment.environment:
 		_world_environment.environment.ambient_light_energy = _normal_ambient_energy
+
+
+func _apply_graphics() -> void:
+	var env := _world_environment.environment
+	env.ssr_enabled = Settings.quality >= Settings.Quality.HIGH
+	env.ssao_enabled = Settings.quality >= Settings.Quality.MEDIUM
+	# Each split draws the casters again, including the interiors above the street.
+	var moon := $Moonlight as DirectionalLight3D
+	var ultra := Settings.quality == Settings.Quality.ULTRA
+	moon.shadow_caster_mask = 0xFFFFF if ultra else 0xFFFFF & ~CameraLayers.bit(CameraLayers.FURNISHINGS)
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if ultra else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	moon.directional_shadow_split_1 = 0.08 if ultra else 0.24
+	moon.directional_shadow_max_distance = [28.0, 42.0, 56.0, 72.0][Settings.quality]
+
+
+## Interior clutter still casts flashlight and lamp shadows. Only move default
+## layer meshes, so story-specific visibility and camera masks remain intact.
+func _tag_furnishings() -> void:
+	var groups := $Building/Flats.find_children("Furniture", "Node3D", true, false)
+	groups.append_array([$Building/Furniture307, $Building/Clutter, $Building/Fixtures,
+		$Building/Frames, $Building/HouseCables, $Building/Almirahs, $Building/Props])
+	for group in groups:
+		for child in group.find_children("*", "MeshInstance3D", true, false):
+			var mesh := child as MeshInstance3D
+			if mesh.layers == 1:
+				mesh.layers = CameraLayers.bit(CameraLayers.FURNISHINGS)

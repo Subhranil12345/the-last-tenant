@@ -64,7 +64,9 @@ stats = {"boxes": 0, "windows": 0, "lit": 0, "corners": 0, "bands": 0}
 
 def ext_id(kind, path):
     if path not in ext:
-        ext[path] = (kind, f"{len(ext) + 1}_{pathlib.Path(path).stem}")
+        # Slot 2 belonged to the retired greybox road. Keep other IDs stable.
+        number = len(ext) + (2 if ext else 1)
+        ext[path] = (kind, f"{number}_{pathlib.Path(path).stem}")
     return ext[path][1]
 
 
@@ -88,7 +90,7 @@ def quoted_list(items):
 
 
 MAT = {k: ext_id("Material", f"res://assets/materials/greybox_{k}.tres")
-       for k in ("floor", "road", "prop", "glass", "window_lit")}
+       for k in ("floor", "prop", "glass", "window_lit")}
 # Compound walls and gate pillars: monsoon-weathered plaster (rain streaks
 # from the coping, damp and moss at the foot; tools/textures/fetch_polyhaven.py).
 MAT["wall"] = ext_id("Material", "res://assets/materials/kit/compound_wall.tres")
@@ -1177,9 +1179,11 @@ for name, piece, (x, y, z), yaw in facade_nodes:
     nodes.append("\n".join([head, *props, ""]))
 
 # --- Write ---------------------------------------------------------------------------
+body = subs + ['[node name="Street" type="Node3D"]', ""] + nodes
+used = set(re.findall(r'ExtResource\("([^"]+)"\)', "\n".join(body)))
 out = ["[gd_scene format=3]", ""]
-out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.items()]
-out += [""] + subs + ['[node name="Street" type="Node3D"]', ""] + nodes
+out += [f'[ext_resource type="{k}" path="{p}" id="{i}"]' for p, (k, i) in ext.items() if i in used]
+out += [""] + body
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(out), encoding="utf-8", newline="\n")
 

@@ -19,6 +19,7 @@ const EYE_ONLY := 17
 const LENS := 18
 const TAPE := 19
 const BODY := 16
+const FURNISHINGS := 14  # Indoor detail, excluded from distant moon shadows.
 const WATER := 15  # Excluded from the flooded room's planar reflection.
 
 

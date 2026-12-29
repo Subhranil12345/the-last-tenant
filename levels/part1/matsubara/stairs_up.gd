@@ -22,7 +22,14 @@ const RESTORED := Color(0.22, 1.0, 0.46)
 ## Where it stops, in front of the louvre, and where it has come from and goes.
 const LOUVRE_STOP := Vector3(17.6, 6.0, -0.72)
 const LOUVRE_FROM := Vector3(20.3, 6.0, -0.72)
-const LOUVRE_ON := Vector3(16.0, 6.0, -0.72)
+const BAY_DOOR := Vector3(15.1, 6.0, -0.72)
+const BAY_WATCH := 2.5
+const STORE_RETRY := Vector3(19.4, 6.02, -2.6)
+const BEYOND_BAY := BAY_DOOR + Vector3.LEFT * 1.2
+enum Patrol { OFF, APPROACH, LISTEN, STRIKE, CROSS, CHECK, LEAVE }
+var _patrol := Patrol.OFF
+var _linger := 0.0
+var _caught := false
 
 var armed := false
 var solved := false
@@ -66,9 +73,13 @@ func resume() -> void:
 		(lights.get_node(lamp) as PoweredLight).set_powered(false)
 
 
-func _physics_process(_delta: float) -> void:
-	if not legs_passed and player.is_crawling and has(StoryFlags.HAS_STAIR_FUSE) \
-			and player.global_position.y > 5.5 and player.global_position.x < 18.25:
+func _physics_process(delta: float) -> void:
+	if _patrol != Patrol.OFF:
+		_watch_bay(delta)
+	if _caught:
+		return
+	if not solved and not legs_passed and player.is_crawling and GameState.has_item(&"stair_fuse") \
+			and absf(player.global_position.y - LOUVRE_STOP.y) < 0.5 and player.global_position.x < 18.25:
 		_legs_go_by()
 	if not armed or solved or _jumping or player.is_input_locked() or not has(StoryFlags.MAYA_LANDING_SEEN):
 		return
@@ -110,25 +121,105 @@ func _legs_go_by() -> void:
 	occupant.seen_by(Occupant.Seen.EVERYONE)
 	occupant.appear(LOUVRE_FROM, LOUVRE_STOP)
 	occupant.act(Occupant.State.STALK, &"duct")
-	await occupant.limp_to(LOUVRE_STOP)
+	_walk_to(LOUVRE_STOP, Patrol.APPROACH)
+
+
+func _walk_to(target: Vector3, step: Patrol) -> void:
+	_patrol = step
+	occupant.face(target)
+	occupant.play(&"Walk")
+
+
+func _search(seconds: float, step: Patrol) -> void:
+	_patrol = step
+	_linger = seconds
 	occupant.play(&"Idle")
 	occupant.act(Occupant.State.SEARCH)
-	await wait(1.7)
-	if player.is_crawling:                             # it knows
+
+
+## Keep the walk interruptible. A catch cancels the entire patrol, including
+## the wait at the grille, so no delayed action can override the retry.
+func _watch_bay(delta: float) -> void:
+	if _sees_returning_player():
+		_patrol = Patrol.OFF
+		_knock_out()
+		return
+	if _patrol in [Patrol.APPROACH, Patrol.CROSS, Patrol.LEAVE]:
+		var target := LOUVRE_STOP if _patrol == Patrol.APPROACH else BAY_DOOR
+		if _patrol == Patrol.LEAVE:
+			target = BEYOND_BAY
+		occupant.global_position = occupant.global_position.move_toward(target, Occupant.WALK_SPEED * delta)
+		if occupant.global_position != target:
+			return
+		match _patrol:
+			Patrol.APPROACH:
+				_search(1.7, Patrol.LISTEN)
+			Patrol.CROSS:
+				occupant.face(BAY_DOOR + Vector3.FORWARD)
+				_search(BAY_WATCH, Patrol.CHECK)
+			Patrol.LEAVE:
+				_patrol = Patrol.OFF
+				gone(occupant, 0.1)
+		return
+	_linger -= delta
+	if _linger > 0.0:
+		return
+	if _patrol == Patrol.LISTEN and player.is_crawling:
 		legs_seen = true
-		var louvre := Vector3(LOUVRE_STOP.x, 6.42, -1.45)
-		sound(beaten, louvre, 3.0, false, 6.0)
+		sound(beaten, Vector3(LOUVRE_STOP.x, 6.42, -1.45), 3.0, false, 6.0)
 		Events.camera_shake_requested.emit(0.5)
 		player.add_trauma(0.35)
 		player.flashlight.flicker(0.6)
-		await wait(1.1)
+		_patrol = Patrol.STRIKE
+		_linger = 1.1
+		return
 	occupant.act(Occupant.State.WITHDRAW)
-	await occupant.limp_to(LOUVRE_ON)
-	await gone(occupant, 0.1)
+	if _patrol == Patrol.CHECK:
+		_walk_to(BEYOND_BAY, Patrol.LEAVE)
+	else:
+		_walk_to(BAY_DOOR, Patrol.CROSS)
+
+
+func _sees_returning_player() -> bool:
+	if player.is_crawling or player.is_input_locked() or not occupant.visible:
+		return false
+	var eye := occupant.global_position + Vector3.UP * 1.55
+	var chest := player.global_position + Vector3.UP * 1.2
+	var offset := chest - eye
+	if absf(offset.y) > 1.2 or offset.length_squared() > 25.0:
+		return false
+	var horizontal := Vector3(offset.x, 0, offset.z)
+	if horizontal.length_squared() > 0.49 and horizontal.normalized().dot(-occupant.global_basis.z) < 0.34:
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(eye, chest, 1, [player.get_rid()])
+	return player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
+func _knock_out() -> void:
+	_caught = true
+	player.lock_input(LOCK)
+	player.velocity = Vector3.ZERO
+	player.look_toward(occupant.global_position + Vector3.UP * 1.5, 0.14)
+	occupant.shriek()
+	occupant.pounce(occupant.global_position, player.camera, 0.28)
+	await occupant.reached
+	Events.camera_shake_requested.emit(0.9)
+	Events.screen_fade_requested.emit(true, 0.06)
+	await wait(1.2)
+	occupant.vanish()
+	player.global_position = STORE_RETRY
+	player.rotation.y = PI / 2.0
+	player.head.rotation = Vector3.ZERO
+	player.velocity = Vector3.ZERO
+	legs_passed = false
+	legs_seen = false
+	_caught = false
+	player.unlock_input(LOCK)
+	Events.screen_fade_requested.emit(false, 0.5)
 
 
 func _operate(_by: Node3D) -> void:
-	if solved or not _use.enabled:
+	if solved or _caught or not _use.enabled:
 		return
 	if not has(StoryFlags.MAYA_LUNGED):
 		_use.enabled = false

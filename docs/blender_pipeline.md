@@ -88,7 +88,7 @@ The `addons/kit_import` plugin does the linking/tagging on import, and
   the held display pose. Both disappear as the Occupant steps off the stand.
   Check `tests/specs/mannequin_kit.json` and render
   `tests/chase_captures.tscn -- --stage=shop --displays` in Godot.
-- Build the street dog with `tools/blender/build_dog.py -- --source art_source/incoming/dogs/dog-light.glb`
+- Build the street dog with `tools/blender/build_dog.py -- --source art_source/incoming/dogs/shiba-inu-dog.glb`
   in Blender. The paw targets carry the feet's world orientation. Keep the
   stance speeds in `props/dog/street_dog.gd` aligned with the clips; the unit
   suite checks all four contacts at walk, trot and run and the `Pet` reaction.

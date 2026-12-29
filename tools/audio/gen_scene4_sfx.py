@@ -1,16 +1,6 @@
-"""Synthesises the sounds of the 307-to-103 sequence (levels/part1/scene4_sequence.gd).
-PLACEHOLDERS for the Phase 2 audio pass: a recording saved under the same
-file name replaces any of them.
+"""Generate the door slam and provide shared audio synthesis helpers.
 
     python tools/audio/gen_scene4_sfx.py
-
-Writes assets/audio/sfx/ (mono, 16-bit, 44.1 kHz):
-  door_slam.wav           a wooden flat door slammed: thump, latch, rattle, the
-                          corridor's echo
-  gasp.wav                a sharp, frightened in-breath
-  breath_scared_loop.wav  4 s of fast, shaky breathing (seamless loop)
-  ghost_scream.wav        a woman's scream, harsh and inhuman at the edges
-  ear_ring.wav            the ringing in the ears after a blackout, fading
 """
 import pathlib
 import wave
@@ -85,55 +75,8 @@ def door_slam() -> np.ndarray:
     return reverb(thump * 1.2 + crack + latch + rattle * 0.8, 1.1, 0.35, 0.25)
 
 
-def gasp() -> np.ndarray:
-    t = t_axis(0.55)
-    env = np.clip(t / 0.05, 0, 1) * np.exp(-np.clip(t - 0.18, 0, None) / 0.08)
-    air = bandpass(rng.standard_normal(len(t)), 1400, 900) + 0.6 * bandpass(rng.standard_normal(len(t)), 2600, 1200)
-    voice = np.sin(2 * np.pi * np.cumsum(260 + 120 * t) / RATE) * 0.15 * np.clip((t - 0.03) / 0.05, 0, 1)
-    return (air * 3 + voice) * env
-
-
-def breath_loop() -> np.ndarray:
-    period = 1.0                    # four breaths in 4 s
-    t = t_axis(4.0)
-    ph = (t % period) / period
-    inhale = np.clip(np.sin(np.pi * np.clip(ph / 0.4, 0, 1)), 0, 1) ** 1.5
-    exhale = np.clip(np.sin(np.pi * np.clip((ph - 0.45) / 0.5, 0, 1)), 0, 1) ** 1.2
-    shake = 1 + 0.25 * np.sin(2 * np.pi * 9 * t)
-    noise = rng.standard_normal(len(t))
-    air_in = bandpass(noise, 1800, 1300)
-    air_out = bandpass(np.roll(noise, 777), 900, 800)
-    return (air_in * inhale * 1.2 + air_out * exhale * shake) * 3
-
-
-def ghost_scream() -> np.ndarray:
-    t = t_axis(1.6)
-    f0 = 520 + 600 * np.clip(t / 0.18, 0, 1) - 180 * np.clip((t - 0.6) / 1.0, 0, 1)
-    f0 *= 1 + 0.035 * np.sin(2 * np.pi * 7.5 * t) + 0.02 * rng.standard_normal(len(t)).cumsum() / np.sqrt(len(t))
-    phase = 2 * np.pi * np.cumsum(f0) / RATE
-    src = sum(np.sin(h * phase) / h ** 0.9 for h in range(1, 18))
-    src += 0.9 * np.sin(0.5 * phase) * (1 + np.sin(phase))            # rough, doubled
-    src += 0.8 * rng.standard_normal(len(t))
-    out = bandpass(src, 1100, 260) + 0.9 * bandpass(src, 2700, 380) + 0.6 * bandpass(src, 4200, 600)
-    out = np.tanh(out * 6) * 0.8                                        # torn
-    env = np.clip(t / 0.06, 0, 1) * np.clip((1.6 - t) / 0.4, 0, 1)
-    return reverb(out * env, 1.2, 0.4, 0.3)
-
-
-def ear_ring() -> np.ndarray:
-    t = t_axis(9.0)
-    tone = np.sin(2 * np.pi * 4100 * t) + 0.3 * np.sin(2 * np.pi * 4130 * t) + 0.15 * np.sin(2 * np.pi * 8200 * t)
-    hiss = bandpass(rng.standard_normal(len(t)), 3800, 1500) * 0.4
-    env = np.clip(t / 0.3, 0, 1) * np.exp(-t / 3.5)
-    return (tone * 0.4 + hiss) * env
-
-
 def main() -> None:
     write("door_slam.wav", door_slam())
-    write("gasp.wav", gasp(), peak=0.7)
-    write("breath_scared_loop.wav", breath_loop(), peak=0.5)
-    write("ghost_scream.wav", ghost_scream(), peak=0.95)
-    write("ear_ring.wav", ear_ring(), peak=0.35)
 
 
 if __name__ == "__main__":

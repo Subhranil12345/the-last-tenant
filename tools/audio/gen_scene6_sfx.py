@@ -1,27 +1,6 @@
-"""Synthesises the sounds of the basement-key-to-guard sequence
-(levels/part1/scene6_sequence.gd). PLACEHOLDERS for the Phase 2 audio pass:
-a recording saved under the same file name replaces any of them.
+"""Generate chase footsteps and the gate slam. Use --takes <dir> for alternate wardrobe sounds.
 
     python tools/audio/gen_scene6_sfx.py
-
-Writes assets/audio/sfx/ (mono, 16-bit, 44.1 kHz):
-  laugh_manic.wav         9 s of a woman's manic laughter: runs of "ha" that
-                          speed up and climb, a wheezing breath, a shriek, a
-                          giggle that trails off; the stairwell's echo
-  footstep_bare_1..4.wav  a bare foot slapping concrete at a run (Maya is
-                          barefoot; owner, 3 Dec 2026: "the footsteps sound
-                          should be changed"): heel, then the ball of the
-                          foot, the stairwell's short echo
-  pant_loop.wav           3 s of panting, mouth open (seamless loop)
-  keys_take.wav           a key ring unhooked from a belt: clinks, leather
-  lights_red_on.wav       relays clunk and the lamps' hum comes up
-  gate_slam.wav           the compound gate slammed: a heavy leaf, its iron
-                          latch and bolt, the rattle, the street's echo
-  almirah_door.wav        a steel almirah opened: the handle and its locking
-                          rods, the hinge creaking, the sheet-steel door
-  almirah_close.wav       ... and shut: the creak, the door meeting the frame,
-                          a rattle, the rods locking (both take A; takes A-C
-                          with --takes <dir>, for the owner to choose)
 """
 import pathlib
 import sys
@@ -274,12 +253,12 @@ def main() -> None:
     write("laugh_manic.wav", laugh_manic(), peak=0.9)
     for i in range(1, 5):
         write(f"footstep_bare_{i}.wav", footstep_bare(i - 1), peak=0.8)
-    write("pant_loop.wav", pant_loop(), peak=0.5)
-    write("keys_take.wav", keys_take(), peak=0.6)
-    write("lights_red_on.wav", lights_red_on(), peak=0.7)
+    # Preserve the seeded noise sequence for gate_slam without exporting
+    # the three obsolete cues that used to precede it.
+    pant_loop()
+    keys_take()
+    lights_red_on()
     write("gate_slam.wav", gate_slam(), peak=0.95)
-    write("almirah_door.wav", almirah(True, ALMIRAH_TAKES["A"][0]), peak=0.7)
-    write("almirah_close.wav", almirah(False, ALMIRAH_TAKES["A"][1]), peak=0.75)
 
 
 if __name__ == "__main__":

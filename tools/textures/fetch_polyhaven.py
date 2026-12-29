@@ -99,7 +99,6 @@ TINTED = {
     "vehicle_paint_green": ("metal_paint_worn", (0.12, 0.33, 0.14), False),
     "vehicle_paint_blue": ("metal_paint_worn", (0.13, 0.22, 0.42), False),
     "vehicle_seat_black": ("fabric_rexine", (0.16, 0.15, 0.15), True),
-    "canopy_rexine_black": ("fabric_rexine", (0.1, 0.1, 0.1), True),
     "vehicle_paint_white": ("metal_paint_worn", (0.7, 0.7, 0.66), False),    # the toto's canopy roof
     # The lift (tools/blender/build_lift_kit.py): landing gates in worn
     # bottle-green paint, the car's gate in old aluminium paint, a car painted cream above its wood panelling, greasy
@@ -171,7 +170,6 @@ WEATHERED = {
                     "interior_color": (0.88, 0.87, 0.8)},
     # Lobby: cream walls with a red-oxide dado, chip-mosaic floor.
     "lobby_wall": {**MAYA, "interior_color": (0.88, 0.84, 0.7), "dado_color": (0.22, 0.27, 0.24), "dado_height": 1.2},
-    "lobby_floor": {**FLOOR, "top": "floor_mosaic"},
     # Flat 307: pale blue distemper, damp coming through, red-oxide floor.
     "flat_wall": {**MAYA, "interior_color": (0.8, 0.87, 0.9), "dado_enabled": False, "interior_damp": 0.75,
                   "seepage": 0.85},
@@ -370,7 +368,6 @@ NEGLECT = {
     "corridor_wall_3": 0.92,
     "corridor_wall_4": 0.99,
     "flat_floor": 0.43,
-    "lobby_floor": 0.32,
     "building_floor": 0.38,
     "corridor_floor": 0.42,
     "corridor_floor_2": 0.51,
@@ -427,6 +424,15 @@ def write_weathered_material(name: str, params: dict, sizes: dict) -> None:
     (MATERIALS_OUT / f"{name}.tres").write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
+# These maps are sampled by shaders, tinted finishes or the dressing kit.
+# No imported mesh uses the plain material that would wrap each set.
+LAYER_ONLY = {
+    "brick_red", "cement_scuffed", "fabric_rexine", "floor_mosaic", "floor_red_oxide",
+    "floor_tiles_grey", "moss_concrete", "plaster_cement_raw", "plaster_damaged",
+    "plaster_rough", "plaster_smooth", "plaster_stucco", "plaster_yellow",
+}
+
+
 def main() -> int:
     credits = ["# Texture credits", "", "All textures are CC0 from [Poly Haven](https://polyhaven.com).", "",
                "| Material | Poly Haven asset |", "|---|---|"]
@@ -436,7 +442,7 @@ def main() -> int:
         info = fetch_json(f"https://api.polyhaven.com/info/{asset_id}")
         size_m = (info.get("dimensions") or [2000])[0] / 1000.0
         sizes.setdefault(reuse[0] if reuse else name, size_m)
-        if name not in WEATHERED and name not in WET:   # those two are shader materials (below)
+        if name not in WEATHERED and name not in WET and name not in LAYER_ONLY:
             write_godot_material(name, tint, triplanar, size_m, reuse[0] if reuse else name)
         if reuse:
             credits.append(f"| `{name}` | [{asset_id}](https://polyhaven.com/a/{asset_id}) (tinted `{reuse[0]}`) |")
@@ -445,6 +451,8 @@ def main() -> int:
         folder.mkdir(parents=True, exist_ok=True)
         files = fetch_json(f"https://api.polyhaven.com/files/{asset_id}")
         for suffix, key in MAPS.items():
+            if suffix == "orm" and name in {"moss_concrete", "plaster_damaged"}:
+                continue  # Undercoat and moss only use albedo and normal maps.
             dest = folder / f"{name}_{suffix}.jpg"
             if dest.exists():
                 continue
